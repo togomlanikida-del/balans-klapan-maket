@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — 6 ta Balansirovniy Klapan 1:1 3D Studio Maket</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 58%, #020617 100%);
+      --panel: rgba(15, 23, 42, 0.90);
+      --card: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --input-bg: #0f172a;
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+    }
+    html[data-theme="light"] {
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 68%, #cbd5e1 100%);
+      --panel: rgba(255, 255, 255, 0.92);
+      --card: rgba(241, 245, 249, 0.88);
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --input-bg: #ffffff;
+      --btn-bg: #f8fafc;
+      --btn-hover: #e2e8f0;
+      --shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 310px 1fr 320px;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .topbar h1 { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .topbar p { font-size: 11.5px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    aside.panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      overflow-y: auto;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    aside.panel.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    main.viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      overflow: hidden;
+    }
+    #canvas-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #canvas-wrap:active { cursor: grabbing; }
+
+    .hud-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cam-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100% - 20px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 8px;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .valve-list { display: flex; flex-direction: column; gap: 6px; }
+    .vcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      width: 100%;
+    }
+    .vcard:hover { border-color: var(--accent); }
+    .vcard.on {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+    .vcard-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; }
+    .vcard-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .vtag {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: var(--btn-bg); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .vcard.on .vtag { color: var(--accent); border-color: var(--accent); }
+
+    .btn {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); border-color: var(--accent); }
+    .btn.on {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn.good.on {
+      background: var(--good);
+      border-color: var(--good);
+      color: #ffffff;
+    }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ctrl-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .val-pill {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .swatch-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+      margin-right: 5px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .spec-grid { display: flex; flex-direction: column; gap: 4px; }
+    .spec-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 11.5px;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-k { color: var(--muted); }
+    .spec-v { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+    table.dim-tbl {
+      width: 100%; border-collapse: collapse; font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.dim-tbl th, table.dim-tbl td {
+      border: 1px solid var(--border); padding: 4px 5px; text-align: center;
+    }
+    table.dim-tbl th { background: var(--accent-bg); color: var(--text); font-weight: 700; }
+    table.dim-tbl tr.active-dn { background: var(--good-bg); font-weight: 800; }
+
+    .hidden { display: none !important; }
+
+    /* GIDRAVLIK HISOB VA PASPORT TEKSHIRUVI DOCK PANELI */
+    section.calc-dock {
+      grid-column: 1 / -1;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 315px;
+      overflow-y: auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+    section.calc-dock.expanded {
+      max-height: 52vh;
+    }
+    .calc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .calc-inputs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .calc-field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .calc-subval {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-field input,
+    .calc-field select {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 96px;
+      max-width: 100%;
+    }
+    .calc-field input:focus,
+    .calc-field select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .calc-presets, .calc-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .status-pill.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .status-pill.out { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .calc-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      min-width: 0;
+    }
+    .calc-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .calc-step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .calc-step-t { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .calc-step-f { font-size: 10.5px; color: var(--muted); word-break: break-word; }
+    .calc-step-v { font-size: 12.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .calc-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .calc-warn-bar {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .calc-warn-bar.out {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .tbl-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table.cmp-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.cmp-tbl th, table.cmp-tbl td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.cmp-tbl th {
+      background: var(--accent-bg);
+      color: var(--text);
+      font-weight: 800;
+    }
+    table.cmp-tbl tbody tr { cursor: pointer; transition: background 0.12s; }
+    table.cmp-tbl tbody tr:hover { background: var(--btn-hover); }
+    table.cmp-tbl tbody tr.active-row { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--accent); }
+    table.cmp-tbl tbody tr.warn-row td:last-child { color: var(--warn); font-weight: 800; }
+    table.cmp-tbl tbody tr.out-row td:last-child { color: var(--danger); font-weight: 800; }
+
+    @media (max-width: 1160px) {
+      .calc-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1020px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 420px auto auto auto;
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      main.viewport { grid-row: 2; height: 420px; }
+      aside.panel { border-right: none; border-bottom: 1px solid var(--border); overflow: visible; min-width: 0; }
+      aside.panel.right { border-left: none; }
+      section.calc-dock { max-height: none; overflow-y: visible; padding: 10px; }
+      section.calc-dock.expanded { max-height: none; }
+    }
+    @media (max-width: 560px) {
+      .calc-steps-grid { grid-template-columns: 1fr; }
+      .calc-inputs { width: 100%; }
+      .calc-field { flex: 1 1 130px; }
+      .calc-field input, .calc-field select { width: 100%; min-width: 0; }
+    }
+    @media (max-width: 480px) {
+      header.topbar { padding: 8px 10px; }
+      .topbar h1 { font-size: 13.5px; }
+      aside.panel { padding: 10px; }
+      .cam-bar { padding: 5px; gap: 4px; }
+      .cam-bar .btn { padding: 5px 7px; font-size: 10.5px; }
+      .btn { font-size: 11px; padding: 5px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-box">
+        <span class="badge">LOD 400 · 1:1 ZAVOD</span>
+        <span class="badge ok">KOAKSIAL 0.0 mm</span>
+        <div>
+          <h1>HVAC PRO — 6 ta Balansirovniy Klapan 1:1 3D Studio</h1>
+          <p>Rasmiy zavod gabaritlari (mm) · Gidravlik hisob &amp; pasport tekshiruvi · Kesim (Cutaway)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn on" id="btn-calc" onclick="toggleCalcDrawer()">🧮 Gidravlik hisob</button>
+        <button type="button" class="btn good" id="btn-all6" onclick="toggleAllSix()">🧩 6 tasi bir sahnada (1:1 masshtab)</button>
+        <button type="button" class="btn" id="btn-pipe" onclick="togglePipe()">🔩 Trubada ko'rish</button>
+        <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim (Cutaway)</button>
+        <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
+      </div>
+    </header>
+
+    <!-- CHAP PANEL: 6 ta Klapan Kartalari -->
+    <aside class="panel left">
+      <div>
+        <div class="sec-title"><span>Qo'lda (3)</span><span>Static</span></div>
+        <div class="valve-list" id="list-manual"></div>
+      </div>
+      <div>
+        <div class="sec-title"><span>Avtomatik (3)</span><span>PIBCV</span></div>
+        <div class="valve-list" id="list-auto"></div>
+      </div>
+    </aside>
+
+    <!-- MARKAZIY 3D SAHNA -->
+    <main class="viewport">
+      <div id="canvas-wrap"></div>
+      <div class="hud-overlay">
+        <div class="hud-pill" id="hud-title">
+          <strong id="hud-name">Cimberio Cim 746</strong>
+          <span style="color:var(--muted)" id="hud-dn">DN 20 · 3/4"</span>
+        </div>
+        <div class="hud-pill" id="hud-stats">
+          <span id="hud-tris">0 uchburchak</span>
+          <span>·</span>
+          <span style="color:var(--good);font-weight:700" id="hud-coax">O'q (x=0, y=0): 0.0 mm</span>
+        </div>
+      </div>
+      <div class="cam-bar">
+        <button type="button" class="btn on" id="cam-iso" onclick="setCamPreset('iso')">📐 Izometriya</button>
+        <button type="button" class="btn" id="cam-side" onclick="setCamPreset('side')">📏 Yon (L × H1)</button>
+        <button type="button" class="btn" id="cam-front" onclick="setCamPreset('front')">⭕ Old (Oqim o'qi)</button>
+        <button type="button" class="btn" id="cam-top" onclick="setCamPreset('top')">🔽 Yuqori</button>
+        <button type="button" class="btn" id="cam-auto" onclick="toggleAutoRotate()">🔄 Avto-aylanish</button>
+      </div>
+    </main>
+
+    <!-- O'NG PANEL: Boshqaruv va Zavod Gabaritlari Jadvali -->
+    <aside class="panel right">
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Diametr (DN)</span><span id="lbl-thread">Rp 3/4"</span></div>
+        <div class="chip-grid" id="dn-chips"></div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Sozlama (Prednastroyka)</span><span id="lbl-range">0.5 .. 8.0</span></div>
+        <div class="range-row">
+          <input type="range" id="inp-setting" min="0.5" max="8.0" step="0.1" value="2.8" oninput="onSettingInput(this.value)">
+          <span class="val-pill" id="val-setting">2.8</span>
+        </div>
+      </div>
+
+      <div class="ctrl-box hidden" id="box-cartridge">
+        <div class="sec-title"><span>Kartrij rangi (RBM AutoFlow)</span><span>4 xil</span></div>
+        <div class="chip-grid" id="cart-chips"></div>
+      </div>
+
+      <div class="ctrl-box hidden" id="box-cap">
+        <div class="sec-title"><span>Himoya qopqog'i (TA-COMPACT-P)</span><span>M30×1.5</span></div>
+        <button type="button" class="btn good on" id="btn-cap" onclick="toggleProtectiveCap()">🔴 Qizil himoya qopqog'i: YOQILGAN</button>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Detalizatsiya (LOD)</span><span>Uchburchaklar</span></div>
+        <div class="chip-grid" id="detail-chips">
+          <button type="button" class="btn" data-detail="coarse" onclick="setDetail('coarse')">Coarse</button>
+          <button type="button" class="btn" data-detail="medium" onclick="setDetail('medium')">Medium</button>
+          <button type="button" class="btn on" data-detail="fine" onclick="setDetail('fine')">Fine</button>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>O'lchangan 1:1 3D Parametrlar</span><span>mm</span></div>
+        <div class="spec-grid" id="live-specs"></div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Zavod Gabaritlari Jadvali (mm)</span><span id="tbl-brand">Cimberio</span></div>
+        <table class="dim-tbl" id="dim-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </aside>
+
+    <!-- PASTKI STUDIO DOCK: Gidravlik Hisob-Kitob va Pasport Tekshiruvi -->
+    <section class="calc-dock" id="calc-dock">
+      <div class="calc-top">
+        <div class="calc-inputs">
+          <div class="calc-field">
+            <label for="inp-q">Sarf Q (m³/soat) <span class="calc-subval" id="lbl-q-conv">360 l/soat · 0.100 l/s</span></label>
+            <input type="number" id="inp-q" min="0" max="50" step="0.01" value="0.36" oninput="onCalcInput()">
+          </div>
+          <div class="calc-field">
+            <label for="inp-h">Bosim H (m suv ust.) <span class="calc-subval" id="lbl-h-conv">11.77 kPa · 0.118 bar</span></label>
+            <input type="number" id="inp-h" min="0" max="100" step="0.05" value="1.20" oninput="onCalcInput()">
+          </div>
+          <div class="calc-field">
+            <label for="inp-pipe">Quvur turi va diametri <span class="calc-subval" id="lbl-pipe-dn">Maqsad DN 20</span></label>
+            <select id="inp-pipe" onchange="onCalcInput()">
+              <optgroup label="PPR (PN20/PN25)">
+                <option value="20×3.4">PPR 20×3.4 (DN 15)</option>
+                <option value="25×4.2" selected>PPR 25×4.2 (DN 20)</option>
+                <option value="32×5.4">PPR 32×5.4 (DN 25)</option>
+                <option value="40×6.7">PPR 40×6.7 (DN 32)</option>
+                <option value="50×8.4">PPR 50×8.4 (DN 40)</option>
+                <option value="63×10.5">PPR 63×10.5 (DN 50)</option>
+              </optgroup>
+              <optgroup label="PEX / PERT">
+                <option value="16×2">PEX 16×2 (DN 15)</option>
+                <option value="20×2">PEX 20×2 (DN 15)</option>
+                <option value="26×3">PEX 26×3 (DN 20)</option>
+                <option value="32×3">PEX 32×3 (DN 25)</option>
+                <option value="40×3.5">PEX 40×3.5 (DN 32)</option>
+              </optgroup>
+              <optgroup label="Mis quvur">
+                <option value="15×1.0/1.2">Mis 15 (DN 15)</option>
+                <option value="22×1.2/1.5">Mis 22 (DN 20)</option>
+                <option value="28×1.2/1.5">Mis 28 (DN 25)</option>
+                <option value="35×1.5">Mis 35 (DN 32)</option>
+              </optgroup>
+              <optgroup label="Po'lat quvur">
+                <option value="15">Po'lat DN 15</option>
+                <option value="20">Po'lat DN 20</option>
+                <option value="25">Po'lat DN 25</option>
+                <option value="32">Po'lat DN 32</option>
+                <option value="40">Po'lat DN 40</option>
+                <option value="50">Po'lat DN 50</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-presets">
+          <button type="button" class="btn on" data-preset="radiator" onclick="applyPreset('radiator')">🏠 Radiator (0.36 / 1.20)</button>
+          <button type="button" class="btn" data-preset="ufh" onclick="applyPreset('ufh')">🔥 Issiq pol (0.78 / 0.65)</button>
+          <button type="button" class="btn" data-preset="magistral" onclick="applyPreset('magistral')">🏢 Magistral (2.20 / 2.50)</button>
+          <button type="button" class="btn" data-preset="lowdp" onclick="applyPreset('lowdp')">⚠️ Past ΔP (0.45 / 0.80)</button>
+        </div>
+
+        <div class="calc-tabs">
+          <button type="button" class="btn on" data-calctab="steps" onclick="setCalcTab('steps')">📐 Bosqichma-bosqich hisob</button>
+          <button type="button" class="btn" data-calctab="compare" onclick="setCalcTab('compare')">📊 6 ta klapan jadvali</button>
+          <button type="button" class="btn" data-calctab="passport" onclick="setCalcTab('passport')">📄 Zavod pasporti</button>
+          <button type="button" class="btn" id="btn-calc-expand" onclick="toggleCalcExpand()">↕️</button>
+        </div>
+      </div>
+
+      <div class="calc-body">
+        <div id="calc-tab-steps">
+          <div class="calc-meta-row">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="status-pill ok" id="calc-status-pill">✅ Mos</span>
+              <strong id="calc-active-summary" style="font-size:12px;">Cimberio Cim 746 · DN 20 → 1.66 burilish</strong>
+              <span id="calc-dn-reason" style="font-size:11px;color:var(--muted);"></span>
+            </div>
+            <div class="chip-grid" id="calc-fit-dns"></div>
+          </div>
+          <div class="calc-warn-bar hidden" id="calc-warn-bar"></div>
+          <div class="calc-steps-grid" id="calc-steps-grid"></div>
+        </div>
+
+        <div id="calc-tab-compare" class="hidden">
+          <div class="tbl-scroll">
+            <table class="cmp-tbl" id="cmp-table">
+              <thead>
+                <tr>
+                  <th>Klapan</th>
+                  <th>Turi</th>
+                  <th>Mos DN lar</th>
+                  <th>Tanlangan DN</th>
+                  <th>Sozlama / Kartrij</th>
+                  <th>Kv / qmax</th>
+                  <th>ΔP (haqiqiy / diapazon)</th>
+                  <th>Tezlik v</th>
+                  <th>Holat</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="calc-tab-passport" class="hidden">
+          <div class="calc-meta-row" style="margin-bottom:6px;">
+            <strong id="passport-source" style="font-size:12px;"></strong>
+            <span id="passport-subtitle" style="font-size:11px;color:var(--muted);"></span>
+          </div>
+          <div class="tbl-scroll">
+            <table class="cmp-tbl" id="passport-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="three_r128.min.js"></script>
+  <script src="lod400/balans-blender-meshes.js"></script>
+  <script src="lod400/balans-klapanlar-3d.js"></script>
+  <script src="lod400/balans-gidravlika.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var API = window.HvacBalansKlapanlar3D.create(THREE);
+      var GID = window.HvacBalansGidravlika;
+      var VALVE_KEYS = API.VALVE_KEYS;
+      var VALVE_SPECS = API.VALVE_SPECS;
+
+      var PRESETS = {
+        radiator:  { q: 0.36, h: 1.20, pipe: '25×4.2' },
+        ufh:       { q: 0.78, h: 0.65, pipe: '32×5.4' },
+        magistral: { q: 2.20, h: 2.50, pipe: '50×8.4' },
+        lowdp:     { q: 0.45, h: 0.80, pipe: '25×4.2' }
+      };
+
+      var STATE = {
+        key: 'vlv_cimberio_746',
+        dn: '20',
+        setting: 2.0,
+        cartridgeColor: 'green',
+        protectiveCap: true,
+        pipeView: false,
+        cutaway: false,
+        detail: 'fine',
+        allSix: false,
+        theme: 'dark',
+        autoRotate: false,
+        calcOpen: true,
+        calcExpanded: false,
+        calcTab: 'steps',
+        calcPreset: 'radiator',
+        calcQ: 0.36,
+        calcH: 1.20,
+        calcPipe: '25×4.2'
+      };
+
+      function formatSettingNum(val, valveKey) {
+        var n = Number(val) || 0;
+        if (valveKey === 'vlv_imi_stad' || valveKey === 'vlv_rbm_2873' || valveKey === 'vlv_rbm_2874' || valveKey === 'vlv_imi_compact_p') {
+          return n.toFixed(1);
+        }
+        return (Math.round(n * 100) % 10 === 0) ? n.toFixed(1) : n.toFixed(2);
+      }
+
+      // Three.js sahna va renderer
+      var wrap = document.getElementById('canvas-wrap');
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(36, 1, 0.005, 10);
+      var needsRender = true;
+      function requestRender() { needsRender = true; }
+      var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.localClippingEnabled = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.94;
+      wrap.appendChild(renderer.domElement);
+
+      // PMREM RoomEnvironment (issiq-neytral studiya xona + yorqin softbox panellar — Blender Cycles kabi tabiiy latun/nikel)
+      (function setupStudioEnvironment() {
+        try {
+          if (typeof THREE.PMREMGenerator !== 'function') return;
+          var envScene = new THREE.Scene();
+          envScene.background = new THREE.Color(0xd2c9ba);
+          var panels = [
+            { pos: [0, 3.8, 0.4],    rot: [Math.PI / 2, 0, 0],     size: [7.6, 6.0], color: 0xfffaf2, i: 1.85 },
+            { pos: [3.6, 1.4, 2.2],  rot: [0, -Math.PI * 0.34, 0], size: [5.0, 4.2], color: 0xfff4e0, i: 1.65 },
+            { pos: [-3.8, 1.2, -1.6],rot: [0, Math.PI * 0.32, 0],  size: [5.2, 4.4], color: 0xf8f6f2, i: 1.65 },
+            { pos: [0, 1.2, 4.0],    rot: [0, Math.PI, 0],         size: [5.6, 3.8], color: 0xfffaf2, i: 1.40 },
+            { pos: [0, 1.0, -4.0],   rot: [0, 0, 0],               size: [5.6, 3.8], color: 0xfbf8f3, i: 1.45 },
+            { pos: [0, -3.5, 0],     rot: [-Math.PI / 2, 0, 0],    size: [8.0, 8.0], color: 0xb0a696, i: 1.00 }
+          ];
+          panels.forEach(function (p) {
+            var mat = new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide });
+            mat.color.multiplyScalar(p.i);
+            var m = new THREE.Mesh(new THREE.PlaneGeometry(p.size[0], p.size[1]), mat);
+            m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+            m.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
+            envScene.add(m);
+          });
+          var prevTM = renderer.toneMapping;
+          renderer.toneMapping = THREE.NoToneMapping;
+          var pmrem = new THREE.PMREMGenerator(renderer);
+          pmrem.compileEquirectangularShader();
+          var rt = pmrem.fromScene(envScene, 0.035);
+          scene.environment = rt.texture;
+          pmrem.dispose();
+          renderer.toneMapping = prevTM;
+        } catch (e) {}
+      })();
+
+      // Studiya yoritish (HemisphereLight + Key/Fill/Rim — barcha metall burchaklarda bir tekis studiya nuri)
+      var hemiLight = new THREE.HemisphereLight(0xfffaf2, 0x9b8f7e, 0.58);
+      scene.add(hemiLight);
+      var ambLight = new THREE.AmbientLight(0xfffbf4, 0.24);
+      scene.add(ambLight);
+      var keyLight = new THREE.DirectionalLight(0xfff9ee, 1.55);
+      keyLight.position.set(0.45, 0.90, 0.65);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.bias = -0.0004;
+      scene.add(keyLight);
+      var fillLight = new THREE.DirectionalLight(0xeef5ff, 0.85);
+      fillLight.position.set(-0.65, 0.55, -0.55);
+      scene.add(fillLight);
+      var rimLight = new THREE.DirectionalLight(0xffffff, 0.62);
+      rimLight.position.set(0.15, -0.35, -0.75);
+      scene.add(rimLight);
+
+      // Podium va grid
+      var floorGroup = new THREE.Group();
+      scene.add(floorGroup);
+      var gridHelper = null;
+      var pedestalMesh = null;
+
+      function rebuildFloor() {
+        while (floorGroup.children.length) {
+          var ch = floorGroup.children[0];
+          if (ch.geometry) ch.geometry.dispose();
+          if (ch.material) ch.material.dispose();
+          floorGroup.remove(ch);
+        }
+        var isLight = STATE.theme === 'light';
+        var minY = (!STATE.allSix && activeBuilt && activeBuilt.dimensionsMm && typeof activeBuilt.dimensionsMm.minY === 'number')
+          ? (activeBuilt.dimensionsMm.minY / 1000)
+          : -0.088;
+        var yFloor = STATE.allSix ? -0.095 : Math.min(-0.048, minY - 0.008);
+        var radius = STATE.allSix ? 0.54 : 0.16;
+        pedestalMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius, radius * 1.03, 0.006, 48),
+          new THREE.MeshStandardMaterial({
+            color: isLight ? 0xe2e8f0 : 0x0f172a,
+            roughness: 0.78,
+            metalness: 0.10
+          })
+        );
+        pedestalMesh.position.y = yFloor - 0.003;
+        pedestalMesh.receiveShadow = true;
+        floorGroup.add(pedestalMesh);
+
+        gridHelper = new THREE.GridHelper(
+          STATE.allSix ? 1.05 : 0.36,
+          STATE.allSix ? 22 : 18,
+          isLight ? 0x94a3b8 : 0x334155,
+          isLight ? 0xcbd5e1 : 0x1e293b
+        );
+        gridHelper.position.y = yFloor;
+        floorGroup.add(gridHelper);
+      }
+
+      var modelRoot = new THREE.Group();
+      scene.add(modelRoot);
+      var activeBuilt = null;
+
+      function countTriangles(obj) {
+        var total = 0;
+        obj.traverse(function (c) {
+          if (c.isMesh && c.geometry) {
+            var g = c.geometry;
+            total += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+          }
+        });
+        return Math.round(total);
+      }
+
+      function addCoaxialPipeStubs(parent, built) {
+        var sp = built.spec;
+        var L = sp.L_m;
+        var rPipe = (sp.pipeOD / 1000) / 2;
+        var rBore = Math.max(0.003, (sp.bore / 1000) / 2);
+        var stubLen = 0.055;
+        var pipeMat = new THREE.MeshStandardMaterial({
+          color: 0x64748b, roughness: 0.35, metalness: 0.65,
+          transparent: true, opacity: 0.52, side: THREE.DoubleSide
+        });
+        var flowMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3, metalness: 0.1 });
+
+        [-1, 1].forEach(function (dir) {
+          var zCenter = dir * (L / 2 + stubLen / 2);
+          var pts = [
+            new THREE.Vector2(rBore, -stubLen / 2),
+            new THREE.Vector2(rPipe, -stubLen / 2),
+            new THREE.Vector2(rPipe, stubLen / 2),
+            new THREE.Vector2(rBore, stubLen / 2),
+            new THREE.Vector2(rBore, -stubLen / 2)
+          ];
+          var geom = new THREE.LatheGeometry(pts, 20);
+          geom.rotateX(Math.PI / 2);
+          var mesh = new THREE.Mesh(geom, pipeMat);
+          mesh.position.z = zCenter;
+          parent.add(mesh);
+
+          // Oqim strelkasi (Z+ yo'nalishda)
+          var cone = new THREE.Mesh(new THREE.ConeGeometry(rBore * 0.45, 0.012, 12), flowMat);
+          cone.rotation.x = Math.PI / 2;
+          cone.position.z = zCenter;
+          parent.add(cone);
+        });
+      }
+
+      function clearModelRoot() {
+        while (modelRoot.children.length) {
+          API.disposeObject(modelRoot.children[0]);
+        }
+        activeBuilt = null;
+      }
+
+      function rebuildScene(keepCamera) {
+        clearModelRoot();
+        rebuildFloor();
+
+        if (STATE.allSix) {
+          var spacing = 0.115;
+          var startX = -((VALVE_KEYS.length - 1) * spacing) / 2;
+          var totalTris = 0;
+          VALVE_KEYS.forEach(function (k, idx) {
+            var sp = VALVE_SPECS[k];
+            var dnUse = sp.sizes['20'] ? '20' : sp.dns[0];
+            var built = API.buildValve({
+              key: k,
+              dn: dnUse,
+              setting: sp.defaultSetting,
+              cartridgeColor: sp.defaultCartridgeColor || 'green',
+              protectiveCap: true,
+              detail: STATE.detail,
+              cutaway: STATE.cutaway
+            });
+            var slot = new THREE.Group();
+            slot.position.x = startX + idx * spacing;
+            slot.add(built.object);
+            if (STATE.pipeView) addCoaxialPipeStubs(slot, built);
+            modelRoot.add(slot);
+            totalTris += countTriangles(built.object);
+          });
+          document.getElementById('hud-name').textContent = 'Barcha 6 ta Klapan (1:1 Masshtab)';
+          document.getElementById('hud-dn').textContent = 'DN 20 solishtirma qator';
+          document.getElementById('hud-tris').textContent = totalTris + ' uchburchak';
+          if (!keepCamera) setCamPreset('iso', true);
+        } else {
+          var built = API.buildValve({
+            key: STATE.key,
+            dn: STATE.dn,
+            setting: STATE.setting,
+            cartridgeColor: STATE.cartridgeColor,
+            protectiveCap: STATE.protectiveCap,
+            detail: STATE.detail,
+            cutaway: STATE.cutaway
+          });
+          activeBuilt = built;
+          modelRoot.add(built.object);
+          if (STATE.pipeView) addCoaxialPipeStubs(modelRoot, built);
+
+          var sp = built.spec;
+          document.getElementById('hud-name').textContent = sp.title;
+          document.getElementById('hud-dn').textContent = 'DN ' + sp.dnKey + ' (' + sp.nom + ')';
+          document.getElementById('hud-tris').textContent = countTriangles(built.object) + ' uchburchak';
+          if (!keepCamera) setCamPreset('iso', true);
+        }
+        rebuildFloor();
+        renderRightPanel();
+        renderCalculator();
+        requestRender();
+      }
+
+      // -----------------------------------------------------------------------
+      // ORBIT KONTROLLER (Drag + Pan + Wheel + Touch)
+      // -----------------------------------------------------------------------
+      var orbit = {
+        theta: 0.78,
+        phi: 1.14,
+        dist: 0.25,
+        target: new THREE.Vector3(0, 0.025, 0),
+        upVec: new THREE.Vector3(0, 1, 0)
+      };
+
+      function updateCamera() {
+        var sp = Math.sin(orbit.phi);
+        camera.up.copy(orbit.upVec);
+        camera.position.set(
+          orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
+          orbit.target.y + orbit.dist * Math.cos(orbit.phi),
+          orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.target);
+        requestRender();
+      }
+
+      window.setCamPreset = function (preset, instant) {
+        orbit.upVec.set(0, 1, 0);
+        ['iso', 'side', 'front', 'top'].forEach(function (id) {
+          var b = document.getElementById('cam-' + id);
+          if (b) b.classList.toggle('on', id === preset);
+        });
+        var sp = API.getSpec(STATE.key, STATE.dn);
+        var spanM = Math.max(sp.L, sp.H_total) / 1000;
+        var dBase = STATE.allSix
+          ? Math.max(1.06, 0.78 / Math.max(0.55, (camera.aspect || 1) * 0.64))
+          : Math.max(0.26, spanM * 2.55);
+        var tgtY = STATE.allSix ? 0.015 : (
+          (activeBuilt && activeBuilt.dimensionsMm && typeof activeBuilt.dimensionsMm.minY === 'number')
+            ? ((activeBuilt.dimensionsMm.minY + activeBuilt.dimensionsMm.maxY) / 2000)
+            : (sp.heightMode === 'top' ? sp.H1 / 2000 * 0.65 : 0.014)
+        );
+        var tgt = new THREE.Vector3(0, tgtY, 0);
+        var th = STATE.allSix ? -0.45 : -1.08;
+        var ph = 1.12;
+        var dist = dBase;
+        if (preset === 'side') { th = Math.PI / 2; ph = Math.PI / 2; dist = dBase * 1.05; }
+        else if (preset === 'front') { th = 0.0; ph = Math.PI / 2; dist = dBase * 0.95; }
+        else if (preset === 'top') { th = 0.0; ph = 0.14; dist = dBase * 1.15; }
+
+        orbit.theta = th;
+        orbit.phi = ph;
+        orbit.dist = dist;
+        orbit.target.copy(tgt);
+        updateCamera();
+      };
+
+      var dragging = false, panning = false, px = 0, py = 0;
+      wrap.addEventListener('mousedown', function (e) {
+        dragging = true;
+        panning = (e.button === 2 || e.shiftKey);
+        px = e.clientX; py = e.clientY;
+      });
+      window.addEventListener('mouseup', function () { dragging = false; panning = false; });
+      window.addEventListener('mousemove', function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - px, dy = e.clientY - py;
+        px = e.clientX; py = e.clientY;
+        if (panning) {
+          var spd = 0.0011 * orbit.dist;
+          var fwd = new THREE.Vector3().subVectors(camera.position, orbit.target).normalize();
+          var right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), fwd).normalize();
+          var up = new THREE.Vector3().crossVectors(fwd, right).normalize();
+          orbit.target.addScaledVector(right, -dx * spd);
+          orbit.target.addScaledVector(up, dy * spd);
+        } else {
+          orbit.theta -= dx * 0.008;
+          orbit.phi = Math.max(0.10, Math.min(Math.PI - 0.10, orbit.phi - dy * 0.008));
+        }
+        updateCamera();
+      });
+      wrap.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        orbit.dist = Math.max(0.08, Math.min(2.2, orbit.dist * (e.deltaY > 0 ? 1.08 : 0.92)));
+        updateCamera();
+      }, { passive: false });
+      wrap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      // Touch drag
+      var lastTouch = null;
+      wrap.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 1) lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      wrap.addEventListener('touchmove', function (e) {
+        if (!lastTouch || e.touches.length !== 1) return;
+        var dx = e.touches[0].clientX - lastTouch.x;
+        var dy = e.touches[0].clientY - lastTouch.y;
+        lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        orbit.theta -= dx * 0.008;
+        orbit.phi = Math.max(0.10, Math.min(Math.PI - 0.10, orbit.phi - dy * 0.008));
+        updateCamera();
+      }, { passive: true });
+      wrap.addEventListener('touchend', function () { lastTouch = null; });
+
+      // -----------------------------------------------------------------------
+      // UI CHIZISH VA HARAKATLAR
+      // -----------------------------------------------------------------------
+      function renderValveList() {
+        var man = document.getElementById('list-manual');
+        var auto = document.getElementById('list-auto');
+        man.innerHTML = '';
+        auto.innerHTML = '';
+        VALVE_KEYS.forEach(function (k) {
+          var v = VALVE_SPECS[k];
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vcard' + (!STATE.allSix && STATE.key === k ? ' on' : '');
+          btn.setAttribute('data-valve', k);
+          btn.innerHTML =
+            '<div class="vcard-top"><span>' + v.title + '</span><span class="vtag">' + v.dns.length + ' DN</span></div>' +
+            '<div class="vcard-sub">' + v.subtitle + '</div>';
+          btn.onclick = function () { selectValve(k); };
+          (v.category === 'manual' ? man : auto).appendChild(btn);
+        });
+      }
+
+      function renderLiveSpecs() {
+        var sp = API.getSpec(STATE.key, STATE.dn);
+        var rows;
+        if (STATE.allSix) {
+          rows = [
+            ['Rejim', '6 ta klapan (1:1 masshtab)'],
+            ['Solishtirma DN', 'DN 20 (3/4" / 1")'],
+            ['Qator qadami', '115 mm'],
+            ['Jami uchburchaklar', countTriangles(modelRoot) + ' ta'],
+            ['Oqim o\'qi (x, y)', '0.0 mm koaksial']
+          ];
+        } else {
+          var dims = activeBuilt ? activeBuilt.dimensionsMm : { x: 0, y: 0, z: 0, minY: 0, maxY: 0 };
+          if (activeBuilt && activeBuilt.object) {
+            activeBuilt.object.updateMatrixWorld(true);
+            var bb = new THREE.Box3().setFromObject(activeBuilt.object);
+            var sz = new THREE.Vector3();
+            bb.getSize(sz);
+            dims = {
+              x: Math.round(sz.x * 10000) / 10,
+              y: Math.round(sz.y * 10000) / 10,
+              z: Math.round(sz.z * 10000) / 10,
+              minY: Math.round(bb.min.y * 10000) / 10,
+              maxY: Math.round(bb.max.y * 10000) / 10
+            };
+            activeBuilt.dimensionsMm = dims;
+          }
+          var pIn = activeBuilt ? activeBuilt.ports.in.map(function (n) { return (n * 1000).toFixed(1); }).join(', ') : '—';
+          var pOut = activeBuilt ? activeBuilt.ports.out.map(function (n) { return (n * 1000).toFixed(1); }).join(', ') : '—';
+          var hLabel = (sp.heightMode === 'top') ? 'Balandlik o\'qdan (H1)' : 'Umumiy balandlik (H)';
+          var hVal3d = (sp.heightMode === 'top') ? dims.maxY : dims.y;
+
+          var len3d = (activeBuilt && activeBuilt.bodyDimsMm && typeof activeBuilt.bodyDimsMm.z === 'number')
+            ? activeBuilt.bodyDimsMm.z : dims.z;
+          rows = [
+            ['Zavod uzunligi (L)', sp.L + ' mm (3D: ' + len3d + ' mm)'],
+            [hLabel, sp.H_total + ' mm (3D: ' + hVal3d + ' mm)'],
+            ['Eni (X gabarit)', (sp.W ? sp.W + ' mm (' : '') + '3D: ' + dims.x + ' mm' + (sp.W ? ')' : '')],
+            ['Kirish porti (in)', '[' + pIn + '] mm'],
+            ['Chiqish porti (out)', '[' + pOut + '] mm'],
+            ['Rezba / Ulanish', sp.thread],
+            ['Faol sozlama', formatSettingNum(STATE.setting, STATE.key)]
+          ];
+          if (sp.D) rows.push(['Dasta diametri (D)', sp.D + ' mm']);
+          if (sp.CH) rows.push(['Kalit o\'lchami (CH)', sp.CH + ' mm']);
+          if (sp.C_past) rows.push(['Pastki qopqoq (C)', sp.C_past + ' mm (3D: ' + Math.abs(dims.minY) + ' mm)']);
+          if (sp.H1_past) rows.push(['Pastki H1 (akt.) / Tepa H2 (Δp)', sp.H1_past + ' / ' + sp.H2_tepa + ' mm']);
+        }
+        document.getElementById('live-specs').innerHTML = rows.map(function (r) {
+          return '<div class="spec-row"><span class="spec-k">' + r[0] + '</span><span class="spec-v">' + r[1] + '</span></div>';
+        }).join('');
+      }
+
+      function renderRightPanel() {
+        var v = VALVE_SPECS[STATE.key];
+        var sp = API.getSpec(STATE.key, STATE.dn);
+        document.getElementById('lbl-thread').textContent = sp.thread;
+
+        // DN chiplari
+        var dnBox = document.getElementById('dn-chips');
+        dnBox.innerHTML = v.dns.map(function (dnKey) {
+          var on = dnKey === sp.dnKey;
+          return '<button type="button" class="btn' + (on ? ' on' : '') + '" data-dn="' + dnKey + '" onclick="selectDN(\'' + dnKey + '\')">DN ' + dnKey + '</button>';
+        }).join('');
+
+        // Sozlama slideri
+        var inp = document.getElementById('inp-setting');
+        inp.min = v.settingRange[0];
+        inp.max = v.settingRange[1];
+        inp.step = 0.01;
+        inp.value = STATE.setting;
+        document.getElementById('lbl-range').textContent = v.settingRange[0] + ' .. ' + v.settingRange[1];
+        document.getElementById('val-setting').textContent = formatSettingNum(STATE.setting, STATE.key);
+
+        // RBM AutoFlow kartrij ranglari
+        var boxCart = document.getElementById('box-cartridge');
+        var isRbmAuto = (STATE.key === 'vlv_rbm_2873' || STATE.key === 'vlv_rbm_2874');
+        boxCart.classList.toggle('hidden', !isRbmAuto);
+        if (isRbmAuto) {
+          var swatches = {
+            black: '#1a1e24', green: '#16a34a', red_white: '#dc2626', red_grey: '#991b1b'
+          };
+          document.getElementById('cart-chips').innerHTML = Object.keys(API.CARTRIDGE_PALETTE).map(function (ck) {
+            var p = API.CARTRIDGE_PALETTE[ck];
+            var on = (STATE.cartridgeColor === ck);
+            return '<button type="button" class="btn' + (on ? ' on' : '') + '" data-cart="' + ck + '" onclick="selectCartridge(\'' + ck + '\')">' +
+              '<span class="swatch-dot" style="background:' + swatches[ck] + '"></span>' + p.label.split(' (')[0] + '</button>';
+          }).join('');
+        }
+
+        // TA-COMPACT-P himoya qopqog'i
+        var boxCap = document.getElementById('box-cap');
+        boxCap.classList.toggle('hidden', STATE.key !== 'vlv_imi_compact_p');
+        var capBtn = document.getElementById('btn-cap');
+        capBtn.classList.toggle('on', STATE.protectiveCap);
+        capBtn.textContent = STATE.protectiveCap
+          ? '🔴 Qizil himoya qopqog\'i: YOQILGAN'
+          : '⚪ Qizil himoya qopqog\'i: YECHILGAN';
+
+        // Detail tugmalari
+        document.querySelectorAll('#detail-chips .btn').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-detail') === STATE.detail);
+        });
+
+        renderLiveSpecs();
+
+        // Zavod jadvali
+        document.getElementById('tbl-brand').textContent = v.brand;
+        var thead = document.querySelector('#dim-table thead');
+        var tbody = document.querySelector('#dim-table tbody');
+        var hasW = (STATE.key === 'vlv_imi_compact_p');
+        var hasC = (STATE.key === 'vlv_rbm_2873' || STATE.key === 'vlv_rbm_2874');
+        var hasCH = (STATE.key === 'vlv_cimberio_746');
+
+        thead.innerHTML = '<tr><th>DN</th><th>L</th><th>' + (hasW ? 'Past H1 / Tepa H2' : 'H1') + '</th><th>' +
+          (hasW ? 'W' : (hasC ? 'C' : (hasCH ? 'CH' : 'Rezba'))) + '</th></tr>';
+
+        tbody.innerHTML = v.dns.map(function (dk) {
+          var s = v.sizes[dk];
+          var hCell = hasW ? (s.H1_past + '/' + s.H2_tepa) : s.H1;
+          var exCell = hasW ? s.W : (hasC ? s.C_past : (hasCH ? s.CH : s.thread));
+          return '<tr class="' + (dk === sp.dnKey ? 'active-dn' : '') + '"><td>DN ' + dk + '</td><td>' + s.L + '</td><td>' + hCell + '</td><td>' + exCell + '</td></tr>';
+        }).join('');
+      }
+
+      function applyCalculatedToState(calcRes, explicitDn) {
+        if (!calcRes || !calcRes.recommended) return false;
+        var pick = explicitDn
+          ? (calcRes.res.list.find(function (x) { return String(x.dn) === String(explicitDn); }) || calcRes.recommended)
+          : calcRes.recommended;
+        if (!pick) return false;
+        var needRebuild = !activeBuilt || (STATE.key !== calcRes.model.maketKey) || (String(STATE.dn) !== String(pick.dn)) || STATE.allSix;
+        STATE.allSix = false;
+        document.getElementById('btn-all6').classList.remove('on');
+        STATE.key = calcRes.model.maketKey;
+        STATE.dn = String(pick.dn);
+        STATE.setting = Number(pick.h);
+        if (pick.cart) STATE.cartridgeColor = pick.cart;
+        if (needRebuild) {
+          renderValveList();
+          rebuildScene(false);
+        } else {
+          if (activeBuilt && activeBuilt.object.userData.setCartridgeColor && pick.cart) {
+            activeBuilt.object.userData.setCartridgeColor(pick.cart);
+          }
+          if (activeBuilt && activeBuilt.object.userData.setSetting) {
+            activeBuilt.object.userData.setSetting(STATE.setting);
+          }
+          renderRightPanel();
+          renderCalculator();
+          requestRender();
+        }
+        return true;
+      }
+
+      function renderCalculator() {
+        if (!GID) return;
+        var Q = Math.max(0, parseFloat(STATE.calcQ) || 0);
+        var H = Math.max(0, parseFloat(STATE.calcH) || 0);
+        var pipe = STATE.calcPipe || '25×4.2';
+
+        document.getElementById('lbl-q-conv').textContent = Math.round(Q * 1000) + ' l/soat · ' + (Q / 3.6).toFixed(3) + ' l/s';
+        document.getElementById('lbl-h-conv').textContent = (H * GID.KPA_PER_M).toFixed(2) + ' kPa · ' + (H * GID.BAR_PER_M).toFixed(3) + ' bar';
+        var tgtDn = GID.trubaKlapanDn(pipe);
+        document.getElementById('lbl-pipe-dn').textContent = tgtDn ? ('Maqsad DN ' + tgtDn) : 'Avto DN';
+
+        document.querySelectorAll('[data-preset]').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-preset') === STATE.calcPreset);
+        });
+        document.querySelectorAll('[data-calctab]').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-calctab') === STATE.calcTab);
+        });
+        ['steps', 'compare', 'passport'].forEach(function (t) {
+          var el = document.getElementById('calc-tab-' + t);
+          if (el) el.classList.toggle('hidden', STATE.calcTab !== t);
+        });
+
+        var cur = GID.calculateForModel(STATE.key, { Qm3h: Q, Hm: H, trubaDn: pipe });
+        var allRows = GID.evaluateAll(H, Q, pipe);
+
+        // Status pill & summary
+        var pill = document.getElementById('calc-status-pill');
+        pill.className = 'status-pill ' + cur.status;
+        pill.textContent = cur.status === 'ok' ? '✅ Mos' : (cur.status === 'warn' ? '⚠️ ΔP chegara' : '⛔ Diapazondan tashqari');
+
+        var sumEl = document.getElementById('calc-active-summary');
+        if (cur.recommended) {
+          var r = cur.recommended;
+          var extraCart = r.cartLabel ? (' · ' + r.cartLabel + ' (' + r.cartCode + ')') : '';
+          sumEl.textContent = cur.model.full + ' · DN ' + r.dn + ' → ' + formatSettingNum(r.h, STATE.key) +
+            (cur.tur === 'manual' ? ' bur.' : (cur.modelId === 'imi_compact_p' ? ' poz.' : ' bur.')) + extraCart;
+        } else {
+          sumEl.textContent = cur.model.full + ' · Diapazonga tushmadi';
+        }
+        document.getElementById('calc-dn-reason').textContent = cur.dnReason || '';
+
+        // Fit DN chips
+        var fitBox = document.getElementById('calc-fit-dns');
+        fitBox.innerHTML = cur.res.list.map(function (item) {
+          var isRec = cur.recommended && cur.recommended.dn === item.dn;
+          var isAct = !STATE.allSix && String(STATE.dn) === String(item.dn);
+          return '<button type="button" class="btn' + (isAct ? ' on' : (isRec ? ' good on' : '')) + '" data-calcdn="' + item.dn + '" onclick="applyCalcDn(\'' + item.dn + '\')">' +
+            'DN ' + item.dn + ' (' + formatSettingNum(item.h, STATE.key) + ')' + (isRec ? ' ★' : '') + '</button>';
+        }).join('');
+
+        // Warnings
+        var warnEl = document.getElementById('calc-warn-bar');
+        if (cur.warnings.length) {
+          warnEl.classList.remove('hidden');
+          warnEl.classList.toggle('out', cur.status === 'out');
+          warnEl.textContent = cur.warnings.join(' | ');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        // Steps cards
+        document.getElementById('calc-steps-grid').innerHTML = cur.steps.map(function (st) {
+          return '<div class="calc-step-card">' +
+            '<div class="calc-step-t">' + st.title + '</div>' +
+            '<div class="calc-step-f">' + st.formula + '</div>' +
+            '<div class="calc-step-v">' + st.value + '</div>' +
+          '</div>';
+        }).join('');
+
+        // Comparison 6 valves table
+        var cmpBody = document.querySelector('#cmp-table tbody');
+        cmpBody.innerHTML = allRows.map(function (row) {
+          var isAct = !STATE.allSix && row.model.maketKey === STATE.key;
+          var rec = row.recommended;
+          var allDns = row.res.list.length ? row.res.list.map(function (x) { return x.dn; }).join(', ') : '—';
+          var setTxt = rec
+            ? (formatSettingNum(rec.h, row.model.maketKey) + (rec.cartLabel ? (' · ' + rec.cartLabel) : (row.modelId === 'imi_compact_p' ? ' / 10' : ' bur.')))
+            : '—';
+          var kvTxt = rec
+            ? (row.tur === 'manual' ? ('Kv=' + rec.kvSetting.toFixed(2) + ' / Kvs=' + rec.kvs) : (rec.qMax ? ('qmax=' + rec.qMax + ' l/soat') : (rec.qlph + ' l/soat')))
+            : (row.tur === 'manual' ? ('Kv_ker=' + row.kvReq.toFixed(2)) : (Math.round(row.Qlph) + ' l/soat'));
+          var dpTxt = rec
+            ? (row.tur === 'manual' ? (rec.dpActKpa.toFixed(1) + ' kPa') : (row.dpKpa.toFixed(1) + ' (' + rec.dpMin + '..' + rec.dpMax + ')'))
+            : (row.dpKpa.toFixed(1) + ' kPa');
+          var veTxt = rec ? (rec.ve.toFixed(2) + ' m/s') : '—';
+          var stTxt = row.status === 'ok' ? '✅ OK' : (row.status === 'warn' ? '⚠️ ΔP min/max' : '⛔ Tashqarida');
+          var rowCls = (isAct ? 'active-row ' : '') + (row.status === 'warn' ? 'warn-row' : (row.status === 'out' ? 'out-row' : ''));
+          return '<tr class="' + rowCls + '" data-cmp-model="' + row.modelId + '" onclick="selectCalcModel(\'' + row.modelId + '\')">' +
+            '<td><strong>' + row.model.full + '</strong></td>' +
+            '<td>' + (row.tur === 'manual' ? 'Statik' : 'Avto') + '</td>' +
+            '<td>' + allDns + '</td>' +
+            '<td><strong>' + (rec ? ('DN ' + rec.dn) : '—') + '</strong></td>' +
+            '<td>' + setTxt + '</td>' +
+            '<td>' + kvTxt + '</td>' +
+            '<td>' + dpTxt + '</td>' +
+            '<td>' + veTxt + '</td>' +
+            '<td>' + stTxt + '</td>' +
+          '</tr>';
+        }).join('');
+
+        // Passport table
+        var ds = cur.datasheet;
+        document.getElementById('passport-source').textContent = ds.source;
+        document.getElementById('passport-subtitle').textContent = ds.subtitle;
+        document.querySelector('#passport-table thead').innerHTML =
+          '<tr><th>' + ds.cols[0] + '</th><th>' + ds.cols[1] + '</th></tr>';
+        var actKey = cur.recommended ? formatSettingNum(cur.recommended.h, STATE.key) : '';
+        document.querySelector('#passport-table tbody').innerHTML = ds.rows.map(function (pr) {
+          var match = actKey && (Math.abs(parseFloat(pr.key) - parseFloat(actKey)) < 0.35);
+          return '<tr class="' + (match ? 'active-row' : '') + '"><td>' + pr.label + '</td><td>' + pr.val + '</td></tr>';
+        }).join('');
+      }
+
+      window.onCalcInput = function () {
+        STATE.calcQ = Math.max(0, parseFloat(document.getElementById('inp-q').value) || 0);
+        STATE.calcH = Math.max(0, parseFloat(document.getElementById('inp-h').value) || 0);
+        STATE.calcPipe = document.getElementById('inp-pipe').value;
+        STATE.calcPreset = '';
+        var cur = GID.calculateForModel(STATE.key, { Qm3h: STATE.calcQ, Hm: STATE.calcH, trubaDn: STATE.calcPipe });
+        if (!applyCalculatedToState(cur)) renderCalculator();
+      };
+
+      window.applyPreset = function (name) {
+        var p = PRESETS[name];
+        if (!p) return;
+        STATE.calcPreset = name;
+        STATE.calcQ = p.q;
+        STATE.calcH = p.h;
+        STATE.calcPipe = p.pipe;
+        document.getElementById('inp-q').value = p.q;
+        document.getElementById('inp-h').value = p.h;
+        document.getElementById('inp-pipe').value = p.pipe;
+        var cur = GID.calculateForModel(STATE.key, { Qm3h: STATE.calcQ, Hm: STATE.calcH, trubaDn: STATE.calcPipe });
+        if (!applyCalculatedToState(cur)) renderCalculator();
+      };
+
+      window.applyCalcDn = function (dnKey) {
+        var cur = GID.calculateForModel(STATE.key, { Qm3h: STATE.calcQ, Hm: STATE.calcH, trubaDn: STATE.calcPipe });
+        applyCalculatedToState(cur, dnKey);
+      };
+
+      window.selectCalcModel = function (modelId) {
+        var cur = GID.calculateForModel(modelId, { Qm3h: STATE.calcQ, Hm: STATE.calcH, trubaDn: STATE.calcPipe });
+        if (!applyCalculatedToState(cur)) {
+          var id = GID.resolveModelId(modelId);
+          selectValve(GID.MODELS[id].maketKey);
+        }
+      };
+
+      window.setCalcTab = function (tab) {
+        STATE.calcTab = (tab === 'compare' || tab === 'passport') ? tab : 'steps';
+        renderCalculator();
+      };
+
+      window.toggleCalcDrawer = function () {
+        STATE.calcOpen = !STATE.calcOpen;
+        document.getElementById('btn-calc').classList.toggle('on', STATE.calcOpen);
+        document.getElementById('calc-dock').classList.toggle('hidden', !STATE.calcOpen);
+        resize();
+      };
+
+      window.toggleCalcExpand = function () {
+        STATE.calcExpanded = !STATE.calcExpanded;
+        document.getElementById('calc-dock').classList.toggle('expanded', STATE.calcExpanded);
+        document.getElementById('btn-calc-expand').classList.toggle('on', STATE.calcExpanded);
+        resize();
+      };
+
+      window.selectValve = function (k) {
+        STATE.allSix = false;
+        document.getElementById('btn-all6').classList.remove('on');
+        STATE.key = k;
+        var v = VALVE_SPECS[k];
+        if (!v.sizes[STATE.dn]) STATE.dn = v.dns[Math.min(1, v.dns.length - 1)];
+        STATE.setting = v.defaultSetting;
+        if (v.defaultCartridgeColor) STATE.cartridgeColor = v.defaultCartridgeColor;
+        renderValveList();
+        rebuildScene(false);
+      };
+
+      window.selectDN = function (dnKey) {
+        STATE.allSix = false;
+        document.getElementById('btn-all6').classList.remove('on');
+        STATE.dn = dnKey;
+        renderValveList();
+        rebuildScene(true);
+      };
+
+      window.onSettingInput = function (val) {
+        STATE.setting = parseFloat(val);
+        document.getElementById('val-setting').textContent = formatSettingNum(STATE.setting, STATE.key);
+        if (activeBuilt && activeBuilt.object.userData.setSetting) {
+          activeBuilt.object.userData.setSetting(STATE.setting);
+        }
+        renderLiveSpecs();
+        requestRender();
+      };
+
+      window.selectCartridge = function (ck) {
+        STATE.cartridgeColor = ck;
+        if (activeBuilt && activeBuilt.object.userData.setCartridgeColor) {
+          activeBuilt.object.userData.setCartridgeColor(ck);
+        }
+        renderRightPanel();
+        requestRender();
+      };
+
+      window.toggleProtectiveCap = function () {
+        STATE.protectiveCap = !STATE.protectiveCap;
+        if (activeBuilt && activeBuilt.object.userData.setProtectiveCap) {
+          activeBuilt.object.userData.setProtectiveCap(STATE.protectiveCap);
+        }
+        renderRightPanel();
+        requestRender();
+      };
+
+      window.togglePipe = function () {
+        STATE.pipeView = !STATE.pipeView;
+        document.getElementById('btn-pipe').classList.toggle('on', STATE.pipeView);
+        rebuildScene(true);
+      };
+
+      window.toggleCutaway = function () {
+        STATE.cutaway = !STATE.cutaway;
+        document.getElementById('btn-cut').classList.toggle('on', STATE.cutaway);
+        rebuildScene(true);
+      };
+
+      window.setDetail = function (d) {
+        STATE.detail = d;
+        rebuildScene(true);
+      };
+
+      window.toggleAllSix = function () {
+        STATE.allSix = !STATE.allSix;
+        document.getElementById('btn-all6').classList.toggle('on', STATE.allSix);
+        renderValveList();
+        rebuildScene(false);
+      };
+
+      function applyTheme(t) {
+        STATE.theme = (t === 'light') ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', STATE.theme);
+        document.getElementById('btn-theme').textContent = STATE.theme === 'dark' ? '☀️ Yorug\' tema' : '🌙 Qorong\'u tema';
+        rebuildFloor();
+        requestRender();
+      }
+
+      window.toggleTheme = function () {
+        applyTheme(STATE.theme === 'dark' ? 'light' : 'dark');
+      };
+
+      window.toggleAutoRotate = function () {
+        STATE.autoRotate = !STATE.autoRotate;
+        document.getElementById('cam-auto').classList.toggle('on', STATE.autoRotate);
+        requestRender();
+      };
+
+      function resize() {
+        var rect = wrap.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        camera.aspect = rect.width / rect.height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(rect.width, rect.height, false);
+        requestRender();
+      }
+      window.addEventListener('resize', resize);
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (STATE.autoRotate && !dragging) {
+          orbit.theta += 0.006;
+          updateCamera();
+        }
+        if (needsRender) {
+          needsRender = false;
+          renderer.render(scene, camera);
+        }
+      }
+
+      // Test va avtomatlashtirish uchun boshqaruv API
+      window.__BALANS_MAKET__ = {
+        getState: function () {
+          return Object.assign({}, STATE, {
+            dims: activeBuilt ? activeBuilt.dimensionsMm : null,
+            bodyDims: activeBuilt ? activeBuilt.bodyDimsMm : null,
+            ports: activeBuilt ? activeBuilt.ports : null,
+            tris: countTriangles(modelRoot)
+          });
+        },
+        selectValve: window.selectValve,
+        selectDN: window.selectDN,
+        setSetting: function (v) {
+          document.getElementById('inp-setting').value = v;
+          window.onSettingInput(v);
+        },
+        selectCartridge: window.selectCartridge,
+        setProtectiveCap: function (on) { STATE.protectiveCap = !!on; if (activeBuilt) activeBuilt.object.userData.setProtectiveCap(!!on); renderRightPanel(); requestRender(); },
+        setPipeView: function (on) { STATE.pipeView = !!on; document.getElementById('btn-pipe').classList.toggle('on', STATE.pipeView); rebuildScene(true); requestRender(); },
+        setCutaway: function (on) { STATE.cutaway = !!on; document.getElementById('btn-cut').classList.toggle('on', STATE.cutaway); rebuildScene(true); requestRender(); },
+        setAllSix: function (on) { STATE.allSix = !!on; document.getElementById('btn-all6').classList.toggle('on', STATE.allSix); renderValveList(); rebuildScene(false); requestRender(); },
+        setAllSeven: function (on) { window.__BALANS_MAKET__.setAllSix(on); },
+        setCalcOpen: function (on) {
+          STATE.calcOpen = !!on;
+          document.getElementById('btn-calc').classList.toggle('on', STATE.calcOpen);
+          document.getElementById('calc-dock').classList.toggle('hidden', !STATE.calcOpen);
+          resize();
+          renderer.render(scene, camera);
+        },
+        setCalcExpanded: function (on) {
+          STATE.calcExpanded = !!on;
+          document.getElementById('calc-dock').classList.toggle('expanded', STATE.calcExpanded);
+          document.getElementById('btn-calc-expand').classList.toggle('on', STATE.calcExpanded);
+          resize();
+        },
+        setCalcTab: window.setCalcTab,
+        applyPreset: window.applyPreset,
+        setHydraulicInputs: function (o) {
+          if (o && typeof o.Q === 'number') document.getElementById('inp-q').value = o.Q;
+          if (o && typeof o.H === 'number') document.getElementById('inp-h').value = o.H;
+          if (o && o.pipe) document.getElementById('inp-pipe').value = o.pipe;
+          window.onCalcInput();
+        },
+        selectCalcModel: window.selectCalcModel,
+        setTheme: applyTheme,
+        setDetail: window.setDetail,
+        setCamPreset: window.setCamPreset,
+        setOrbit: function (theta, phi, dist, targetVec, upVec) {
+          if (typeof theta === 'number') orbit.theta = theta;
+          if (typeof phi === 'number') orbit.phi = phi;
+          if (typeof dist === 'number') orbit.dist = dist;
+          if (Array.isArray(targetVec) && targetVec.length === 3) {
+            orbit.target.set(targetVec[0], targetVec[1], targetVec[2]);
+          }
+          if (Array.isArray(upVec) && upVec.length === 3) {
+            orbit.upVec.set(upVec[0], upVec[1], upVec[2]);
+          } else {
+            orbit.upVec.set(0, 1, 0);
+          }
+          updateCamera();
+          renderer.render(scene, camera);
+        },
+        setFloorVisible: function (on) { floorGroup.visible = !!on; renderer.render(scene, camera); },
+        renderNow: function () { resize(); renderer.render(scene, camera); }
+      };
+
+      renderValveList();
+      resize();
+      applyPreset('radiator');
+      tick();
+    })();
+  </script>
+</body>
+</html>
