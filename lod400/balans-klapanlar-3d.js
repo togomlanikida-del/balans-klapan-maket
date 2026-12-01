@@ -313,7 +313,7 @@
     return {
       // Cycles AgX calibrated forged/sand-cast metals & machined chamfers (0 dark-reflection in WebGL)
       brassForged:   std(0xc89340, 0.35, 0.60, sandOpt),
-      brassCim:      std(0xc28d3d, 0.35, 0.60, sandOpt),
+      brassCim:      std(0xb27e32, 0.38, 0.60, sandOpt),
       ametalBronze:  std(0xb6813d, 0.35, 0.60, sandOpt),
       satinNickel:   std(0xd4d9e0, 0.31, 0.60, sandOpt),
       // Tokarlikda yo'nilgan yaltiroq latun (faskalar, rezbalar, gaykalar, qopqoqchalar)
@@ -322,12 +322,12 @@
       nickelMachined:std(0xe2e7ee, 0.20, 0.62),
       steelPin:      std(0xe2e7ee, 0.20, 0.66),
       darkSteel:     std(0x282a2e, 0.42, 0.35),
-      // Boy OEM polimer dastalar (chuqur zavod to'yinganligi)
+      // Boy OEM polimer dastalar (1:1 zavod HEX ranglari — ACESFilmic/PMREM ga kalibrlangan)
       herzRed:       phys(0x961013, 0.38, 0.01, 0.04),
-      cimBlue:       phys(0x1c1968, 0.38, 0.01, 0.04),
-      rbmBlue:       phys(0x0a4ea3, 0.42, 0.01, 0.04),
-      stadGrey:      std(0x2b2d30, 0.48, 0.03),
-      stadRed:       phys(0xb21a20, 0.38, 0.01, 0.04),
+      cimBlue:       phys(0x002460, 0.44, 0.01, 0.02, { envMapIntensity: 0.42 }),
+      rbmBlue:       phys(0x004ea0, 0.46, 0.01, 0.02, { envMapIntensity: 0.44 }),
+      stadGrey:      std(0x22252a, 0.50, 0.04, { envMapIntensity: 0.72 }),
+      stadRed:       phys(0xd42027, 0.38, 0.01, 0.04, { envMapIntensity: 0.80 }),
       valveRed:      phys(0xb61419, 0.38, 0.01, 0.04),
       valveBlue:     phys(0x143da8, 0.38, 0.01, 0.04),
       polyBlack:     std(0x16171a, 0.46, 0.02),
@@ -1753,7 +1753,7 @@
   // ---------------------------------------------------------------------------
   const BLENDER_DN20_REF = Object.freeze({
     vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.72 },
-    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.68 },
+    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.74 },
     vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.66 },
     vlv_rbm_2873:      { L: 95.1,  H1: 100.3, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
     vlv_rbm_2874:      { L: 95.1,  H1: 106.0, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
@@ -2086,29 +2086,59 @@
       };
     } else if (key === 'vlv_imi_stad') {
       const ws = meshRefs.win_single;
+      const wInt = meshRefs.win_int;
+      const wDec = meshRefs.win_dec;
+      const ip0 = String(Math.min(3, Math.floor(setting + 1e-6)));
+      const dp0 = String(Math.round((setting - Math.floor(setting + 1e-6)) * 10) % 10);
       const winTex = createDigitalMaterial(THREE, 128, 84, (c, w, h) => drawNumberWindow(c, w, h, setting.toFixed(1), '#f8fafc', '#0f172a'), 0xf8fafc);
-      let dynStad = null;
+      const winTopI = createDigitalMaterial(THREE, 96, 96, (c, w, h) => drawDigitWindow(c, w, h, ip0, false), 0xf8fafc);
+      const winTopD = createDigitalMaterial(THREE, 96, 96, (c, w, h) => drawDigitWindow(c, w, h, dp0, true), 0xf8fafc);
+      const dynStads = [];
       if (ws) {
         const bbW = new THREE.Box3().setFromObject(ws);
         const cW = new THREE.Vector3();
         bbW.getCenter(cW);
         const sAng = 1.15;
-        dynStad = new THREE.Mesh(new THREE.PlaneGeometry(0.0052, 0.0094), winTex.mat);
-        dynStad.position.set(
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.0052, 0.0094), winTex.mat);
+        pl.position.set(
           cW.x + Math.sin(sAng) * 0.0012,
           cW.y + Math.cos(sAng) * Math.sin(-ref.tilt) * 0.0012,
           cW.z + Math.cos(sAng) * Math.cos(ref.tilt) * 0.0012
         );
-        dynStad.rotation.set(ref.tilt, sAng, Math.PI, 'XYZ');
-        dynStad.visible = Math.abs(setting - 2.3) > 0.05;
-        g.add(dynStad);
+        pl.rotation.set(ref.tilt, sAng, Math.PI, 'XYZ');
+        pl.visible = Math.abs(setting - 2.3) > 0.05;
+        g.add(pl);
+        dynStads.push(pl);
       }
+      [ [wInt, winTopI.mat], [wDec, winTopD.mat] ].forEach(([mW, dMat]) => {
+        if (!mW) return;
+        const bbT = new THREE.Box3().setFromObject(mW);
+        const cT = new THREE.Vector3();
+        bbT.getCenter(cT);
+        const plT = new THREE.Mesh(new THREE.PlaneGeometry(0.0046, 0.0054), dMat);
+        plT.position.set(cT.x, cT.y + 0.0010 * Math.cos(ref.tilt), cT.z + 0.0010 * Math.sin(ref.tilt));
+        plT.rotation.x = -Math.PI / 2 + ref.tilt;
+        plT.visible = Math.abs(setting - 2.3) > 0.05;
+        g.add(plT);
+        dynStads.push(plT);
+      });
       state.updateSetting = (val) => {
         const s = resolveSetting(VALVE_SPECS.vlv_imi_stad, val);
-        if (dynStad) dynStad.visible = Math.abs(s - 2.3) > 0.05;
+        const showDyn = Math.abs(s - 2.3) > 0.05;
+        dynStads.forEach(p => { p.visible = showDyn; });
         if (winTex.tex && winTex.tex.image) {
           drawNumberWindow(winTex.tex.image.getContext('2d'), winTex.tex.image.width, winTex.tex.image.height, s.toFixed(1), '#f8fafc', '#0f172a');
           winTex.tex.needsUpdate = true;
+        }
+        const ip = String(Math.min(3, Math.floor(s + 1e-6)));
+        const dp = String(Math.round((s - Math.floor(s + 1e-6)) * 10) % 10);
+        if (winTopI.tex && winTopI.tex.image) {
+          drawDigitWindow(winTopI.tex.image.getContext('2d'), winTopI.tex.image.width, winTopI.tex.image.height, ip, false);
+          winTopI.tex.needsUpdate = true;
+        }
+        if (winTopD.tex && winTopD.tex.image) {
+          drawDigitWindow(winTopD.tex.image.getContext('2d'), winTopD.tex.image.width, winTopD.tex.image.height, dp, true);
+          winTopD.tex.needsUpdate = true;
         }
       };
     } else if (key === 'vlv_cimberio_746') {
