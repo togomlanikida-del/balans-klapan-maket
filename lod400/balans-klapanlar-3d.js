@@ -1754,9 +1754,9 @@
   // 6B. BLENDER 4.2.9 LTS 1:1 HAYKALTAROSHLIK MESH LOADERI VA DN KALIBRATORI
   // ---------------------------------------------------------------------------
   const BLENDER_DN20_REF = Object.freeze({
-    vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.765 },
-    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.65 },
-    vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.61 },
+    vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.775 },
+    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.60 },
+    vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.70 },
     vlv_rbm_2873:      { L: 95.1,  H1: 100.3, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
     vlv_rbm_2874:      { L: 95.1,  H1: 106.0, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
     vlv_imi_compact_p: { L: 85.0,  H1_past: 64.0, H2_tepa: 55.0, W: 64.0, pipeOD: 33.2 }
@@ -1936,6 +1936,7 @@
       }
     } else {
       const isAuto = (key === 'vlv_rbm_2873' || key === 'vlv_rbm_2874');
+      const isStaticY = (key === 'vlv_cimberio_746' || key === 'vlv_rbm_619' || key === 'vlv_imi_stad');
       const topRef = isAuto ? (ref.H1 - ref.C_past) : ref.H1;
       const topTgt = isAuto ? (spec.H1 - spec.C_past) : spec.H1;
       const syTop = topTgt / topRef;
@@ -1944,55 +1945,196 @@
       const presentTop = topNames.filter(n => !!raw[n]);
       const isHerz = (key === 'vlv_herz_4017m');
       const wheelScale = isHerz ? 1.0 : clamp(0.86 + 0.14 * sz, 0.88, 1.25);
+      const portScale = (sr < 1)
+        ? clamp(0.45 + 0.55 * Math.min(sr, sz), 0.78, 1.0)
+        : clamp(0.90 + 0.10 * sr, 0.88, 1.12);
+      const staticPortPartSet = new Set([
+        'test_ports_body', 'test_ports_caps', 'test_ports_pins',
+        'test_ports_ptfe', 'test_ports_orings', 'test_ports_red', 'test_ports_blue',
+        'drain_assembly'
+      ]);
+
+      // Statik Y-klapanlarda (+P / -P shtutserlar & Allen tiqinlar) bir tekis (uniform) anchor masshtabi
+      const mapPortXZ = (x, y, z) => [x * sr, y >= 0 ? y * syTop : y * syBot, z * sz];
+      const scaleUniformAround = (r, fnFilter, anchor, pSc) => {
+        if (!r) return;
+        const [ax, ay, az] = anchor;
+        const [tx, ty, tz] = mapPortXZ(ax, ay, az);
+        const p = r.pos;
+        for (let i = 0; i < p.length; i += 3) {
+          const x = p[i], y = p[i + 1], z = p[i + 2];
+          if (fnFilter && !fnFilter(x, y, z)) continue;
+          p[i] = tx + (x - ax) * pSc;
+          p[i + 1] = ty + (y - ay) * pSc;
+          p[i + 2] = tz + (z - az) * pSc;
+        }
+      };
 
       // Avval korpus va rezba hamda ichki shtoklarni DN ga moslaymiz
       Object.keys(raw).forEach(pn => {
         if (presentTop.indexOf(pn) !== -1 && pn !== 'dark_insert') return;
-        if (pn === 'dark_insert' && key !== 'vlv_rbm_619') return;
-        if (pn === 'dark_insert' && key === 'vlv_rbm_619') {
-          // Faqat korpus yondagi Allen o'zaklari (y <= 0.035) korpus bilan masshtablanadi
-          transformRaw(raw[pn], (x, y, z) => (y <= 0.035 ? [x * sr, y >= 0 ? y * syTop : y * syBot, z * sz] : [x, y, z]), 1, 1, 1);
-          return;
-        }
+        if (isStaticY && staticPortPartSet.has(pn)) return;
+        if (pn === 'dark_insert' && key === 'vlv_rbm_619') return;
         transformRaw(raw[pn], (x, y, z) => [x * sr, y >= 0 ? y * syTop : y * syBot, z * sz], sr, syTop, sz);
       });
 
-      // Tepa tugun (dasta / sleeve) ni markazi atrofida to'g'ri masshtablab topTgt va ±L/2 ichiga tushiramiz
-      if (presentTop.length > 0) {
-        const anchorNames = raw.handwheel ? ['handwheel'] : (raw.sleeve ? ['sleeve'] : presentTop);
-        const bb0 = computeRawBounds(raw, anchorNames);
-        const cz0 = 0.5 * (bb0.minZ + bb0.maxZ);
-        const cy0 = bb0.maxY;
-        const czNew = cz0 * sz;
-        const cyNew = cy0 * syTop;
-        const xSpan0 = Math.max(1e-5, bb0.maxX - bb0.minX);
-        const effScale = (isHerz && spec.D) ? ((spec.D / 1000) / xSpan0) : wheelScale;
-        presentTop.forEach(pn => {
-          if (pn === 'dark_insert' && key === 'vlv_rbm_619') {
-            transformRaw(raw[pn], (x, y, z) => (y > 0.035 ? [x * effScale, cyNew + (y - cy0) * wheelScale, czNew + (z - cz0) * effScale] : [x, y, z]), 1, 1, 1);
-            return;
+      if (isStaticY && key === 'vlv_rbm_619') {
+        // RBM 619 yon Allen tiqinlarini (z < 0 chap, z >= 0 o'ng) ichki tayanch yuzasi (maxX) bo'yicha bir tekis masshtablaymiz
+        const capRaw = raw.test_ports_caps;
+        const darkRaw = raw.dark_insert;
+        [-1, 1].forEach(sideZ => {
+          const flt = (x, y, z) => (y <= 0.035 && (sideZ < 0 ? z < -0.004 : z >= -0.004));
+          let maxX = -Infinity, sy = 0, szc = 0, cnt = 0;
+          if (capRaw) {
+            for (let i = 0; i < capRaw.pos.length; i += 3) {
+              if (flt(capRaw.pos[i], capRaw.pos[i + 1], capRaw.pos[i + 2])) {
+                if (capRaw.pos[i] > maxX) maxX = capRaw.pos[i];
+                sy += capRaw.pos[i + 1]; szc += capRaw.pos[i + 2]; cnt++;
+              }
+            }
           }
-          transformRaw(raw[pn], (x, y, z) => [
-            x * effScale,
-            cyNew + (y - cy0) * wheelScale,
-            czNew + (z - cz0) * effScale
-          ], effScale, wheelScale, effScale);
+          if (cnt > 0) {
+            const anc = [maxX, sy / cnt, szc / cnt];
+            const seatInX = (sr > 1.01) ? 0.0009 : 0.0;
+            scaleUniformAround(capRaw, flt, anc, portScale);
+            scaleUniformAround(darkRaw, flt, anc, portScale);
+            if (seatInX) {
+              transformRaw(capRaw, (x, y, z) => (flt(x, y, z) ? [x + seatInX, y, z] : [x, y, z]), 1, 1, 1);
+              transformRaw(darkRaw, (x, y, z) => (flt(x, y, z) ? [x + seatInX, y, z] : [x, y, z]), 1, 1, 1);
+            }
+          }
         });
-        // Faqat balandlik (maxY = topTgt) ni aniq saqlaymiz; zavod tilt burchagidagi tabiiy L2 chiqishiga tegmaymiz
-        const bbTop = computeRawBounds(raw, presentTop.filter(n => !(n === 'dark_insert' && key === 'vlv_rbm_619')));
-        const dyClamp = (topTgt / 1000) - bbTop.maxY;
-        if (Math.abs(dyClamp) > 1e-6) {
+      } else if (isStaticY && raw.test_ports_red && raw.test_ports_blue) {
+        // Cimberio 746 & IMI TA STAD: +P (qizil + drenaj) va -P (ko'k) tugunlarni bir-biridan ajratib uniform saqlaymiz
+        const bbRed = computeRawBounds(raw, ['test_ports_red']);
+        const bbBlu = computeRawBounds(raw, ['test_ports_blue']);
+        const rx = 0.5 * (bbRed.minX + bbRed.maxX), rz = 0.5 * (bbRed.minZ + bbRed.maxZ);
+        const bx = 0.5 * (bbBlu.minX + bbBlu.maxX), bz = 0.5 * (bbBlu.minZ + bbBlu.maxZ);
+        const isRedSide = (x, _y, z) => (Math.hypot(x - rx, z - rz) <= Math.hypot(x - bx, z - bz));
+
+        const computeClusterAnchor = (preferRed) => {
+          const srcName = raw.test_ports_ptfe ? 'test_ports_ptfe' : 'test_ports_body';
+          const src = raw[srcName];
+          let sx = 0, sy = 0, szc = 0, cnt = 0;
+          if (src) {
+            let minY = Infinity;
+            for (let i = 0; i < src.pos.length; i += 3) {
+              const x = src.pos[i], y = src.pos[i + 1], z = src.pos[i + 2];
+              if (isRedSide(x, y, z) !== preferRed) continue;
+              if (y < minY) minY = y;
+            }
+            const yCut = minY + 0.0030;
+            for (let i = 0; i < src.pos.length; i += 3) {
+              const x = src.pos[i], y = src.pos[i + 1], z = src.pos[i + 2];
+              if (isRedSide(x, y, z) !== preferRed || y > yCut) continue;
+              sx += x; sy += y; szc += z; cnt++;
+            }
+          }
+          if (!cnt) return preferRed ? [rx, bbRed.minY, rz] : [bx, bbBlu.minY, bz];
+          return [sx / cnt, sy / cnt, szc / cnt];
+        };
+
+        const ancRed = computeClusterAnchor(true);
+        const ancBlu = computeClusterAnchor(false);
+        const seatDropY = (Math.abs(sz - 1) > 0.01 || Math.abs(sr - 1) > 0.01) ? 0.0014 : 0.0;
+
+        ['test_ports_red', 'drain_assembly'].forEach(pn => {
+          scaleUniformAround(raw[pn], null, ancRed, portScale);
+          if (seatDropY && raw[pn]) transformRaw(raw[pn], (x, y, z) => [x, y - seatDropY, z], 1, 1, 1);
+        });
+        scaleUniformAround(raw.test_ports_blue, null, ancBlu, portScale);
+        if (seatDropY && raw.test_ports_blue) transformRaw(raw.test_ports_blue, (x, y, z) => [x, y - seatDropY, z], 1, 1, 1);
+        ['test_ports_body', 'test_ports_caps', 'test_ports_pins', 'test_ports_ptfe', 'test_ports_orings'].forEach(pn => {
+          const r = raw[pn];
+          if (!r) return;
+          const [arx, ary, arz] = ancRed;
+          const [abx, aby, abz] = ancBlu;
+          const [trx, tryy0, trz] = mapPortXZ(arx, ary, arz);
+          const [tbx, tby0, tbz] = mapPortXZ(abx, aby, abz);
+          const tryy = tryy0 - seatDropY;
+          const tby = tby0 - seatDropY;
+          const p = r.pos;
+          for (let i = 0; i < p.length; i += 3) {
+            const x = p[i], y = p[i + 1], z = p[i + 2];
+            if (isRedSide(x, y, z)) {
+              p[i] = trx + (x - arx) * portScale;
+              p[i + 1] = tryy + (y - ary) * portScale;
+              p[i + 2] = trz + (z - arz) * portScale;
+            } else {
+              p[i] = tbx + (x - abx) * portScale;
+              p[i + 1] = tby + (y - aby) * portScale;
+              p[i + 2] = tbz + (z - abz) * portScale;
+            }
+          }
+        });
+      }
+
+      // Tepa tugun (dasta / sleeve) ni bo'yin tutashuv nuqtasi atrofida masshtablab, y_neck/st_slv bilan 0mm gap va H1 ni aniq saqlaymiz
+      if (presentTop.length > 0) {
+        const isDn20Exact = (isStaticY && Math.abs(sz - 1) < 0.004 && Math.abs(syTop - 1) < 0.004 && Math.abs(sr - 1) < 0.004);
+        if (isStaticY) {
+          const topList = presentTop.filter(n => !(n === 'dark_insert' && key === 'vlv_rbm_619'));
+          const bbT0 = computeRawBounds(raw, topList);
+          const jointBandY = bbT0.minY + 0.003;
+          let jx = 0, jy = 0, jz = 0, jCnt = 0;
+          topList.forEach(pn => {
+            const p = raw[pn].pos;
+            for (let i = 0; i < p.length; i += 3) {
+              if (pn === 'dark_insert' && key === 'vlv_rbm_619' && p[i + 1] <= 0.035) continue;
+              if (p[i + 1] <= jointBandY) { jx += p[i]; jy += p[i + 1]; jz += p[i + 2]; jCnt++; }
+            }
+          });
+          const jX0 = jCnt ? (jx / jCnt) : 0;
+          const jY0 = jCnt ? bbT0.minY : bbT0.minY;
+          const jZ0 = jCnt ? (jz / jCnt) : 0.5 * (bbT0.minZ + bbT0.maxZ);
+          const jOverlap = isDn20Exact ? 0.0 : 0.0022;
+          const jXNew = jX0 * sr;
+          const jYNew = jY0 * syTop - jOverlap;
+          const jZNew = jZ0 * sz;
+          const spanY0 = Math.max(1e-5, bbT0.maxY - jY0);
+          const effTopSc = isDn20Exact ? 1.0 : ((topTgt / 1000 - jYNew) / spanY0);
           presentTop.forEach(pn => {
             if (pn === 'dark_insert' && key === 'vlv_rbm_619') {
-              transformRaw(raw[pn], (x, y, z) => (y > 0.035 ? [x, y + dyClamp, z] : [x, y, z]), 1, 1, 1);
+              transformRaw(raw[pn], (x, y, z) => (y > 0.035 ? [
+                jXNew + (x - jX0) * effTopSc,
+                jYNew + (y - jY0) * effTopSc,
+                jZNew + (z - jZ0) * effTopSc
+              ] : [x, y, z]), 1, 1, 1);
               return;
             }
-            transformRaw(raw[pn], (x, y, z) => [x, y + dyClamp, z], 1, 1, 1);
+            transformRaw(raw[pn], (x, y, z) => [
+              jXNew + (x - jX0) * effTopSc,
+              jYNew + (y - jY0) * effTopSc,
+              jZNew + (z - jZ0) * effTopSc
+            ], effTopSc, effTopSc, effTopSc);
           });
+        } else {
+          const anchorNames = raw.handwheel ? ['handwheel'] : (raw.sleeve ? ['sleeve'] : presentTop);
+          const bb0 = computeRawBounds(raw, anchorNames);
+          const cz0 = 0.5 * (bb0.minZ + bb0.maxZ);
+          const cy0 = bb0.maxY;
+          const czNew = cz0 * sz;
+          const cyNew = cy0 * syTop;
+          const xSpan0 = Math.max(1e-5, bb0.maxX - bb0.minX);
+          const effScale = (isHerz && spec.D) ? ((spec.D / 1000) / xSpan0) : wheelScale;
+          presentTop.forEach(pn => {
+            transformRaw(raw[pn], (x, y, z) => [
+              x * effScale,
+              cyNew + (y - cy0) * wheelScale,
+              czNew + (z - cz0) * effScale
+            ], effScale, wheelScale, effScale);
+          });
+          const bbTop = computeRawBounds(raw, presentTop);
+          const dyClamp = (topTgt / 1000) - bbTop.maxY;
+          if (Math.abs(dyClamp) > 1e-6) {
+            presentTop.forEach(pn => {
+              transformRaw(raw[pn], (x, y, z) => [x, y + dyClamp, z], 1, 1, 1);
+            });
+          }
         }
       }
 
-      // Korpus Z port-to-port (L) va balandlik H1/C_past yakuniy aniq kalibrlash (coarse LOD dagi 0.5mm chetlanishsiz)
+      // Korpus Z port-to-port (L) kalibrlash (drain_assembly mach_threads ichida emas, shuning uchun L=exact!)
       const bodyParts = ['cast_body', 'machined_threads', 'inner_threads'].filter(n => !!raw[n]);
       if (bodyParts.length > 0) {
         const bbB = computeRawBounds(raw, bodyParts);
@@ -2001,7 +2143,8 @@
         const fBZ = tgtBZ / Math.max(1e-5, curBZ);
         const czOff = 0.5 * (bbB.minZ + bbB.maxZ);
         if (Math.abs(fBZ - 1) > 0.001 || Math.abs(czOff) > 0.0001) {
-          bodyParts.forEach(pn => {
+          const zParts = isStaticY ? Object.keys(raw) : bodyParts;
+          zParts.forEach(pn => {
             transformRaw(raw[pn], (x, y, z) => [x, y, (z - czOff) * fBZ], 1, 1, fBZ);
           });
         }
