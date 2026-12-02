@@ -50,12 +50,12 @@
       heightMode: 'top',
       dns: ['15', '20', '25', '32', '40', '50'],
       sizes: Object.freeze({
-        '15': { dn: 15, nom: '1/2"',   L: 72.5, H1: 83,  C1: 113.0, D: 12.5, CH: 25, bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 2.00 },
-        '20': { dn: 20, nom: '3/4"',   L: 82.0, H1: 82,  C1: 116.5, D: 12.5, CH: 31, bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 3.88 },
-        '25': { dn: 25, nom: '1"',     L: 95.0, H1: 84,  C1: 130.0, D: 14.5, CH: 38, bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 7.28 },
-        '32': { dn: 32, nom: '1 1/4"', L: 122.0,H1: 87,  C1: 131.0, D: 16.0, CH: 47, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.39 },
-        '40': { dn: 40, nom: '1 1/2"', L: 138.0,H1: 107, C1: 149.0, D: 16.0, CH: 55, bore: 38, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 18.60 },
-        '50': { dn: 50, nom: '2"',     L: 161.0,H1: 103, C1: 164.0, D: 16.0, CH: 66, bore: 48, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 30.10 }
+        '15': { dn: 15, nom: '1/2"',   L: 72.5, H1: 83,  C1: 113.0, C1_dwg: 108.58, D: 12.5, CH: 25, bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 2.00 },
+        '20': { dn: 20, nom: '3/4"',   L: 82.0, H1: 82,  C1: 116.5, C1_dwg: 108.06, D: 12.5, CH: 31, bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 3.88 },
+        '25': { dn: 25, nom: '1"',     L: 95.0, H1: 84,  C1: 130.0, C1_dwg: 123.19, D: 14.5, CH: 38, bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 7.28 },
+        '32': { dn: 32, nom: '1 1/4"', L: 122.0,H1: 87,  C1: 131.0, C1_dwg: 130.43, D: 16.0, CH: 47, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.39 },
+        '40': { dn: 40, nom: '1 1/2"', L: 138.0,H1: 107, C1: 149.0, C1_dwg: 149.01, D: 16.0, CH: 55, bore: 38, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 18.60 },
+        '50': { dn: 50, nom: '2"',     L: 161.0,H1: 103, C1: 164.0, C1_dwg: 164.32, D: 16.0, CH: 66, bore: 48, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 30.10 }
       })
     }),
     vlv_rbm_619: Object.freeze({
@@ -1754,7 +1754,7 @@
   // 6B. BLENDER 4.2.9 LTS 1:1 HAYKALTAROSHLIK MESH LOADERI VA DN KALIBRATORI
   // ---------------------------------------------------------------------------
   const BLENDER_DN20_REF = Object.freeze({
-    vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.775 },
+    vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.7854 },
     vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.7854 },
     vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.5236 },
     vlv_rbm_2873:      { L: 95.1,  H1: 100.3, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
@@ -1912,6 +1912,22 @@
     if (dnEntry && dnEntry.rigid) {
       // Barcha 20 ta statik DN Blenderda alohida 1:1 qurilgan -> JS da 0% cho'zish, faqat rigid (scale=1.0) siljish!
       const rig = dnEntry.rigid;
+      const piv = entry.pivots || {};
+      const rotateRawX = (r, fnFilter, pivot, rx) => {
+        if (!r || !pivot || !rx || Math.abs(rx) < 1e-6) return;
+        const c = Math.cos(rx), s = Math.sin(rx);
+        const py = pivot[1], pz = pivot[2];
+        const p = r.pos, n = r.nrm;
+        for (let i = 0; i < p.length; i += 3) {
+          if (fnFilter && !fnFilter(p[i], p[i + 1], p[i + 2])) continue;
+          const dy = p[i + 1] - py, dz = p[i + 2] - pz;
+          p[i + 1] = py + dy * c - dz * s;
+          p[i + 2] = pz + dy * s + dz * c;
+          const ny = n[i + 1], nz = n[i + 2];
+          n[i + 1] = ny * c - nz * s;
+          n[i + 2] = ny * s + nz * c;
+        }
+      };
       const translateRaw = (r, fnFilter, d) => {
         if (!r || !d) return;
         const dx = d[0] || 0, dy = d[1] || 0, dz = d[2] || 0;
@@ -1925,6 +1941,7 @@
         }
       };
       ['handwheel', 'handwheel_red', 'spin_dial', 'tag_plate', 'lug', 'win_int', 'win_dec'].forEach(pn => {
+        if (rig.hwRotX && piv.hw) rotateRawX(raw[pn], null, piv.hw, rig.hwRotX);
         translateRaw(raw[pn], null, rig.hw);
       });
       const mean3 = (r) => {
@@ -1936,7 +1953,11 @@
       };
       const cR20 = mean3(raw.test_ports_red);
       const cB20 = mean3(raw.test_ports_blue);
-      ['drain_assembly', 'test_ports_red'].forEach(pn => translateRaw(raw[pn], null, rig.p1));
+      ['drain_assembly', 'test_ports_red'].forEach(pn => {
+        if (pn === 'test_ports_red' && rig.p1RotX && piv.p1) rotateRawX(raw[pn], null, piv.p1, rig.p1RotX);
+        translateRaw(raw[pn], null, rig.p1);
+      });
+      if (rig.p2RotX && piv.p2) rotateRawX(raw.test_ports_blue, null, piv.p2, rig.p2RotX);
       translateRaw(raw.test_ports_blue, null, rig.p2);
 
       if (key === 'vlv_rbm_619') {
@@ -1957,6 +1978,7 @@
           }
         }
       } else {
+        if (rig.hwRotX && piv.hw) rotateRawX(raw.dark_insert, null, piv.hw, rig.hwRotX);
         translateRaw(raw.dark_insert, null, rig.hw);
         const sRef = entry.splitRef || [0, -0.025, 0, 0];
         const rx20 = cR20 ? cR20[0] : sRef[0];
@@ -1969,9 +1991,20 @@
         ['test_ports_body', 'test_ports_caps', 'test_ports_pins', 'test_ports_ptfe', 'test_ports_orings'].forEach(pn => {
           const r = raw[pn];
           if (!r) return;
-          const p = r.pos;
+          const p = r.pos, n = r.nrm;
           for (let i = 0; i < p.length; i += 3) {
             const isR = Math.hypot(p[i] - rx20, p[i + 1] - ry20, p[i + 2] - rz20) <= Math.hypot(p[i] - bx20, p[i + 1] - by20, p[i + 2] - bz20);
+            const rotX = isR ? rig.p1RotX : rig.p2RotX;
+            const pv = isR ? piv.p1 : piv.p2;
+            if (rotX && pv && Math.abs(rotX) > 1e-6) {
+              const c = Math.cos(rotX), s = Math.sin(rotX);
+              const dy = p[i + 1] - pv[1], dz = p[i + 2] - pv[2];
+              p[i + 1] = pv[1] + dy * c - dz * s;
+              p[i + 2] = pv[2] + dy * s + dz * c;
+              const ny = n[i + 1], nz = n[i + 2];
+              n[i + 1] = ny * c - nz * s;
+              n[i + 2] = ny * s + nz * c;
+            }
             const d = isR ? d1 : d2;
             p[i] += d[0]; p[i + 1] += d[1]; p[i + 2] += d[2];
           }
@@ -2373,19 +2406,20 @@
       const marksM = meshRefs.tag_plate;
       let ringPivot = null;
       if (ringM) {
+        const cimTilt = ref.tilt + ((dnEntry && dnEntry.rigid && dnEntry.rigid.hwRotX) ? dnEntry.rigid.hwRotX : 0);
         const bbR = new THREE.Box3().setFromObject(ringM);
         const cR = new THREE.Vector3();
         bbR.getCenter(cR);
         ringPivot = new THREE.Group();
         ringPivot.position.copy(cR);
-        ringPivot.rotation.x = ref.tilt;
+        ringPivot.rotation.x = cimTilt;
         g.add(ringPivot);
         ringM.geometry.translate(-cR.x, -cR.y, -cR.z);
-        ringM.geometry.rotateX(-ref.tilt);
+        ringM.geometry.rotateX(-cimTilt);
         ringPivot.add(ringM);
         if (marksM) {
           marksM.geometry.translate(-cR.x, -cR.y, -cR.z);
-          marksM.geometry.rotateX(-ref.tilt);
+          marksM.geometry.rotateX(-cimTilt);
           ringPivot.add(marksM);
         }
         ringPivot.rotation.y = (setting - VALVE_SPECS.vlv_cimberio_746.defaultSetting) * 0.45;
