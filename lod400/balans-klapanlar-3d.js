@@ -315,6 +315,7 @@
       brassForged:   std(0xc89340, 0.35, 0.60, sandOpt),
       brassCim:      std(0xb27e32, 0.38, 0.60, sandOpt),
       ametalBronze:  std(0xb6813d, 0.35, 0.60, sandOpt),
+      stadSilver:    std(0xc4c8ce, 0.33, 0.60, sandOpt),
       satinNickel:   std(0xd4d9e0, 0.31, 0.60, sandOpt),
       // Tokarlikda yo'nilgan yaltiroq latun (faskalar, rezbalar, gaykalar, qopqoqchalar)
       brassMachined: std(0xe6ba52, 0.20, 0.66),
@@ -324,12 +325,12 @@
       darkSteel:     std(0x282a2e, 0.42, 0.35),
       // Boy OEM polimer dastalar (1:1 zavod HEX ranglari — ACESFilmic/PMREM ga kalibrlangan)
       herzRed:       phys(0x961013, 0.38, 0.01, 0.04),
-      cimBlue:       phys(0x002460, 0.44, 0.01, 0.02, { envMapIntensity: 0.42 }),
-      rbmBlue:       phys(0x004ea0, 0.46, 0.01, 0.02, { envMapIntensity: 0.44 }),
+      cimBlue:       phys(0x0c1758, 0.42, 0.01, 0.03, { envMapIntensity: 0.40 }),
+      rbmBlue:       phys(0x005cb8, 0.44, 0.01, 0.03, { envMapIntensity: 0.44 }),
       stadGrey:      std(0x22252a, 0.50, 0.04, { envMapIntensity: 0.72 }),
-      stadRed:       phys(0xd42027, 0.38, 0.01, 0.04, { envMapIntensity: 0.80 }),
-      valveRed:      phys(0xb61419, 0.38, 0.01, 0.04),
-      valveBlue:     phys(0x143da8, 0.38, 0.01, 0.04),
+      stadRed:       phys(0x9e0c12, 0.40, 0.01, 0.03, { envMapIntensity: 0.52 }),
+      valveRed:      phys(0x9e0c12, 0.40, 0.01, 0.03, { envMapIntensity: 0.52 }),
+      valveBlue:     phys(0x003c75, 0.42, 0.01, 0.03, { envMapIntensity: 0.48 }),
       polyBlack:     std(0x16171a, 0.46, 0.02),
       taGrey:        std(0x2b2d30, 0.44, 0.04),
       whiteTag:      std(0xe8ecf2, 0.34, 0.00),
@@ -1752,9 +1753,9 @@
   // 6B. BLENDER 4.2.9 LTS 1:1 HAYKALTAROSHLIK MESH LOADERI VA DN KALIBRATORI
   // ---------------------------------------------------------------------------
   const BLENDER_DN20_REF = Object.freeze({
-    vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.72 },
-    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.74 },
-    vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.66 },
+    vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.765 },
+    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.65 },
+    vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.61 },
     vlv_rbm_2873:      { L: 95.1,  H1: 100.3, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
     vlv_rbm_2874:      { L: 95.1,  H1: 106.0, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
     vlv_imi_compact_p: { L: 85.0,  H1_past: 64.0, H2_tepa: 55.0, W: 64.0, pipeOD: 33.2 }
@@ -1853,6 +1854,7 @@
       brass_forged: mats.brassForged,
       brass_cim: mats.brassCim,
       ametal_bronze: mats.ametalBronze,
+      stad_ametal_silver: mats.stadSilver,
       satin_nickel: mats.satinNickel,
       brass_machined: mats.brassMachined,
       brass_thread: mats.brassThread,
