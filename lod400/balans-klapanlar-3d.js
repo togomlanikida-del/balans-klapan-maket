@@ -50,12 +50,12 @@
       heightMode: 'top',
       dns: ['15', '20', '25', '32', '40', '50'],
       sizes: Object.freeze({
-        '15': { dn: 15, nom: '1/2"',   L: 72.5, H1: 83,  CH: 25, bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 2.00 },
-        '20': { dn: 20, nom: '3/4"',   L: 82.0, H1: 82,  CH: 31, bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 3.88 },
-        '25': { dn: 25, nom: '1"',     L: 95.0, H1: 84,  CH: 38, bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 7.28 },
-        '32': { dn: 32, nom: '1 1/4"', L: 122.0,H1: 87,  CH: 47, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.39 },
-        '40': { dn: 40, nom: '1 1/2"', L: 138.0,H1: 107, CH: 55, bore: 38, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 18.60 },
-        '50': { dn: 50, nom: '2"',     L: 161.0,H1: 103, CH: 66, bore: 48, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 30.10 }
+        '15': { dn: 15, nom: '1/2"',   L: 72.5, H1: 83,  C1: 113.0, D: 12.5, CH: 25, bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 2.00 },
+        '20': { dn: 20, nom: '3/4"',   L: 82.0, H1: 82,  C1: 116.5, D: 12.5, CH: 31, bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 3.88 },
+        '25': { dn: 25, nom: '1"',     L: 95.0, H1: 84,  C1: 130.0, D: 14.5, CH: 38, bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 7.28 },
+        '32': { dn: 32, nom: '1 1/4"', L: 122.0,H1: 87,  C1: 131.0, D: 16.0, CH: 47, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.39 },
+        '40': { dn: 40, nom: '1 1/2"', L: 138.0,H1: 107, C1: 149.0, D: 16.0, CH: 55, bore: 38, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 18.60 },
+        '50': { dn: 50, nom: '2"',     L: 161.0,H1: 103, C1: 164.0, D: 16.0, CH: 66, bore: 48, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 30.10 }
       })
     }),
     vlv_rbm_619: Object.freeze({
@@ -71,13 +71,13 @@
       heightMode: 'top',
       dns: ['10', '15', '20', '25', '32', '40', '50'],
       sizes: Object.freeze({
-        '10': { dn: 10, nom: '3/8"',   L: 89.0,  H1: 84.5,  CH: 24.0, bore: 10, pipeOD: 17.2, thread: 'Rp 3/8"',   kvs: 2.35 },
-        '15': { dn: 15, nom: '1/2"',   L: 96.0,  H1: 84.0,  CH: 30.0, bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 3.35 },
-        '20': { dn: 20, nom: '3/4"',   L: 97.0,  H1: 85.6,  CH: 35.6, bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 4.00 },
-        '25': { dn: 25, nom: '1"',     L: 103.3, H1: 98.0,  CH: 42.6, bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 11.2 },
-        '32': { dn: 32, nom: '1 1/4"', L: 111.0, H1: 101.0, CH: 56.0, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.4 },
-        '40': { dn: 40, nom: '1 1/2"', L: 120.0, H1: 107.0, CH: 62.0, bore: 37, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 19.0 },
-        '50': { dn: 50, nom: '2"',     L: 132.0, H1: 115.0, CH: 74.0, bore: 47, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 28.4 }
+        '10': { dn: 10, nom: '3/8"',   L: 89.0,  H1: 84.5,  B: 12.0, D: 25.0, CH: 24.0, bore: 10, pipeOD: 17.2, thread: 'Rp 3/8"',   kvs: 2.35 },
+        '15': { dn: 15, nom: '1/2"',   L: 96.0,  H1: 84.0,  B: 15.0, D: 22.0, CH: 30.0, bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 3.35 },
+        '20': { dn: 20, nom: '3/4"',   L: 97.0,  H1: 85.6,  B: 17.8, D: 21.5, CH: 35.6, bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 4.00 },
+        '25': { dn: 25, nom: '1"',     L: 103.3, H1: 98.0,  B: 21.3, D: 29.5, CH: 42.6, bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 11.2 },
+        '32': { dn: 32, nom: '1 1/4"', L: 111.0, H1: 101.0, B: 28.0, D: 29.0, CH: 56.0, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.4 },
+        '40': { dn: 40, nom: '1 1/2"', L: 120.0, H1: 107.0, B: 31.0, D: 27.0, CH: 62.0, bore: 37, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 19.0 },
+        '50': { dn: 50, nom: '2"',     L: 132.0, H1: 115.0, B: 37.0, D: 21.7, CH: 74.0, bore: 47, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 28.4 }
       })
     }),
     vlv_imi_stad: Object.freeze({
@@ -86,20 +86,20 @@
       brand: 'IMI Hydronic',
       model: 'TA STAD PN25',
       title: 'IMI TA STAD',
-      subtitle: 'AMETAL® PN25 ~52° Y-korpus, grafit/qizil STAD maxovik, 2 ta P/T va drenaj krani',
+      subtitle: 'AMETAL® PN25 30° Y-korpus, STAD* Ø65 maxovik, 2 ta -30° P/T va gorizontal G3/4 drenaj',
       settingRange: [0.0, 4.0],
       settingStep: 0.1,
       defaultSetting: 2.3,
       heightMode: 'top',
       dns: ['10', '15', '20', '25', '32', '40', '50'],
       sizes: Object.freeze({
-        '10': { dn: 10, nom: '3/8"',   L: 73,  H1: 100, CH: 24.0, bore: 10, pipeOD: 17.2, thread: 'G 3/8"',   kvs: 1.36 },
-        '15': { dn: 15, nom: '1/2"',   L: 84,  H1: 100, CH: 28.0, bore: 14, pipeOD: 21.3, thread: 'G 1/2"',   kvs: 2.56 },
-        '20': { dn: 20, nom: '3/4"',   L: 94,  H1: 100, CH: 36.4, bore: 19, pipeOD: 26.9, thread: 'G 3/4"',   kvs: 5.39 },
-        '25': { dn: 25, nom: '1"',     L: 105, H1: 105, CH: 44.0, bore: 24, pipeOD: 33.7, thread: 'G 1"',     kvs: 8.59 },
-        '32': { dn: 32, nom: '1 1/4"', L: 121, H1: 110, CH: 53.0, bore: 31, pipeOD: 42.4, thread: 'G 1 1/4"', kvs: 14.2 },
-        '40': { dn: 40, nom: '1 1/2"', L: 126, H1: 120, CH: 58.0, bore: 37, pipeOD: 48.3, thread: 'G 1 1/2"', kvs: 19.3 },
-        '50': { dn: 50, nom: '2"',     L: 155, H1: 120, CH: 70.0, bore: 47, pipeOD: 60.3, thread: 'G 2"',     kvs: 32.3 }
+        '10': { dn: 10, nom: '3/8"',   L: 73,  H1: 100, CH: 23.0,  bore: 10, pipeOD: 17.2, thread: 'G 3/8"',   kvs: 1.36 },
+        '15': { dn: 15, nom: '1/2"',   L: 84,  H1: 100, CH: 26.55, bore: 14, pipeOD: 21.3, thread: 'G 1/2"',   kvs: 2.56 },
+        '20': { dn: 20, nom: '3/4"',   L: 94,  H1: 100, CH: 32.5,  bore: 19, pipeOD: 26.9, thread: 'G 3/4"',   kvs: 5.39 },
+        '25': { dn: 25, nom: '1"',     L: 105, H1: 105, CH: 38.5,  bore: 24, pipeOD: 33.7, thread: 'G 1"',     kvs: 8.59 },
+        '32': { dn: 32, nom: '1 1/4"', L: 121, H1: 110, CH: 49.5,  bore: 31, pipeOD: 42.4, thread: 'G 1 1/4"', kvs: 14.2 },
+        '40': { dn: 40, nom: '1 1/2"', L: 126, H1: 120, CH: 56.4,  bore: 37, pipeOD: 48.3, thread: 'G 1 1/2"', kvs: 19.3 },
+        '50': { dn: 50, nom: '2"',     L: 155, H1: 120, CH: 69.4,  bore: 47, pipeOD: 60.3, thread: 'G 2"',     kvs: 32.3 }
       })
     }),
     vlv_rbm_2873: Object.freeze({
@@ -1755,8 +1755,8 @@
   // ---------------------------------------------------------------------------
   const BLENDER_DN20_REF = Object.freeze({
     vlv_cimberio_746:  { L: 82.0,  H1: 82.0,  CH: 31.0, pipeOD: 26.9, tilt: 0.775 },
-    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.60 },
-    vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.70 },
+    vlv_rbm_619:       { L: 97.0,  H1: 85.6,  pipeOD: 26.9, tilt: 0.7854 },
+    vlv_imi_stad:      { L: 94.0,  H1: 100.0, pipeOD: 26.9, tilt: 0.5236 },
     vlv_rbm_2873:      { L: 95.1,  H1: 100.3, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
     vlv_rbm_2874:      { L: 95.1,  H1: 106.0, C_past: 26.6, pipeOD: 26.9, tilt: 0.47 },
     vlv_imi_compact_p: { L: 85.0,  H1_past: 64.0, H2_tepa: 55.0, W: 64.0, pipeOD: 33.2 }
