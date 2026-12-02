@@ -321,6 +321,7 @@
       brassMachined: std(0xe6ba52, 0.20, 0.66),
       brassThread:   std(0xb27b22, 0.24, 0.68),
       nickelMachined:std(0xe2e7ee, 0.20, 0.62),
+      nickelChampagne:std(0xcfc4ae, 0.19, 0.65),
       steelPin:      std(0xe2e7ee, 0.20, 0.66),
       darkSteel:     std(0x282a2e, 0.42, 0.35),
       // Boy OEM polimer dastalar (1:1 zavod HEX ranglari — ACESFilmic/PMREM ga kalibrlangan)
@@ -1859,6 +1860,7 @@
       brass_machined: mats.brassMachined,
       brass_thread: mats.brassThread,
       nickel_machined: mats.nickelMachined,
+      nickel_champagne: mats.nickelChampagne,
       steel_pin: mats.steelPin,
       dark_steel: mats.darkSteel,
       herz_red: mats.herzRed,
