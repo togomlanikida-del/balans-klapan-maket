@@ -71,13 +71,13 @@
       heightMode: 'top',
       dns: ['10', '15', '20', '25', '32', '40', '50'],
       sizes: Object.freeze({
-        '10': { dn: 10, nom: '3/8"',   L: 89.0,  H1: 84.5,  bore: 10, pipeOD: 17.2, thread: 'Rp 3/8"',   kvs: 2.35 },
-        '15': { dn: 15, nom: '1/2"',   L: 96.0,  H1: 84.0,  bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 3.35 },
-        '20': { dn: 20, nom: '3/4"',   L: 97.0,  H1: 85.6,  bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 4.00 },
-        '25': { dn: 25, nom: '1"',     L: 103.3, H1: 98.0,  bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 11.2 },
-        '32': { dn: 32, nom: '1 1/4"', L: 111.0, H1: 101.0, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.4 },
-        '40': { dn: 40, nom: '1 1/2"', L: 120.0, H1: 107.0, bore: 37, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 19.0 },
-        '50': { dn: 50, nom: '2"',     L: 132.0, H1: 115.0, bore: 47, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 28.4 }
+        '10': { dn: 10, nom: '3/8"',   L: 89.0,  H1: 84.5,  CH: 24.0, bore: 10, pipeOD: 17.2, thread: 'Rp 3/8"',   kvs: 2.35 },
+        '15': { dn: 15, nom: '1/2"',   L: 96.0,  H1: 84.0,  CH: 30.0, bore: 14, pipeOD: 21.3, thread: 'Rp 1/2"',   kvs: 3.35 },
+        '20': { dn: 20, nom: '3/4"',   L: 97.0,  H1: 85.6,  CH: 35.6, bore: 19, pipeOD: 26.9, thread: 'Rp 3/4"',   kvs: 4.00 },
+        '25': { dn: 25, nom: '1"',     L: 103.3, H1: 98.0,  CH: 42.6, bore: 24, pipeOD: 33.7, thread: 'Rp 1"',     kvs: 11.2 },
+        '32': { dn: 32, nom: '1 1/4"', L: 111.0, H1: 101.0, CH: 56.0, bore: 31, pipeOD: 42.4, thread: 'Rp 1 1/4"', kvs: 13.4 },
+        '40': { dn: 40, nom: '1 1/2"', L: 120.0, H1: 107.0, CH: 62.0, bore: 37, pipeOD: 48.3, thread: 'Rp 1 1/2"', kvs: 19.0 },
+        '50': { dn: 50, nom: '2"',     L: 132.0, H1: 115.0, CH: 74.0, bore: 47, pipeOD: 60.3, thread: 'Rp 2"',     kvs: 28.4 }
       })
     }),
     vlv_imi_stad: Object.freeze({
@@ -93,13 +93,13 @@
       heightMode: 'top',
       dns: ['10', '15', '20', '25', '32', '40', '50'],
       sizes: Object.freeze({
-        '10': { dn: 10, nom: '3/8"',   L: 73,  H1: 100, bore: 10, pipeOD: 17.2, thread: 'G 3/8"',   kvs: 1.36 },
-        '15': { dn: 15, nom: '1/2"',   L: 84,  H1: 100, bore: 14, pipeOD: 21.3, thread: 'G 1/2"',   kvs: 2.56 },
-        '20': { dn: 20, nom: '3/4"',   L: 94,  H1: 100, bore: 19, pipeOD: 26.9, thread: 'G 3/4"',   kvs: 5.39 },
-        '25': { dn: 25, nom: '1"',     L: 105, H1: 105, bore: 24, pipeOD: 33.7, thread: 'G 1"',     kvs: 8.59 },
-        '32': { dn: 32, nom: '1 1/4"', L: 121, H1: 110, bore: 31, pipeOD: 42.4, thread: 'G 1 1/4"', kvs: 14.2 },
-        '40': { dn: 40, nom: '1 1/2"', L: 126, H1: 120, bore: 37, pipeOD: 48.3, thread: 'G 1 1/2"', kvs: 19.3 },
-        '50': { dn: 50, nom: '2"',     L: 155, H1: 120, bore: 47, pipeOD: 60.3, thread: 'G 2"',     kvs: 32.3 }
+        '10': { dn: 10, nom: '3/8"',   L: 73,  H1: 100, CH: 24.0, bore: 10, pipeOD: 17.2, thread: 'G 3/8"',   kvs: 1.36 },
+        '15': { dn: 15, nom: '1/2"',   L: 84,  H1: 100, CH: 28.0, bore: 14, pipeOD: 21.3, thread: 'G 1/2"',   kvs: 2.56 },
+        '20': { dn: 20, nom: '3/4"',   L: 94,  H1: 100, CH: 36.4, bore: 19, pipeOD: 26.9, thread: 'G 3/4"',   kvs: 5.39 },
+        '25': { dn: 25, nom: '1"',     L: 105, H1: 105, CH: 44.0, bore: 24, pipeOD: 33.7, thread: 'G 1"',     kvs: 8.59 },
+        '32': { dn: 32, nom: '1 1/4"', L: 121, H1: 110, CH: 53.0, bore: 31, pipeOD: 42.4, thread: 'G 1 1/4"', kvs: 14.2 },
+        '40': { dn: 40, nom: '1 1/2"', L: 126, H1: 120, CH: 58.0, bore: 37, pipeOD: 48.3, thread: 'G 1 1/2"', kvs: 19.3 },
+        '50': { dn: 50, nom: '2"',     L: 155, H1: 120, CH: 70.0, bore: 47, pipeOD: 60.3, thread: 'G 2"',     kvs: 32.3 }
       })
     }),
     vlv_rbm_2873: Object.freeze({
@@ -1887,17 +1887,97 @@
     const partMap = entry[lodKey] || entry.fine || entry.coarse;
     if (!partMap) return null;
 
+    const dnEntry = entry.dns && entry.dns[String(spec.dn)];
+    const dnVarMap = dnEntry && (dnEntry[lodKey] || dnEntry.fine || dnEntry.coarse);
+
     const raw = {};
     const mKeys = {};
     Object.keys(partMap).forEach(pn => {
-      raw[pn] = decodeSubmeshRaw(partMap[pn]);
-      mKeys[pn] = partMap[pn].m;
+      const sub = (dnVarMap && dnVarMap[pn]) ? dnVarMap[pn] : partMap[pn];
+      raw[pn] = decodeSubmeshRaw(sub);
+      mKeys[pn] = sub.m;
     });
+    if (dnVarMap) {
+      Object.keys(dnVarMap).forEach(pn => {
+        if (!raw[pn]) {
+          raw[pn] = decodeSubmeshRaw(dnVarMap[pn]);
+          mKeys[pn] = dnVarMap[pn].m;
+        }
+      });
+    }
 
     const sz = spec.L / ref.L;
     const sr = clamp(spec.pipeOD / ref.pipeOD, 0.72, 1.65);
 
-    if (key === 'vlv_imi_compact_p') {
+    if (dnEntry && dnEntry.rigid) {
+      // Barcha 20 ta statik DN Blenderda alohida 1:1 qurilgan -> JS da 0% cho'zish, faqat rigid (scale=1.0) siljish!
+      const rig = dnEntry.rigid;
+      const translateRaw = (r, fnFilter, d) => {
+        if (!r || !d) return;
+        const dx = d[0] || 0, dy = d[1] || 0, dz = d[2] || 0;
+        if (!dx && !dy && !dz) return;
+        const p = r.pos;
+        for (let i = 0; i < p.length; i += 3) {
+          if (fnFilter && !fnFilter(p[i], p[i + 1], p[i + 2])) continue;
+          p[i] += dx;
+          p[i + 1] += dy;
+          p[i + 2] += dz;
+        }
+      };
+      ['handwheel', 'handwheel_red', 'spin_dial', 'tag_plate', 'lug', 'win_int', 'win_dec'].forEach(pn => {
+        translateRaw(raw[pn], null, rig.hw);
+      });
+      const mean3 = (r) => {
+        if (!r || !r.pos || !r.pos.length) return null;
+        const p = r.pos, n = p.length / 3;
+        let x = 0, y = 0, z = 0;
+        for (let i = 0; i < p.length; i += 3) { x += p[i]; y += p[i + 1]; z += p[i + 2]; }
+        return [x / n, y / n, z / n];
+      };
+      const cR20 = mean3(raw.test_ports_red);
+      const cB20 = mean3(raw.test_ports_blue);
+      ['drain_assembly', 'test_ports_red'].forEach(pn => translateRaw(raw[pn], null, rig.p1));
+      translateRaw(raw.test_ports_blue, null, rig.p2);
+
+      if (key === 'vlv_rbm_619') {
+        if (raw.dark_insert) {
+          const p = raw.dark_insert.pos;
+          const dHw = rig.hw || [0, 0, 0], d1 = rig.p1 || [0, 0, 0], d2 = rig.p2 || [0, 0, 0];
+          for (let i = 0; i < p.length; i += 3) {
+            const d = (p[i + 1] > 0.035) ? dHw : ((p[i + 2] < -0.004) ? d1 : d2);
+            p[i] += d[0]; p[i + 1] += d[1]; p[i + 2] += d[2];
+          }
+        }
+        if (raw.test_ports_caps) {
+          const p = raw.test_ports_caps.pos;
+          const d1 = rig.p1 || [0, 0, 0], d2 = rig.p2 || [0, 0, 0];
+          for (let i = 0; i < p.length; i += 3) {
+            const d = (p[i + 2] < -0.004) ? d1 : d2;
+            p[i] += d[0]; p[i + 1] += d[1]; p[i + 2] += d[2];
+          }
+        }
+      } else {
+        translateRaw(raw.dark_insert, null, rig.hw);
+        const sRef = entry.splitRef || [0, -0.025, 0, 0];
+        const rx20 = cR20 ? cR20[0] : sRef[0];
+        const ry20 = cR20 ? cR20[1] : 0.038;
+        const rz20 = cR20 ? cR20[2] : sRef[1];
+        const bx20 = cB20 ? cB20[0] : sRef[2];
+        const by20 = cB20 ? cB20[1] : 0.038;
+        const bz20 = cB20 ? cB20[2] : sRef[3];
+        const d1 = rig.p1 || [0, 0, 0], d2 = rig.p2 || [0, 0, 0];
+        ['test_ports_body', 'test_ports_caps', 'test_ports_pins', 'test_ports_ptfe', 'test_ports_orings'].forEach(pn => {
+          const r = raw[pn];
+          if (!r) return;
+          const p = r.pos;
+          for (let i = 0; i < p.length; i += 3) {
+            const isR = Math.hypot(p[i] - rx20, p[i + 1] - ry20, p[i + 2] - rz20) <= Math.hypot(p[i] - bx20, p[i + 1] - by20, p[i + 2] - bz20);
+            const d = isR ? d1 : d2;
+            p[i] += d[0]; p[i + 1] += d[1]; p[i + 2] += d[2];
+          }
+        });
+      }
+    } else if (key === 'vlv_imi_compact_p') {
       const sx = spec.W / ref.W;
       const syTop = spec.H2_tepa / ref.H2_tepa;
       const syBot = spec.H1_past / ref.H1_past;
@@ -2460,7 +2540,9 @@
     bbox.getSize(sz);
     const bodyBox = new THREE.Box3();
     let hasBodyBox = false;
-    ['cast_body', 'machined_threads', 'inner_threads'].forEach(bn => {
+    const isStaticManual = (key === 'vlv_cimberio_746' || key === 'vlv_rbm_619' || key === 'vlv_imi_stad');
+    const measureParts = isStaticManual ? ['machined_threads', 'inner_threads'] : ['cast_body', 'machined_threads', 'inner_threads'];
+    measureParts.forEach(bn => {
       const m = bodyGrp.getObjectByName(bn);
       if (m) { bodyBox.expandByObject(m); hasBodyBox = true; }
     });
