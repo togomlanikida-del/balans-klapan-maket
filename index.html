@@ -494,6 +494,7 @@
       <div class="top-actions">
         <button type="button" class="btn on" id="btn-calc" onclick="toggleCalcDrawer()">🧮 Gidravlik hisob</button>
         <button type="button" class="btn good" id="btn-all6" onclick="toggleAllSix()">🧩 6 tasi bir sahnada (1:1 masshtab)</button>
+        <button type="button" class="btn" id="btn-all-dn" onclick="toggleAllDNs()">📏 Barcha DN 1:1</button>
         <button type="button" class="btn" id="btn-pipe" onclick="togglePipe()">🔩 Trubada ko'rish</button>
         <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim (Cutaway)</button>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
@@ -698,9 +699,9 @@
   </div>
 
   <script src="three_r128.min.js"></script>
-  <script src="lod400/balans-blender-meshes.js?v=9"></script>
-  <script src="lod400/balans-klapanlar-3d.js?v=9"></script>
-  <script src="lod400/balans-gidravlika.js?v=9"></script>
+  <script src="lod400/balans-blender-meshes.js?v=10"></script>
+  <script src="lod400/balans-klapanlar-3d.js?v=10"></script>
+  <script src="lod400/balans-gidravlika.js?v=10"></script>
   <script>
     (function () {
       'use strict';
@@ -727,6 +728,7 @@
         cutaway: false,
         detail: 'fine',
         allSix: false,
+        allDNs: false,
         theme: 'dark',
         autoRotate: false,
         calcOpen: true,
@@ -910,6 +912,18 @@
         activeBuilt = null;
       }
 
+      function pickClosestDn(sp, targetDn) {
+        if (sp.sizes[targetDn]) return targetDn;
+        var tgtNum = parseInt(String(targetDn), 10) || 20;
+        var best = sp.sizes['20'] ? '20' : sp.dns[0];
+        var bestDiff = Infinity;
+        sp.dns.forEach(function (dk) {
+          var d = Math.abs((parseInt(dk, 10) || 0) - tgtNum);
+          if (d < bestDiff) { bestDiff = d; best = dk; }
+        });
+        return best;
+      }
+
       function rebuildScene(keepCamera) {
         clearModelRoot();
         rebuildFloor();
@@ -920,13 +934,13 @@
           var totalTris = 0;
           VALVE_KEYS.forEach(function (k, idx) {
             var sp = VALVE_SPECS[k];
-            var dnUse = sp.sizes['20'] ? '20' : sp.dns[0];
+            var dnUse = pickClosestDn(sp, STATE.dn);
             var built = API.buildValve({
               key: k,
               dn: dnUse,
               setting: sp.defaultSetting,
               cartridgeColor: sp.defaultCartridgeColor || 'green',
-              protectiveCap: true,
+              protectiveCap: STATE.protectiveCap,
               detail: STATE.detail,
               cutaway: STATE.cutaway
             });
@@ -938,8 +952,38 @@
             totalTris += countTriangles(built.object);
           });
           document.getElementById('hud-name').textContent = 'Barcha 6 ta Klapan (1:1 Masshtab)';
-          document.getElementById('hud-dn').textContent = 'DN 20 solishtirma qator';
+          document.getElementById('hud-dn').textContent = 'DN ' + STATE.dn + ' solishtirma qator';
           document.getElementById('hud-tris').textContent = totalTris + ' uchburchak';
+          if (!keepCamera) setCamPreset('iso', true);
+        } else if (STATE.allDNs) {
+          var vAll = VALVE_SPECS[STATE.key];
+          var maxSpan = Math.max.apply(null, vAll.dns.map(function (dk) {
+            var sz = vAll.sizes[dk];
+            return Math.max(sz.L || 80, sz.W || 40);
+          })) / 1000;
+          var dnSpacing = Math.max(0.115, maxSpan + 0.040);
+          var dnStartX = -((vAll.dns.length - 1) * dnSpacing) / 2;
+          var dnTotalTris = 0;
+          vAll.dns.forEach(function (dk, idx) {
+            var builtDn = API.buildValve({
+              key: STATE.key,
+              dn: dk,
+              setting: vAll.defaultSetting,
+              cartridgeColor: STATE.cartridgeColor || vAll.defaultCartridgeColor || 'green',
+              protectiveCap: STATE.protectiveCap,
+              detail: STATE.detail,
+              cutaway: STATE.cutaway
+            });
+            var slot = new THREE.Group();
+            slot.position.x = dnStartX + idx * dnSpacing;
+            slot.add(builtDn.object);
+            if (STATE.pipeView) addCoaxialPipeStubs(slot, builtDn);
+            modelRoot.add(slot);
+            dnTotalTris += countTriangles(builtDn.object);
+          });
+          document.getElementById('hud-name').textContent = vAll.title + ' — Barcha DN (1:1)';
+          document.getElementById('hud-dn').textContent = vAll.dns.map(function (d) { return 'DN ' + d; }).join(' · ');
+          document.getElementById('hud-tris').textContent = dnTotalTris + ' uchburchak';
           if (!keepCamera) setCamPreset('iso', true);
         } else {
           var built = API.buildValve({
@@ -997,17 +1041,31 @@
           if (b) b.classList.toggle('on', id === preset);
         });
         var sp = API.getSpec(STATE.key, STATE.dn);
-        var spanM = Math.max(sp.L, sp.H_total) / 1000;
-        var dBase = STATE.allSix
-          ? Math.max(1.06, 0.78 / Math.max(0.55, (camera.aspect || 1) * 0.64))
-          : Math.max(0.26, spanM * 2.55);
-        var tgtY = STATE.allSix ? 0.015 : (
+        var asp = Math.max(0.55, camera.aspect || 1);
+        var dBase;
+        if (STATE.allSix) {
+          // 6 valves spaced at 0.115 m -> total width ~ 0.69 m (+stubs ~ 0.80 m)
+          dBase = Math.max(1.02, (0.86 / (0.6498 * asp)) * 1.16);
+        } else if (STATE.allDNs) {
+          var vDn = VALVE_SPECS[STATE.key];
+          var maxSp = Math.max.apply(null, vDn.dns.map(function (dk) {
+            var sz = vDn.sizes[dk];
+            return Math.max(sz.L || 80, sz.W || 40);
+          })) / 1000;
+          var stepX = Math.max(0.115, maxSp + 0.040);
+          var spanW = Math.max(0.30, (vDn.dns.length - 1) * stepX + maxSp + 0.04);
+          dBase = Math.max(0.48, (spanW / (0.6498 * asp)) * 1.18);
+        } else {
+          // Haqiqiy 1:1 fizik kamera masofasi: DN o'zgarganda kamera yaqinlashib-uzoqlashmaydi!
+          dBase = asp < 0.85 ? (0.34 / asp * 0.85) : 0.34;
+        }
+        var tgtY = (STATE.allSix || STATE.allDNs) ? 0.016 : (
           (activeBuilt && activeBuilt.dimensionsMm && typeof activeBuilt.dimensionsMm.minY === 'number')
             ? ((activeBuilt.dimensionsMm.minY + activeBuilt.dimensionsMm.maxY) / 2000)
             : (sp.heightMode === 'top' ? sp.H1 / 2000 * 0.65 : 0.014)
         );
         var tgt = new THREE.Vector3(0, tgtY, 0);
-        var th = STATE.allSix ? -0.45 : -1.08;
+        var th = (STATE.allSix || STATE.allDNs) ? -0.45 : -1.08;
         var ph = 1.12;
         var dist = dBase;
         if (preset === 'side') { th = Math.PI / 2; ph = Math.PI / 2; dist = dBase * 1.05; }
@@ -1096,8 +1154,17 @@
         if (STATE.allSix) {
           rows = [
             ['Rejim', '6 ta klapan (1:1 masshtab)'],
-            ['Solishtirma DN', 'DN 20 (3/4" / 1")'],
+            ['Solishtirma DN', 'DN ' + STATE.dn],
             ['Qator qadami', '115 mm'],
+            ['Jami uchburchaklar', countTriangles(modelRoot) + ' ta'],
+            ['Oqim o\'qi (x, y)', '0.0 mm koaksial']
+          ];
+        } else if (STATE.allDNs) {
+          var vInf = VALVE_SPECS[STATE.key];
+          rows = [
+            ['Rejim', vInf.title + ' — Barcha DN 1:1'],
+            ['DN lar soni', vInf.dns.length + ' ta (' + vInf.dns.join(', ') + ')'],
+            ['L diapazoni', vInf.sizes[vInf.dns[0]].L + '..' + vInf.sizes[vInf.dns[vInf.dns.length - 1]].L + ' mm'],
             ['Jami uchburchaklar', countTriangles(modelRoot) + ' ta'],
             ['Oqim o\'qi (x, y)', '0.0 mm koaksial']
           ];
@@ -1221,9 +1288,11 @@
           ? (calcRes.res.list.find(function (x) { return String(x.dn) === String(explicitDn); }) || calcRes.recommended)
           : calcRes.recommended;
         if (!pick) return false;
-        var needRebuild = !activeBuilt || (STATE.key !== calcRes.model.maketKey) || (String(STATE.dn) !== String(pick.dn)) || STATE.allSix;
+        var needRebuild = !activeBuilt || (STATE.key !== calcRes.model.maketKey) || (String(STATE.dn) !== String(pick.dn)) || STATE.allSix || STATE.allDNs;
         STATE.allSix = false;
+        STATE.allDNs = false;
         document.getElementById('btn-all6').classList.remove('on');
+        document.getElementById('btn-all-dn').classList.remove('on');
         STATE.key = calcRes.model.maketKey;
         STATE.dn = String(pick.dn);
         STATE.setting = Number(pick.h);
@@ -1415,7 +1484,9 @@
 
       window.selectValve = function (k) {
         STATE.allSix = false;
+        STATE.allDNs = false;
         document.getElementById('btn-all6').classList.remove('on');
+        document.getElementById('btn-all-dn').classList.remove('on');
         STATE.key = k;
         var v = VALVE_SPECS[k];
         if (!v.sizes[STATE.dn]) STATE.dn = v.dns[Math.min(1, v.dns.length - 1)];
@@ -1426,8 +1497,8 @@
       };
 
       window.selectDN = function (dnKey) {
-        STATE.allSix = false;
-        document.getElementById('btn-all6').classList.remove('on');
+        STATE.allDNs = false;
+        document.getElementById('btn-all-dn').classList.remove('on');
         STATE.dn = dnKey;
         renderValveList();
         rebuildScene(true);
@@ -1480,6 +1551,17 @@
 
       window.toggleAllSix = function () {
         STATE.allSix = !STATE.allSix;
+        if (STATE.allSix) STATE.allDNs = false;
+        document.getElementById('btn-all6').classList.toggle('on', STATE.allSix);
+        document.getElementById('btn-all-dn').classList.toggle('on', STATE.allDNs);
+        renderValveList();
+        rebuildScene(false);
+      };
+
+      window.toggleAllDNs = function () {
+        STATE.allDNs = !STATE.allDNs;
+        if (STATE.allDNs) STATE.allSix = false;
+        document.getElementById('btn-all-dn').classList.toggle('on', STATE.allDNs);
         document.getElementById('btn-all6').classList.toggle('on', STATE.allSix);
         renderValveList();
         rebuildScene(false);
@@ -1545,7 +1627,8 @@
         setProtectiveCap: function (on) { STATE.protectiveCap = !!on; if (activeBuilt) activeBuilt.object.userData.setProtectiveCap(!!on); renderRightPanel(); requestRender(); },
         setPipeView: function (on) { STATE.pipeView = !!on; document.getElementById('btn-pipe').classList.toggle('on', STATE.pipeView); rebuildScene(true); requestRender(); },
         setCutaway: function (on) { STATE.cutaway = !!on; document.getElementById('btn-cut').classList.toggle('on', STATE.cutaway); rebuildScene(true); requestRender(); },
-        setAllSix: function (on) { STATE.allSix = !!on; document.getElementById('btn-all6').classList.toggle('on', STATE.allSix); renderValveList(); rebuildScene(false); requestRender(); },
+        setAllSix: function (on) { STATE.allSix = !!on; if (STATE.allSix) STATE.allDNs = false; document.getElementById('btn-all6').classList.toggle('on', STATE.allSix); document.getElementById('btn-all-dn').classList.toggle('on', STATE.allDNs); renderValveList(); rebuildScene(false); requestRender(); },
+        setAllDNs: function (on) { STATE.allDNs = !!on; if (STATE.allDNs) STATE.allSix = false; document.getElementById('btn-all-dn').classList.toggle('on', STATE.allDNs); document.getElementById('btn-all6').classList.toggle('on', STATE.allSix); renderValveList(); rebuildScene(false); requestRender(); },
         setAllSeven: function (on) { window.__BALANS_MAKET__.setAllSix(on); },
         setCalcOpen: function (on) {
           STATE.calcOpen = !!on;
@@ -1572,6 +1655,9 @@
         setTheme: applyTheme,
         setDetail: window.setDetail,
         setCamPreset: window.setCamPreset,
+        getCamInfo: function () {
+          return { dist: orbit.dist, pos: camera.position.toArray(), target: orbit.target.toArray(), theta: orbit.theta, phi: orbit.phi };
+        },
         setOrbit: function (theta, phi, dist, targetVec, upVec) {
           if (typeof theta === 'number') orbit.theta = theta;
           if (typeof phi === 'number') orbit.phi = phi;
