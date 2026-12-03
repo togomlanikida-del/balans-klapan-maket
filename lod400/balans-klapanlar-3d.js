@@ -1860,7 +1860,7 @@
     const partMap = entry[lodKey] || entry.fine || entry.coarse;
     if (!partMap) return null;
 
-    const dnEntry = entry.dns && entry.dns[String(spec.dn)];
+    const dnEntry = entry.dns && (entry.dns[spec.dnKey] || entry.dns[String(spec.dn)]);
     const dnVarMap = dnEntry && (dnEntry[lodKey] || dnEntry.fine || dnEntry.coarse);
 
     const raw = {};
@@ -2028,20 +2028,21 @@
       const winInt = createDigitalMaterial(THREE, 96, 96, (c, w, h) => drawNumberWindow(c, w, h, intPart, '#f8fafc', '#0f172a'), 0xf8fafc);
       const winDec = createDigitalMaterial(THREE, 96, 96, (c, w, h) => drawNumberWindow(c, w, h, decPart, '#f8fafc', '#dc2626'), 0xf8fafc);
       const dynPlanes = [];
-      const attachRbmPlane = (targetMesh, dMat) => {
+      const attachRbmPlane = (targetMesh, dMat, pName) => {
         if (!targetMesh) return;
         const bbW = new THREE.Box3().setFromObject(targetMesh);
         const cW = new THREE.Vector3();
         bbW.getCenter(cW);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.0052, 0.0056), dMat);
-        pl.position.set(cW.x, cW.y + 0.0010 * Math.cos(ref.tilt), cW.z + 0.0010 * Math.sin(ref.tilt));
+        pl.name = pName;
+        pl.position.set(cW.x, cW.y + 0.00055 * Math.cos(ref.tilt), cW.z + 0.00055 * Math.sin(ref.tilt));
         pl.rotation.x = -Math.PI / 2 + ref.tilt;
         pl.visible = Math.abs(setting - 4.5) > 0.05;
         g.add(pl);
         dynPlanes.push(pl);
       };
-      attachRbmPlane(wInt, winInt.mat);
-      attachRbmPlane(wDec, winDec.mat);
+      attachRbmPlane(wInt, winInt.mat, 'dyn_win_int_overlay');
+      attachRbmPlane(wDec, winDec.mat, 'dyn_win_dec_overlay');
       state.updateSetting = (val) => {
         const s = resolveSetting(VALVE_SPECS.vlv_rbm_619, val);
         const showDyn = Math.abs(s - 4.5) > 0.05;
@@ -2073,23 +2074,25 @@
         bbW.getCenter(cW);
         const sAng = 1.15;
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.0052, 0.0094), winTex.mat);
+        pl.name = 'dyn_win_single_overlay';
         pl.position.set(
-          cW.x + Math.sin(sAng) * 0.0012,
-          cW.y + Math.cos(sAng) * Math.sin(-ref.tilt) * 0.0012,
-          cW.z + Math.cos(sAng) * Math.cos(ref.tilt) * 0.0012
+          cW.x + Math.sin(sAng) * 0.0008,
+          cW.y + Math.cos(sAng) * Math.sin(-ref.tilt) * 0.0008,
+          cW.z + Math.cos(sAng) * Math.cos(ref.tilt) * 0.0008
         );
         pl.rotation.set(ref.tilt, sAng, Math.PI, 'XYZ');
         pl.visible = Math.abs(setting - 2.3) > 0.05;
         g.add(pl);
         dynStads.push(pl);
       }
-      [ [wInt, winTopI.mat], [wDec, winTopD.mat] ].forEach(([mW, dMat]) => {
+      [ [wInt, winTopI.mat, 'dyn_win_int_overlay'], [wDec, winTopD.mat, 'dyn_win_dec_overlay'] ].forEach(([mW, dMat, oName]) => {
         if (!mW) return;
         const bbT = new THREE.Box3().setFromObject(mW);
         const cT = new THREE.Vector3();
         bbT.getCenter(cT);
         const plT = new THREE.Mesh(new THREE.PlaneGeometry(0.0046, 0.0054), dMat);
-        plT.position.set(cT.x, cT.y + 0.0010 * Math.cos(ref.tilt), cT.z + 0.0010 * Math.sin(ref.tilt));
+        plT.name = oName;
+        plT.position.set(cT.x, cT.y + 0.00055 * Math.cos(ref.tilt), cT.z + 0.00055 * Math.sin(ref.tilt));
         plT.rotation.x = -Math.PI / 2 + ref.tilt;
         plT.visible = Math.abs(setting - 2.3) > 0.05;
         g.add(plT);
