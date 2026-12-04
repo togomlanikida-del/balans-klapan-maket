@@ -218,50 +218,81 @@
     ctx.fillStyle = bg;
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
 
-    // Thermal colored zone arcs (0..40°C blue, 40..80°C amber, 80..120°C red)
-    var aStart = Math.PI * 0.75; // 135 deg (bottom-left)
-    var aSpan = Math.PI * 1.50;  // 270 deg sweep
-    var arcZone = function (f0, f1, col) {
+    // 270 deg sweep (135 deg bottom-left clockwise to 405 deg bottom-right)
+    var aStart = Math.PI * 0.75;
+    var aSpan = Math.PI * 1.50;
+    var arcBand = function (rad, lw, f0, f1, col) {
       ctx.strokeStyle = col;
-      ctx.lineWidth = w * 0.028;
+      ctx.lineWidth = lw;
       ctx.beginPath();
-      ctx.arc(cx, cy, R * 0.80, aStart + f0 * aSpan, aStart + f1 * aSpan);
+      ctx.arc(cx, cy, rad, aStart + f0 * aSpan, aStart + f1 * aSpan);
       ctx.stroke();
     };
-    arcZone(0.0, 0.33, '#2e7dd1');
-    arcZone(0.33, 0.67, '#f59e0b');
-    arcZone(0.67, 1.0, '#dc2626');
 
-    // Major & minor ticks 0..120 °C
+    // OUTER SCALE: 0..120 °C Temperature (blue -> amber -> red thermal band)
+    arcBand(R * 0.85, w * 0.022, 0.0, 0.33, '#2e7dd1');
+    arcBand(R * 0.85, w * 0.022, 0.33, 0.67, '#f59e0b');
+    arcBand(R * 0.85, w * 0.022, 0.67, 1.0, '#dc2626');
+
     ctx.strokeStyle = '#0f172a';
     ctx.fillStyle = '#0f172a';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold ' + Math.round(w * 0.068) + 'px -apple-system, Arial, sans-serif';
+    ctx.font = 'bold ' + Math.round(w * 0.062) + 'px -apple-system, Arial, sans-serif';
     for (var deg = 0; deg <= 120; deg += 5) {
       var frac = deg / 120;
       var ang = aStart + frac * aSpan;
       var maj = (deg % 20 === 0);
       var mid = (deg % 10 === 0);
-      var rOut = R * 0.86;
-      var rIn = R * (maj ? 0.69 : (mid ? 0.74 : 0.78));
+      var rOut = R * 0.90;
+      var rIn = R * (maj ? 0.75 : (mid ? 0.80 : 0.83));
       ctx.lineWidth = maj ? w * 0.011 : w * 0.005;
       ctx.beginPath();
       ctx.moveTo(cx + rIn * Math.cos(ang), cy + rIn * Math.sin(ang));
       ctx.lineTo(cx + rOut * Math.cos(ang), cy + rOut * Math.sin(ang));
       ctx.stroke();
       if (maj) {
-        var rTxt = R * 0.54;
+        var rTxt = R * 0.63;
         ctx.fillText(String(deg), cx + rTxt * Math.cos(ang), cy + rTxt * Math.sin(ang));
       }
     }
 
+    // INNER CONCENTRIC SCALE: 0..6 bar Pressure (green safe 1..3 bar, red >3.5 bar)
+    arcBand(R * 0.45, w * 0.016, 0.16, 0.50, '#16a34a');
+    arcBand(R * 0.45, w * 0.016, 0.58, 1.00, '#dc2626');
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = '800 ' + Math.round(w * 0.046) + 'px -apple-system, Arial, sans-serif';
+    for (var pTick = 0; pTick <= 12; pTick++) {
+      var bar = pTick * 0.5;
+      var pFrac = bar / 6;
+      var pAng = aStart + pFrac * aSpan;
+      var pMaj = (pTick % 2 === 0);
+      var prOut = R * 0.51;
+      var prIn = R * (pMaj ? 0.40 : 0.44);
+      ctx.lineWidth = pMaj ? w * 0.009 : w * 0.004;
+      ctx.beginPath();
+      ctx.moveTo(cx + prIn * Math.cos(pAng), cy + prIn * Math.sin(pAng));
+      ctx.lineTo(cx + prOut * Math.cos(pAng), cy + prOut * Math.sin(pAng));
+      ctx.stroke();
+      if (pMaj) {
+        var prTxt = R * 0.30;
+        ctx.fillText(String(Math.round(bar)), cx + prTxt * Math.cos(pAng), cy + prTxt * Math.sin(pAng));
+      }
+    }
+
+    // Clear dual-scale badges (°C top, bar bottom + brand)
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold ' + Math.round(w * 0.060) + 'px -apple-system, Arial, sans-serif';
+    ctx.fillText('°C', cx, cy - R * 0.15);
+
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold ' + Math.round(w * 0.056) + 'px -apple-system, Arial, sans-serif';
+    ctx.fillText('bar', cx, cy + R * 0.56);
+
     ctx.fillStyle = '#16306f';
-    ctx.font = '900 ' + Math.round(w * 0.056) + 'px -apple-system, Arial, sans-serif';
-    ctx.fillText('HVAC PRO', cx, cy + R * 0.34);
-    ctx.fillStyle = '#475569';
-    ctx.font = 'bold ' + Math.round(w * 0.072) + 'px -apple-system, Arial, sans-serif';
-    ctx.fillText('°C', cx, cy - R * 0.23);
+    ctx.font = '900 ' + Math.round(w * 0.048) + 'px -apple-system, Arial, sans-serif';
+    ctx.fillText('HVAC PRO', cx, cy + R * 0.74);
   }
 
   function drawNameplate(ctx, w, h, info) {
@@ -807,104 +838,6 @@
   }
 
   // ---------------------------------------------------------------------------
-  // WALL MOUNTING BRACKETS (AISI 304 STRAP + EPDM PAD + BLENDER WALL PLATE)
-  // ---------------------------------------------------------------------------
-  function buildBracket(THREE, bundle, isRound, W_out, D_out, yPos, zWall, mats) {
-    var bGrp = new THREE.Group();
-    bGrp.name = 'wall_bracket';
-    bGrp.position.y = yPos;
-
-    var strapW = 0.022;
-    var strapT = 0.0025;
-    var epdmT = 0.0020;
-
-    if (isRound) {
-      var R_out = W_out * 0.5;
-      // EPDM rubber vibration pad wrapping back 220° of cylinder
-      var epdmGeo = new THREE.CylinderGeometry(R_out + epdmT, R_out + epdmT, strapW - 0.002, 40, 1, true, Math.PI * 0.38, Math.PI * 1.24);
-      var epdmMesh = new THREE.Mesh(epdmGeo, mats.epdm_rubber);
-      bGrp.add(epdmMesh);
-
-      // AISI 304 stainless clamp strap wrapping cylinder + rear standoff
-      var strapGeo = new THREE.CylinderGeometry(R_out + epdmT + strapT, R_out + epdmT + strapT, strapW, 40, 1, true, Math.PI * 0.36, Math.PI * 1.28);
-      var strapMesh = new THREE.Mesh(strapGeo, mats.aisi_304_brushed);
-      strapMesh.castShadow = true;
-      bGrp.add(strapMesh);
-
-      // Clamping ears at ±X + Blender M8 hex clamp bolts
-      [-1, 1].forEach(function (sx) {
-        var ear = new THREE.Mesh(new THREE.BoxGeometry(0.016, strapW, 0.005), mats.aisi_304_brushed);
-        ear.position.set(sx * (R_out + 0.010), 0, 0.006);
-        bGrp.add(ear);
-
-        if (bundle.bracket && bundle.bracket.clamp_bolt) {
-          var bolt = new THREE.Mesh(decodeGeometry(THREE, bundle.bracket.clamp_bolt, bundle.posScale), mats.stainless_bolt);
-          bolt.rotation.x = Math.PI / 2;
-          bolt.position.set(sx * (R_out + 0.012), 0, 0.006);
-          bGrp.add(bolt);
-        }
-      });
-
-      var standLen = Math.max(0.015, (-zWall) - (R_out + epdmT + strapT));
-      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, standLen), mats.aisi_304_brushed);
-      arm.position.set(0, 0, zWall + standLen * 0.5);
-      arm.castShadow = true;
-      bGrp.add(arm);
-    } else {
-      var hw = W_out * 0.5, hd = D_out * 0.5;
-      // EPDM cushion at rear + sides
-      var padBack = new THREE.Mesh(new THREE.BoxGeometry(W_out + 0.004, strapW - 0.002, epdmT), mats.epdm_rubber);
-      padBack.position.set(0, 0, -hd - epdmT * 0.5);
-      bGrp.add(padBack);
-      [-1, 1].forEach(function (sx) {
-        var padSide = new THREE.Mesh(new THREE.BoxGeometry(epdmT, strapW - 0.002, hd * 1.35), mats.epdm_rubber);
-        padSide.position.set(sx * (hw + epdmT * 0.5), 0, -hd * 0.32);
-        bGrp.add(padSide);
-      });
-
-      // U-shaped AISI 304 wrap clamp around rear & sides
-      var backBar = new THREE.Mesh(new THREE.BoxGeometry(W_out + (epdmT + strapT) * 2, strapW, strapT), mats.aisi_304_brushed);
-      backBar.position.set(0, 0, -hd - epdmT - strapT * 0.5);
-      backBar.castShadow = true;
-      bGrp.add(backBar);
-
-      [-1, 1].forEach(function (sx) {
-        var sideBar = new THREE.Mesh(new THREE.BoxGeometry(strapT, strapW, hd * 1.45), mats.aisi_304_brushed);
-        sideBar.position.set(sx * (hw + epdmT + strapT * 0.5), 0, -hd * 0.28);
-        sideBar.castShadow = true;
-        bGrp.add(sideBar);
-
-        if (bundle.bracket && bundle.bracket.clamp_bolt) {
-          var bolt = new THREE.Mesh(decodeGeometry(THREE, bundle.bracket.clamp_bolt, bundle.posScale), mats.stainless_bolt);
-          bolt.rotation.y = Math.PI / 2;
-          bolt.position.set(sx * (hw + epdmT + strapT + 0.001), 0, hd * 0.32);
-          bGrp.add(bolt);
-        }
-      });
-
-      var standLenR = Math.max(0.015, (-zWall) - (hd + epdmT + strapT));
-      var armR = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, standLenR), mats.aisi_304_brushed);
-      armR.position.set(0, 0, zWall + standLenR * 0.5);
-      armR.castShadow = true;
-      bGrp.add(armR);
-    }
-
-    // Blender-sculpted wall flange plate & M10 anchor bolts at z = zWall (1:1, scale = 1,1,1)
-    if (bundle.bracket) {
-      ['wall_plate', 'wall_bolts'].forEach(function (pk) {
-        var dat = bundle.bracket[pk];
-        if (!dat) return;
-        var m = new THREE.Mesh(decodeGeometry(THREE, dat, bundle.posScale), mats[dat.m] || mats.aisi_304_brushed);
-        m.position.set(0, 0, zWall);
-        m.castShadow = true;
-        bGrp.add(m);
-      });
-    }
-
-    return bGrp;
-  }
-
-  // ---------------------------------------------------------------------------
   // BLENDER 1:1 SUB-ASSEMBLY INSTANTIATOR (0% NON-UNIFORM SCALE!)
   // ---------------------------------------------------------------------------
   function instantiateBlenderGroup(THREE, name, partMap, posScale, mats, opts) {
@@ -966,7 +899,6 @@
     var tierSuffix = tier === 3 ? '_t3' : (tier === 2 ? '_t2' : '');
     var ventMap = bundle['air_vent' + tierSuffix] || bundle.air_vent;
     var drainMap = bundle['drain_valve' + tierSuffix] || bundle.drain_valve;
-    var thermoMap = bundle['thermometer' + tierSuffix] || bundle.thermometer;
     var plateMap = bundle['nameplate' + tierSuffix] || bundle.nameplate;
 
     var mats = createMaterials(THREE);
@@ -991,8 +923,24 @@
     var portSpec = bundle.ports[String(dp)];
     var portMeta = PORT_DIMENSIONS_MM[dp];
     var rBore = (portMeta.bore * 0.5) * s;
+    var rPipe = (portMeta.pipeOD * 0.5) * s;
     var yTopStub = L * 0.5 - a;
     var yBotStub = -L * 0.5 + a;
+
+    // Pick Termomanometer size proportionally to zone a=1.5d so both dials fit strictly inside (yTopStub..+L/2) and (-L/2..yBotStub)
+    var thKey, rThCase, bossRTh;
+    if (dp >= 65 && a_mm >= 230) {
+      thKey = 'thermometer_t3'; rThCase = 0.0500; bossRTh = 0.0185;
+    } else if (dp >= 40 && a_mm >= 155) {
+      thKey = 'thermometer_t2'; rThCase = 0.0400; bossRTh = 0.0155;
+    } else if (a_mm >= 110) {
+      thKey = 'thermometer'; rThCase = 0.0315; bossRTh = 0.0130;
+    } else if (a_mm >= 72) {
+      thKey = 'thermometer_t1s'; rThCase = 0.0250; bossRTh = 0.0110;
+    } else {
+      thKey = 'thermometer_t0'; rThCase = 0.0180; bossRTh = 0.0088;
+    }
+    var thermoMap = bundle[thKey] || bundle.thermometer;
 
     // Tier-exact pole hole radii for top air-collector & bottom sludge standpipe
     var rTopHole = tier === 3 ? 0.0160 : (tier === 2 ? 0.0100 : 0.0085);
@@ -1054,13 +1002,18 @@
     }
     outerGrp.add(drainGrp);
 
-    // 5) Front Thermometer(s) + Brass Thermowell(s) (Tier 1: 1x Ø63; Tier 2: 2x Ø80; Tier 3: 2x Ø100)
-    var bossRTh = tier === 3 ? 0.0185 : (tier === 2 ? 0.0155 : 0.0130);
+    // 5) Dual Front Termomanometers (0..120 °C + 0..6 bar) strictly in Podacha (above yTopStub) & Obratka (below yBotStub) zones!
     var zFrontSeat = isRound
       ? (Math.sqrt(Math.max(0, R_out * R_out - bossRTh * bossRTh)) - 0.0006)
       : (D_out_z * 0.5);
     var armRefs = { air_vent: airVentGrp, drain_valve: drainGrp };
-    var thermoGrp = null;
+
+    var rPortClear = (portMeta.type === 'flange') ? (portMeta.flangeOD * 0.5 * s) : rPipe;
+    var yMinTh = yTopStub + Math.min(a * 0.48, Math.max(rThCase * 0.65, rPipe + rThCase * 0.45));
+    var yMaxTh = L * 0.5 - rThCase - 0.003;
+    var yIdealTh = yTopStub + Math.min(a * 0.52, Math.max(rPortClear + rThCase + 0.006, a * 0.48));
+    var yTopThermo = (yMaxTh >= yMinTh) ? clamp(yIdealTh, yMinTh, yMaxTh) : (yTopStub + a * 0.50);
+    var yBotThermo = -yTopThermo;
 
     function mountThermo(name, yPos, useLowNeedle) {
       var skipObj = {};
@@ -1078,22 +1031,13 @@
       return tg;
     }
 
-    var yThermoMain = Math.min(0.026, c * 0.14);
-    if (tier === 1) {
-      thermoGrp = mountThermo('thermometer', yThermoMain, false);
-      armRefs.thermometer = thermoGrp;
-    } else {
-      var yHot = c * 0.36;
-      var yCold = -c * 0.36;
-      var thHot = mountThermo('thermometer_hot', yHot, false);
-      var thCold = mountThermo('thermometer_cold', yCold, true);
-      thermoGrp = thHot;
-      armRefs.thermometer = thHot;
-      armRefs.thermometer_hot = thHot;
-      armRefs.thermometer_cold = thCold;
-    }
+    var thHot = mountThermo('thermometer_hot', yTopThermo, false);
+    var thCold = mountThermo('thermometer_cold', yBotThermo, true);
+    armRefs.thermometer = thHot;
+    armRefs.thermometer_hot = thHot;
+    armRefs.thermometer_cold = thCold;
 
-    // 6) Factory Nameplate (HVAC PRO · AISI 304) — centered between upper & lower dials in Tier 2/3
+    // 6) Factory Nameplate (HVAC PRO · AISI 304) — centered cleanly at y = 0 on all sizes that fit
     var bodyFrontW = isRound ? R_out * 2 : W_out;
     var npTex = makeCanvasTexture(THREE, 512, 232, function (ctx, w, h) {
       drawNameplate(ctx, w, h, {
@@ -1112,9 +1056,6 @@
     } else {
       npMats.nameplate_mat = mats.aisi_304_weld;
     }
-    var yNameplate = (tier === 1)
-      ? (yThermoMain - Math.min(0.064, Math.max(0.056, c * 0.28)))
-      : 0.0;
     var canFitPlate = (L >= 0.24) && (bodyFrontW >= 0.044);
     var plateGrp = null;
     if (canFitPlate) {
@@ -1122,14 +1063,12 @@
       var zPlateSeat = isRound ? (R_out + (tier > 1 ? 0.0014 : 0.0006)) : (D_out_z * 0.5 + 0.0004);
       if (tier === 1 && ((isRound && bodyFrontW < 0.072) || (!isRound && W_out < 0.052))) {
         plateGrp.rotation.z = Math.PI / 2;
-        yNameplate = yThermoMain - Math.min(0.074, Math.max(0.066, c * 0.34));
       }
-      plateGrp.position.set(0, yNameplate, zPlateSeat);
+      plateGrp.position.set(0, 0.0, zPlateSeat);
       outerGrp.add(plateGrp);
     }
 
     // 7) 4 Connection Ports (1:1 Blender ISO 228 / PN16 Flange, 0% scale distortion!)
-    var rPipe = (portMeta.pipeOD * 0.5) * s;
     var xPortBase = isRound
       ? (Math.sqrt(Math.max(0, R_out * R_out - rPipe * rPipe)) - 0.0008)
       : (W_out * 0.5);
@@ -1156,18 +1095,7 @@
       ports[pd.id] = { pos: [xEnd, pd.y, 0], dir: [pd.dir, 0, 0], dn: dp, hot: pd.hot };
     });
 
-    // 8) Dual Wall Mounting Brackets (AISI 304 + EPDM + Blender Wall Flange & M10 Bolts)
-    var zWall = -(Math.max(R_out, D_out_z * 0.5) + 0.048);
-    var yBrkTop = L * 0.5 - a * 0.36;
-    var yBrkBot = -L * 0.5 + a * 0.36;
-    var brkTop = buildBracket(THREE, bundle, isRound, isRound ? R_out * 2 : W_out, isRound ? R_out * 2 : D_out_z, yBrkTop, zWall, mats);
-    brkTop.name = 'bracket_top';
-    var brkBot = buildBracket(THREE, bundle, isRound, isRound ? R_out * 2 : W_out, isRound ? R_out * 2 : D_out_z, yBrkBot, zWall, mats);
-    brkBot.name = 'bracket_bot';
-    outerGrp.add(brkTop);
-    outerGrp.add(brkBot);
-    armRefs.bracket_top = brkTop;
-    armRefs.bracket_bot = brkBot;
+    // (No rear brackets or clamps — seamless brushed AISI 304 stainless body!)
 
     // 9) Cutaway (✂️ Kesim) clipping plane support (slices front z > 0 on outer shell, keeps internals visible!)
     // Clone materials on internalGrp so clearing clippingPlanes never strips clipping from outerGrp shared materials!
