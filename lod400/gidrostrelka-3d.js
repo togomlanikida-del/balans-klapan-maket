@@ -295,43 +295,6 @@
     ctx.fillText('HVAC PRO', cx, cy + R * 0.74);
   }
 
-  function drawNameplate(ctx, w, h, info) {
-    // Dark brushed anodized navy/graphite factory nameplate with crisp silver typography
-    var grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#0f1b33');
-    grad.addColorStop(0.5, '#16274a');
-    grad.addColorStop(1, '#0b1426');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(10, 10, w - 20, h - 20);
-
-    // Header bar
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(10, 10, w - 20, h * 0.32);
-
-    ctx.fillStyle = '#0f1b33';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = '900 32px -apple-system, Arial, sans-serif';
-    ctx.fillText('HVAC PRO', 28, 10 + h * 0.16);
-
-    ctx.textAlign = 'right';
-    ctx.font = '800 22px -apple-system, Arial, sans-serif';
-    ctx.fillText('AISI 304 · PN10', w - 28, 10 + h * 0.16);
-
-    // Specs rows
-    ctx.fillStyle = '#f8fafc';
-    ctx.textAlign = 'left';
-    ctx.font = '700 22px -apple-system, monospace';
-    ctx.fillText(info.sizeLine, 28, h * 0.56);
-    ctx.fillStyle = '#93c5fd';
-    ctx.font = '700 20px -apple-system, monospace';
-    ctx.fillText(info.connLine, 28, h * 0.78);
-  }
-
   function createMaterials(THREE) {
     var tex = getSharedTextures(THREE);
     var linCol = function (hex) {
@@ -899,7 +862,6 @@
     var tierSuffix = tier === 3 ? '_t3' : (tier === 2 ? '_t2' : '');
     var ventMap = bundle['air_vent' + tierSuffix] || bundle.air_vent;
     var drainMap = bundle['drain_valve' + tierSuffix] || bundle.drain_valve;
-    var plateMap = bundle['nameplate' + tierSuffix] || bundle.nameplate;
 
     var mats = createMaterials(THREE);
     var ps = bundle.posScale || 50000.0;
@@ -1027,36 +989,7 @@
     outerGrp.add(thTop);
     armRefs.thermometer = thTop;
 
-    // 6) Factory Nameplate (HVAC PRO · AISI 304) — centered cleanly at y = 0 on all sizes that fit
-    var bodyFrontW = isRound ? R_out * 2 : W_out;
-    var npTex = makeCanvasTexture(THREE, 512, 232, function (ctx, w, h) {
-      drawNameplate(ctx, w, h, {
-        sizeLine: (isRound ? ('Ø' + dR) : (A_cm + '×' + Bx_cm + 'cm')) + ' · L=' + L_mm + 'mm',
-        connLine: 'Q=' + Q_kw.toFixed(1) + 'kW · DN' + dp + ' (' + dpIn + ')'
-      });
-    }, null, false);
-    var npMats = Object.assign({}, mats);
-    if (npTex) {
-      npMats.nameplate_mat = new THREE.MeshStandardMaterial({
-        map: npTex,
-        roughness: 0.34,
-        metalness: 0.35,
-        envMapIntensity: 0.55
-      });
-    } else {
-      npMats.nameplate_mat = mats.aisi_304_weld;
-    }
-    var canFitPlate = (L >= 0.24) && (bodyFrontW >= 0.044);
-    var plateGrp = null;
-    if (canFitPlate) {
-      plateGrp = instantiateBlenderGroup(THREE, 'nameplate', plateMap, ps, npMats);
-      var zPlateSeat = isRound ? (R_out + (tier > 1 ? 0.0014 : 0.0006)) : (D_out_z * 0.5 + 0.0004);
-      if (tier === 1 && ((isRound && bodyFrontW < 0.072) || (!isRound && W_out < 0.052))) {
-        plateGrp.rotation.z = Math.PI / 2;
-      }
-      plateGrp.position.set(0, 0.0, zPlateSeat);
-      outerGrp.add(plateGrp);
-    }
+    // 6) Clean brushed AISI 304 front body (no factory nameplate!)
 
     // 7) 4 Connection Ports (1:1 Blender ISO 228 / PN16 Flange, 0% scale distortion!)
     var xPortBase = isRound
@@ -1070,7 +1003,6 @@
       { id: 'port_rb', dir: 1,  y: yBotStub, hot: false }
     ];
     var ports = {};
-    if (plateGrp) armRefs.nameplate = plateGrp;
 
     portDefs.forEach(function (pd) {
       var pGrp = instantiateBlenderGroup(THREE, pd.id, portSpec, ps, mats, {
