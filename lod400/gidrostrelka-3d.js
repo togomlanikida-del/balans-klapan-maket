@@ -62,10 +62,29 @@
       var buf = Buffer.from(b64, 'base64');
       return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
     }
-    var bin = atob(b64);
-    var arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    return arr.buffer;
+    if (typeof atob === 'function') {
+      var bin = atob(b64);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr.buffer;
+    }
+    // Pure-JS base64 fallback for bare VM sandboxes
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    var clean = String(b64).replace(/[^A-Za-z0-9+/=]/g, '');
+    var pad = clean.endsWith('==') ? 2 : (clean.endsWith('=') ? 1 : 0);
+    var out = new Uint8Array((clean.length * 3) / 4 - pad);
+    var p = 0;
+    for (var j = 0; j < clean.length; j += 4) {
+      var a = chars.indexOf(clean[j]);
+      var b = chars.indexOf(clean[j + 1]);
+      var c = chars.indexOf(clean[j + 2]);
+      var d = chars.indexOf(clean[j + 3]);
+      var n = (a << 18) | (b << 12) | ((c & 63) << 6) | (d & 63);
+      out[p++] = (n >> 16) & 255;
+      if (clean[j + 2] !== '=') out[p++] = (n >> 8) & 255;
+      if (clean[j + 3] !== '=') out[p++] = n & 255;
+    }
+    return out.buffer;
   }
 
   function decodeGeometry(THREE, entry, posScale) {
@@ -360,55 +379,215 @@
   }
 
   // ---------------------------------------------------------------------------
-  // PARAMETRIC HOLLOW VESSEL SHELLS (1:1 METRIC WALL THICKNESS + KLOPPER CAPS)
+  // PARAMETRIC PIERCED HOLLOW VESSEL SHELLS (100% OPEN PORT & POLE HOLES!)
   // ---------------------------------------------------------------------------
-  function buildRoundBody(THREE, R_in, R_out, L, h_cap, mats) {
+  function pushOutwardQuad(pos, idx, i0, i1, i2, i3, outX, outY, outZ) {
+    var ax = pos[i1 * 3] - pos[i0 * 3], ay = pos[i1 * 3 + 1] - pos[i0 * 3 + 1], az = pos[i1 * 3 + 2] - pos[i0 * 3 + 2];
+    var bx = pos[i2 * 3] - pos[i0 * 3], by = pos[i2 * 3 + 1] - pos[i0 * 3 + 1], bz = pos[i2 * 3 + 2] - pos[i0 * 3 + 2];
+    var cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+    if (cx * outX + cy * outY + cz * outZ >= 0) {
+      idx.push(i0, i1, i2, i0, i2, i3);
+    } else {
+      idx.push(i0, i3, i2, i0, i2, i1);
+    }
+  }
+
+  function buildPiercedRoundCylinderGeo(THREE, R_in, R_out, L, a, rBore, yTopStub, yBotStub) {
+    var halfL = L * 0.5;
+    var rHole = Math.min(rBore, R_in * 0.72);
+    var boxH = Math.min(a * 0.80, Math.max(rHole * 1.40, rHole + 0.003));
+    var secHalfAng = Math.max(Math.PI * 0.24, Math.min(Math.PI * 0.40, Math.asin(Math.min(0.86, (rHole * 1.32) / R_in))));
+    var M = 8; // segments per side of port patch (32 around hole)
+    var NZ = 8; // segments along +Z and -Z curved wall sectors
+
+    var pos = [];
+    var nrm = [];
+    var uvs = [];
+    var idx = [];
+
+    function addV(x, y, z, nx, ny, nz, thHint) {
+      var id = pos.length / 3;
+      pos.push(x, y, z);
+      var nl = Math.hypot(nx, ny, nz) || 1;
+      nrm.push(nx / nl, ny / nl, nz / nl);
+      var uAng = thHint !== undefined ? thHint : Math.atan2(z, x);
+      uvs.push((uAng / (Math.PI * 2) + 1) * 2, ((y + halfL) / Math.max(0.05, L)) * 2);
+      return id;
+    }
+
+    function cylPt(R, th, y, inward) {
+      var s = inward ? -1 : 1;
+      var ct = Math.cos(th), st = Math.sin(th);
+      return addV(R * ct, y, R * st, s * ct, 0, s * st, th);
+    }
+
+    // Circumferential sectors around [0, 2*PI] matching port patches at th=0 and th=PI
+    var secDefs = [
+      { th0: -secHalfAng, th1: secHalfAng, n: M, portDir: 1 },
+      { th0: secHalfAng, th1: Math.PI - secHalfAng, n: NZ, portDir: 0 },
+      { th0: Math.PI - secHalfAng, th1: Math.PI + secHalfAng, n: M, portDir: -1 },
+      { th0: Math.PI + secHalfAng, th1: Math.PI * 2 - secHalfAng, n: NZ, portDir: 0 }
+    ];
+    // Axial bands along [-halfL, +halfL]
+    var yBands = [
+      { y0: -halfL, y1: yBotStub - boxH, ny: 2, yCenter: null },
+      { y0: yBotStub - boxH, y1: yBotStub + boxH, ny: M, yCenter: yBotStub },
+      { y0: yBotStub + boxH, y1: yTopStub - boxH, ny: 4, yCenter: null },
+      { y0: yTopStub - boxH, y1: yTopStub + boxH, ny: M, yCenter: yTopStub },
+      { y0: yTopStub + boxH, y1: halfL, ny: 2, yCenter: null }
+    ];
+
+    function emitGridPatch(R, th0, th1, nTh, y0, y1, nY, inward) {
+      var grid = [];
+      for (var iy = 0; iy <= nY; iy++) {
+        var yy = y0 + (y1 - y0) * (iy / nY);
+        var row = [];
+        for (var it = 0; it <= nTh; it++) {
+          var tt = th0 + (th1 - th0) * (it / nTh);
+          row.push(cylPt(R, tt, yy, inward));
+        }
+        grid.push(row);
+      }
+      for (var iy2 = 0; iy2 < nY; iy2++) {
+        for (var it2 = 0; it2 < nTh; it2++) {
+          var thMid = th0 + (th1 - th0) * ((it2 + 0.5) / nTh);
+          var s = inward ? -1 : 1;
+          pushOutwardQuad(
+            pos, idx,
+            grid[iy2][it2], grid[iy2][it2 + 1], grid[iy2 + 1][it2 + 1], grid[iy2 + 1][it2],
+            s * Math.cos(thMid), 0, s * Math.sin(thMid)
+          );
+        }
+      }
+    }
+
+    function emitPortHolePatch(dirX, thC, yC) {
+      var N_RING = 4 * M;
+      var boxOut = [], boxIn = [], holeOut = [], holeIn = [], throatOut = [], throatIn = [];
+      for (var q = 0; q < N_RING; q++) {
+        var side = Math.floor(q / M);
+        var f = (q % M) / M;
+        var sx, sy;
+        if (side === 0) { sx = 1; sy = -1 + 2 * f; }
+        else if (side === 1) { sx = 1 - 2 * f; sy = 1; }
+        else if (side === 2) { sx = -1; sy = 1 - 2 * f; }
+        else { sx = -1 + 2 * f; sy = -1; }
+
+        var thB = thC + sx * secHalfAng;
+        var yB = yC + sy * boxH;
+        boxOut.push(cylPt(R_out, thB, yB, false));
+        boxIn.push(cylPt(R_in, thB, yB, true));
+
+        var phi = -Math.PI * 0.25 + (Math.PI * 2 * q) / N_RING;
+        var zH = dirX * rHole * Math.cos(phi);
+        var yH = yC + rHole * Math.sin(phi);
+        var xHO = dirX * Math.sqrt(Math.max(1e-8, R_out * R_out - zH * zH));
+        var xHI = dirX * Math.sqrt(Math.max(1e-8, R_in * R_in - zH * zH));
+        var thHO = Math.atan2(zH, xHO);
+        var thHI = Math.atan2(zH, xHI);
+
+        holeOut.push(addV(xHO, yH, zH, xHO / R_out, 0, zH / R_out, thHO));
+        holeIn.push(addV(xHI, yH, zH, -xHI / R_in, 0, -zH / R_in, thHI));
+
+        // Dedicated bore throat vertices with crisp inward cylindrical normals
+        var bny = (yC - yH) / rHole;
+        var bnz = -zH / rHole;
+        throatOut.push(addV(xHO, yH, zH, 0, bny, bnz, thHO));
+        throatIn.push(addV(xHI, yH, zH, 0, bny, bnz, thHI));
+      }
+
+      for (var q2 = 0; q2 < N_RING; q2++) {
+        var qn = (q2 + 1) % N_RING;
+        // 1) Outer shell patch face
+        var oxMid = (pos[boxOut[q2] * 3] + pos[holeOut[q2] * 3]) * 0.5;
+        var ozMid = (pos[boxOut[q2] * 3 + 2] + pos[holeOut[q2] * 3 + 2]) * 0.5;
+        pushOutwardQuad(pos, idx, boxOut[q2], boxOut[qn], holeOut[qn], holeOut[q2], oxMid, 0, ozMid);
+
+        // 2) Inner shell patch face
+        var ixMid = (pos[boxIn[q2] * 3] + pos[holeIn[q2] * 3]) * 0.5;
+        var izMid = (pos[boxIn[q2] * 3 + 2] + pos[holeIn[q2] * 3 + 2]) * 0.5;
+        pushOutwardQuad(pos, idx, boxIn[q2], boxIn[qn], holeIn[qn], holeIn[q2], -ixMid, 0, -izMid);
+
+        // 3) Pierced wall thickness bore throat connecting R_out -> R_in
+        var byMid = yC - (pos[throatOut[q2] * 3 + 1] + pos[throatOut[qn] * 3 + 1]) * 0.5;
+        var bzMid = -(pos[throatOut[q2] * 3 + 2] + pos[throatOut[qn] * 3 + 2]) * 0.5;
+        pushOutwardQuad(pos, idx, throatOut[q2], throatOut[qn], throatIn[qn], throatIn[q2], 0, byMid, bzMid);
+      }
+    }
+
+    for (var ib = 0; ib < yBands.length; ib++) {
+      var yb = yBands[ib];
+      for (var is = 0; is < secDefs.length; is++) {
+        var sc = secDefs[is];
+        if (yb.yCenter !== null && sc.portDir !== 0) {
+          emitPortHolePatch(sc.portDir, sc.portDir > 0 ? 0 : Math.PI, yb.yCenter);
+        } else {
+          emitGridPatch(R_out, sc.th0, sc.th1, sc.n, yb.y0, yb.y1, yb.ny, false);
+          emitGridPatch(R_in, sc.th0, sc.th1, sc.n, yb.y0, yb.y1, yb.ny, true);
+        }
+      }
+    }
+
+    var geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geom.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geom.setIndex(idx);
+    geom.computeBoundingBox();
+    geom.computeBoundingSphere();
+    return geom;
+  }
+
+  function buildPiercedKlopperCapGeo(THREE, R_in, R_out, yBase, h_cap, rPoleHole, isTop) {
+    var N_CAP = 18;
+    var rHole = Math.min(rPoleHole || 0.008, R_in * 0.65);
+    var t_wall = R_out - R_in;
+    var hIn = Math.max(0.004, h_cap - t_wall);
+    var sign = isTop ? 1 : -1;
+    var angIn0 = Math.asin(Math.min(0.95, rHole / R_in));
+    var angOut0 = Math.asin(Math.min(0.95, rHole / R_out));
+
+    var pts = [];
+    // Inner arc from pole hole rim -> cylinder inner wall (R_in, yBase)
+    for (var i = 0; i <= N_CAP; i++) {
+      var ang = angIn0 + (Math.PI * 0.5 - angIn0) * (i / N_CAP);
+      pts.push(new THREE.Vector2(R_in * Math.sin(ang), yBase + sign * hIn * Math.cos(ang)));
+    }
+    // Outer arc from cylinder outer wall (R_out, yBase) -> pole hole rim
+    for (var j = 0; j <= N_CAP; j++) {
+      var angO = Math.PI * 0.5 - (Math.PI * 0.5 - angOut0) * (j / N_CAP);
+      pts.push(new THREE.Vector2(R_out * Math.sin(angO), yBase + sign * h_cap * Math.cos(angO)));
+    }
+    // Close back through pole hole bore thickness to start
+    pts.push(pts[0].clone());
+    if (!isTop) pts.reverse();
+    return new THREE.LatheGeometry(pts, 48);
+  }
+
+  function buildRoundBody(THREE, R_in, R_out, L, h_cap, a, rBore, yTopStub, yBotStub, rTopHole, rBotHole, mats) {
     var grp = new THREE.Group();
     grp.name = 'body_round';
-
     var halfL = L * 0.5;
-    var pts = [];
-    // Bottom inner apex -> inner wall -> top inner apex -> top outer apex -> outer wall -> bottom outer apex
-    var N_CAP = 18;
-    // Bottom inner cap (from r=0 up to R_in)
-    for (var i = 0; i <= N_CAP; i++) {
-      var t = i / N_CAP;
-      var ang = t * Math.PI * 0.5;
-      var r = R_in * Math.sin(ang);
-      var y = -halfL - (h_cap - (R_out - R_in)) * Math.cos(ang);
-      pts.push(new THREE.Vector2(r, y));
-    }
-    // Top inner cap (from R_in to r=0)
-    for (var i2 = N_CAP; i2 >= 0; i2--) {
-      var t2 = i2 / N_CAP;
-      var ang2 = t2 * Math.PI * 0.5;
-      var r2 = R_in * Math.sin(ang2);
-      var y2 = halfL + (h_cap - (R_out - R_in)) * Math.cos(ang2);
-      pts.push(new THREE.Vector2(r2, y2));
-    }
-    // Top outer cap (from r=0 out to R_out)
-    for (var i3 = 0; i3 <= N_CAP; i3++) {
-      var t3 = i3 / N_CAP;
-      var ang3 = t3 * Math.PI * 0.5;
-      var r3 = R_out * Math.sin(ang3);
-      var y3 = halfL + h_cap * Math.cos(ang3);
-      pts.push(new THREE.Vector2(r3, y3));
-    }
-    // Bottom outer cap (from R_out back to r=0)
-    for (var i4 = N_CAP; i4 >= 0; i4--) {
-      var t4 = i4 / N_CAP;
-      var ang4 = t4 * Math.PI * 0.5;
-      var r4 = R_out * Math.sin(ang4);
-      var y4 = -halfL - h_cap * Math.cos(ang4);
-      pts.push(new THREE.Vector2(r4, y4));
-    }
 
-    var shellGeo = new THREE.LatheGeometry(pts, 56);
+    var shellGeo = buildPiercedRoundCylinderGeo(THREE, R_in, R_out, L, a, rBore, yTopStub, yBotStub);
     var shellMesh = new THREE.Mesh(shellGeo, mats.aisi_304_brushed);
     shellMesh.name = 'shell_round';
     shellMesh.castShadow = true;
     shellMesh.receiveShadow = true;
     grp.add(shellMesh);
+
+    // Pierced torispherical Klopper caps (top & bottom pole bores completely open!)
+    var topCapMesh = new THREE.Mesh(buildPiercedKlopperCapGeo(THREE, R_in, R_out, halfL, h_cap, rTopHole, true), mats.aisi_304_brushed);
+    topCapMesh.name = 'round_cap_top';
+    topCapMesh.castShadow = true;
+    topCapMesh.receiveShadow = true;
+    grp.add(topCapMesh);
+
+    var botCapMesh = new THREE.Mesh(buildPiercedKlopperCapGeo(THREE, R_in, R_out, -halfL, h_cap, rBotHole, false), mats.aisi_304_brushed);
+    botCapMesh.name = 'round_cap_bot';
+    botCapMesh.castShadow = true;
+    botCapMesh.receiveShadow = true;
+    grp.add(botCapMesh);
 
     // Circumferential TIG weld beads at ±L/2 (cap-to-cylinder seams)
     var weldR = Math.min(0.0022, Math.max(0.0012, (R_out - R_in) * 0.45));
@@ -440,74 +619,134 @@
     return path;
   }
 
-  function makeRoundedRectHole(THREE, w, d, r) {
-    var hw = w * 0.5, hd = d * 0.5;
-    var rr = Math.min(r, hw * 0.45, hd * 0.45);
+  function makeCircleHolePath(THREE, r) {
     var path = new THREE.Path();
-    path.moveTo(-hw + rr, -hd);
-    path.lineTo(-hw, -hd + rr);
-    path.quadraticCurveTo(-hw, -hd, -hw + rr, -hd);
-    // Walk CW for hole
-    path = new THREE.Path();
-    path.moveTo(-hw + rr, -hd);
-    path.quadraticCurveTo(-hw, -hd, -hw, -hd + rr);
-    path.lineTo(-hw, hd - rr);
-    path.quadraticCurveTo(-hw, hd, -hw + rr, hd);
-    path.lineTo(hw - rr, hd);
-    path.quadraticCurveTo(hw, hd, hw, hd - rr);
-    path.lineTo(hw, -hd + rr);
-    path.quadraticCurveTo(hw, -hd, hw - rr, -hd);
-    path.closePath();
+    path.absarc(0, 0, r, 0, Math.PI * 2, true);
     return path;
   }
 
-  function buildRectBody(THREE, W_in, D_in, W_out, D_out, L, t_wall, mats) {
+  function makeCChannelShape(THREE, hwOut, hdOut, hwIn, hdIn, rOut, rIn, zFlat, signZ) {
+    var s = new THREE.Shape();
+    if (signZ > 0) {
+      // +Z channel (from zFlat .. +hdOut)
+      s.moveTo(hwOut, zFlat);
+      s.lineTo(hwOut, hdOut - rOut);
+      s.quadraticCurveTo(hwOut, hdOut, hwOut - rOut, hdOut);
+      s.lineTo(-hwOut + rOut, hdOut);
+      s.quadraticCurveTo(-hwOut, hdOut, -hwOut, hdOut - rOut);
+      s.lineTo(-hwOut, zFlat);
+      s.lineTo(-hwIn, zFlat);
+      s.lineTo(-hwIn, hdIn - rIn);
+      s.quadraticCurveTo(-hwIn, hdIn, -hwIn + rIn, hdIn);
+      s.lineTo(hwIn - rIn, hdIn);
+      s.quadraticCurveTo(hwIn, hdIn, hwIn, hdIn - rIn);
+      s.lineTo(hwIn, zFlat);
+      s.closePath();
+    } else {
+      // -Z channel (from -zFlat .. -hdOut)
+      s.moveTo(-hwOut, -zFlat);
+      s.lineTo(-hwOut, -hdOut + rOut);
+      s.quadraticCurveTo(-hwOut, -hdOut, -hwOut + rOut, -hdOut);
+      s.lineTo(hwOut - rOut, -hdOut);
+      s.quadraticCurveTo(hwOut, -hdOut, hwOut, -hdOut + rOut);
+      s.lineTo(hwOut, -zFlat);
+      s.lineTo(hwIn, -zFlat);
+      s.lineTo(hwIn, -hdIn + rIn);
+      s.quadraticCurveTo(hwIn, -hdIn, hwIn - rIn, -hdIn);
+      s.lineTo(-hwIn + rIn, -hdIn);
+      s.quadraticCurveTo(-hwIn, -hdIn, -hwIn, -hdIn + rIn);
+      s.lineTo(-hwIn, -zFlat);
+      s.closePath();
+    }
+    return s;
+  }
+
+  function buildRectBody(THREE, W_in, D_in, W_out, D_out, L, t_wall, rBore, yTopStub, yBotStub, rTopHole, rBotHole, mats) {
     var grp = new THREE.Group();
     grp.name = 'body_rect';
     var halfL = L * 0.5;
-    var rOut = Math.min(0.006, W_out * 0.14, D_out * 0.14);
-    var rIn = Math.max(0.001, rOut - t_wall);
+    var hwOut = W_out * 0.5, hdOut = D_out * 0.5;
+    var hwIn = W_in * 0.5, hdIn = D_in * 0.5;
+    // Keep rOut - t_wall === rIn so zFlat = hdOut - rOut === hdIn - rIn exact equality!
+    var rOut = Math.max(t_wall + 0.0012, Math.min(0.009, W_out * 0.12, D_out * 0.12));
+    var rIn = rOut - t_wall;
+    var zFlat = Math.max(0.004, hdOut - rOut);
+    var rHole = Math.min(rBore, Math.max(0.003, zFlat - 0.0012));
 
-    // Hollow extruded profile tube along Y
-    var outerShape = makeRoundedRectPath(THREE, W_out, D_out, rOut);
-    outerShape.holes.push(makeRoundedRectHole(THREE, W_in, D_in, rIn));
-    var tubeGeo = new THREE.ExtrudeGeometry(outerShape, {
-      depth: L,
-      bevelEnabled: false,
-      curveSegments: 10
+    // 1) Front (+Z) and Back (-Z) C-channel rounded corners extruded along Y
+    [-1, 1].forEach(function (sz) {
+      var chShape = makeCChannelShape(THREE, hwOut, hdOut, hwIn, hdIn, rOut, rIn, zFlat, sz);
+      var chGeo = new THREE.ExtrudeGeometry(chShape, { depth: L, bevelEnabled: false, curveSegments: 10 });
+      chGeo.rotateX(-Math.PI / 2);
+      chGeo.translate(0, -halfL, 0);
+      var chMesh = new THREE.Mesh(chGeo, mats.aisi_304_brushed);
+      chMesh.name = sz > 0 ? 'shell_rect_back_u' : 'shell_rect_front_u';
+      chMesh.castShadow = true;
+      chMesh.receiveShadow = true;
+      grp.add(chMesh);
     });
-    // ExtrudeGeometry extrudes along +Z; rotate -PI/2 around X so extrusion runs along +Y!
-    tubeGeo.rotateX(-Math.PI / 2);
-    tubeGeo.translate(0, -halfL, 0);
-    var tubeMesh = new THREE.Mesh(tubeGeo, mats.aisi_304_brushed);
-    tubeMesh.name = 'shell_rect';
-    tubeMesh.castShadow = true;
-    tubeMesh.receiveShadow = true;
-    grp.add(tubeMesh);
 
-    // Top and bottom TIG-welded end plates (with subtle bevel weld rim)
-    var capShape = makeRoundedRectPath(THREE, W_out + 0.0012, D_out + 0.0012, rOut + 0.0005);
-    var capGeo = new THREE.ExtrudeGeometry(capShape, {
-      depth: t_wall,
-      bevelEnabled: true,
-      bevelThickness: 0.0008,
-      bevelSize: 0.0008,
-      bevelSegments: 2,
-      curveSegments: 10
-    });
-    capGeo.rotateX(-Math.PI / 2);
+    // 2) ±X flat AISI 304 plates pierced with 2 circular Path holes (yTopStub & yBotStub, depth = t_wall)
+    var sideShape = new THREE.Shape();
+    sideShape.moveTo(-zFlat, -halfL);
+    sideShape.lineTo(zFlat, -halfL);
+    sideShape.lineTo(zFlat, halfL);
+    sideShape.lineTo(-zFlat, halfL);
+    sideShape.closePath();
 
-    var topCap = new THREE.Mesh(capGeo, mats.aisi_304_weld);
-    topCap.name = 'rect_cap_top';
-    topCap.position.y = halfL;
-    topCap.castShadow = true;
-    grp.add(topCap);
+    var hTop = new THREE.Path();
+    hTop.absarc(0, yTopStub, rHole, 0, Math.PI * 2, true);
+    sideShape.holes.push(hTop);
 
-    var botCap = new THREE.Mesh(capGeo.clone(), mats.aisi_304_weld);
-    botCap.name = 'rect_cap_bot';
-    botCap.position.y = -halfL - t_wall;
-    botCap.castShadow = true;
-    grp.add(botCap);
+    var hBot = new THREE.Path();
+    hBot.absarc(0, yBotStub, rHole, 0, Math.PI * 2, true);
+    sideShape.holes.push(hBot);
+
+    var sideBaseGeo = new THREE.ExtrudeGeometry(sideShape, { depth: t_wall, bevelEnabled: false, curveSegments: 24 });
+
+    var rightGeo = sideBaseGeo.clone();
+    rightGeo.rotateY(Math.PI / 2);
+    rightGeo.translate(hwIn, 0, 0);
+    var rightMesh = new THREE.Mesh(rightGeo, mats.aisi_304_brushed);
+    rightMesh.name = 'shell_rect';
+    rightMesh.castShadow = true;
+    rightMesh.receiveShadow = true;
+    grp.add(rightMesh);
+
+    var leftGeo = sideBaseGeo;
+    leftGeo.rotateY(-Math.PI / 2);
+    leftGeo.translate(-hwIn, 0, 0);
+    var leftMesh = new THREE.Mesh(leftGeo, mats.aisi_304_brushed);
+    leftMesh.name = 'shell_rect_left';
+    leftMesh.castShadow = true;
+    leftMesh.receiveShadow = true;
+    grp.add(leftMesh);
+
+    // 3) Pierced Top & Bottom TIG-welded end plates (pole holes open for air vent & sludge drain!)
+    var rTopH = Math.min(rTopHole || 0.008, hwIn * 0.72, hdIn * 0.72);
+    var rBotH = Math.min(rBotHole || 0.008, hwIn * 0.72, hdIn * 0.72);
+
+    function makeCapMesh(holeR, yPos, name) {
+      var capShape = makeRoundedRectPath(THREE, W_out + 0.0012, D_out + 0.0012, rOut + 0.0005);
+      if (holeR > 0.0015) capShape.holes.push(makeCircleHolePath(THREE, holeR));
+      var capGeo = new THREE.ExtrudeGeometry(capShape, {
+        depth: t_wall,
+        bevelEnabled: true,
+        bevelThickness: 0.0008,
+        bevelSize: 0.0008,
+        bevelSegments: 2,
+        curveSegments: 10
+      });
+      capGeo.rotateX(-Math.PI / 2);
+      var m = new THREE.Mesh(capGeo, mats.aisi_304_weld);
+      m.name = name;
+      m.position.y = yPos;
+      m.castShadow = true;
+      return m;
+    }
+
+    grp.add(makeCapMesh(rTopH, halfL, 'rect_cap_top'));
+    grp.add(makeCapMesh(rBotH, -halfL - t_wall, 'rect_cap_bot'));
 
     return grp;
   }
@@ -701,26 +940,34 @@
     var isRound = (o.shape || 'round') !== 'rect';
     var cutaway = !!(o.cutaway || o.isCutaway);
 
-    var D_mm = Math.max(24, Number(v.D) || 60.4);
+    var isValidCalc = (Number(v.D) > 0) && (Number(v.Bx) > 0) && (Number(v.L) > 0);
+    var D_mm = isValidCalc ? Math.max(24, Number(v.D)) : 60.4;
     var dR = Math.round(D_mm);
-    var L_mm = Number(v.L) || (6 * dR);
-    var a_mm = Number(v.a) || Math.round(1.5 * dR);
-    var c_mm = Number(v.c) || (3 * dR);
-    var A_cm = Math.max(2, Number(v.A) || 5);
-    var Bx_cm = Math.max(2, Number(v.Bx) || 6);
-    var dp = Number(v.dp) || 20;
+    var L_mm = isValidCalc ? Number(v.L) : (6 * dR);
+    var a_mm = isValidCalc && Number(v.a) > 0 ? Number(v.a) : Math.round(1.5 * dR);
+    var c_mm = isValidCalc && Number(v.c) > 0 ? Number(v.c) : (3 * dR);
+    var A_cm = isValidCalc ? Math.max(2, Number(v.A) || 5) : 5;
+    var Bx_cm = isValidCalc ? Math.max(2, Number(v.Bx) || 6) : 6;
+    var dp = isValidCalc ? (Number(v.dp) || 20) : 20;
     if (!PORT_DIMENSIONS_MM[dp]) {
       var avail = Object.keys(PORT_DIMENSIONS_MM).map(Number);
       dp = avail.reduce(function (best, cur) { return Math.abs(cur - dp) < Math.abs(best - dp) ? cur : best; }, 20);
     }
-    var dpIn = v.dpIn || '¾″';
-    var Q_kw = Number(v.Q) || 24;
-    var G_m3h = Number(v.G) || 1.032;
+    var dpIn = isValidCalc ? (v.dpIn || '¾″') : '¾″';
+    var Q_kw = isValidCalc && Number(v.Q) > 0 ? Number(v.Q) : 24;
+    var G_m3h = isValidCalc && Number(v.G) > 0 ? Number(v.G) : 1.032;
 
     var bundle = getBlenderBundle();
     if (!bundle || !bundle.air_vent || !bundle.ports) {
       throw new Error('[HvacGidrostrelka3D] Blender mesh bazasi (gidrostrelka-blender-meshes.js) yuklanmagan!');
     }
+
+    var tier = (dp >= 65) ? 3 : (dp >= 40 ? 2 : 1);
+    var tierSuffix = tier === 3 ? '_t3' : (tier === 2 ? '_t2' : '');
+    var ventMap = bundle['air_vent' + tierSuffix] || bundle.air_vent;
+    var drainMap = bundle['drain_valve' + tierSuffix] || bundle.drain_valve;
+    var thermoMap = bundle['thermometer' + tierSuffix] || bundle.thermometer;
+    var plateMap = bundle['nameplate' + tierSuffix] || bundle.nameplate;
 
     var mats = createMaterials(THREE);
     var ps = bundle.posScale || 50000.0;
@@ -741,6 +988,16 @@
     var W_out = W_in + 2 * t_wall;
     var D_out_z = D_in_z + 2 * t_wall;
 
+    var portSpec = bundle.ports[String(dp)];
+    var portMeta = PORT_DIMENSIONS_MM[dp];
+    var rBore = (portMeta.bore * 0.5) * s;
+    var yTopStub = L * 0.5 - a;
+    var yBotStub = -L * 0.5 + a;
+
+    // Tier-exact pole hole radii for top air-collector & bottom sludge standpipe
+    var rTopHole = tier === 3 ? 0.0160 : (tier === 2 ? 0.0100 : 0.0085);
+    var rBotHole = tier === 3 ? 0.0185 : (tier === 2 ? 0.0120 : 0.0085);
+
     var rootGrp = new THREE.Group();
     rootGrp.name = 'GIDROSTRELKA_' + (isRound ? 'ROUND' : 'RECT');
 
@@ -752,31 +1009,32 @@
     internalGrp.name = 'internal_gs_core';
     rootGrp.add(internalGrp);
 
-    // 1) Main AISI 304 body shell + caps + TIG weld seams
+    // 1) Main AISI 304 pierced hollow body shell + pierced caps + TIG weld seams
     var bodyGrp = isRound
-      ? buildRoundBody(THREE, R_in, R_out, L, h_cap, mats)
-      : buildRectBody(THREE, W_in, D_in_z, W_out, D_out_z, L, t_wall, mats);
+      ? buildRoundBody(THREE, R_in, R_out, L, h_cap, a, rBore, yTopStub, yBotStub, rTopHole, rBotHole, mats)
+      : buildRectBody(THREE, W_in, D_in_z, W_out, D_out_z, L, t_wall, rBore, yTopStub, yBotStub, rTopHole, rBotHole, mats);
     outerGrp.add(bodyGrp);
 
-    // 2) Internal perforated AISI 304 separator plates (visible in ✂️ Kesim)
+    // 2) Internal perforated AISI 304 separator plates (visible in ✂️ Kesim & through open port bores!)
     var sepInt = buildInternalSeparator(THREE, isRound, isRound ? D_in : W_in, isRound ? D_in : D_in_z, L, a, mats);
     internalGrp.add(sepInt);
 
-    // 3) Top Air Vent (1:1 Blender, 0% scale distortion, 0.00 mm exact cap seating)
-    var bossR = 0.0135;
+    // 3) Top Air Vent & Bottom Drain Valve (3 factory tiers, 1:1 Blender, 0% scale distortion!)
+    var bossRTop = tier === 3 ? 0.024 : (tier === 2 ? 0.016 : 0.0135);
+    var bossRBot = tier === 3 ? 0.027 : (tier === 2 ? 0.0185 : 0.0135);
     var yTopSeat, yBotSeat;
     if (isRound) {
-      var capDrop = Math.sqrt(Math.max(0.18, 1.0 - Math.pow(Math.min(0.90, bossR / R_out), 2)));
-      yTopSeat = L * 0.5 + h_cap * capDrop - 0.0005;
-      yBotSeat = -yTopSeat;
+      var capDropT = Math.sqrt(Math.max(0.18, 1.0 - Math.pow(Math.min(0.90, bossRTop / R_out), 2)));
+      var capDropB = Math.sqrt(Math.max(0.18, 1.0 - Math.pow(Math.min(0.90, bossRBot / R_out), 2)));
+      yTopSeat = L * 0.5 + h_cap * capDropT - 0.0006;
+      yBotSeat = -(L * 0.5 + h_cap * capDropB - 0.0006);
     } else {
       yTopSeat = L * 0.5 + t_wall;
       yBotSeat = -(L * 0.5 + t_wall);
     }
 
-    var airVentGrp = instantiateBlenderGroup(THREE, 'air_vent', bundle.air_vent, ps, mats);
+    var airVentGrp = instantiateBlenderGroup(THREE, 'air_vent', ventMap, ps, mats);
     airVentGrp.position.set(0, yTopSeat, 0);
-    // Move internal_vent_float into internalGrp in world-aligned coords
     var ventFloat = airVentGrp.getObjectByName('air_vent_internal_vent_float');
     if (ventFloat) {
       airVentGrp.remove(ventFloat);
@@ -785,8 +1043,8 @@
     }
     outerGrp.add(airVentGrp);
 
-    // 4) Bottom Drain & Sludge Ball Valve (1:1 Blender, 0% scale distortion)
-    var drainGrp = instantiateBlenderGroup(THREE, 'drain_valve', bundle.drain_valve, ps, mats);
+    // 4) Bottom Drain & Sludge Ball Valve (3 factory tiers, 1:1 Blender, 0% scale distortion)
+    var drainGrp = instantiateBlenderGroup(THREE, 'drain_valve', drainMap, ps, mats);
     drainGrp.position.set(0, yBotSeat, 0);
     var drainBall = drainGrp.getObjectByName('drain_valve_internal_drain_ball');
     if (drainBall) {
@@ -796,22 +1054,46 @@
     }
     outerGrp.add(drainGrp);
 
-    // 5) Front Thermometer + Brass Thermowell (1:1 Blender, 0% scale distortion)
+    // 5) Front Thermometer(s) + Brass Thermowell(s) (Tier 1: 1x Ø63; Tier 2: 2x Ø80; Tier 3: 2x Ø100)
+    var bossRTh = tier === 3 ? 0.0185 : (tier === 2 ? 0.0155 : 0.0130);
     var zFrontSeat = isRound
-      ? (Math.sqrt(Math.max(0, R_out * R_out - 0.013 * 0.013)) - 0.0006)
+      ? (Math.sqrt(Math.max(0, R_out * R_out - bossRTh * bossRTh)) - 0.0006)
       : (D_out_z * 0.5);
-    var yThermo = Math.min(0.026, c * 0.14);
-    var thermoGrp = instantiateBlenderGroup(THREE, 'thermometer', bundle.thermometer, ps, mats);
-    thermoGrp.position.set(0, yThermo, zFrontSeat);
-    var wellMesh = thermoGrp.getObjectByName('thermometer_internal_thermowell');
-    if (wellMesh) {
-      thermoGrp.remove(wellMesh);
-      wellMesh.position.set(0, yThermo, zFrontSeat);
-      internalGrp.add(wellMesh);
-    }
-    outerGrp.add(thermoGrp);
+    var armRefs = { air_vent: airVentGrp, drain_valve: drainGrp };
+    var thermoGrp = null;
 
-    // 6) Factory Nameplate (HVAC PRO · AISI 304) — clean spacing below thermometer
+    function mountThermo(name, yPos, useLowNeedle) {
+      var skipObj = {};
+      if (useLowNeedle && thermoMap.thermo_needle_low) skipObj.thermo_needle = true;
+      else if (thermoMap.thermo_needle_low) skipObj.thermo_needle_low = true;
+      var tg = instantiateBlenderGroup(THREE, name, thermoMap, ps, mats, { skip: skipObj });
+      tg.position.set(0, yPos, zFrontSeat);
+      var wm = tg.getObjectByName(name + '_internal_thermowell');
+      if (wm) {
+        tg.remove(wm);
+        wm.position.set(0, yPos, zFrontSeat);
+        internalGrp.add(wm);
+      }
+      outerGrp.add(tg);
+      return tg;
+    }
+
+    var yThermoMain = Math.min(0.026, c * 0.14);
+    if (tier === 1) {
+      thermoGrp = mountThermo('thermometer', yThermoMain, false);
+      armRefs.thermometer = thermoGrp;
+    } else {
+      var yHot = c * 0.36;
+      var yCold = -c * 0.36;
+      var thHot = mountThermo('thermometer_hot', yHot, false);
+      var thCold = mountThermo('thermometer_cold', yCold, true);
+      thermoGrp = thHot;
+      armRefs.thermometer = thHot;
+      armRefs.thermometer_hot = thHot;
+      armRefs.thermometer_cold = thCold;
+    }
+
+    // 6) Factory Nameplate (HVAC PRO · AISI 304) — centered between upper & lower dials in Tier 2/3
     var bodyFrontW = isRound ? R_out * 2 : W_out;
     var npTex = makeCanvasTexture(THREE, 512, 232, function (ctx, w, h) {
       drawNameplate(ctx, w, h, {
@@ -830,30 +1112,27 @@
     } else {
       npMats.nameplate_mat = mats.aisi_304_weld;
     }
-    var yNameplate = yThermo - Math.min(0.064, Math.max(0.056, c * 0.28));
+    var yNameplate = (tier === 1)
+      ? (yThermoMain - Math.min(0.064, Math.max(0.056, c * 0.28)))
+      : 0.0;
     var canFitPlate = (L >= 0.24) && (bodyFrontW >= 0.044);
     var plateGrp = null;
     if (canFitPlate) {
-      plateGrp = instantiateBlenderGroup(THREE, 'nameplate', bundle.nameplate, ps, npMats);
-      var zPlateSeat = isRound ? (R_out + 0.0006) : (D_out_z * 0.5 + 0.0002);
-      if ((isRound && bodyFrontW < 0.072) || (!isRound && W_out < 0.052)) {
+      plateGrp = instantiateBlenderGroup(THREE, 'nameplate', plateMap, ps, npMats);
+      var zPlateSeat = isRound ? (R_out + (tier > 1 ? 0.0014 : 0.0006)) : (D_out_z * 0.5 + 0.0004);
+      if (tier === 1 && ((isRound && bodyFrontW < 0.072) || (!isRound && W_out < 0.052))) {
         plateGrp.rotation.z = Math.PI / 2;
-        yNameplate = yThermo - Math.min(0.074, Math.max(0.066, c * 0.34));
+        yNameplate = yThermoMain - Math.min(0.074, Math.max(0.066, c * 0.34));
       }
       plateGrp.position.set(0, yNameplate, zPlateSeat);
       outerGrp.add(plateGrp);
     }
 
     // 7) 4 Connection Ports (1:1 Blender ISO 228 / PN16 Flange, 0% scale distortion!)
-    var portSpec = bundle.ports[String(dp)];
-    var portMeta = PORT_DIMENSIONS_MM[dp];
     var rPipe = (portMeta.pipeOD * 0.5) * s;
     var xPortBase = isRound
       ? (Math.sqrt(Math.max(0, R_out * R_out - rPipe * rPipe)) - 0.0008)
       : (W_out * 0.5);
-
-    var yTopStub = L * 0.5 - a;
-    var yBotStub = -L * 0.5 + a;
 
     var portDefs = [
       { id: 'port_lt', dir: -1, y: yTopStub, hot: true },
@@ -862,7 +1141,6 @@
       { id: 'port_rb', dir: 1,  y: yBotStub, hot: false }
     ];
     var ports = {};
-    var armRefs = { air_vent: airVentGrp, drain_valve: drainGrp, thermometer: thermoGrp };
     if (plateGrp) armRefs.nameplate = plateGrp;
 
     portDefs.forEach(function (pd) {
@@ -950,7 +1228,8 @@
       c: c_mm,
       dp: dp,
       dpIn: dpIn,
-      isFlange: portMeta.type === 'flange'
+      isFlange: portMeta.type === 'flange',
+      tier: tier
     };
 
     return {

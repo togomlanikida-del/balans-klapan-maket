@@ -149,7 +149,7 @@
       <span class="badge ok">AISI 304 · 1:1 LOD400</span>
       <div>
         <h1>Gidravlik bo'luvchi — Yumaloq &amp; To'rtburchak Studio</h1>
-        <p>Caleffi vozduxootvodchik · Latun drenaj krani · Ø63 mm termometr · ISO 228 / PN16 · 0% armatura cho'zilishi</p>
+        <p>3 pog'onali 1:1 armatura (Caleffi ½″ → Flamco Flexvent Super) · Ø63/Ø80/Ø100 mm termometr · ISO 228 / PN16</p>
       </div>
     </div>
     <div class="top-actions">
@@ -330,15 +330,17 @@
       floorGroup.remove(c);
     }
     var isLight = STATE.theme === 'light';
-    var yF = minY - 0.025;
+    var yF = minY - 0.035;
     var ped = new THREE.Mesh(
       new THREE.CylinderGeometry(span, span * 1.02, 0.008, 48),
       new THREE.MeshStandardMaterial({ color: isLight ? 0xe2e8f0 : 0x0f172a, roughness: 0.85, metalness: 0.1 })
     );
+    ped.name = 'maket_floor_pedestal';
     ped.position.y = yF - 0.004;
     ped.receiveShadow = true;
     floorGroup.add(ped);
     var grid = new THREE.GridHelper(span * 2.1, 20, isLight ? 0x94a3b8 : 0x334155, isLight ? 0xcbd5e1 : 0x1e293b);
+    grid.name = 'maket_floor_grid';
     grid.position.y = yF;
     floorGroup.add(grid);
   }
@@ -372,11 +374,15 @@
       activeUnits.push(bS);
     }
 
+    modelRoot.updateMatrixWorld(true);
     var bb = new THREE.Box3().setFromObject(modelRoot);
     var sz = new THREE.Vector3();
+    var ctr = new THREE.Vector3();
     bb.getSize(sz);
+    bb.getCenter(ctr);
+    orbit.target.copy(ctr);
     var maxDim = Math.max(0.22, sz.x, sz.y, sz.z);
-    var fitDist = Math.max(0.45, (maxDim / (2 * Math.tan(17 * Math.PI / 180))) * 1.38);
+    var fitDist = Math.max(0.45, (maxDim / (2 * Math.tan(17 * Math.PI / 180))) * 1.42);
     orbit.baseDist = fitDist;
     if (!keepCamera) orbit.dist = fitDist;
     else orbit.dist = clamp(orbit.dist, fitDist * 0.35, fitDist * 3.5);
@@ -512,7 +518,7 @@
     if (needsRender) { needsRender = false; renderer.render(scene, camera); }
   }
 
-  window.__GS_MAKET__ = { STATE: STATE, API: API, setQ: window.setQ, setDT: window.setDT, setShapeMode: window.setShapeMode, toggleCutaway: window.toggleCutaway, toggleTheme: window.toggleTheme, setCamPreset: window.setCamPreset, getUnits: function () { return activeUnits; } };
+  window.__GS_MAKET__ = { STATE: STATE, API: API, orbit: orbit, updateCamera: updateCamera, setQ: window.setQ, setDT: window.setDT, setShapeMode: window.setShapeMode, toggleCutaway: window.toggleCutaway, toggleTheme: window.toggleTheme, setCamPreset: window.setCamPreset, getUnits: function () { return activeUnits; } };
 
   handleResize();
   rebuildScene(false);
