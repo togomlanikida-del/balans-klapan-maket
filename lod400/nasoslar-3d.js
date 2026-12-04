@@ -2797,6 +2797,13 @@
   // ---------------------------------------------------------------------------
   let _sharedSandTex = null;
 
+  function setTexSRGB(THREE, tex) {
+    if (!tex) return tex;
+    if (THREE.sRGBEncoding && 'encoding' in tex) tex.encoding = THREE.sRGBEncoding;
+    else if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   function makeCanvasTexture(THREE, width, height, drawFn, repeat) {
     if (typeof document === 'undefined' || !THREE || !THREE.CanvasTexture) return null;
     try {
@@ -2811,8 +2818,8 @@
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(repeat[0], repeat[1]);
-      } else if (THREE.SRGBColorSpace) {
-        tex.colorSpace = THREE.SRGBColorSpace;
+      } else {
+        setTexSRGB(THREE, tex);
       }
       tex.needsUpdate = true;
       return tex;
@@ -2860,45 +2867,50 @@
       bumpScale: 0.00055,
       roughnessMap: maps.rough
     } : {};
-    const std = (color, roughness, metalness, extra) =>
+    const linCol = (hex) => {
+      const c = new THREE.Color(hex);
+      if (typeof c.convertSRGBToLinear === 'function') c.convertSRGBToLinear();
+      return c;
+    };
+    const std = (color, roughness, metalness, extra, envI) =>
       new THREE.MeshStandardMaterial(Object.assign({
-        color, roughness, metalness, envMapIntensity: 0.96, side: THREE.DoubleSide
+        color: linCol(color), roughness, metalness, envMapIntensity: envI !== undefined ? envI : 0.65, side: THREE.DoubleSide
       }, extra || {}));
-    const phys = (color, roughness, metalness, clearcoat, extra) => {
+    const phys = (color, roughness, metalness, clearcoat, extra, envI) => {
       if (typeof THREE.MeshPhysicalMaterial === 'function') {
         return new THREE.MeshPhysicalMaterial(Object.assign({
-          color, roughness, metalness, envMapIntensity: 1.0,
+          color: linCol(color), roughness, metalness, envMapIntensity: envI !== undefined ? envI : 0.65,
           clearcoat: clearcoat || 0.10, clearcoatRoughness: 0.25, side: THREE.DoubleSide
         }, extra || {}));
       }
-      return std(color, roughness, metalness, extra);
+      return std(color, roughness, metalness, extra, envI);
     };
 
     return {
-      grundfos_red_cast:  phys(0x6c1015, 0.45, 0.18, 0.06, sandOpt),
-      grundfos_red_motor: phys(0x7c1218, 0.34, 0.24, 0.12),
-      cast_black:         std(0x111316, 0.44, 0.24, sandOpt),
-      thread_dark:        std(0x181b20, 0.26, 0.74),
-      machined_steel:     std(0xb4bcc5, 0.20, 0.86),
-      clamp_silver:       std(0xcfd5dc, 0.18, 0.88),
-      stainless_bolt:     std(0xdce2e9, 0.16, 0.88),
-      poly_black:         std(0x0e1013, 0.52, 0.03),
-      poly_anthracite:    std(0x21252a, 0.42, 0.06),
-      poly_dark_grey:     std(0x1b1e23, 0.44, 0.05),
-      poly_titan_grey:    std(0x41464d, 0.36, 0.14),
-      poly_light_grey:    std(0x7c828b, 0.35, 0.15),
-      knob_grey:          std(0xcfd5dc, 0.30, 0.05),
-      chrome_ring:        std(0xc5ccd4, 0.22, 0.84),
-      display_black:      phys(0x0b0d10, 0.17, 0.05, 0.55),
-      wilo_green_cast:    phys(0x0d4d33, 0.45, 0.18, 0.06, sandOpt),
-      wilo_green_motor:   phys(0x11593c, 0.33, 0.24, 0.12),
-      wilo_green_button:  phys(0x146b47, 0.34, 0.04, 0.10),
-      wilo_thread_green:  std(0x0b442d, 0.28, 0.58),
-      impeller_black:     std(0x171a1f, 0.38, 0.05),
-      rotor_stainless:    std(0xcfd6de, 0.15, 0.88),
-      ceramic_shaft:      std(0xeaecef, 0.18, 0.02),
-      brass_vent:         std(0xd2b06b, 0.18, 0.86),
-      steel_vent:         std(0xc4cbd4, 0.15, 0.90)
+      grundfos_red_cast:  phys(0x96181e, 0.45, 0.16, 0.06, sandOpt, 0.65),
+      grundfos_red_motor: phys(0xa81822, 0.34, 0.22, 0.12, null, 0.70),
+      cast_black:         std(0x181b20, 0.44, 0.24, sandOpt, 0.55),
+      thread_dark:        std(0x22262d, 0.26, 0.74, null, 0.75),
+      machined_steel:     std(0xc2cad3, 0.20, 0.86, null, 0.82),
+      clamp_silver:       std(0xd6dce2, 0.18, 0.88, null, 0.85),
+      stainless_bolt:     std(0xe2e7ee, 0.16, 0.88, null, 0.85),
+      poly_black:         std(0x16181c, 0.54, 0.02, null, 0.24),
+      poly_anthracite:    std(0x363b42, 0.44, 0.05, null, 0.30),
+      poly_dark_grey:     std(0x292d34, 0.46, 0.04, null, 0.28),
+      poly_titan_grey:    std(0x6d737c, 0.38, 0.12, null, 0.42),
+      poly_light_grey:    std(0xb2b9c2, 0.35, 0.14, null, 0.50),
+      knob_grey:          std(0xd2d8de, 0.30, 0.04, null, 0.45),
+      chrome_ring:        std(0xd0d7df, 0.22, 0.84, null, 0.78),
+      display_black:      phys(0x0f1216, 0.18, 0.04, 0.50, null, 0.24),
+      wilo_green_cast:    phys(0x1b6647, 0.45, 0.16, 0.06, sandOpt, 0.62),
+      wilo_green_motor:   phys(0x21704f, 0.33, 0.22, 0.12, null, 0.66),
+      wilo_green_button:  phys(0x1f8258, 0.34, 0.04, 0.10, null, 0.48),
+      wilo_thread_green:  std(0x185c40, 0.28, 0.58, null, 0.65),
+      impeller_black:     std(0x1d2127, 0.38, 0.05, null, 0.45),
+      rotor_stainless:    std(0xd4dae2, 0.16, 0.88, null, 0.82),
+      ceramic_shaft:      std(0xeef1f5, 0.18, 0.02, null, 0.50),
+      brass_vent:         std(0xd6b46b, 0.18, 0.86, null, 0.82),
+      steel_vent:         std(0xc8cfd8, 0.15, 0.90, null, 0.84)
     };
   }
 
@@ -3035,16 +3047,16 @@
   }
 
   function drawStarRsNameplate(ctx, w, h, spec, modeVal) {
-    // Silver brushed aluminum nameplate (hole center r < 0.36 * 512 is open to recessed brass vent screw!)
+    // Crisp brushed silver-white aluminum nameplate (high-contrast coal-black ink matching wilo_star_rs.png!)
     const grad = ctx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0, '#eef2f6');
-    grad.addColorStop(0.5, '#d9dfe7');
-    grad.addColorStop(1, '#e7ecf2');
+    grad.addColorStop(0.5, '#dde3ea');
+    grad.addColorStop(1, '#e8edf2');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle brushed horizontal lines
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    // Subtle brushed grain lines
+    ctx.strokeStyle = 'rgba(15,23,42,0.04)';
     ctx.lineWidth = 1;
     for (let y = 0; y < h; y += 6) {
       ctx.beginPath();
@@ -3053,78 +3065,79 @@
       ctx.stroke();
     }
 
-    // Thick black divider bar across upper third (matching wilo_star_rs.png!)
+    // Thick coal-black divider bar across upper third (matching wilo_star_rs.png!)
     const divY = h * 0.36;
-    ctx.fillStyle = '#111827';
-    ctx.fillRect(0, divY, w * 0.30, 5);
-    ctx.fillRect(w * 0.70, divY, w * 0.30, 5);
+    ctx.fillStyle = '#050709';
+    ctx.fillRect(0, divY, w * 0.31, 6);
+    ctx.fillRect(w * 0.69, divY, w * 0.31, 6);
 
     const spd = clamp(Math.round(Number(modeVal) || 3), 1, 3);
     const tz = spec.tezlik || [{ p1: 28 }, { p1: 38 }, { p1: 48 }];
 
     // Left quadrant: Electrical rating & 3-speed W table
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#050709';
     ctx.textAlign = 'left';
-    ctx.font = 'bold 26px -apple-system, Arial, sans-serif';
-    ctx.fillText('1~230V/50Hz', w * 0.14, h * 0.43);
-    ctx.font = 'bold 22px -apple-system, Arial, sans-serif';
-    ctx.fillText('I max 0.24A', w * 0.10, h * 0.475);
-    ctx.fillText('1.7 μF', w * 0.10, h * 0.515);
+    ctx.font = 'bold 28px -apple-system, Arial, sans-serif';
+    ctx.fillText('1~230V/50Hz', w * 0.13, h * 0.43);
+    ctx.font = 'bold 24px -apple-system, Arial, sans-serif';
+    ctx.fillText('I max 0.24A', w * 0.10, h * 0.478);
+    ctx.fillText('1.7 μF', w * 0.10, h * 0.518);
 
     // 3-step power table (matching wilo_star_rs.png bars + arrow)
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#050709';
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(w * 0.27, h * 0.62, w * 0.065, Math.PI * 0.70, Math.PI * 1.25);
     ctx.stroke();
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(w * 0.15, h * 0.55, 34, 24);
+    ctx.fillStyle = '#050709';
+    ctx.fillRect(w * 0.145, h * 0.55, 38, 26);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('W', w * 0.16, h * 0.568);
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('W', w * 0.158, h * 0.570);
 
     for (let i = 0; i < 3; i++) {
       const idx = 2 - i; // III top, II mid, I bot
-      const ry = h * (0.60 + i * 0.044);
+      const ry = h * (0.604 + i * 0.044);
       const isAct = (idx + 1 === spd);
-      ctx.fillStyle = isAct ? '#16a34a' : '#0f172a';
-      ctx.fillRect(w * 0.15, ry - 15, 28 - i * 5, 14);
-      ctx.font = (isAct ? 'bold ' : '') + '24px monospace';
+      ctx.fillStyle = isAct ? '#0f7a4a' : '#050709';
+      ctx.fillRect(w * 0.145, ry - 15, 30 - i * 5, 14);
+      ctx.fillStyle = isAct ? '#0b5c37' : '#050709';
+      ctx.font = 'bold 26px monospace';
       ctx.fillText(String(tz[idx] ? tz[idx].p1 : (48 - i * 10)), w * 0.21, ry - 1);
     }
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '600 20px -apple-system, Arial, sans-serif';
+    ctx.fillStyle = '#050709';
+    ctx.font = 'bold 21px -apple-system, Arial, sans-serif';
     ctx.fillText('Made by Wilo', w * 0.17, h * 0.735);
 
     // Exact model & article
-    ctx.font = 'bold 29px -apple-system, Arial, sans-serif';
-    ctx.fillText(spec.model, w * 0.27, h * 0.79);
-    ctx.font = '600 21px monospace';
-    ctx.fillText('Art.-No. ' + (spec.factory.artNo || '4032954'), w * 0.30, h * 0.835);
+    ctx.font = '900 31px -apple-system, Arial, sans-serif';
+    ctx.fillText(spec.model, w * 0.26, h * 0.79);
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText('Art.-No. ' + (spec.factory.artNo || '4032954'), w * 0.29, h * 0.835);
 
     // Right quadrant: IP44 / PN 10 / TF110 / CE / GS
     ctx.textAlign = 'right';
-    ctx.font = 'bold 23px -apple-system, Arial, sans-serif';
+    ctx.font = 'bold 25px -apple-system, Arial, sans-serif';
     ctx.fillText('IP44', w * 0.86, h * 0.43);
-    ctx.fillText('PN 10', w * 0.89, h * 0.475);
-    ctx.fillText('TF110', w * 0.90, h * 0.52);
+    ctx.fillText('PN 10', w * 0.89, h * 0.478);
+    ctx.fillText('TF110', w * 0.90, h * 0.522);
 
     ctx.textAlign = 'center';
-    ctx.font = 'bold 24px -apple-system, Arial, sans-serif';
+    ctx.font = 'bold 25px -apple-system, Arial, sans-serif';
     ctx.fillText('CE   GS', w * 0.81, h * 0.59);
-    ctx.font = '600 18px sans-serif';
+    ctx.font = 'bold 19px sans-serif';
     ctx.fillText('WILO SE', w * 0.78, h * 0.67);
-    ctx.fillText('Dortmund Germany', w * 0.74, h * 0.705);
+    ctx.fillText('Dortmund Germany', w * 0.74, h * 0.706);
 
     // Iconic bold lower-center/right 'wilo'
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '900 72px -apple-system, Arial, sans-serif';
-    ctx.fillText('wilo', w * 0.56, h * 0.915);
+    ctx.fillStyle = '#050709';
+    ctx.font = '900 76px -apple-system, Arial, sans-serif';
+    ctx.fillText('wilo', w * 0.56, h * 0.912);
   }
 
   function drawStarRsSideLogo(ctx, w, h) {
-    ctx.fillStyle = '#11593c';
+    ctx.fillStyle = '#21704f';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#f8fafc';
     ctx.font = '900 112px -apple-system, Arial, sans-serif';
@@ -3641,7 +3654,7 @@
       const mesh = new THREE.Mesh(geom, mat);
       mesh.name = pname;
       mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.receiveShadow = false;
       if (pname.startsWith('internal_')) {
         internalGrp.add(mesh);
       } else {
@@ -3664,12 +3677,8 @@
         const ctx2 = c2.getContext('2d');
         if (!ctx1 || !ctx2) return null;
         drawBothFn(ctx1, ctx2, sz, sz);
-        const t1 = new THREE.CanvasTexture(c1);
-        const t2 = new THREE.CanvasTexture(c2);
-        if (THREE.SRGBColorSpace) {
-          t1.colorSpace = THREE.SRGBColorSpace;
-          t2.colorSpace = THREE.SRGBColorSpace;
-        }
+        const t1 = setTexSRGB(THREE, new THREE.CanvasTexture(c1));
+        const t2 = setTexSRGB(THREE, new THREE.CanvasTexture(c2));
         t1.anisotropy = 4;
         t2.anisotropy = 4;
         t1.needsUpdate = true;
@@ -3706,13 +3715,12 @@
           else drawUpsNameplate(ctx, w, h, spec, modeVal);
         });
         if (panelTex) {
-          if (THREE.SRGBColorSpace) panelTex.colorSpace = THREE.SRGBColorSpace;
           panelTex.anisotropy = 4;
           meshRefs.nameplate.material = new THREE.MeshStandardMaterial({
             map: panelTex,
-            roughness: spec.seriya === 'Star-RS' ? 0.36 : 0.48,
-            metalness: spec.seriya === 'Star-RS' ? 0.32 : 0.06,
-            envMapIntensity: 0.95,
+            roughness: spec.seriya === 'Star-RS' ? 0.50 : 0.54,
+            metalness: spec.seriya === 'Star-RS' ? 0.14 : 0.04,
+            envMapIntensity: spec.seriya === 'Star-RS' ? 0.28 : 0.22,
             side: THREE.DoubleSide
           });
         }
@@ -3731,14 +3739,14 @@
             map: panelTex,
             emissiveMap: panelEmissiveTex,
             emissive: new THREE.Color(0xffffff),
-            emissiveIntensity: 1.0,
-            roughness: 0.16,
-            metalness: 0.05,
-            envMapIntensity: 1.0,
+            emissiveIntensity: 1.08,
+            roughness: 0.22,
+            metalness: 0.03,
+            envMapIntensity: 0.24,
             side: THREE.DoubleSide
           };
           meshRefs.led_screen.material = (typeof THREE.MeshPhysicalMaterial === 'function')
-            ? new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 0.58, clearcoatRoughness: 0.12 }, matProps))
+            ? new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 0.45, clearcoatRoughness: 0.16 }, matProps))
             : new THREE.MeshStandardMaterial(matProps);
         }
       }
@@ -3748,9 +3756,9 @@
           boxTex.anisotropy = 4;
           meshRefs.control_box.material = new THREE.MeshStandardMaterial({
             map: boxTex,
-            roughness: 0.45,
-            metalness: 0.03,
-            envMapIntensity: 0.95,
+            roughness: 0.56,
+            metalness: 0.02,
+            envMapIntensity: 0.24,
             side: THREE.DoubleSide
           });
         }
@@ -3761,9 +3769,9 @@
           brandTex.anisotropy = 4;
           meshRefs.stator_brand.material = new THREE.MeshStandardMaterial({
             map: brandTex,
-            roughness: 0.32,
-            metalness: 0.24,
-            envMapIntensity: 0.95,
+            roughness: 0.34,
+            metalness: 0.20,
+            envMapIntensity: 0.62,
             side: THREE.DoubleSide
           });
         }
