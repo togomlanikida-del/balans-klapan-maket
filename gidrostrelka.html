@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — Gidravlik bo'luvchi (Yumaloq va To'rtburchak) 1:1 Blender LOD400 Studio Maket</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 58%, #020617 100%);
+      --panel: rgba(15, 23, 42, 0.94);
+      --card: rgba(30, 41, 59, 0.85);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.16);
+      --hot: #ef4444;
+      --cold: #3b82f6;
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 68%, #cbd5e1 100%);
+      --panel: #f8fafc;
+      --card: #ffffff;
+      --border: rgba(15, 23, 42, 0.15);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --hot: #dc2626;
+      --cold: #2563eb;
+      --btn-bg: #ffffff;
+      --btn-hover: #e2e8f0;
+      --shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow-x: hidden;
+      background: var(--bg-grad); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      grid-template-rows: auto 1fr;
+      height: 100vh; width: 100%; overflow: hidden;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: var(--panel); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); z-index: 20; flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .topbar h1 { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
+    .topbar p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 6px 10px; min-height: 36px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: border-color 0.14s, transform 0.08s; white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .btn.good.on { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+    aside.side {
+      background: var(--panel); border-right: 1px solid var(--border);
+      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 5px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    .slider-row input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .num-inp {
+      width: 72px; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--btn-bg); color: var(--text); font-weight: 700; font-size: 12.5px; text-align: right;
+    }
+    .spec-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .spec-tbl td { padding: 5px 4px; border-bottom: 1px solid var(--border); }
+    .spec-tbl td:first-child { color: var(--muted); }
+    .spec-tbl td:last-child { text-align: right; font-weight: 700; }
+    main.stage {
+      position: relative; width: 100%; height: 100%; min-height: 360px; overflow: hidden;
+    }
+    #canvas-wrap { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hud {
+      position: absolute; left: 14px; top: 14px; pointer-events: none; z-index: 5;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; backdrop-filter: blur(8px); max-width: calc(100% - 28px);
+    }
+    .hud-name { font-size: 13.5px; font-weight: 800; }
+    .hud-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .cam-bar {
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6;
+      display: flex; gap: 5px; padding: 5px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 10px; backdrop-filter: blur(8px);
+      flex-wrap: wrap; justify-content: center; max-width: calc(100% - 20px);
+    }
+    .leg-box {
+      position: absolute; left: 14px; bottom: 14px; z-index: 5; pointer-events: none;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 10px; font-size: 11px; line-height: 1.55;
+    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; grid-template-rows: auto 52vh auto; height: auto; min-height: 100vh; overflow: visible; }
+      main.stage { grid-row: 2; height: 52vh; }
+      aside.side { grid-row: 3; border-right: none; border-top: 1px solid var(--border); }
+      .leg-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-box">
+      <span class="badge">BLENDER 4.2.9 LTS</span>
+      <span class="badge ok">AISI 304 · 1:1 LOD400</span>
+      <div>
+        <h1>Gidravlik bo'luvchi — Yumaloq &amp; To'rtburchak Studio</h1>
+        <p>Caleffi vozduxootvodchik · Latun drenaj krani · Ø63 mm termometr · ISO 228 / PN16 · 0% armatura cho'zilishi</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn on" id="btn-mode-both" onclick="setShapeMode('both')">Ikkalasi (R + T)</button>
+      <button type="button" class="btn" id="btn-mode-round" onclick="setShapeMode('round')">Yumaloq (R)</button>
+      <button type="button" class="btn" id="btn-mode-rect" onclick="setShapeMode('rect')">To'rtburchak (T)</button>
+      <button type="button" class="btn good" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim (Cutaway)</button>
+      <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
+    </div>
+  </header>
+
+  <aside class="side">
+    <div class="card">
+      <div class="sec-title"><span>Issiqlik yuklamasi Q (kVt)</span><span id="lbl-q">24 kVt</span></div>
+      <div class="slider-row">
+        <input type="range" id="inp-q-range" min="5" max="500" step="1" value="24" oninput="setQ(this.value)">
+        <input type="number" id="inp-q" class="num-inp" min="5" max="2000" step="1" value="24" onchange="setQ(this.value)">
+      </div>
+      <div class="chips" id="q-presets">
+        <button type="button" class="chip-btn" onclick="setQ(5)">5 kVt (DN10)</button>
+        <button type="button" class="chip-btn on" onclick="setQ(24)">24 kVt (DN20)</button>
+        <button type="button" class="chip-btn" onclick="setQ(50)">50 kVt (DN32)</button>
+        <button type="button" class="chip-btn" onclick="setQ(120)">120 kVt (DN50)</button>
+        <button type="button" class="chip-btn" onclick="setQ(280)">280 kVt (DN65)</button>
+        <button type="button" class="chip-btn" onclick="setQ(500)">500 kVt (DN100)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>Harorat farqi Δt (°C)</span><span id="lbl-dt">20 °C</span></div>
+      <div class="chips" id="dt-chips">
+        <button type="button" class="chip-btn" onclick="setDT(10)">10 °C</button>
+        <button type="button" class="chip-btn" onclick="setDT(15)">15 °C</button>
+        <button type="button" class="chip-btn on" onclick="setDT(20)">20 °C</button>
+        <button type="button" class="chip-btn" onclick="setDT(25)">25 °C</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>1:1 Muhandislik Hisobi (3D/6D)</span><span>V = 0.1 m/s</span></div>
+      <table class="spec-tbl" id="spec-tbl"><tbody></tbody></table>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div id="canvas-wrap"></div>
+    <div class="hud">
+      <div class="hud-name" id="hud-name">Yumaloq &amp; To'rtburchak · Ø60 mm / 5×6 cm</div>
+      <div class="hud-sub" id="hud-sub">L = 360 mm · 1.5d/3d/1.5d · DN20 (¾″) · 0 uchburchak</div>
+    </div>
+    <div class="leg-box">
+      <div><span class="dot" style="background:var(--hot)"></span>Podacha (issiq)</div>
+      <div><span class="dot" style="background:var(--cold)"></span>Obratka (sovuq)</div>
+      <div style="color:var(--muted);margin-top:2px;">◀ Chap = Katel · O'ng = Tizim ▶</div>
+    </div>
+    <div class="cam-bar">
+      <button type="button" class="btn on" id="cam-iso" onclick="setCamPreset('iso')">Izo</button>
+      <button type="button" class="btn" id="cam-front" onclick="setCamPreset('front')">Old</button>
+      <button type="button" class="btn" id="cam-side" onclick="setCamPreset('side')">Yon</button>
+      <button type="button" class="btn" id="cam-top" onclick="setCamPreset('top')">Tepa</button>
+      <button type="button" class="btn" id="cam-auto" onclick="toggleAuto()">⟳ Aylanish</button>
+    </div>
+  </main>
+</div>
+
+<script src="three_r128.min.js"></script>
+<script src="lod400/gidrostrelka-blender-meshes.js"></script>
+<script src="lod400/gidrostrelka-3d.js"></script>
+<script>
+(function () {
+  'use strict';
+  var STD = [[10,'⅜″'],[15,'½″'],[20,'¾″'],[25,'1″'],[32,'1¼″'],[40,'1½″'],[50,'2″'],[65,'2½″'],[80,'3″'],[100,'4″'],[125,'5″'],[150,'6″']];
+  function gsCompute(Q, dT) {
+    Q = (isFinite(+Q) && +Q > 0) ? +Q : 24;
+    dT = (isFinite(+dT) && +dT > 0) ? +dT : 20;
+    var G = Q * 3.6 / (4.187 * dT);
+    var D = 18.8 * Math.sqrt(G / 0.1);
+    var Scm = (3.14 * D * D / 4) / 100;
+    var base = Math.max(2, Math.round(Math.sqrt(Scm)));
+    var A = base, Bx = Math.ceil(Scm / base);
+    var dpRaw = D / 3;
+    var bp = STD[0];
+    STD.forEach(function (p) { if (Math.abs(p[0] - dpRaw) < Math.abs(bp[0] - dpRaw)) bp = p; });
+    var dR = Math.round(D);
+    return { Q: Q, dT: dT, G: G, D: D, Scm: Scm, A: A, Bx: Bx, dp: bp[0], dpIn: bp[1], a: Math.round(1.5 * dR), c: 3 * dR, L: 6 * dR };
+  }
+
+  var STATE = { Q: 24, dT: 20, shapeMode: 'both', cutaway: false, theme: 'dark', auto: false };
+  var API = window.HvacGidrostrelka3D.create(THREE);
+
+  var wrap = document.getElementById('canvas-wrap');
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(34, 1, 0.01, 30);
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+  if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.94;
+  wrap.appendChild(renderer.domElement);
+
+  function setupEnv() {
+    try {
+      if (typeof THREE.PMREMGenerator !== 'function') return;
+      var envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x3b4452);
+      [
+        { pos: [0, 4, 1], rot: [Math.PI / 2, 0, 0], size: [8, 6], c: 0xffffff, i: 1.15 },
+        { pos: [4, 1.5, 2], rot: [0, -Math.PI * 0.35, 0], size: [5, 4], c: 0xfff7ea, i: 0.95 },
+        { pos: [-4, 1.2, 1.5], rot: [0, Math.PI * 0.35, 0], size: [5, 4], c: 0xf1f6ff, i: 0.92 },
+        { pos: [0, 1, 4], rot: [0, Math.PI, 0], size: [6, 4], c: 0xffffff, i: 0.80 },
+        { pos: [0, -3.5, 0], rot: [-Math.PI / 2, 0, 0], size: [8, 8], c: 0x64748b, i: 0.48 }
+      ].forEach(function (p) {
+        var mat = new THREE.MeshBasicMaterial({ color: p.c, side: THREE.DoubleSide });
+        mat.color.multiplyScalar(p.i);
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(p.size[0], p.size[1]), mat);
+        m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+        m.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
+        envScene.add(m);
+      });
+      var prev = renderer.toneMapping;
+      renderer.toneMapping = THREE.NoToneMapping;
+      var pm = new THREE.PMREMGenerator(renderer);
+      pm.compileEquirectangularShader();
+      scene.environment = pm.fromScene(envScene, 0.035).texture;
+      pm.dispose();
+      renderer.toneMapping = prev;
+    } catch (e) {}
+  }
+  setupEnv();
+  renderer.domElement.addEventListener('webglcontextrestored', function () {
+    setupEnv();
+    requestRender();
+  });
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.44));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.16));
+  var keyL = new THREE.DirectionalLight(0xfff9f0, 1.15);
+  keyL.position.set(1.2, 1.8, 1.5);
+  keyL.castShadow = true;
+  keyL.shadow.mapSize.set(1024, 1024);
+  keyL.shadow.bias = -0.0005;
+  keyL.shadow.normalBias = 0.003;
+  scene.add(keyL);
+  var fillL = new THREE.DirectionalLight(0xeef5ff, 0.58);
+  fillL.position.set(-1.3, 0.8, 1.0);
+  scene.add(fillL);
+  var rimL = new THREE.DirectionalLight(0xffffff, 0.48);
+  rimL.position.set(0.2, 0.6, -1.5);
+  scene.add(rimL);
+
+  var floorGroup = new THREE.Group();
+  scene.add(floorGroup);
+  var modelRoot = new THREE.Group();
+  scene.add(modelRoot);
+
+  var orbit = { theta: 0.50, phi: 1.26, dist: 1.15, baseDist: 1.15, target: new THREE.Vector3(0, 0, 0) };
+  var needsRender = true;
+  function requestRender() { needsRender = true; }
+  function updateCamera() {
+    var sp = Math.sin(orbit.phi);
+    camera.position.set(
+      orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
+      orbit.target.y + orbit.dist * Math.cos(orbit.phi),
+      orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
+    );
+    camera.lookAt(orbit.target);
+    requestRender();
+  }
+
+  function rebuildFloor(minY, span) {
+    while (floorGroup.children.length) {
+      var c = floorGroup.children[0];
+      if (c.geometry) c.geometry.dispose();
+      if (c.material) c.material.dispose();
+      floorGroup.remove(c);
+    }
+    var isLight = STATE.theme === 'light';
+    var yF = minY - 0.025;
+    var ped = new THREE.Mesh(
+      new THREE.CylinderGeometry(span, span * 1.02, 0.008, 48),
+      new THREE.MeshStandardMaterial({ color: isLight ? 0xe2e8f0 : 0x0f172a, roughness: 0.85, metalness: 0.1 })
+    );
+    ped.position.y = yF - 0.004;
+    ped.receiveShadow = true;
+    floorGroup.add(ped);
+    var grid = new THREE.GridHelper(span * 2.1, 20, isLight ? 0x94a3b8 : 0x334155, isLight ? 0xcbd5e1 : 0x1e293b);
+    grid.position.y = yF;
+    floorGroup.add(grid);
+  }
+
+  function countTriangles(obj) {
+    var total = 0;
+    obj.traverse(function (c) {
+      if (c.isMesh && c.geometry) total += c.geometry.index ? c.geometry.index.count / 3 : c.geometry.attributes.position.count / 3;
+    });
+    return Math.round(total);
+  }
+
+  var activeUnits = [];
+  function rebuildScene(keepCamera) {
+    while (modelRoot.children.length) API.disposeObject(modelRoot.children[0]);
+    activeUnits = [];
+    var v = gsCompute(STATE.Q, STATE.dT);
+
+    if (STATE.shapeMode === 'both') {
+      var bR = API.buildSeparator({ v: v, shape: 'round', cutaway: STATE.cutaway });
+      var bT = API.buildSeparator({ v: v, shape: 'rect', cutaway: STATE.cutaway });
+      var gap = Math.max(0.24, Math.max(bR.dimensionsMm.x, bT.dimensionsMm.x) * 0.001 + 0.11);
+      bR.object.position.x = -gap * 0.5;
+      bT.object.position.x = gap * 0.5;
+      modelRoot.add(bR.object);
+      modelRoot.add(bT.object);
+      activeUnits.push(bR, bT);
+    } else {
+      var bS = API.buildSeparator({ v: v, shape: STATE.shapeMode, cutaway: STATE.cutaway });
+      modelRoot.add(bS.object);
+      activeUnits.push(bS);
+    }
+
+    var bb = new THREE.Box3().setFromObject(modelRoot);
+    var sz = new THREE.Vector3();
+    bb.getSize(sz);
+    var maxDim = Math.max(0.22, sz.x, sz.y, sz.z);
+    var fitDist = Math.max(0.45, (maxDim / (2 * Math.tan(17 * Math.PI / 180))) * 1.38);
+    orbit.baseDist = fitDist;
+    if (!keepCamera) orbit.dist = fitDist;
+    else orbit.dist = clamp(orbit.dist, fitDist * 0.35, fitDist * 3.5);
+
+    var sh = Math.max(0.45, maxDim * 0.9);
+    keyL.shadow.camera.left = -sh; keyL.shadow.camera.right = sh;
+    keyL.shadow.camera.top = sh; keyL.shadow.camera.bottom = -sh;
+    keyL.shadow.camera.near = 0.05; keyL.shadow.camera.far = 10;
+    keyL.shadow.camera.updateProjectionMatrix();
+
+    rebuildFloor(bb.min.y, Math.max(0.28, Math.max(sz.x, sz.z) * 0.85));
+
+    // Update UI table & HUD
+    var tris = countTriangles(modelRoot);
+    document.getElementById('hud-name').textContent = (STATE.shapeMode === 'both' ? 'Yumaloq & To\'rtburchak' : (STATE.shapeMode === 'round' ? 'Yumaloq' : 'To\'rtburchak'))
+      + ' · Ø' + Math.round(v.D) + ' mm / ' + v.A + '×' + v.Bx + ' cm';
+    document.getElementById('hud-sub').textContent = 'L=' + v.L + ' mm (1.5d/3d/1.5d) · DN' + v.dp + ' (' + v.dpIn + ') · ' + tris + ' uchburchak';
+
+    var rows = [
+      ['Quvvat Q / Δt', v.Q + ' kVt · ' + v.dT + ' °C'],
+      ['Suv sarfi G', v.G.toFixed(3) + ' m³/soat'],
+      ['Yumaloq diametri d', 'Ø ' + Math.round(v.D) + ' mm'],
+      ['Kesim yuzasi S', v.Scm.toFixed(0) + ' cm²'],
+      ['To\'rtburchak A×Bx', v.A + '×' + v.Bx + ' cm (' + (v.A*10) + '×' + (v.Bx*10) + ' mm)'],
+      ['Balandlik L = 6d', v.L + ' mm (' + v.a + ' / ' + v.c + ' / ' + v.a + ')'],
+      ['Patrubkalar (4 ta)', 'DN' + v.dp + ' (' + v.dpIn + ')' + (v.dp >= 65 ? ' PN16 Flanets' : ' ISO 228 Rezba')]
+    ];
+    document.querySelector('#spec-tbl tbody').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
+    }).join('');
+    updateCamera();
+  }
+
+  function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
+
+  window.setQ = function (val) {
+    STATE.Q = clamp(parseFloat(val) || 24, 5, 2000);
+    document.getElementById('inp-q').value = STATE.Q;
+    document.getElementById('inp-q-range').value = Math.min(500, STATE.Q);
+    document.getElementById('lbl-q').textContent = STATE.Q + ' kVt';
+    document.querySelectorAll('#q-presets .chip-btn').forEach(function (b) {
+      b.classList.toggle('on', parseInt(b.textContent, 10) === Math.round(STATE.Q));
+    });
+    rebuildScene(false);
+  };
+  window.setDT = function (dt) {
+    STATE.dT = clamp(parseFloat(dt) || 20, 1, 60);
+    document.getElementById('lbl-dt').textContent = STATE.dT + ' °C';
+    document.querySelectorAll('#dt-chips .chip-btn').forEach(function (b) {
+      b.classList.toggle('on', parseInt(b.textContent, 10) === Math.round(STATE.dT));
+    });
+    rebuildScene(false);
+  };
+  window.setShapeMode = function (mode) {
+    STATE.shapeMode = mode;
+    ['both', 'round', 'rect'].forEach(function (m) {
+      document.getElementById('btn-mode-' + m).classList.toggle('on', m === mode);
+    });
+    rebuildScene(false);
+  };
+  window.toggleCutaway = function () {
+    STATE.cutaway = !STATE.cutaway;
+    document.getElementById('btn-cut').classList.toggle('on', STATE.cutaway);
+    activeUnits.forEach(function (u) { u.setCutaway(STATE.cutaway); });
+    requestRender();
+  };
+  window.toggleTheme = function () {
+    STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', STATE.theme);
+    document.getElementById('btn-theme').textContent = STATE.theme === 'dark' ? '☀️ Yorug\' tema' : '🌙 Tungi tema';
+    var bb = new THREE.Box3().setFromObject(modelRoot);
+    var sz = new THREE.Vector3(); bb.getSize(sz);
+    rebuildFloor(bb.min.y, Math.max(0.28, Math.max(sz.x, sz.z) * 0.85));
+    requestRender();
+  };
+  window.setCamPreset = function (p) {
+    ['iso', 'front', 'side', 'top'].forEach(function (id) {
+      document.getElementById('cam-' + id).classList.toggle('on', id === p);
+    });
+    orbit.dist = orbit.baseDist;
+    if (p === 'iso') { orbit.theta = 0.50; orbit.phi = 1.26; }
+    else if (p === 'front') { orbit.theta = 0.0; orbit.phi = Math.PI / 2 - 0.04; }
+    else if (p === 'side') { orbit.theta = Math.PI / 2; orbit.phi = Math.PI / 2 - 0.04; }
+    else if (p === 'top') { orbit.theta = 0.0; orbit.phi = 0.16; }
+    updateCamera();
+  };
+  window.toggleAuto = function () {
+    STATE.auto = !STATE.auto;
+    document.getElementById('cam-auto').classList.toggle('on', STATE.auto);
+  };
+
+  // Pointer & wheel orbit
+  var dragging = false, px = 0, py = 0;
+  wrap.addEventListener('mousedown', function (e) { dragging = true; px = e.clientX; py = e.clientY; });
+  window.addEventListener('mouseup', function () { dragging = false; });
+  window.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    orbit.theta -= (e.clientX - px) * 0.008;
+    orbit.phi = clamp(orbit.phi - (e.clientY - py) * 0.008, 0.10, Math.PI - 0.10);
+    px = e.clientX; py = e.clientY;
+    updateCamera();
+  });
+  wrap.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    orbit.dist = clamp(orbit.dist * (e.deltaY > 0 ? 1.08 : 0.92), orbit.baseDist * 0.28, orbit.baseDist * 3.8);
+    updateCamera();
+  }, { passive: false });
+  var lastT = null;
+  wrap.addEventListener('touchstart', function (e) { if (e.touches.length === 1) lastT = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  wrap.addEventListener('touchmove', function (e) {
+    if (!lastT || e.touches.length !== 1) return;
+    orbit.theta -= (e.touches[0].clientX - lastT.x) * 0.008;
+    orbit.phi = clamp(orbit.phi - (e.touches[0].clientY - lastT.y) * 0.008, 0.10, Math.PI - 0.10);
+    lastT = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    updateCamera();
+  }, { passive: true });
+  wrap.addEventListener('touchend', function () { lastT = null; });
+
+  function handleResize() {
+    var r = wrap.getBoundingClientRect();
+    var w = Math.max(200, Math.floor(r.width)), h = Math.max(200, Math.floor(r.height));
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    requestRender();
+  }
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(handleResize).observe(wrap);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (STATE.auto) { orbit.theta += 0.006; updateCamera(); }
+    if (needsRender) { needsRender = false; renderer.render(scene, camera); }
+  }
+
+  window.__GS_MAKET__ = { STATE: STATE, API: API, setQ: window.setQ, setDT: window.setDT, setShapeMode: window.setShapeMode, toggleCutaway: window.toggleCutaway, toggleTheme: window.toggleTheme, setCamPreset: window.setCamPreset, getUnits: function () { return activeUnits; } };
+
+  handleResize();
+  rebuildScene(false);
+  animate();
+})();
+</script>
+</body>
+</html>
