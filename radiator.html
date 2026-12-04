@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — 3 Tur · 13 Brend Radiatorlar Zavod Pasporti va Hisob-Kitob Maketi</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 20% 0%, #1e293b 0%, #0f172a 55%, #020617 100%);
+      --panel: rgba(15, 23, 42, 0.95);
+      --card: rgba(30, 41, 59, 0.88);
+      --card-2: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.15);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+      --shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --bg-grad: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      --panel: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --bad: #dc2626;
+      --bad-bg: rgba(220, 38, 38, 0.12);
+      --btn-bg: #ffffff;
+      --btn-hover: #e2e8f0;
+      --shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100%; overflow-x: hidden;
+      background: var(--bg-grad); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px; line-height: 1.45;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      min-height: 100vh; width: 100%;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; background: var(--panel); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+      flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+    .topbar h1 { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .topbar p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 6px 10px; min-height: 34px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: border-color 0.14s, background 0.14s, transform 0.08s; white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .btn.good.on { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+
+    aside.side {
+      background: var(--panel); border-right: 1px solid var(--border);
+      padding: 12px; display: flex; flex-direction: column; gap: 11px;
+      min-width: 0;
+    }
+    main.workspace {
+      padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 14px;
+      min-width: 0; max-width: 100%;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: var(--shadow); min-width: 0;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.55px;
+      color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 5px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: 0.12s; max-width: 100%; text-align: left;
+    }
+    .chip-btn:hover { background: var(--btn-hover); }
+    .chip-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .chip-btn.warn-chip { border-color: var(--warn); }
+
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    .slider-row input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
+    .num-inp, .sel-inp {
+      padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--btn-bg); color: var(--text); font-weight: 700; font-size: 12.5px;
+      min-width: 0; max-width: 100%;
+    }
+    .num-inp { width: 78px; text-align: right; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; justify-content: space-between; }
+    .fld label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fld .num-inp { width: 100%; text-align: left; }
+
+    .dt-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+      text-align: center;
+    }
+    .dt-cell span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .dt-cell strong { font-size: 13.5px; font-weight: 800; color: var(--accent); }
+
+    .alert-box {
+      padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad);
+      display: none;
+    }
+    .alert-box.warn { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .alert-box.show { display: block; }
+
+    /* Brend & Seriya Selector */
+    .tur-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .tur-btn {
+      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--btn-bg); color: var(--text); cursor: pointer;
+      font-weight: 800; font-size: 12.5px; text-align: center; transition: 0.14s;
+    }
+    .tur-btn span { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+    .tur-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .tur-btn.on span { color: var(--accent); }
+
+    .series-wrap { max-height: 156px; overflow-y: auto; padding-right: 2px; }
+
+    /* 3 ta quvvat ustuni */
+    .power-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .p-col {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    }
+    .p-col.primary { border-color: var(--accent); background: var(--accent-bg); }
+    .p-col.ok-col { border-color: var(--good); background: var(--good-bg); }
+    .p-col.bad-col { border-color: var(--bad); background: var(--bad-bg); }
+    .p-col .p-head { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .p-col .p-sub { font-size: 11px; color: var(--muted); }
+    .p-col .p-big { font-size: 22px; font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; }
+    .p-col .p-unit { font-size: 12px; font-weight: 700; }
+
+    .formula-bar {
+      background: var(--card-2); border: 1px dashed var(--accent); border-radius: 8px;
+      padding: 8px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 700; color: var(--accent); word-break: break-word;
+    }
+
+    .podbor-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .podbor-title { font-size: 16px; font-weight: 900; line-height: 1.25; }
+    .podbor-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .manual-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+    }
+    .manual-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .manual-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .step-btn {
+      width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--btn-bg); color: var(--text); font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .step-btn:hover { background: var(--btn-hover); }
+
+    /* Vizual + Fizik 2-ustun */
+    .detail-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; align-items: stretch; }
+    .svg-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .svg-box svg { width: 100%; height: auto; max-height: 250px; display: block; }
+    .spec-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+    }
+    .spec-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 9px; min-width: 0;
+    }
+    .spec-item .sk { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .spec-item .sv { font-size: 13.5px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+    .spec-item .sn { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* Jadval */
+    .tbl-wrap {
+      width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--card-2); -webkit-overflow-scrolling: touch;
+    }
+    table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 720px; }
+    table.cmp-tbl th, table.cmp-tbl td {
+      padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+    }
+    table.cmp-tbl th {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--muted); background: var(--panel); position: sticky; top: 0;
+    }
+    table.cmp-tbl tbody tr { cursor: pointer; transition: background 0.12s; }
+    table.cmp-tbl tbody tr:hover { background: var(--accent-bg); }
+    table.cmp-tbl tbody tr.active-row { background: var(--accent-bg); outline: 1px solid var(--accent); }
+    .num-cell { text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+      aside.side { border-right: none; border-bottom: 1px solid var(--border); }
+      .power-cols { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      header.topbar { padding: 8px 10px; }
+      .topbar h1 { font-size: 13.5px; }
+      main.workspace { padding: 10px; gap: 10px; }
+      aside.side { padding: 10px; }
+      .tur-tabs { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .spec-grid { grid-template-columns: 1fr; }
+      .p-col .p-big { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-box">
+      <span class="badge">HVAC PRO · PASPORT</span>
+      <span class="badge ok">3 TUR · 13 BREND · 90 SERIYA</span>
+      <div>
+        <h1>13 Brend Radiatorlar — Zavod Pasporti va Shaffof Hisob-Kitob Maketi</h1>
+        <p>EN 442 (ΔT=50°C) · GOST 31311 (ΔT=70°C) · GB/T 13754 (ΔT=64.5°C) · ΔT=(T_pod+T_obr)/2 − T_xona</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
+    </div>
+  </header>
+
+  <aside class="side">
+    <div class="card">
+      <div class="sec-title"><span>1. Kerakli issiqlik quvvati Q_kerak</span><span id="lbl-q" class="badge">1500 W</span></div>
+      <div class="slider-row">
+        <input type="range" id="inp-q-range" min="200" max="8000" step="50" value="1500" oninput="setQ(this.value)">
+        <input type="number" id="inp-q" class="num-inp" min="50" max="30000" step="50" value="1500" oninput="setQ(this.value)">
+      </div>
+      <div class="chips" id="q-presets">
+        <button type="button" class="chip-btn" data-q="600" onclick="setQ(600)">600 W</button>
+        <button type="button" class="chip-btn" data-q="1000" onclick="setQ(1000)">1000 W</button>
+        <button type="button" class="chip-btn on" data-q="1500" onclick="setQ(1500)">1500 W</button>
+        <button type="button" class="chip-btn" data-q="2200" onclick="setQ(2200)">2200 W</button>
+        <button type="button" class="chip-btn" data-q="3500" onclick="setQ(3500)">3500 W</button>
+        <button type="button" class="chip-btn" data-q="5000" onclick="setQ(5000)">5000 W</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>2. Harorat rejimi (°C)</span><span id="lbl-dt-badge" class="badge ok">ΔT = 43.0°C</span></div>
+      <div class="grid-3">
+        <div class="fld">
+          <label for="inp-sup">Podacha °C</label>
+          <input type="number" id="inp-sup" class="num-inp" min="10" max="120" step="1" value="75" oninput="setTemp()">
+        </div>
+        <div class="fld">
+          <label for="inp-ret">Obratka °C</label>
+          <input type="number" id="inp-ret" class="num-inp" min="10" max="110" step="1" value="55" oninput="setTemp()">
+        </div>
+        <div class="fld">
+          <label for="inp-room">Xona °C</label>
+          <input type="number" id="inp-room" class="num-inp" min="5" max="35" step="1" value="22" oninput="setTemp()">
+        </div>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip-btn" onclick="applyTempPreset(75,55,22)">75/55/22</button>
+        <button type="button" class="chip-btn" onclick="applyTempPreset(75,65,20)">75/65/20 (EN442)</button>
+        <button type="button" class="chip-btn" onclick="applyTempPreset(90,70,20)">90/70/20 (GOST)</button>
+        <button type="button" class="chip-btn" onclick="applyTempPreset(55,45,22)">55/45/22 (T.Nasos)</button>
+        <button type="button" class="chip-btn" onclick="applyRoom(20)">Xona 20°</button>
+        <button type="button" class="chip-btn" onclick="applyRoom(22)">22°</button>
+        <button type="button" class="chip-btn" onclick="applyRoom(24)">24°</button>
+      </div>
+      <div class="dt-strip">
+        <div class="dt-cell"><span>T_o'rtacha</span><strong id="lbl-tmean">65.0°C</strong></div>
+        <div class="dt-cell"><span>ΔT = T_o'rt − T_x</span><strong id="lbl-dt">43.0°C</strong></div>
+        <div class="dt-cell"><span>(ΔT / 50)^n</span><strong id="lbl-sc">0.822</strong></div>
+      </div>
+      <div id="dt-warn" class="alert-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>3. Deraza va joy cheklovi</span><button type="button" class="chip-btn" onclick="clearWindowLimits()">Cheklovsiz</button></div>
+      <div class="grid-3">
+        <div class="fld">
+          <label for="inp-maxw">Deraza eni</label>
+          <input type="number" id="inp-maxw" class="num-inp" min="200" max="6000" step="50" value="1400" placeholder="Cheklovsiz" oninput="setLimits()">
+        </div>
+        <div class="fld">
+          <label for="inp-maxh">Ost maxH</label>
+          <input type="number" id="inp-maxh" class="num-inp" min="150" max="3000" step="50" value="650" placeholder="Cheklovsiz" oninput="setLimits()">
+        </div>
+        <div class="fld">
+          <label for="inp-secmax">Maks. sek.</label>
+          <input type="number" id="inp-secmax" class="num-inp" min="2" max="30" step="1" value="15" oninput="setLimits()">
+        </div>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip-btn" onclick="setLimitPreset(1400,650,15)">1400×650 (Standart)</button>
+        <button type="button" class="chip-btn" onclick="setLimitPreset(1200,350,15)">1200×350 (Vitraj/Past)</button>
+        <button type="button" class="chip-btn" onclick="setLimitPreset('', '', 15)">Cheklovsiz</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <!-- TUR VA BREND TANLOVI -->
+    <section class="card">
+      <div class="tur-tabs" id="tur-tabs">
+        <button type="button" class="tur-btn on" data-tur="panel" onclick="setTur('panel')">
+          Панель · 3 brend<span>Akfa · Royal Thermo · Kreativ</span>
+        </button>
+        <button type="button" class="tur-btn" data-tur="seksiya" onclick="setTur('seksiya')">
+          Секция · 4 brend<span>Akfa · Royal Thermo · Rifar · Global</span>
+        </button>
+        <button type="button" class="tur-btn" data-tur="vertikal" onclick="setTur('vertikal')">
+          Вертикал · 6 brend<span>Global · Savia · Rifar · Royal · SR Lux · Sira</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="sec-title" style="margin-bottom:6px"><span>Brendni tanlang</span><span id="lbl-brand-meta"></span></div>
+        <div class="chips" id="brand-chips"></div>
+      </div>
+
+      <div>
+        <div class="sec-title" style="margin-bottom:6px"><span>Model / Seriya (<span id="lbl-series-count">0</span> ta variant)</span><span id="lbl-brand-country"></span></div>
+        <div class="series-wrap">
+          <div class="chips" id="series-chips"></div>
+        </div>
+      </div>
+      <div id="brand-note" style="font-size:11.5px; color:var(--muted);"></div>
+    </section>
+
+    <!-- SHAFFOF HISOB-KITOB VA PODBOR -->
+    <section class="card">
+      <div class="podbor-top">
+        <div>
+          <div class="podbor-title" id="res-title">—</div>
+          <div class="podbor-sub" id="res-sub">—</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="res-badges"></div>
+      </div>
+
+      <!-- AVTO VS QO'LDA BOSHQARUV -->
+      <div class="manual-bar">
+        <div class="manual-group">
+          <button type="button" class="btn on" id="btn-mode-auto" onclick="setCalcMode('auto')">⚡ Avto podbor</button>
+          <button type="button" class="btn" id="btn-mode-manual" onclick="setCalcMode('manual')">✋ Qo'lda tanlash</button>
+        </div>
+        <div class="manual-group" id="manual-controls"></div>
+      </div>
+
+      <!-- 3 TA QUVVAT USTUNI -->
+      <div class="power-cols">
+        <div class="p-col">
+          <div class="p-head">1. Zavod quti / pasport</div>
+          <div class="p-sub" id="col1-badge">—</div>
+          <div class="p-big" id="col1-total">—</div>
+          <div class="p-unit" id="col1-unit">—</div>
+        </div>
+        <div class="p-col primary">
+          <div class="p-head">2. Yevrostandart EN 442</div>
+          <div class="p-sub">ΔT = 50°C (75/65/20°C)</div>
+          <div class="p-big" id="col2-total">—</div>
+          <div class="p-unit" id="col2-unit">—</div>
+        </div>
+        <div class="p-col ok-col" id="col3-card">
+          <div class="p-head">3. Haqiqiy berishi (joriy ΔT)</div>
+          <div class="p-sub" id="col3-badge">—</div>
+          <div class="p-big" id="col3-total">—</div>
+          <div class="p-unit" id="col3-diff">—</div>
+        </div>
+      </div>
+
+      <div class="formula-bar" id="formula-bar">—</div>
+      <div id="fit-warn" class="alert-box warn"></div>
+
+      <!-- 2D MASSHTABLI DERAZA SXEMASI + FIZIK O'LCHAMLAR -->
+      <div class="detail-grid">
+        <div class="svg-box">
+          <div class="sec-title"><span>2D Masshtabli Deraza / Devor Joylashuvi</span><span id="viz-dim-label">—</span></div>
+          <svg id="viz-svg" viewBox="0 0 560 235" preserveAspectRatio="xMidYMid meet" aria-label="Radiator 2D masshtabli sxema"></svg>
+        </div>
+        <div class="spec-grid" id="spec-grid"></div>
+      </div>
+    </section>
+
+    <!-- YONMA-YON SOLISHTIRISH JADVALI -->
+    <section class="card">
+      <div class="podbor-top">
+        <div>
+          <div class="sec-title" style="font-size:12px;"><span>📊 Barcha brendlarni yonma-yon solishtirish (<span id="cmp-count">0</span> qator)</span></div>
+          <div style="font-size:11px; color:var(--muted);">Joriy Q_kerak, ΔT, deraza va seksiya cheklovlari bo'yicha har bir modelning haqiqiy hisobi. Qatorni bossangiz tepada ochiladi.</div>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip-btn on" id="btn-cmp-tur" onclick="setCmpScope('tur')">Faqat joriy tur</button>
+          <button type="button" class="chip-btn" id="btn-cmp-all" onclick="setCmpScope('all')">Barcha 13 brend (3 tur)</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th>Brend &amp; Seriya</th>
+              <th>Material</th>
+              <th>Podbor / Bo'linish</th>
+              <th class="num-cell">Pasport (ΔT)</th>
+              <th class="num-cell">EN 442 (50°C)</th>
+              <th class="num-cell">Haqiqiy (Joriy ΔT)</th>
+              <th class="num-cell">Zaxira</th>
+              <th class="num-cell">L × H × D (mm)</th>
+              <th class="num-cell">Suv (L)</th>
+              <th class="num-cell">Massa (kg)</th>
+              <th class="num-cell">Bosim / Rezba</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="lod400/radiator-hisob.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.HvacRadiatorHisob;
+  var state = {
+    tur: 'panel',
+    brandId: 'panel_akfa',
+    seriesId: 'akfa_p22',
+    qReq: 1500,
+    sup: 75,
+    ret: 55,
+    room: 22,
+    maxW: 1400,
+    maxH: 650,
+    seksiyaMax: 15,
+    calcMode: 'auto', // 'auto' | 'manual'
+    manualHeight: null,
+    manualLength: null,
+    manualCount: null,
+    cmpScope: 'tur' // 'tur' | 'all'
+  };
+
+  function el(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function currentOpts() {
+    return {
+      qReq: state.qReq,
+      sup: state.sup,
+      ret: state.ret,
+      room: state.room,
+      maxW: state.maxW,
+      maxH: state.maxH,
+      seksiyaMax: state.seksiyaMax,
+      manualHeight: state.calcMode === 'manual' ? state.manualHeight : null,
+      manualLength: state.calcMode === 'manual' ? state.manualLength : null,
+      manualCount: state.calcMode === 'manual' ? state.manualCount : null
+    };
+  }
+
+  window.toggleTheme = function () {
+    var html = document.documentElement;
+    var next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    el('btn-theme').textContent = next === 'light' ? '🌙 Tungi tema' : "☀️ Yorug' tema";
+  };
+
+  window.setQ = function (val) {
+    var v = Math.max(50, Math.min(30000, Math.round(Number(val) || 1500)));
+    state.qReq = v;
+    el('inp-q').value = v;
+    el('inp-q-range').value = Math.min(8000, v);
+    el('lbl-q').textContent = v + ' W';
+    var chips = document.querySelectorAll('#q-presets .chip-btn');
+    chips.forEach(function (c) { c.classList.toggle('on', Number(c.getAttribute('data-q')) === v); });
+    render();
+  };
+
+  window.setTemp = function () {
+    state.sup = Number(el('inp-sup').value);
+    state.ret = Number(el('inp-ret').value);
+    state.room = Number(el('inp-room').value);
+    render();
+  };
+
+  window.applyTempPreset = function (s, r, rm) {
+    el('inp-sup').value = s;
+    el('inp-ret').value = r;
+    el('inp-room').value = rm;
+    state.sup = s; state.ret = r; state.room = rm;
+    render();
+  };
+
+  window.applyRoom = function (rm) {
+    el('inp-room').value = rm;
+    state.room = rm;
+    render();
+  };
+
+  window.setLimits = function () {
+    var mw = el('inp-maxw').value.trim();
+    var mh = el('inp-maxh').value.trim();
+    var sm = el('inp-secmax').value.trim();
+    state.maxW = mw === '' ? null : Math.max(200, Number(mw) || 0);
+    state.maxH = mh === '' ? null : Math.max(150, Number(mh) || 0);
+    state.seksiyaMax = Math.max(2, Math.min(40, Math.round(Number(sm) || 15)));
+    render();
+  };
+
+  window.clearWindowLimits = function () {
+    el('inp-maxw').value = '';
+    el('inp-maxh').value = '';
+    state.maxW = null;
+    state.maxH = null;
+    render();
+  };
+
+  window.setLimitPreset = function (w, h, sm) {
+    el('inp-maxw').value = w;
+    el('inp-maxh').value = h;
+    el('inp-secmax').value = sm;
+    window.setLimits();
+  };
+
+  window.setTur = function (tur) {
+    state.tur = tur;
+    var brands = E.getBrandsByTur(tur);
+    state.brandId = brands[0].id;
+    state.seriesId = brands[0].seriyalar[0].id;
+    state.calcMode = 'auto';
+    state.manualHeight = null; state.manualLength = null; state.manualCount = null;
+    // Vertikal tanlanganda maxH=650 foydalanuvchiga ogohlantirish chiqaradi, lekin avtomatik o'chirmaymiz — foydalanuvchi o'zi ko'radi
+    render();
+  };
+
+  window.selectBrand = function (brandId) {
+    var found = E.findBrandAndSeries(brandId, null);
+    state.tur = found.brand.tur;
+    state.brandId = found.brand.id;
+    state.seriesId = found.series.id;
+    state.calcMode = 'auto';
+    state.manualHeight = null; state.manualLength = null; state.manualCount = null;
+    render();
+  };
+
+  window.selectSeries = function (brandId, seriesId) {
+    var found = E.findBrandAndSeries(brandId, seriesId);
+    state.tur = found.brand.tur;
+    state.brandId = found.brand.id;
+    state.seriesId = found.series.id;
+    state.calcMode = 'auto';
+    state.manualHeight = null; state.manualLength = null; state.manualCount = null;
+    render();
+  };
+
+  window.setCalcMode = function (m) {
+    state.calcMode = m;
+    if (m === 'auto') {
+      state.manualHeight = null; state.manualLength = null; state.manualCount = null;
+    } else {
+      var found = E.findBrandAndSeries(state.brandId, state.seriesId);
+      var autoRes = E.computeSeries(found.brand, found.series, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, seksiyaMax: state.seksiyaMax
+      });
+      if (found.series.mode === 'panel') {
+        state.manualHeight = autoRes.chosenHeight;
+        state.manualLength = autoRes.chosenLength;
+        state.manualCount = autoRes.unitsCount;
+      } else {
+        state.manualCount = found.series.mode === 'section' ? autoRes.sectionsTotal : autoRes.unitsCount;
+      }
+    }
+    render();
+  };
+
+  window.updateManual = function (patch) {
+    state.calcMode = 'manual';
+    if (patch.height != null) state.manualHeight = Number(patch.height);
+    if (patch.length != null) state.manualLength = Number(patch.length);
+    if (patch.count != null) state.manualCount = Math.max(1, Math.min(100, Math.round(Number(patch.count) || 1)));
+    render();
+  };
+
+  window.stepManualCount = function (delta) {
+    var found = E.findBrandAndSeries(state.brandId, state.seriesId);
+    if (state.calcMode !== 'manual') window.setCalcMode('manual');
+    var cur = state.manualCount || 1;
+    state.manualCount = Math.max(1, Math.min(found.series.mode === 'panel' ? 20 : 80, cur + delta));
+    render();
+  };
+
+  window.setCmpScope = function (sc) {
+    state.cmpScope = sc;
+    el('btn-cmp-tur').classList.toggle('on', sc === 'tur');
+    el('btn-cmp-all').classList.toggle('on', sc === 'all');
+    render();
+  };
+
+  function renderManualControls(brand, series, res) {
+    var box = el('manual-controls');
+    el('btn-mode-auto').classList.toggle('on', state.calcMode === 'auto');
+    el('btn-mode-manual').classList.toggle('on', state.calcMode === 'manual');
+
+    if (series.mode === 'panel') {
+      var curH = state.calcMode === 'manual' && state.manualHeight ? state.manualHeight : res.chosenHeight;
+      var curL = state.calcMode === 'manual' && state.manualLength ? state.manualLength : res.chosenLength;
+      var curU = state.calcMode === 'manual' && state.manualCount ? state.manualCount : res.unitsCount;
+      var hOpts = series.heights.map(function (h) {
+        return '<option value="' + h + '"' + (h === curH ? ' selected' : '') + '>H=' + h + ' mm</option>';
+      }).join('');
+      var lOpts = series.lengths.map(function (l) {
+        return '<option value="' + l + '"' + (l === curL ? ' selected' : '') + '>L=' + l + ' mm</option>';
+      }).join('');
+      box.innerHTML =
+        '<label>H:</label><select class="sel-inp" id="man-h" onchange="updateManual({height:this.value})">' + hOpts + '</select>' +
+        '<label>L:</label><select class="sel-inp" id="man-l" onchange="updateManual({length:this.value})">' + lOpts + '</select>' +
+        '<label>Dona:</label>' +
+        '<button type="button" class="step-btn" onclick="stepManualCount(-1)">−</button>' +
+        '<strong id="man-cnt" style="min-width:24px;text-align:center;">' + curU + '</strong>' +
+        '<button type="button" class="step-btn" onclick="stepManualCount(1)">+</button>';
+      return;
+    }
+
+    var cnt = state.calcMode === 'manual' && state.manualCount ? state.manualCount : (series.mode === 'section' ? res.sectionsTotal : res.unitsCount);
+    var lbl = series.mode === 'section' ? 'Seksiya soni:' : 'Blok soni:';
+    box.innerHTML =
+      '<label>' + lbl + '</label>' +
+      '<button type="button" class="step-btn" onclick="stepManualCount(-1)">−</button>' +
+      '<input type="number" class="num-inp" id="man-cnt-inp" min="1" max="80" value="' + cnt + '" style="width:62px;text-align:center;" oninput="updateManual({count:this.value})">' +
+      '<button type="button" class="step-btn" onclick="stepManualCount(1)">+</button>';
+  }
+
+  function renderSvg(series, res) {
+    var svg = el('viz-svg');
+    var W = 560, H = 235;
+    var winW = res.maxW || Math.max(res.totalWidthMm + 250, 1400);
+    var winH = res.maxH || (res.tur === 'vertikal' ? 2200 : 800);
+    var floorY = 205;
+    var wallTop = 20;
+
+    // Masshtab (mm -> px)
+    var totalNeedsW = Math.max(winW, res.totalWidthMm + (res.unitsCount > 1 ? 140 : 0), 1000);
+    var totalNeedsH = Math.max(winH, res.H_mm + 160, res.tur === 'vertikal' ? 2150 : 850);
+    var scaleX = (W - 95) / totalNeedsW;
+    var scaleY = (floorY - wallTop - 15) / totalNeedsH;
+    var sc = Math.min(scaleX, scaleY);
+
+    var radHpx = res.H_mm * sc;
+    var floorGapMm = (res.fitsH && res.maxH) ? Math.min(90, Math.max(20, res.maxH - res.H_mm - 18)) : 90;
+    var radFloorGapPx = Math.max(12, floorGapMm * sc);
+    var radBotY = floorY - radFloorGapPx;
+    var radTopY = radBotY - radHpx;
+
+    // Deraza konturi (maxH = poldan emas, radiator sig'adigan ost bo'shliq balandligi)
+    var sillH = (res.maxH || 800) + 40;
+    var winWpx = (res.maxW ? res.maxW : 0) * sc;
+    var winBotY = res.maxH ? (floorY - Math.max(sillH * sc, (res.fitsH ? radHpx + radFloorGapPx + 10 : res.maxH * sc))) : 0;
+    var cx = W / 2;
+
+    var parts = [];
+    // Pol va devor
+    parts.push('<line x1="20" y1="' + floorY + '" x2="' + (W - 20) + '" y2="' + floorY + '" stroke="#64748b" stroke-width="2"/>');
+    parts.push('<text x="26" y="' + (floorY + 14) + '" fill="#94a3b8" font-size="10" font-weight="700">Pol (0 mm)</text>');
+
+    // Deraza va osti chizig'i
+    if (res.maxH) {
+      parts.push('<line x1="35" y1="' + winBotY.toFixed(1) + '" x2="' + (W - 35) + '" y2="' + winBotY.toFixed(1) + '" stroke="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" stroke-width="1.5" stroke-dasharray="5,4"/>');
+      parts.push('<text x="' + (W - 35) + '" y="' + (winBotY - 6).toFixed(1) + '" text-anchor="end" fill="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" font-size="10.5" font-weight="700">Ost cheklovi maxH=' + res.maxH + ' mm</text>');
+    }
+    if (res.maxW) {
+      var wx1 = cx - winWpx / 2;
+      var wy1 = res.maxH ? Math.max(12, winBotY - 62) : 18;
+      var wh = res.maxH ? Math.max(24, winBotY - wy1) : 56;
+      parts.push('<rect x="' + wx1.toFixed(1) + '" y="' + wy1.toFixed(1) + '" width="' + winWpx.toFixed(1) + '" height="' + wh.toFixed(1) + '" fill="rgba(56,189,248,0.08)" stroke="' + (res.fitsW ? '#38bdf8' : '#ef4444') + '" stroke-width="1.5"/>');
+      parts.push('<text x="' + cx + '" y="' + (wy1 + 15).toFixed(1) + '" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">Deraza eni = ' + res.maxW + ' mm</text>');
+    }
+
+    // Radiator(lar) chizish (bo'linish bo'lsa yonma-yon!)
+    var units = res.splitList || [1];
+    var gapPx = units.length > 1 ? 18 : 0;
+    var unitWidthsPx = units.map(function (u) {
+      var wMm = series.mode === 'panel' ? res.chosenLength : (series.mode === 'block' ? res.unitWidthMm : E.calcUnitWidthMm(series, u));
+      return { cnt: u, wMm: wMm, wPx: Math.max(16, wMm * sc) };
+    });
+    var sumPx = unitWidthsPx.reduce(function (a, b) { return a + b.wPx; }, 0) + gapPx * (units.length - 1);
+    var curX = cx - sumPx / 2;
+
+    unitWidthsPx.forEach(function (u, idx) {
+      var fitUnit = !res.maxW || u.wMm <= res.maxW;
+      var col = (fitUnit && res.fitsH) ? '#38bdf8' : '#ef4444';
+      var fill = (fitUnit && res.fitsH) ? 'rgba(56,189,248,0.22)' : 'rgba(239,68,68,0.22)';
+      parts.push('<rect x="' + curX.toFixed(1) + '" y="' + radTopY.toFixed(1) + '" width="' + u.wPx.toFixed(1) + '" height="' + radHpx.toFixed(1) + '" rx="3" fill="' + fill + '" stroke="' + col + '" stroke-width="2"/>');
+
+      // Ichki qovurg'alar / seksiyalar chizig'i
+      var ribs = series.mode === 'panel' ? Math.max(4, Math.min(24, Math.round(u.wMm / 65))) : (series.mode === 'section' ? Math.min(30, u.cnt) : 6);
+      for (var r = 1; r < ribs; r++) {
+        var rx = curX + (u.wPx * r) / ribs;
+        parts.push('<line x1="' + rx.toFixed(1) + '" y1="' + (radTopY + 3).toFixed(1) + '" x2="' + rx.toFixed(1) + '" y2="' + (radBotY - 3).toFixed(1) + '" stroke="' + col + '" stroke-opacity="0.45" stroke-width="1"/>');
+      }
+
+      // Pastki/yon truba indikatorlari (Podacha qizil, Obratka ko'k)
+      parts.push('<circle cx="' + (curX + 4).toFixed(1) + '" cy="' + (radTopY + 8).toFixed(1) + '" r="3.5" fill="#ef4444"/>');
+      parts.push('<circle cx="' + (curX + u.wPx - 4).toFixed(1) + '" cy="' + (radBotY - 8).toFixed(1) + '" r="3.5" fill="#3b82f6"/>');
+
+      // O'lcham yozuvi radiator ostida
+      var lblTxt = (series.mode === 'section' ? (u.cnt + ' sek · ') : '') + u.wMm + ' mm';
+      parts.push('<text x="' + (curX + u.wPx / 2).toFixed(1) + '" y="' + (floorY - 2).toFixed(1) + '" text-anchor="middle" fill="' + col + '" font-size="10.5" font-weight="800">' + lblTxt + '</text>');
+      curX += u.wPx + gapPx;
+    });
+
+    // Balandlik H o'lcham chizig'i chap tomonda
+    var hx = Math.max(42, cx - sumPx / 2 - 20);
+    parts.push('<line x1="' + hx.toFixed(1) + '" y1="' + radTopY.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + radBotY.toFixed(1) + '" stroke="#f59e0b" stroke-width="1.5"/>');
+    parts.push('<text x="' + (hx - 5).toFixed(1) + '" y="' + ((radTopY + radBotY) / 2).toFixed(1) + '" text-anchor="end" fill="#f59e0b" font-size="10.5" font-weight="800">H=' + res.H_mm + '</text>');
+
+    svg.innerHTML = parts.join('');
+    el('viz-dim-label').textContent = res.unitWidthMm + ' × ' + res.H_mm + ' × ' + res.D_mm + ' mm' + (res.unitsCount > 1 ? (' (' + res.unitsCount + ' dona)') : '');
+  }
+
+  function render() {
+    var tur = state.tur;
+    document.querySelectorAll('.tur-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tur') === tur);
+    });
+
+    var brands = E.getBrandsByTur(tur);
+    var found = E.findBrandAndSeries(state.brandId, state.seriesId);
+    var brand = found.brand;
+    var series = found.series;
+
+    // Brend chiplari
+    el('brand-chips').innerHTML = brands.map(function (b) {
+      return '<button type="button" class="chip-btn' + (b.id === brand.id ? ' on' : '') + '" onclick="selectBrand(\'' + b.id + '\')">' + esc(b.brend) + ' (' + b.seriyalar.length + ')</button>';
+    }).join('');
+    el('lbl-brand-meta').textContent = brand.manbaQisqa;
+    el('lbl-brand-country').textContent = brand.mamlakat;
+    el('brand-note').textContent = brand.izoh;
+    el('lbl-series-count').textContent = brand.seriyalar.length;
+
+    // Seriya chiplari
+    el('series-chips').innerHTML = brand.seriyalar.map(function (s) {
+      return '<button type="button" class="chip-btn' + (s.id === series.id ? ' on' : '') + '" onclick="selectSeries(\'' + brand.id + '\',\'' + s.id + '\')">' + esc(s.nom) + '</button>';
+    }).join('');
+
+    // Hisoblash
+    var opts = currentOpts();
+    var res = E.computeSeries(brand, series, opts);
+
+    // Harorat panelini yangilash
+    el('lbl-tmean').textContent = res.tempState.tMean.toFixed(1) + '°C';
+    el('lbl-dt').textContent = res.tempState.dT.toFixed(1) + '°C';
+    el('lbl-sc').textContent = res.sc.toFixed(3);
+    var dtBadge = el('lbl-dt-badge');
+    dtBadge.textContent = 'ΔT = ' + res.tempState.dT.toFixed(1) + '°C';
+    dtBadge.className = 'badge ' + (res.tempState.valid ? (res.tempState.dT < 20 ? 'warn' : 'ok') : 'bad');
+
+    var dtWarn = el('dt-warn');
+    if (res.tempState.warnings.length) {
+      dtWarn.textContent = res.tempState.warnings.join(' ');
+      dtWarn.classList.add('show');
+    } else {
+      dtWarn.classList.remove('show');
+    }
+
+    // Podbor sarlavha & nishonlar
+    el('res-title').textContent = brand.brend + ' · ' + series.nom + ' — ' + res.unitLabel;
+    el('res-sub').textContent = res.material + ' · ' + res.ulanish + (res.extraNote ? (' · ' + res.extraNote) : '');
+
+    var badges = [];
+    badges.push('<span class="badge">' + esc(res.stepInfo) + '</span>');
+    if (res.unitsCount > 1) {
+      badges.push('<span class="badge warn">Bo\'linish: ' + esc(res.splitText) + '</span>');
+    }
+    if (res.fitsAll) {
+      badges.push('<span class="badge ok">Derazaga 100% sig\'adi ✓</span>');
+    } else {
+      badges.push('<span class="badge bad">O\'lcham cheklovidan oshdi!</span>');
+    }
+    el('res-badges').innerHTML = badges.join('');
+
+    renderManualControls(brand, series, res);
+
+    // 3 ta Quvvat Ustuni
+    var unitLbl = series.mode === 'panel' ? ('1 dona (' + res.chosenLength + ' mm)') : (series.mode === 'section' ? '1 seksiya' : '1 blok');
+    el('col1-badge').textContent = res.qNativeBadge;
+    el('col1-total').textContent = Math.round(res.qNative_total) + ' W';
+    el('col1-unit').textContent = unitLbl + ': ' + res.qNative_unit + ' W';
+
+    el('col2-total').textContent = Math.round(res.q50_total) + ' W';
+    el('col2-unit').textContent = unitLbl + ': ' + res.q50_unit + ' W (GOST 70°C: ' + Math.round(res.q70_total) + ' W)';
+
+    var col3 = el('col3-card');
+    col3.classList.remove('ok-col', 'bad-col');
+    col3.classList.add(res.diffW >= 0 && res.tempState.valid ? 'ok-col' : 'bad-col');
+    el('col3-badge').textContent = 'Joriy ΔT = ' + res.tempState.dT.toFixed(1) + '°C (n = ' + res.n + ')';
+    el('col3-total').textContent = res.qReal_total + ' W';
+    var sign = res.diffW >= 0 ? '+' : '';
+    el('col3-diff').textContent = unitLbl + ': ' + res.qReal_unit + ' W · Q_kerak ga: ' + sign + res.diffW + ' W (' + sign + res.diffPct + '%)';
+
+    el('formula-bar').textContent = res.formulaText;
+
+    // Sig'ish ogohlantirishi
+    var fitMsgs = [];
+    if (!res.fitsH) {
+      fitMsgs.push('Balandlik H=' + res.H_mm + ' mm > Deraza osti maxH=' + res.maxH + ' mm' + (tur === 'vertikal' ? ' (vertikal radiator deraza yonidagi devorga qo\'yiladi — tekshirish uchun "Cheklovsiz"ni bosing).' : '.'));
+    }
+    if (!res.fitsW) {
+      fitMsgs.push('1 ta radiator kengligi ' + res.unitWidthMm + ' mm > Deraza eni ' + res.maxW + ' mm.');
+    }
+    var fitWarn = el('fit-warn');
+    if (fitMsgs.length) {
+      fitWarn.textContent = '⚠️ ' + fitMsgs.join(' ');
+      fitWarn.classList.add('show');
+    } else {
+      fitWarn.classList.remove('show');
+    }
+
+    // 2D SVG
+    renderSvg(series, res);
+
+    // Fizik o'lchamlar & Kengayish baki parametrlari
+    var lenSubNote = series.mode === 'section' ? ('Probka/fiting bilan ~' + res.lenWithProbkaMm + ' mm') : (res.unitsCount > 1 ? ('Jami ' + res.unitsCount + ' dona = ' + res.totalWidthMm + ' mm') : '1 dona kengligi');
+    var specs = [
+      { k: 'Uzunlik L (1 rad / Jami)', v: res.unitWidthMm + ' mm' + (res.unitsCount > 1 ? (' · Jami ' + res.totalWidthMm + ' mm') : ''), n: lenSubNote },
+      { k: 'Balandlik H / O\'qlararo H_c', v: res.H_mm + ' / ' + (res.H_c_mm || '—') + ' mm', n: 'Chuqurlik D = ' + res.D_mm + ' mm' + (res.dIsAnalog ? ' (~analog)' : '') },
+      { k: 'Ichki suv hajmi (Keng. baki)', v: res.water_L + ' Litr', n: res.waterPerUnit + (res.waterAnalog ? ' (~analog, pasportda yo\'q)' : ' (zavod pasporti)') },
+      { k: 'Og\'irlik (Massa)', v: res.mass_kg + ' kg', n: res.massAnalog ? '~analog (pasportda yo\'q)' : 'Zavod ma\'lumoti' },
+      { k: 'Bosim / Maks. harorat', v: res.pWork + ' bar' + (res.pTest ? (' (test ' + res.pTest + ')') : ''), n: 'T_max = ' + res.tMax + '°C' + (res.pAnalog ? ' (~analog)' : '') },
+      { k: 'Ulanish va Rezba', v: res.rezba, n: res.ulanish }
+    ];
+    el('spec-grid').innerHTML = specs.map(function (sp) {
+      return '<div class="spec-item"><div class="sk">' + esc(sp.k) + '</div><div class="sv">' + esc(sp.v) + '</div><div class="sn">' + esc(sp.n) + '</div></div>';
+    }).join('');
+
+    // Solishtirish jadvali
+    var cmpRows = E.compareAllBrands(opts, state.cmpScope === 'tur' ? tur : 'all');
+    el('cmp-count').textContent = cmpRows.length;
+    el('cmp-tbody').innerHTML = cmpRows.map(function (r) {
+      var active = (r.brandId === brand.id && r.seriesId === series.id) ? ' class="active-row"' : '';
+      var zSign = r.diffW >= 0 ? '+' : '';
+      var zCol = r.diffW >= 0 && r.tempState.valid ? 'var(--good)' : 'var(--bad)';
+      var fitMark = r.fitsAll ? '' : ' ⚠️';
+      return '<tr' + active + ' onclick="selectSeries(\'' + r.brandId + '\',\'' + r.seriesId + '\')">' +
+        '<td><strong>' + esc(r.brandName) + '</strong> · ' + esc(r.seriesName) + fitMark + '</td>' +
+        '<td>' + esc(r.material) + '</td>' +
+        '<td>' + esc(r.unitLabel) + '</td>' +
+        '<td class="num-cell">' + Math.round(r.qNative_total) + ' W <small style="color:var(--muted)">(' + r.qNativeDt + '°)</small></td>' +
+        '<td class="num-cell">' + Math.round(r.q50_total) + ' W</td>' +
+        '<td class="num-cell" style="color:var(--accent)">' + r.qReal_total + ' W</td>' +
+        '<td class="num-cell" style="color:' + zCol + '">' + zSign + r.diffW + ' W (' + zSign + r.diffPct + '%)</td>' +
+        '<td class="num-cell">' + r.unitWidthMm + '×' + r.H_mm + '×' + r.D_mm + '</td>' +
+        '<td class="num-cell">' + r.water_L + (r.waterAnalog ? '*' : '') + ' L</td>' +
+        '<td class="num-cell">' + r.mass_kg + (r.massAnalog ? '*' : '') + ' kg</td>' +
+        '<td class="num-cell">' + r.pWork + ' bar · ' + esc(r.rezba) + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
