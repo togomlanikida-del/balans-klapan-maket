@@ -1002,7 +1002,7 @@
     }
     outerGrp.add(drainGrp);
 
-    // 5) Dual Front Termomanometers (0..120 °C + 0..6 bar) strictly in Podacha (above yTopStub) & Obratka (below yBotStub) zones!
+    // 5) Single Upper Front Termomanometer (0..120 °C + 0..6 bar) strictly in Podacha zone (above yTopStub)
     var zFrontSeat = isRound
       ? (Math.sqrt(Math.max(0, R_out * R_out - bossRTh * bossRTh)) - 0.0006)
       : (D_out_z * 0.5);
@@ -1013,29 +1013,19 @@
     var yMaxTh = L * 0.5 - rThCase - 0.003;
     var yIdealTh = yTopStub + Math.min(a * 0.52, Math.max(rPortClear + rThCase + 0.006, a * 0.48));
     var yTopThermo = (yMaxTh >= yMinTh) ? clamp(yIdealTh, yMinTh, yMaxTh) : (yTopStub + a * 0.50);
-    var yBotThermo = -yTopThermo;
 
-    function mountThermo(name, yPos, useLowNeedle) {
-      var skipObj = {};
-      if (useLowNeedle && thermoMap.thermo_needle_low) skipObj.thermo_needle = true;
-      else if (thermoMap.thermo_needle_low) skipObj.thermo_needle_low = true;
-      var tg = instantiateBlenderGroup(THREE, name, thermoMap, ps, mats, { skip: skipObj });
-      tg.position.set(0, yPos, zFrontSeat);
-      var wm = tg.getObjectByName(name + '_internal_thermowell');
-      if (wm) {
-        tg.remove(wm);
-        wm.position.set(0, yPos, zFrontSeat);
-        internalGrp.add(wm);
-      }
-      outerGrp.add(tg);
-      return tg;
+    var skipObj = {};
+    if (thermoMap.thermo_needle_low) skipObj.thermo_needle_low = true;
+    var thTop = instantiateBlenderGroup(THREE, 'thermometer', thermoMap, ps, mats, { skip: skipObj });
+    thTop.position.set(0, yTopThermo, zFrontSeat);
+    var wm = thTop.getObjectByName('thermometer_internal_thermowell');
+    if (wm) {
+      thTop.remove(wm);
+      wm.position.set(0, yTopThermo, zFrontSeat);
+      internalGrp.add(wm);
     }
-
-    var thHot = mountThermo('thermometer_hot', yTopThermo, false);
-    var thCold = mountThermo('thermometer_cold', yBotThermo, true);
-    armRefs.thermometer = thHot;
-    armRefs.thermometer_hot = thHot;
-    armRefs.thermometer_cold = thCold;
+    outerGrp.add(thTop);
+    armRefs.thermometer = thTop;
 
     // 6) Factory Nameplate (HVAC PRO · AISI 304) — centered cleanly at y = 0 on all sizes that fit
     var bodyFrontW = isRound ? R_out * 2 : W_out;
