@@ -818,8 +818,8 @@
           ['Orqa chuqurlik H1', f.H1 + ' mm', d3d ? (-d3d.minY).toFixed(1) + ' mm' : '—'],
           ['Old qism H2', f.H2 + ' mm', d3d ? d3d.maxY.toFixed(1) + ' mm' : '—'],
           ['Jami chuqurlik H3', f.H3 + ' mm', d3d ? d3d.y.toFixed(1) + ' mm' : '—'],
-          ['Chap kenglik B1', f.B1 + ' mm', d3d ? (-d3d.minX).toFixed(1) + ' mm' : '—'],
-          ['O\'ng kenglik B2', f.B2 + ' mm', d3d ? d3d.maxX.toFixed(1) + ' mm' : '—'],
+          ['Chap kenglik B1', f.B1 + ' mm', d3d ? d3d.maxX.toFixed(1) + ' mm' : '—'],
+          ['O\'ng kenglik B2', f.B2 + ' mm', d3d ? (-d3d.minX).toFixed(1) + ' mm' : '—'],
           ['Ulanish', sp.rezba, f.portType === 'flange' ? 'DN40 Ø' + f.flangeOD + ' mm' : 'ISO Ø' + f.threadOD + ' mm'],
           ['Og\'irligi / Qmax / Hmax', f.massKg + ' kg', sp.qMax + ' m³/h · ' + sp.hMax + ' m']
         ];

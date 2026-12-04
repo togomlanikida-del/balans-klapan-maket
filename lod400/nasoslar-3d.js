@@ -2875,165 +2875,614 @@
     };
 
     return {
-      grundfos_red_cast:  phys(0x9e191e, 0.44, 0.16, 0.06, sandOpt),
-      grundfos_red_motor: phys(0xb11116, 0.34, 0.22, 0.14),
-      cast_black:         std(0x1f2329, 0.46, 0.24, sandOpt),
-      thread_dark:        std(0x323740, 0.24, 0.78),
-      machined_steel:     std(0xc2cad3, 0.20, 0.85),
-      clamp_silver:       std(0xd8dde4, 0.18, 0.88),
-      stainless_bolt:     std(0xe2e7ee, 0.16, 0.88),
-      poly_black:         std(0x17191d, 0.44, 0.03),
-      poly_dark_grey:     std(0x2d323b, 0.42, 0.05),
-      poly_light_grey:    std(0x9da5ae, 0.36, 0.10),
-      knob_grey:          std(0xcfd6de, 0.30, 0.05),
-      display_black:      phys(0x0f1216, 0.18, 0.05, 0.35),
-      wilo_green_cast:    phys(0x008556, 0.44, 0.16, 0.06, sandOpt),
-      wilo_green_motor:   phys(0x009a66, 0.32, 0.24, 0.14),
-      wilo_green_button:  phys(0x18a86b, 0.34, 0.04, 0.12),
-      wilo_thread_green:  std(0x0c7a52, 0.26, 0.65),
-      impeller_black:     std(0x22262d, 0.36, 0.06),
-      rotor_stainless:    std(0xd2d8e0, 0.16, 0.88),
-      ceramic_shaft:      std(0xeceff3, 0.18, 0.02),
-      brass_vent:         std(0xdcb45a, 0.18, 0.86)
+      grundfos_red_cast:  phys(0x6c1015, 0.45, 0.18, 0.06, sandOpt),
+      grundfos_red_motor: phys(0x7c1218, 0.34, 0.24, 0.12),
+      cast_black:         std(0x111316, 0.44, 0.24, sandOpt),
+      thread_dark:        std(0x181b20, 0.26, 0.74),
+      machined_steel:     std(0xb4bcc5, 0.20, 0.86),
+      clamp_silver:       std(0xcfd5dc, 0.18, 0.88),
+      stainless_bolt:     std(0xdce2e9, 0.16, 0.88),
+      poly_black:         std(0x0e1013, 0.52, 0.03),
+      poly_anthracite:    std(0x21252a, 0.42, 0.06),
+      poly_dark_grey:     std(0x1b1e23, 0.44, 0.05),
+      poly_titan_grey:    std(0x41464d, 0.36, 0.14),
+      poly_light_grey:    std(0x7c828b, 0.35, 0.15),
+      knob_grey:          std(0xcfd5dc, 0.30, 0.05),
+      chrome_ring:        std(0xc5ccd4, 0.22, 0.84),
+      display_black:      phys(0x0b0d10, 0.17, 0.05, 0.55),
+      wilo_green_cast:    phys(0x0d4d33, 0.45, 0.18, 0.06, sandOpt),
+      wilo_green_motor:   phys(0x11593c, 0.33, 0.24, 0.12),
+      wilo_green_button:  phys(0x146b47, 0.34, 0.04, 0.10),
+      wilo_thread_green:  std(0x0b442d, 0.28, 0.58),
+      impeller_black:     std(0x171a1f, 0.38, 0.05),
+      rotor_stainless:    std(0xcfd6de, 0.15, 0.88),
+      ceramic_shaft:      std(0xeaecef, 0.18, 0.02),
+      brass_vent:         std(0xd2b06b, 0.18, 0.86),
+      steel_vent:         std(0xc4cbd4, 0.15, 0.90)
     };
   }
 
   // ---------------------------------------------------------------------------
-  // JONLI CANVASTEXTURE DISPLEYLAR VA TABLICHKALAR
+  // 1024x1024 YUQORI ANIQLIKDAGI OEM PBR VA EMISSIVE CANVASTEXTURE DVIGATELI
   // ---------------------------------------------------------------------------
-  function drawFrontSticker(ctx, w, h, spec, modeVal) {
-    const ser = spec.seriya;
-    if (ser === 'UPS') {
-      ctx.fillStyle = '#12151a';
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 4;
+  const SEVEN_SEG_MAP = {
+    '0': [1, 1, 1, 1, 1, 1, 0],
+    '1': [0, 1, 1, 0, 0, 0, 0],
+    '2': [1, 1, 0, 1, 1, 0, 1],
+    '3': [1, 1, 1, 1, 0, 0, 1],
+    '4': [0, 1, 1, 0, 0, 1, 1],
+    '5': [1, 0, 1, 1, 0, 1, 1],
+    '6': [1, 0, 1, 1, 1, 1, 1],
+    '7': [1, 1, 1, 0, 0, 0, 0],
+    '8': [1, 1, 1, 1, 1, 1, 1],
+    '9': [1, 1, 1, 1, 0, 1, 1],
+    '-': [0, 0, 0, 0, 0, 0, 1]
+  };
+
+  function drawOneSevenSegDigit(ctx, ch, x, y, w, h, t, onCol, offCol) {
+    const mask = SEVEN_SEG_MAP[ch] || [0, 0, 0, 0, 0, 0, 0];
+    const g = t * 0.42;
+    const hh = h * 0.5;
+    const drawSeg = (on, pts) => {
+      const c = on ? onCol : offCol;
+      if (!c) return;
+      ctx.fillStyle = c;
       ctx.beginPath();
-      ctx.arc(w / 2, h / 2, w * 0.46, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 34px -apple-system, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('GRUNDFOS', w / 2, h * 0.24);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = 'bold 20px -apple-system, Arial, sans-serif';
-      ctx.fillText(spec.model, w / 2, h * 0.34);
-
-      const spd = clamp(Math.round(Number(modeVal) || 3), 1, 3);
-      if (spec.tezlik && spec.tezlik.length) {
-        for (let i = 0; i < 3; i++) {
-          const y = h * (0.64 + i * 0.09);
-          const on = (i + 1 === spd);
-          ctx.fillStyle = on ? '#22c55e' : '#94a3b8';
-          ctx.font = (on ? 'bold ' : '') + '18px monospace';
-          ctx.fillText((i + 1) + '  ' + spec.tezlik[i].p1 + 'W', w / 2, y);
-        }
-      }
-    } else if (ser === 'ALPHA2') {
-      ctx.fillStyle = '#0d1016';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 30px -apple-system, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('GRUNDFOS', w / 2, h * 0.22);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 18px -apple-system, Arial, sans-serif';
-      ctx.fillText('ALPHA2', w / 2, h * 0.30);
-
-      const pt = evalPumpPoint(spec, spec.qMax * 0.42, modeVal);
-      ctx.fillStyle = '#22c55e';
-      ctx.font = 'bold 64px monospace';
-      ctx.fillText(String(pt.P1), w * 0.46, h * 0.48);
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText('W', w * 0.72, h * 0.44);
-
-      ctx.fillStyle = '#4ade80';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText('AUTO ADAPT', w / 2, h * 0.62);
-
-      // 3 buttons at bottom
-      ['*', '>', 'W'].forEach((lbl, idx) => {
-        const bx = w * (0.28 + idx * 0.22);
-        const by = h * 0.78;
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(bx, by, 20, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(lbl, bx, by + 6);
-      });
-    } else if (ser === 'MAGNA1') {
-      ctx.fillStyle = '#181b20';
-      ctx.fillRect(0, 0, w, h);
-      // Grundfos Eye green ring
-      ctx.strokeStyle = '#22c55e';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(w / 2, h * 0.28, 20, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#22c55e';
-      ctx.beginPath();
-      ctx.arc(w / 2, h * 0.28, 7, 0, Math.PI * 2);
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
       ctx.fill();
+    };
+    const sk = t * 0.25;
+    // a (top)
+    drawSeg(mask[0], [[x + g + sk, y], [x + w - g + sk, y], [x + w - t - g + sk, y + t], [x + t + g + sk, y + t]]);
+    // b (top-right)
+    drawSeg(mask[1], [[x + w + sk, y + g], [x + w, y + hh - g], [x + w - t, y + hh - t * 0.5 - g], [x + w - t + sk, y + t + g]]);
+    // c (bot-right)
+    drawSeg(mask[2], [[x + w, y + hh + g], [x + w - sk, y + h - g], [x + w - t - sk, y + h - t - g], [x + w - t, y + hh + t * 0.5 + g]]);
+    // d (bottom)
+    drawSeg(mask[3], [[x + t + g - sk, y + h - t], [x + w - t - g - sk, y + h - t], [x + w - g - sk, y + h], [x + g - sk, y + h]]);
+    // e (bot-left)
+    drawSeg(mask[4], [[x, y + hh + g], [x + t, y + hh + t * 0.5 + g], [x + t - sk, y + h - t - g], [x - sk, y + h - g]]);
+    // f (top-left)
+    drawSeg(mask[5], [[x + sk, y + g], [x + t + sk, y + t + g], [x + t, y + hh - t * 0.5 - g], [x, y + hh - g]]);
+    // g (mid)
+    drawSeg(mask[6], [[x + g, y + hh], [x + t, y + hh - t * 0.5], [x + w - t, y + hh - t * 0.5], [x + w - g, y + hh], [x + w - t, y + hh + t * 0.5], [x + t, y + hh + t * 0.5]]);
+  }
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 22px -apple-system, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('MAGNA1', w / 2, h * 0.60);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '16px monospace';
-      const pt = evalPumpPoint(spec, spec.qMax * 0.40, modeVal);
-      ctx.fillText(pt.H.toFixed(1) + 'm · ' + pt.P1 + 'W', w / 2, h * 0.70);
-
-      // Bars
-      for (let i = 0; i < 3; i++) {
-        ctx.fillStyle = (i < 2) ? '#22c55e' : '#475569';
-        ctx.fillRect(w * (0.56 + i * 0.08), h * (0.48 - i * 0.03), 14, 14 + i * 8);
+  function drawSevenSegText(ctx, text, cx, cy, digitH, onCol, offCol) {
+    const str = String(text);
+    const dw = digitH * 0.56;
+    const gap = digitH * 0.16;
+    const th = Math.max(3, digitH * 0.135);
+    let totalW = 0;
+    for (let i = 0; i < str.length; i++) {
+      totalW += (str[i] === '.') ? digitH * 0.22 : (dw + gap);
+    }
+    if (totalW > 0) totalW -= gap;
+    let curX = cx - totalW * 0.5;
+    const topY = cy - digitH * 0.5;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === '.') {
+        ctx.fillStyle = onCol;
+        ctx.beginPath();
+        ctx.arc(curX + digitH * 0.06, topY + digitH - th * 0.55, th * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+        curX += digitH * 0.22;
+      } else {
+        drawOneSevenSegDigit(ctx, ch, curX, topY, dw, digitH, th, onCol, offCol);
+        curX += dw + gap;
       }
-    } else if (ser === 'Star-RS') {
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#009a66';
-      ctx.font = 'bold 40px -apple-system, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('wilo', w / 2, h * 0.26);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 20px -apple-system, Arial, sans-serif';
-      ctx.fillText(spec.model, w / 2, h * 0.72);
-      const spd = clamp(Math.round(Number(modeVal) || 3), 1, 3);
-      if (spec.tezlik && spec.tezlik.length) {
-        ctx.fillStyle = '#334155';
-        ctx.font = 'bold 17px monospace';
-        ctx.fillText('S' + spd + ': ' + spec.tezlik[spd - 1].p1 + ' W', w / 2, h * 0.83);
-      }
-    } else {
-      // Yonos PICO & Yonos MAXO
-      ctx.fillStyle = '#11151b';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#18a86b';
-      ctx.font = 'bold 30px -apple-system, Arial, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('wilo', w * 0.12, h * 0.22);
-
-      const hDisp = (spec.hMax * clamp(Number(modeVal) || 0.75, 0.25, 1.0)).toFixed(1);
-      ctx.fillStyle = '#4ade80';
-      ctx.font = 'bold 70px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(hDisp, w * 0.46, h * 0.56);
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('m', w * 0.78, h * 0.52);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '18px monospace';
-      ctx.fillText(spec.model, w / 2, h * 0.84);
     }
   }
 
+  function drawGrundfosSpiral(ctx, cx, cy, r, col) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = col;
+    ctx.strokeStyle = col;
+    // Left crescent wing
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.92, Math.PI * 0.72, Math.PI * 1.48);
+    ctx.arc(-r * 0.18, 0, r * 0.52, Math.PI * 1.45, Math.PI * 0.76, true);
+    ctx.closePath();
+    ctx.fill();
+    // Right crescent wing
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.92, -Math.PI * 0.28, Math.PI * 0.48);
+    ctx.arc(r * 0.18, 0, r * 0.52, Math.PI * 0.45, -Math.PI * 0.24, true);
+    ctx.closePath();
+    ctx.fill();
+    // Diagonal cross bar + center dot
+    ctx.lineWidth = r * 0.22;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.46, r * 0.46);
+    ctx.lineTo(r * 0.46, -r * 0.46);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.42, -r * 0.42);
+    ctx.lineTo(-r * 0.15, -r * 0.15);
+    ctx.moveTo(r * 0.15, r * 0.15);
+    ctx.lineTo(r * 0.42, r * 0.42);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawControlModeIcon(ctx, x, y, s, type, strokeCol, fillCol) {
+    ctx.save();
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = Math.max(2, s * 0.10);
+    ctx.strokeRect(x - s * 0.5, y - s * 0.5, s, s);
+    ctx.strokeStyle = fillCol || strokeCol;
+    ctx.lineWidth = Math.max(2, s * 0.11);
+    ctx.beginPath();
+    if (type === 'pp') {
+      // Diagonal proportional pressure curve
+      ctx.moveTo(x - s * 0.30, y + s * 0.26);
+      ctx.lineTo(x + s * 0.26, y - s * 0.20);
+      ctx.lineTo(x + s * 0.26, y + s * 0.26);
+      ctx.stroke();
+    } else {
+      // Flat constant pressure curve
+      ctx.moveTo(x - s * 0.30, y - s * 0.08);
+      ctx.lineTo(x + s * 0.24, y - s * 0.08);
+      ctx.lineTo(x + s * 0.24, y + s * 0.26);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawStarRsNameplate(ctx, w, h, spec, modeVal) {
+    // Silver brushed aluminum nameplate (hole center r < 0.36 * 512 is open to recessed brass vent screw!)
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#eef2f6');
+    grad.addColorStop(0.5, '#d9dfe7');
+    grad.addColorStop(1, '#e7ecf2');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle brushed horizontal lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < h; y += 6) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Thick black divider bar across upper third (matching wilo_star_rs.png!)
+    const divY = h * 0.36;
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, divY, w * 0.30, 5);
+    ctx.fillRect(w * 0.70, divY, w * 0.30, 5);
+
+    const spd = clamp(Math.round(Number(modeVal) || 3), 1, 3);
+    const tz = spec.tezlik || [{ p1: 28 }, { p1: 38 }, { p1: 48 }];
+
+    // Left quadrant: Electrical rating & 3-speed W table
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 26px -apple-system, Arial, sans-serif';
+    ctx.fillText('1~230V/50Hz', w * 0.14, h * 0.43);
+    ctx.font = 'bold 22px -apple-system, Arial, sans-serif';
+    ctx.fillText('I max 0.24A', w * 0.10, h * 0.475);
+    ctx.fillText('1.7 μF', w * 0.10, h * 0.515);
+
+    // 3-step power table (matching wilo_star_rs.png bars + arrow)
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(w * 0.27, h * 0.62, w * 0.065, Math.PI * 0.70, Math.PI * 1.25);
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(w * 0.15, h * 0.55, 34, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('W', w * 0.16, h * 0.568);
+
+    for (let i = 0; i < 3; i++) {
+      const idx = 2 - i; // III top, II mid, I bot
+      const ry = h * (0.60 + i * 0.044);
+      const isAct = (idx + 1 === spd);
+      ctx.fillStyle = isAct ? '#16a34a' : '#0f172a';
+      ctx.fillRect(w * 0.15, ry - 15, 28 - i * 5, 14);
+      ctx.font = (isAct ? 'bold ' : '') + '24px monospace';
+      ctx.fillText(String(tz[idx] ? tz[idx].p1 : (48 - i * 10)), w * 0.21, ry - 1);
+    }
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '600 20px -apple-system, Arial, sans-serif';
+    ctx.fillText('Made by Wilo', w * 0.17, h * 0.735);
+
+    // Exact model & article
+    ctx.font = 'bold 29px -apple-system, Arial, sans-serif';
+    ctx.fillText(spec.model, w * 0.27, h * 0.79);
+    ctx.font = '600 21px monospace';
+    ctx.fillText('Art.-No. ' + (spec.factory.artNo || '4032954'), w * 0.30, h * 0.835);
+
+    // Right quadrant: IP44 / PN 10 / TF110 / CE / GS
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 23px -apple-system, Arial, sans-serif';
+    ctx.fillText('IP44', w * 0.86, h * 0.43);
+    ctx.fillText('PN 10', w * 0.89, h * 0.475);
+    ctx.fillText('TF110', w * 0.90, h * 0.52);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 24px -apple-system, Arial, sans-serif';
+    ctx.fillText('CE   GS', w * 0.81, h * 0.59);
+    ctx.font = '600 18px sans-serif';
+    ctx.fillText('WILO SE', w * 0.78, h * 0.67);
+    ctx.fillText('Dortmund Germany', w * 0.74, h * 0.705);
+
+    // Iconic bold lower-center/right 'wilo'
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 72px -apple-system, Arial, sans-serif';
+    ctx.fillText('wilo', w * 0.56, h * 0.915);
+  }
+
+  function drawStarRsSideLogo(ctx, w, h) {
+    ctx.fillStyle = '#11593c';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 112px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('wilo', w * 0.50, h * 0.52);
+  }
+
+  function drawUpsNameplate(ctx, w, h, spec, modeVal) {
+    // Matte-black Grundfos nameplate ring (hole center r < 0.32*512 opens to polished steel slotted vent!)
+    ctx.fillStyle = '#181b20';
+    ctx.fillRect(0, 0, w, h);
+
+    // Top white Grundfos logo + spiral
+    drawGrundfosSpiral(ctx, w * 0.50, h * 0.13, 44, '#f8fafc');
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 54px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GRUNDFOS', w * 0.50, h * 0.245);
+
+    const spd = clamp(Math.round(Number(modeVal) || 3), 1, 3);
+    const tz = spec.tezlik || [{ p1: 25, hMax: 2.5 }, { p1: 35, hMax: 3.3 }, { p1: 45, hMax: 4.0 }];
+
+    // Left quadrant: Type, V~Hz, H(m) | P1(W) 3-row table
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 23px -apple-system, Arial, sans-serif';
+    ctx.fillText('Type ' + spec.model, w * 0.13, h * 0.34);
+    ctx.font = '600 21px sans-serif';
+    ctx.fillText('230V ~ 50Hz', w * 0.12, h * 0.385);
+    ctx.fillText('P1 max ' + (tz[2] ? tz[2].p1 : 45) + 'W   μF', w * 0.10, h * 0.43);
+
+    // Table lines
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.09, h * 0.505); ctx.lineTo(w * 0.34, h * 0.505);
+    ctx.moveTo(w * 0.09, h * 0.560); ctx.lineTo(w * 0.34, h * 0.560);
+    ctx.moveTo(w * 0.21, h * 0.515); ctx.lineTo(w * 0.21, h * 0.77);
+    ctx.stroke();
+
+    ctx.font = 'bold 21px monospace';
+    ctx.fillText('Q= ' + (spec.qMax || 3.2) + ' m³/h', w * 0.10, h * 0.49);
+    ctx.fillText('H(m)  P1(W)', w * 0.095, h * 0.545);
+
+    for (let i = 0; i < 3; i++) {
+      const idx = 2 - i;
+      const ry = h * (0.61 + i * 0.06);
+      const isAct = (idx + 1 === spd);
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.09, ry + 10); ctx.lineTo(w * 0.34, ry + 10);
+      ctx.stroke();
+
+      ctx.fillStyle = isAct ? '#4ade80' : '#f1f5f9';
+      ctx.font = 'bold 22px monospace';
+      const hm = (tz[idx] && tz[idx].hMax) ? tz[idx].hMax.toFixed(1) : (4.0 - i).toFixed(1);
+      const pw = (tz[idx] && tz[idx].p1) ? tz[idx].p1 : (45 - i * 10);
+      ctx.fillText(hm, w * 0.10, ry);
+      ctx.fillText(String(pw), w * 0.225, ry);
+
+      // Step bars at right of table
+      ctx.fillStyle = isAct ? '#4ade80' : '#94a3b8';
+      for (let b = 0; b <= idx; b++) {
+        ctx.fillRect(w * 0.35 + b * 7, ry - 12, 5, 12);
+      }
+    }
+
+    // Right quadrant: P/N, GF, IP44, TF110, Max 1.0 MPa
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 21px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('P/N: ' + (spec.factory.artNo || '96281384'), w * 0.64, h * 0.34);
+    ctx.fillText('PC: 2438', w * 0.72, h * 0.39);
+    ctx.fillText('GF', w * 0.75, h * 0.56);
+    ctx.fillText('IP44', w * 0.74, h * 0.62);
+    ctx.fillText('TF110', w * 0.72, h * 0.68);
+    ctx.fillText('Max. 1.0 MPa', w * 0.63, h * 0.74);
+  }
+
+  function drawAlpha2Textures(ctx, emCtx, w, h, spec, modeVal) {
+    // Satin dark faceplate
+    ctx.fillStyle = '#12151a';
+    ctx.fillRect(0, 0, w, h);
+    emCtx.fillStyle = '#000000';
+    emCtx.fillRect(0, 0, w, h);
+
+    // Top Grundfos spiral + GRUNDFOS + ALPHA2
+    drawGrundfosSpiral(ctx, w * 0.50, h * 0.125, 38, '#f1f5f9');
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 46px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GRUNDFOS', w * 0.50, h * 0.22);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 28px -apple-system, Arial, sans-serif';
+    ctx.fillText('ALPHA2', w * 0.50, h * 0.27);
+
+    // Center 7-segment green LED (digits + ghost '88') + 'W' / 'm³/h'
+    const pt = evalPumpPoint(spec, spec.qMax * 0.42, modeVal);
+    drawSevenSegText(ctx, '88', w * 0.44, h * 0.395, 112, '#1e2722', '#1a201d');
+    drawSevenSegText(ctx, String(pt.P1), w * 0.44, h * 0.395, 112, '#6ee747', null);
+    drawSevenSegText(emCtx, String(pt.P1), w * 0.44, h * 0.395, 112, '#6ee747', null);
+
+    ctx.fillStyle = '#6ee747';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('W', w * 0.615, h * 0.375);
+    emCtx.fillStyle = '#6ee747';
+    emCtx.font = 'bold 34px sans-serif';
+    emCtx.textAlign = 'left';
+    emCtx.fillText('W', w * 0.615, h * 0.375);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('m³/h', w * 0.615, h * 0.435);
+
+    // Left indicators: III II I + glowing AUTO ADAPT
+    ctx.fillStyle = '#4b5563';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('III   II   I', w * 0.26, h * 0.545);
+
+    ctx.fillStyle = '#6ee747';
+    ctx.font = 'italic bold 36px -apple-system, Arial, sans-serif';
+    ctx.fillText('AUTO', w * 0.50, h * 0.525);
+    ctx.font = 'italic bold 26px -apple-system, Arial, sans-serif';
+    ctx.fillText('ADAPT', w * 0.50, h * 0.562);
+
+    emCtx.fillStyle = '#6ee747';
+    emCtx.textAlign = 'center';
+    emCtx.font = 'italic bold 36px -apple-system, Arial, sans-serif';
+    emCtx.fillText('AUTO', w * 0.50, h * 0.525);
+    emCtx.font = 'italic bold 26px -apple-system, Arial, sans-serif';
+    emCtx.fillText('ADAPT', w * 0.50, h * 0.562);
+
+    // Right indicators: 4 ascending bars + 2 curve icons
+    for (let i = 0; i < 4; i++) {
+      const bx = w * (0.66 + i * 0.048);
+      const bh = 16 + i * 8;
+      const on = i < Math.max(1, Math.round(clamp(Number(modeVal) || 0.75, 0.25, 1.0) * 4));
+      ctx.fillStyle = on ? '#6ee747' : '#3f4752';
+      ctx.fillRect(bx, h * 0.525 - bh, 34, bh);
+      if (on) {
+        emCtx.fillStyle = '#6ee747';
+        emCtx.fillRect(bx, h * 0.525 - bh, 34, bh);
+      }
+    }
+    drawControlModeIcon(ctx, w * 0.71, h * 0.565, 34, 'pp', '#3f4752', '#4b5563');
+    drawControlModeIcon(ctx, w * 0.79, h * 0.565, 34, 'cp', '#3f4752', '#4b5563');
+
+    // Bottom 3 button glyphs aligned 1:1 with the 3D chrome rings:
+    // Left (0.310, 0.702), Mid (0.500, 0.727), Right (0.690, 0.702)
+    // Left: crisp vector sun-star + crescent moon icon
+    const lx = w * 0.310, ly = h * 0.702;
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(lx - 10, ly - 2, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3;
+    for (let ir = 0; ir < 8; ir++) {
+      const a = ir * Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(lx - 10 + 13 * Math.cos(a), ly - 2 + 13 * Math.sin(a));
+      ctx.lineTo(lx - 10 + 18 * Math.cos(a), ly - 2 + 18 * Math.sin(a));
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(lx + 14, ly + 2, 12, -Math.PI * 0.45, Math.PI * 0.55); ctx.fill();
+    ctx.fillStyle = '#12151a';
+    ctx.beginPath(); ctx.arc(lx + 10, ly + 0, 10, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.font = '900 46px sans-serif';
+    ctx.fillText('>', w * 0.500, h * 0.742);
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('W', w * 0.690, h * 0.698);
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('m³/h', w * 0.690, h * 0.725);
+  }
+
+  function drawMagna1CoverTex(ctx, w, h) {
+    // Deep matte-black asymmetric D-shaped front cover + vertical white GRUNDFOS wing on right (u=0.72..0.95)
+    ctx.fillStyle = '#0e1013';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(w * 0.80, h * 0.44);
+    ctx.rotate(Math.PI * 0.5);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 68px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('GRUNDFOS', 0, 0);
+    ctx.restore();
+
+    drawGrundfosSpiral(ctx, w * 0.80, h * 0.81, 46, '#f8fafc');
+  }
+
+  function drawMagna1DialTextures(ctx, emCtx, w, h, spec, modeVal) {
+    // 100% ROUND MAGNA1 control dial (NO fake "6.1m . 63W" text!)
+    ctx.fillStyle = '#16191d';
+    ctx.fillRect(0, 0, w, h);
+    emCtx.fillStyle = '#000000';
+    emCtx.fillRect(0, 0, w, h);
+
+    // Top Grundfos Eye (green glowing concentric ring + center dot) & IR sensor window
+    const eyeX = w * 0.45, eyeY = h * 0.23;
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.arc(eyeX, eyeY, 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath(); ctx.arc(eyeX, eyeY, 16, 0, Math.PI * 2); ctx.fill();
+
+    emCtx.strokeStyle = '#4ade80';
+    emCtx.lineWidth = 18;
+    emCtx.beginPath(); emCtx.arc(eyeX, eyeY, 46, 0, Math.PI * 2); emCtx.stroke();
+    emCtx.fillStyle = '#4ade80';
+    emCtx.beginPath(); emCtx.arc(eyeX, eyeY, 16, 0, Math.PI * 2); emCtx.fill();
+
+    // IR optical sensor dark glossy rectangle next to eye
+    ctx.fillStyle = '#090b0e';
+    ctx.fillRect(w * 0.60, h * 0.15, w * 0.16, h * 0.16);
+    ctx.strokeStyle = '#2d323a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(w * 0.60, h * 0.15, w * 0.16, h * 0.16);
+
+    // Middle: III II I (left) + proportional/constant bars & curve icons (right)
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('III   II   I', w * 0.27, h * 0.51);
+
+    const bars = Math.max(1, Math.round(clamp(Number(modeVal) || 0.75, 0.25, 1.0) * 4));
+    for (let i = 0; i < 4; i++) {
+      const bx = w * (0.58 + i * 0.056);
+      const bh = 16 + i * 9;
+      const on = i < bars;
+      ctx.fillStyle = on ? '#4ade80' : '#4b5563';
+      ctx.fillRect(bx, h * 0.48 - bh, 42, bh);
+      if (on) {
+        emCtx.fillStyle = '#4ade80';
+        emCtx.fillRect(bx, h * 0.48 - bh, 42, bh);
+      }
+    }
+    drawControlModeIcon(ctx, w * 0.63, h * 0.535, 38, 'pp', '#4ade80', '#4ade80');
+    drawControlModeIcon(emCtx, w * 0.63, h * 0.535, 38, 'pp', '#4ade80', '#4ade80');
+    drawControlModeIcon(ctx, w * 0.73, h * 0.535, 38, 'cp', '#6b7280', '#6b7280');
+
+    // Clean white MAGNA1 wordmark below center
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 40px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('MAGNA1', w * 0.50, h * 0.655);
+
+    // Bold '>' inside the 6 o'clock 3D ring button (aligned at v = 0.23 -> y = 0.77)
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 54px sans-serif';
+    ctx.fillText('>', w * 0.50, h * 0.785);
+  }
+
+  function drawYonosPicoTextures(ctx, emCtx, w, h, spec, modeVal) {
+    // Contoured glossy black lower display panel matching wilo_yonos_pico.png
+    ctx.fillStyle = '#121519';
+    ctx.fillRect(0, 0, w, h);
+    emCtx.fillStyle = '#000000';
+    emCtx.fillRect(0, 0, w, h);
+
+    // Top-right Wilo green brand mark
+    ctx.fillStyle = '#22a66e';
+    ctx.font = '900 54px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('wilo', w * 0.88, h * 0.155);
+
+    // Top-left 7-segment green LED (hDisp m or W)
+    const hDisp = (spec.hMax * clamp(Number(modeVal) || 0.75, 0.25, 1.0)).toFixed(1);
+    drawSevenSegText(ctx, '8.8', w * 0.28, h * 0.35, 118, '#1b241f', '#171d1a');
+    drawSevenSegText(ctx, hDisp, w * 0.28, h * 0.35, 118, '#6ee747', null);
+    drawSevenSegText(emCtx, hDisp, w * 0.28, h * 0.35, 118, '#6ee747', null);
+
+    ctx.fillStyle = '#6ee747';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('m', w * 0.45, h * 0.335);
+    emCtx.fillStyle = '#6ee747';
+    emCtx.font = 'bold 28px sans-serif';
+    emCtx.textAlign = 'left';
+    emCtx.fillText('m', w * 0.45, h * 0.335);
+    ctx.fillStyle = '#475569';
+    ctx.fillText('W', w * 0.45, h * 0.39);
+
+    // Mid-left curve icons + black/white Air-Vent push button
+    drawControlModeIcon(ctx, w * 0.16, h * 0.56, 36, 'pp', '#e2e8f0', '#e2e8f0');
+    drawControlModeIcon(ctx, w * 0.28, h * 0.56, 36, 'cp', '#e2e8f0', '#e2e8f0');
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(w * 0.22, h * 0.72, 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(w * 0.22, h * 0.72, 22, 0, Math.PI * 2); ctx.stroke();
+
+    // Scale arcs centered EXACTLY around 3D green knob at (0.667*w, 0.680*h)
+    const kx = w * 0.667, ky = h * 0.680;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(kx, ky, w * 0.245, Math.PI * 0.82, Math.PI * 1.48); ctx.stroke();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(kx, ky, w * 0.245, -Math.PI * 0.45, Math.PI * 0.22); ctx.stroke();
+
+    // Ticks around scale
+    ctx.fillStyle = '#f8fafc';
+    for (let t = 0; t <= 10; t++) {
+      const a = Math.PI * (0.85 + t * 0.13);
+      ctx.beginPath();
+      ctx.arc(kx + w * 0.215 * Math.cos(a), ky + w * 0.215 * Math.sin(a), 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawControlModeIcon(ctx, kx - w * 0.12, ky + h * 0.21, 36, 'pp', '#cbd5e1', '#cbd5e1');
+    drawControlModeIcon(ctx, kx + w * 0.12, ky + h * 0.21, 36, 'cp', '#cbd5e1', '#cbd5e1');
+  }
+
+  function drawYonosMaxoTextures(ctx, emCtx, w, h, spec, modeVal) {
+    // Embedded dark control bezel matching wilo_yonos_maxo.png
+    ctx.fillStyle = '#191c20';
+    ctx.fillRect(0, 0, w, h);
+    emCtx.fillStyle = '#000000';
+    emCtx.fillRect(0, 0, w, h);
+
+    // Top-left Wilo green wordmark
+    ctx.fillStyle = '#259e6a';
+    ctx.font = '900 62px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('wilo', w * 0.09, h * 0.23);
+
+    // Top-center/right 7-segment green LED
+    const hDisp = (spec.hMax * clamp(Number(modeVal) || 0.75, 0.25, 1.0)).toFixed(1);
+    drawSevenSegText(ctx, '8.8', w * 0.62, h * 0.24, 152, '#222b25', '#1d2420');
+    drawSevenSegText(ctx, hDisp, w * 0.62, h * 0.24, 152, '#84e84c', null);
+    drawSevenSegText(emCtx, hDisp, w * 0.62, h * 0.24, 152, '#84e84c', null);
+
+    // Side control mode icons (dp-v left, dp-c right)
+    drawControlModeIcon(ctx, w * 0.21, h * 0.46, 62, 'pp', '#f8fafc', '#f8fafc');
+    drawControlModeIcon(ctx, w * 0.79, h * 0.46, 62, 'cp', '#f8fafc', '#f8fafc');
+
+    // Bottom center scale around 3D green knob at (0.50*w, 0.70*h)
+    const kx = w * 0.50, ky = h * 0.70;
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 28px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('1  2  3', kx, ky - h * 0.21);
+
+    // Thick white curved arc brackets flanking the green knob
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(kx, ky, w * 0.215, Math.PI * 0.78, Math.PI * 1.24); ctx.stroke();
+    ctx.beginPath(); ctx.arc(kx, ky, w * 0.215, -Math.PI * 0.24, Math.PI * 0.22); ctx.stroke();
+  }
+
   // ---------------------------------------------------------------------------
-  // BLENDER MESH DEKODER (Int16 @ POS_SCALE=50000 / Int8 / Uint16)
+  // BLENDER MESH DEKODER (Int16 @ POS_SCALE=50000 / Int8 / Uint16 index + optional Uint16 UV)
   // ---------------------------------------------------------------------------
   function getBlenderBundle() {
     if (typeof globalThis !== 'undefined' && globalThis.HvacNasosBlenderMeshes) return globalThis.HvacNasosBlenderMeshes;
@@ -3068,6 +3517,12 @@
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geom.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    if (entry.u) {
+      const u16 = new Uint16Array(decodeB64Bytes(entry.u));
+      const uvs = new Float32Array(u16.length);
+      for (let i = 0; i < u16.length; i++) uvs[i] = u16[i] / 65535.0;
+      geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    }
     geom.setIndex(new THREE.BufferAttribute(idx, 1));
     geom.computeBoundingBox();
     geom.computeBoundingSphere();
@@ -3089,7 +3544,6 @@
       const flTh = (f.flangeThick || 18) / 1000;
       const pipeOdR = boreR + 0.004;
       [-1, 1].forEach((dir) => {
-        // Counter-flange disc
         const pts = [
           new THREE.Vector2(boreR, 0),
           new THREE.Vector2(flOdR, 0),
@@ -3105,7 +3559,6 @@
         m.position.z = dir * (halfL + 0.0015);
         fGrp.add(m);
 
-        // 4 M16 bolts + nuts connecting flange to counter-flange
         const pcdR = 0.055;
         [45, 135, 225, 315].forEach((deg) => {
           const a = deg * Math.PI / 180;
@@ -3123,7 +3576,6 @@
       const pipeOdR = boreR + 0.0035;
       const nutMat = spec.brend === 'Wilo' ? mats.machined_steel : mats.brass_vent;
       [-1, 1].forEach((dir) => {
-        // Octagonal union nut (Nakidnoy gayka)
         const nut = new THREE.Mesh(
           new THREE.CylinderGeometry(nutR, nutR, 0.022, 8),
           nutMat
@@ -3132,7 +3584,6 @@
         nut.position.z = dir * (halfL - 0.006);
         fGrp.add(nut);
 
-        // Brass tailpiece + pipe stub
         const pts = [
           new THREE.Vector2(boreR, 0),
           new THREE.Vector2(nutR * 0.78, 0),
@@ -3153,7 +3604,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // ASOSIY NASOS BUILDER + INTERAKTIV REJIMLAR + CUTAWAY
+  // ASOSIY NASOS BUILDER + UV-MAPPED 3D PANELLAR + CUTAWAY (0% NAKLEYKA)
   // ---------------------------------------------------------------------------
   function buildPumpCore(THREE, opts) {
     const o = opts || {};
@@ -3199,40 +3650,123 @@
       meshRefs[pname] = mesh;
     }
 
-    // Front sticker / live LED plane overlay (parallel to Y front face)
-    let stickerTex = null;
-    let stickerMat = null;
+    // Bind 1024x1024 OEM PBR textures + emissiveMap directly to true UV-mapped 3D meshes!
+    // Uses UV-mapped BufferGeometry and PBR materials only.
     const f = spec.factory;
-    const targetFrontMesh = meshRefs.led_screen || meshRefs.nameplate;
-    if (targetFrontMesh && typeof document !== 'undefined') {
-      targetFrontMesh.updateMatrixWorld(true);
-      const fBox = new THREE.Box3().setFromObject(targetFrontMesh);
-      const fSz = new THREE.Vector3();
-      const fCtr = new THREE.Vector3();
-      fBox.getSize(fSz);
-      fBox.getCenter(fCtr);
-      const pw = Math.max(0.025, fSz.x * 0.84);
-      const ph = Math.max(0.025, fSz.z * 0.84);
-      stickerTex = makeCanvasTexture(THREE, 256, 256, (ctx, w, h) => drawFrontSticker(ctx, w, h, spec, modeVal));
-      if (stickerTex) {
-        stickerMat = new THREE.MeshBasicMaterial({ map: stickerTex, transparent: false });
-        const planeG = new THREE.PlaneGeometry(pw, ph);
-        // Basis maps: +X_local (right) -> -X_blender, +Y_local (top) -> +Z_blender, +Z_local (normal) -> +Y_blender
-        planeG.applyMatrix4(new THREE.Matrix4().makeBasis(
-          new THREE.Vector3(-1, 0, 0),
-          new THREE.Vector3(0, 0, 1),
-          new THREE.Vector3(0, 1, 0)
-        ));
-        const planeM = new THREE.Mesh(planeG, stickerMat);
-        planeM.name = 'front_sticker';
-        planeM.position.set(fCtr.x, fBox.max.y + 0.0005, fCtr.z);
-        // Keep away from rotating knob on Yonos PICO / MAXO
-        if (spec.seriya === 'Yonos PICO' || spec.seriya === 'Yonos MAXO') {
-          planeM.position.y = fBox.max.y + 0.0003;
-          planeM.scale.set(0.86, 1, 0.56);
-          planeM.position.z = fCtr.z + ph * 0.14;
+    let panelTex = null;
+    let panelEmissiveTex = null;
+    const makePairCanvas = (sz, drawBothFn) => {
+      if (typeof document === 'undefined' || !THREE.CanvasTexture) return null;
+      try {
+        const c1 = document.createElement('canvas'); c1.width = sz; c1.height = sz;
+        const c2 = document.createElement('canvas'); c2.width = sz; c2.height = sz;
+        const ctx1 = c1.getContext('2d');
+        const ctx2 = c2.getContext('2d');
+        if (!ctx1 || !ctx2) return null;
+        drawBothFn(ctx1, ctx2, sz, sz);
+        const t1 = new THREE.CanvasTexture(c1);
+        const t2 = new THREE.CanvasTexture(c2);
+        if (THREE.SRGBColorSpace) {
+          t1.colorSpace = THREE.SRGBColorSpace;
+          t2.colorSpace = THREE.SRGBColorSpace;
         }
-        bodyGrp.add(planeM);
+        t1.anisotropy = 4;
+        t2.anisotropy = 4;
+        t1.needsUpdate = true;
+        t2.needsUpdate = true;
+        return { map: t1, em: t2 };
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const redrawLivePanel = (curModeVal) => {
+      const ser = spec.seriya;
+      if (panelTex && panelTex.image) {
+        const ctx = panelTex.image.getContext('2d');
+        const emCtx = (panelEmissiveTex && panelEmissiveTex.image) ? panelEmissiveTex.image.getContext('2d') : null;
+        const w = panelTex.image.width, h = panelTex.image.height;
+        if (ctx) {
+          if (ser === 'Star-RS') drawStarRsNameplate(ctx, w, h, spec, curModeVal);
+          else if (ser === 'UPS') drawUpsNameplate(ctx, w, h, spec, curModeVal);
+          else if (ser === 'ALPHA2' && emCtx) drawAlpha2Textures(ctx, emCtx, w, h, spec, curModeVal);
+          else if (ser === 'MAGNA1' && emCtx) drawMagna1DialTextures(ctx, emCtx, w, h, spec, curModeVal);
+          else if (ser === 'Yonos PICO' && emCtx) drawYonosPicoTextures(ctx, emCtx, w, h, spec, curModeVal);
+          else if (ser === 'Yonos MAXO' && emCtx) drawYonosMaxoTextures(ctx, emCtx, w, h, spec, curModeVal);
+          panelTex.needsUpdate = true;
+          if (panelEmissiveTex) panelEmissiveTex.needsUpdate = true;
+        }
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      if (meshRefs.nameplate && meshRefs.nameplate.geometry.attributes.uv) {
+        panelTex = makeCanvasTexture(THREE, 1024, 1024, (ctx, w, h) => {
+          if (spec.seriya === 'Star-RS') drawStarRsNameplate(ctx, w, h, spec, modeVal);
+          else drawUpsNameplate(ctx, w, h, spec, modeVal);
+        });
+        if (panelTex) {
+          if (THREE.SRGBColorSpace) panelTex.colorSpace = THREE.SRGBColorSpace;
+          panelTex.anisotropy = 4;
+          meshRefs.nameplate.material = new THREE.MeshStandardMaterial({
+            map: panelTex,
+            roughness: spec.seriya === 'Star-RS' ? 0.36 : 0.48,
+            metalness: spec.seriya === 'Star-RS' ? 0.32 : 0.06,
+            envMapIntensity: 0.95,
+            side: THREE.DoubleSide
+          });
+        }
+      }
+      if (meshRefs.led_screen && meshRefs.led_screen.geometry.attributes.uv) {
+        const pair = makePairCanvas(1024, (ctx1, ctx2, w, h) => {
+          if (spec.seriya === 'ALPHA2') drawAlpha2Textures(ctx1, ctx2, w, h, spec, modeVal);
+          else if (spec.seriya === 'MAGNA1') drawMagna1DialTextures(ctx1, ctx2, w, h, spec, modeVal);
+          else if (spec.seriya === 'Yonos PICO') drawYonosPicoTextures(ctx1, ctx2, w, h, spec, modeVal);
+          else drawYonosMaxoTextures(ctx1, ctx2, w, h, spec, modeVal);
+        });
+        if (pair) {
+          panelTex = pair.map;
+          panelEmissiveTex = pair.em;
+          const matProps = {
+            map: panelTex,
+            emissiveMap: panelEmissiveTex,
+            emissive: new THREE.Color(0xffffff),
+            emissiveIntensity: 1.0,
+            roughness: 0.16,
+            metalness: 0.05,
+            envMapIntensity: 1.0,
+            side: THREE.DoubleSide
+          };
+          meshRefs.led_screen.material = (typeof THREE.MeshPhysicalMaterial === 'function')
+            ? new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 0.58, clearcoatRoughness: 0.12 }, matProps))
+            : new THREE.MeshStandardMaterial(matProps);
+        }
+      }
+      if (spec.seriya === 'MAGNA1' && meshRefs.control_box && meshRefs.control_box.geometry.attributes.uv) {
+        const boxTex = makeCanvasTexture(THREE, 1024, 1024, (ctx, w, h) => drawMagna1CoverTex(ctx, w, h));
+        if (boxTex) {
+          boxTex.anisotropy = 4;
+          meshRefs.control_box.material = new THREE.MeshStandardMaterial({
+            map: boxTex,
+            roughness: 0.45,
+            metalness: 0.03,
+            envMapIntensity: 0.95,
+            side: THREE.DoubleSide
+          });
+        }
+      }
+      if (spec.seriya === 'Star-RS' && meshRefs.stator_brand && meshRefs.stator_brand.geometry.attributes.uv) {
+        const brandTex = makeCanvasTexture(THREE, 512, 256, (ctx, w, h) => drawStarRsSideLogo(ctx, w, h));
+        if (brandTex) {
+          brandTex.anisotropy = 4;
+          meshRefs.stator_brand.material = new THREE.MeshStandardMaterial({
+            map: brandTex,
+            roughness: 0.32,
+            metalness: 0.24,
+            envMapIntensity: 0.95,
+            side: THREE.DoubleSide
+          });
+        }
       }
     }
 
@@ -3243,8 +3777,9 @@
       rotMesh.updateMatrixWorld(true);
       const kb = new THREE.Box3().setFromObject(rotMesh);
       const piv = kb.getCenter(new THREE.Vector3());
-      const axisDir = (spec.seriya === 'UPS')
-        ? new THREE.Vector3(-1, 0, 0)
+      const isBigUpsFrontDial = (spec.seriya === 'UPS' && spec.factory.ribbed && spec.model.indexOf('32-') >= 0);
+      const axisDir = (spec.seriya === 'UPS' && !isBigUpsFrontDial)
+        ? new THREE.Vector3(1, 0, 0)
         : new THREE.Vector3(0, 1, 0);
       let curA = 0;
       const rotM = new THREE.Matrix4();
@@ -3327,13 +3862,7 @@
       modeVal = v;
       const frac = (spec.tur === 'oddiy') ? ((clamp(Number(v) || 3, 1, 3) - 1) / 2) : clamp(Number(v) || 0.75, 0, 1);
       applyKnobAngle((frac - 0.5) * Math.PI * 0.9);
-      if (stickerTex && stickerTex.image) {
-        const ctx = stickerTex.image.getContext('2d');
-        if (ctx) {
-          drawFrontSticker(ctx, stickerTex.image.width, stickerTex.image.height, spec, modeVal);
-          stickerTex.needsUpdate = true;
-        }
-      }
+      redrawLivePanel(modeVal);
     };
 
     rootGrp.updateMatrixWorld(true);
