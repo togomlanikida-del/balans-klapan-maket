@@ -411,19 +411,13 @@ html, body {
     <div id="tools">
       <div class="tg">
         <button type="button" class="tool" data-tool="select"><div class="ic">↖</div>Tanlash</button>
+        <button type="button" class="tool mebel-btn on" data-tool="mebel" id="btnToolMebel"><div class="ic">🪑</div>Mebel</button>
+        <button type="button" class="tool avto-btn" id="btnAvtoRun"><div class="ic">β</div>Avto yotqizish</button>
         <button type="button" class="tool" data-tool="kol"><div class="ic">⊞</div>Kollektor</button>
         <button type="button" class="tool" id="btnRotateKol"><div class="ic">↻</div>Burish</button>
         <button type="button" class="tool" id="btnDeleteSel"><div class="ic">🗑</div>O'chir</button>
         <button type="button" class="tool" id="btnUndo"><div class="ic">↶</div>Orqaga</button>
         <button type="button" class="tool" id="btnClearMebel"><div class="ic">✕</div>Tozala</button>
-      </div>
-      <div class="tsep"></div>
-      <div class="tg">
-        <button type="button" class="tool mebel-btn on" data-tool="mebel" id="btnToolMebel"><div class="ic">🪑</div>Mebel</button>
-      </div>
-      <div class="tsep"></div>
-      <div class="tg">
-        <button type="button" class="tool avto-btn" id="btnAvtoRun"><div class="ic">β</div>Avto yotqizish</button>
         <button type="button" class="tool" id="btnThemeDraw"><div class="ic">🌙</div>Tema</button>
       </div>
     </div>
@@ -817,22 +811,26 @@ html, body {
     '(function(){',
     '  var loaded = false;',
     '  function polyAreaAbs(pts){ var s=0; for(var i=0;i<pts.length;i++){ var a=pts[i],b=pts[(i+1)%pts.length]; s+=a[0]*b[1]-b[0]*a[1]; } return Math.abs(s)/2; }',
-    '  function countStats(A, halqaList, podvList, rawObs){',
+    '  function countStats(A, halqaByRoom, podvByRoom, halqaList, podvList, rawObs){',
     '    var lxL=0, pxL=0, obsHits=0;',
     '    if(A && A.HT && A.HT.crossPt){',
     '      for(var i=0;i<halqaList.length;i++) for(var j=i;j<halqaList.length;j++){',
     '        var A1=halqaList[i], B1=halqaList[j];',
     '        for(var u=1;u<A1.length;u++) for(var v=(i===j?u+2:1);v<B1.length;v++){ if(A.HT.crossPt(A1[u-1],A1[u],B1[v-1],B1[v])) lxL++; }',
     '      }',
-    '      for(var pi=0;pi<podvList.length;pi++){',
-    '        var P=podvList[pi];',
-    '        for(var ji=0;ji<halqaList.length;ji++){ var H=halqaList[ji];',
-    '          for(var pu=1;pu<P.length;pu++) for(var hv=1;hv<H.length;hv++){',
-    '            if(pu===P.length-1&&(hv===1||hv===H.length-1)) continue;',
-    '            if(A.HT.crossPt(P[pu-1],P[pu],H[hv-1],H[hv])) pxL++;',
+    '      Object.keys(podvByRoom).forEach(function(rid){',
+    '        var rP=[]; (podvByRoom[rid]||[]).forEach(function(p){ if(p.s) rP.push(p.s); if(p.r) rP.push(p.r); });',
+    '        var rH=(halqaByRoom[rid]||[]).map(function(h){ return h.path; });',
+    '        for(var pi=0;pi<rP.length;pi++){',
+    '          var P=rP[pi];',
+    '          for(var ji=0;ji<rH.length;ji++){ var H=rH[ji];',
+    '            for(var pu=1;pu<P.length;pu++) for(var hv=1;hv<H.length;hv++){',
+    '              if(pu===P.length-1&&(hv===1||hv===H.length-1)) continue;',
+    '              if(A.HT.crossPt(P[pu-1],P[pu],H[hv-1],H[hv])) pxL++;',
+    '            }',
     '          }',
     '        }',
-    '      }',
+    '      });',
     '    }',
     '    function check(pts){',
     '      for(var i=1;i<pts.length;i++){',
@@ -877,7 +875,7 @@ html, body {
     '        if(!podvByRoom[base]) podvByRoom[base]=[];',
     '        (K.podv[subRid]||[]).forEach(function(p){ podvByRoom[base].push({s:p.s.plan, r:p.r.plan, Ls:p.s.L||0, Lr:p.r.L||0}); allP.push(p.s.plan, p.r.plan); });',
     '      });',
-    '      var stats=countStats(A, allH, allP, d.rawObs);',
+    '      var stats=countStats(A, halqaByRoom, podvByRoom, allH, allP, d.rawObs);',
     '      self.postMessage({ seq:d.seq, ok:true, halqaByRoom:halqaByRoom, podvByRoom:podvByRoom, failed:R.failed||[], loopFail:R.loopFail||[], stats:stats, ms:Date.now()-t0 });',
     '    }catch(err){',
     '      self.postMessage({ seq:d.seq, ok:false, error:String(err&&err.message||err), ms:Date.now()-t0 });',
