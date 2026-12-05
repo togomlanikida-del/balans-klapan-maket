@@ -1114,12 +1114,12 @@
           halqa: [], podv: [],
           kolPos: g.kol.p, kolRot: g.kol.rot, kolSide: g.kol.side,
           failed: ['timeout'], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 },
-          busy: false, error: 'Juda katta xona (>15s) — o\'lchamni kichraytiring', ms: 15000
+          busy: false, error: 'Juda katta xona (>30s) — o\'lchamni kichraytiring', ms: 30000
         };
         updateKpisAndStatus();
         drawCanvas();
         resolveAvtoWaiters();
-      }, 15000);
+      }, 30000);
       avtoWorker.postMessage({
         seq: seq, avtoBlobUrl: blobUrl, u1: u1, u2: u2,
         W: g.W, H: g.H, pitch: STATE.room.pitch,
