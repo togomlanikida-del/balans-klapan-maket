@@ -1047,7 +1047,7 @@
   var _avtoWaiters = [];
 
   function resolveAvtoWaiters() {
-    if (_avtoTimer || avtoBusy) return;
+    if (_avtoTimer || avtoBusy || (STATE.avto && STATE.avto.busy)) return;
     var list = _avtoWaiters.splice(0, _avtoWaiters.length);
     list.forEach(function(fn) { try { fn(STATE.avto); } catch (_) {} });
   }
@@ -1063,9 +1063,10 @@
 
   function startWorkerRun(seq) {
     if (seq !== avtoSeq || !STATE.geom) return;
+    killActiveWorker();
+    avtoBusy = true;
     ensureAvtoBlobUrl().then(function(blobUrl) {
       if (seq !== avtoSeq || !STATE.geom) return;
-      killActiveWorker();
       avtoBusy = true;
       var g = STATE.geom;
       var u1 = new URL('lod400/ufh-avto.js', location.href).href;
@@ -1359,14 +1360,14 @@
         c.addEventListener('click', function() { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { depthCm: +c.dataset.d }, immediate: true }); });
       });
       card.querySelector('.sm-input').addEventListener('change', function(e) {
-        dispatch({ type: 'SET_WALL_FURN', side: side, patch: { depthCm: safeNum(e.target.value, 60) }, immediate: true });
+        dispatch({ type: 'SET_WALL_FURN', side: side, patch: { depthCm: safeNum(e.target.value, wf.depthCm) }, immediate: true });
       });
       card.querySelectorAll('.seg-btn').forEach(function(m) {
         m.addEventListener('click', function() { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { mode: m.dataset.mode }, immediate: true }); });
       });
       var inS = card.querySelector('.in-start'), inL = card.querySelector('.in-len');
-      if (inS) inS.addEventListener('change', function(e) { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { startCm: safeNum(e.target.value, 0) }, immediate: true }); });
-      if (inL) inL.addEventListener('change', function(e) { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { lenCm: safeNum(e.target.value, 100) }, immediate: true }); });
+      if (inS) inS.addEventListener('change', function(e) { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { startCm: safeNum(e.target.value, wf.startCm) }, immediate: true }); });
+      if (inL) inL.addEventListener('change', function(e) { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { lenCm: safeNum(e.target.value, wf.lenCm) }, immediate: true }); });
       cards.appendChild(card);
     });
   }
@@ -1490,21 +1491,23 @@
     ctx.fillStyle = dark ? 'rgba(30,41,59,0.55)' : 'rgba(248,250,252,0.85)';
     ctx.fillRect(x0, y0, rw, rh);
 
-    // 3. Mebel Union konturlari (45° shtrix — burchakda 2 marta qoraymaydi!)
+    // 3. Mebel Union konturlari (45° shtrix — burchakda 2 marta qoraymaydi, O-halqa teshigi ochiq qoladi!)
     var hatch = getHatchPattern(ctx);
-    g.unionPolys.forEach(function(poly) {
+    if (g.unionPolys.length) {
       ctx.beginPath();
-      poly.forEach(function(pt, i) {
-        var c = m2px(pt[0], pt[1]);
-        if (i === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]);
+      g.unionPolys.forEach(function(poly) {
+        poly.forEach(function(pt, i) {
+          var c = m2px(pt[0], pt[1]);
+          if (i === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]);
+        });
+        ctx.closePath();
       });
-      ctx.closePath();
       ctx.fillStyle = hatch;
-      ctx.fill();
+      ctx.fill('evenodd');
       ctx.strokeStyle = dark ? '#94a3b8' : '#475569';
       ctx.lineWidth = 1.6;
       ctx.stroke();
-    });
+    }
 
     // Devor mebellari yozuvlari (sm + m²)
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1889,14 +1892,16 @@
   ['selW', 'selH', 'selX', 'selY'].forEach(function(fid) {
     document.getElementById(fid).addEventListener('change', function() {
       if (!STATE.selectedBoxId) return;
+      var curB = STATE.boxes.find(function(x) { return x.id === STATE.selectedBoxId; });
+      if (!curB) return;
       dispatch({
         type: 'UPDATE_BOX',
         id: STATE.selectedBoxId,
         patch: {
-          w: safeNum(document.getElementById('selW').value, 50) / 100,
-          h: safeNum(document.getElementById('selH').value, 50) / 100,
-          x: safeNum(document.getElementById('selX').value, 0) / 100,
-          y: safeNum(document.getElementById('selY').value, 0) / 100
+          w: safeNum(document.getElementById('selW').value, Math.round(curB.w * 100)) / 100,
+          h: safeNum(document.getElementById('selH').value, Math.round(curB.h * 100)) / 100,
+          x: safeNum(document.getElementById('selX').value, Math.round(curB.x * 100)) / 100,
+          y: safeNum(document.getElementById('selY').value, Math.round(curB.y * 100)) / 100
         },
         immediate: true
       });
@@ -1918,7 +1923,7 @@
     runAvtoSync: function() { scheduleAvto(true); },
     waitAvto: function() {
       return new Promise(function(resolve) {
-        if (!avtoBusy && !_avtoTimer) { resolve(STATE.avto); return; }
+        if (!avtoBusy && !_avtoTimer && !(STATE.avto && STATE.avto.busy)) { resolve(STATE.avto); return; }
         _avtoWaiters.push(resolve);
       });
     },
