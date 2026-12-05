@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HVAC PRO · Issiq pol — Mebel va Quvursiz Zonalar</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-bg: rgba(37,99,235,0.10);
+    --red: #dc2626;
+    --blue: #2563eb;
+    --green: #059669;
+    --green-bg: rgba(5,150,105,0.10);
+    --amber: #d97706;
+    --amber-bg: rgba(217,119,6,0.12);
+    --canvas-bg: #ffffff;
+    --grid-line: rgba(148,163,184,0.20);
+    --wall-fill: #334155;
+    --wall-stroke: #0f172a;
+    --hatch-bg: rgba(148,163,184,0.16);
+    --hatch-line: rgba(71,85,105,0.45);
+    --mebel-stroke: #475569;
+    --shadow: 0 1px 3px rgba(15,23,42,0.08), 0 8px 24px rgba(15,23,42,0.04);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #111827;
+    --card-2: #1e293b;
+    --border: #273449;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-bg: rgba(59,130,246,0.16);
+    --red: #f87171;
+    --blue: #60a5fa;
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,0.14);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251,191,36,0.15);
+    --canvas-bg: #0f172a;
+    --grid-line: rgba(148,163,184,0.10);
+    --wall-fill: #475569;
+    --wall-stroke: #cbd5e1;
+    --hatch-bg: rgba(148,163,184,0.12);
+    --hatch-line: rgba(148,163,184,0.40);
+    --mebel-stroke: #94a3b8;
+    --shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app {
+    max-width: 1440px; margin: 0 auto;
+    padding: 12px 14px 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  /* Header */
+  .topbar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 14px;
+    box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, #ef4444, #2563eb);
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+  }
+  .title-wrap h1 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .title-wrap p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip-btn {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: 0.15s; white-space: nowrap; min-height: 34px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip-btn:hover { border-color: var(--accent); }
+  .chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .btn-primary {
+    border: none; background: var(--accent); color: #fff;
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-icon {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 600;
+    cursor: pointer; min-height: 36px;
+  }
+
+  /* KPI strip */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 12px; box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .kpi .k-lbl { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi .k-val { font-size: 18px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi.kpi-mebel .k-val { color: var(--amber); }
+  .kpi.kpi-ufh { border-color: var(--green); background: linear-gradient(180deg, var(--green-bg), var(--card)); }
+  .kpi.kpi-ufh .k-val { color: var(--green); }
+
+  /* Main layout */
+  .workspace {
+    display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 12px; align-items: start;
+  }
+  .stage-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .canvas-toolbar {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+  }
+  .tool-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .tool-btn {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; min-height: 34px; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .tool-btn:hover { border-color: var(--accent); }
+  .tool-btn.active { background: var(--amber); border-color: var(--amber); color: #111827; }
+  .canvas-wrap {
+    position: relative; width: 100%; height: 520px;
+    background: var(--canvas-bg); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; touch-action: none;
+  }
+  canvas#cad { width: 100%; height: 100%; display: block; touch-action: none; }
+  .badge-status {
+    position: absolute; left: 10px; bottom: 10px; pointer-events: none;
+    background: rgba(15,23,42,0.78); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; backdrop-filter: blur(6px);
+  }
+  [data-theme="dark"] .badge-status { background: rgba(30,41,59,0.88); border: 1px solid rgba(148,163,184,0.25); }
+  .legend-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--muted); padding: 2px 2px 0;
+  }
+  .leg-items { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .leg-dot { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+  .swatch-hatch {
+    width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--mebel-stroke);
+    background: repeating-linear-gradient(-45deg, var(--hatch-line), var(--hatch-line) 2px, transparent 2px, transparent 5px);
+  }
+  .loops-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .loop-pill {
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+    background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+  }
+
+  /* Selected quick bar under canvas */
+  .sel-bar {
+    background: var(--card-2); border: 1px solid var(--accent);
+    border-radius: 10px; padding: 8px 10px;
+    display: none; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .sel-bar.show { display: flex; }
+  .sel-fields { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .mini-field { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--muted); font-weight: 600; }
+  .mini-field input {
+    width: 68px; padding: 5px 6px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 12px; font-weight: 700;
+  }
+
+  /* Right Panel */
+  .panel-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden; min-width: 0;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--card-2); border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 11px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border-bottom: 2px solid transparent; min-height: 42px;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--card); }
+  .tab-pane { display: none; padding: 12px; flex-direction: column; gap: 10px; }
+  .tab-pane.active { display: flex; }
+
+  .sec-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .field input, .field select {
+    width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); font-size: 13px; font-weight: 600; min-height: 38px;
+  }
+  .seg-group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--card-2); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted); border-radius: 7px;
+    padding: 7px 6px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 34px;
+  }
+  .seg-btn.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  /* Wall toggles */
+  .wall-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .wall-toggle-btn {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 40px;
+  }
+  .wall-toggle-btn.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .wall-card {
+    border: 1px solid var(--border); background: var(--card-2); border-radius: 10px;
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .wall-card-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
+  .sm-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .sm-chip {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 32px;
+  }
+  .sm-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sm-input {
+    width: 74px; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; min-height: 32px;
+  }
+  .note-box {
+    font-size: 11px; color: var(--muted); background: var(--card-2); border: 1px dashed var(--border);
+    border-radius: 9px; padding: 8px 10px; line-height: 1.4;
+  }
+
+  /* Box list */
+  .box-list { display: flex; flex-direction: column; gap: 6px; max-height: 270px; overflow-y: auto; }
+  .box-item {
+    border: 1px solid var(--border); background: var(--card-2); border-radius: 10px;
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer;
+  }
+  .box-item.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .box-item-info { min-width: 0; }
+  .box-item-title { font-size: 12px; font-weight: 700; }
+  .box-item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .btn-danger-sm, .btn-sm {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 32px;
+  }
+  .btn-danger-sm { color: var(--red); border-color: rgba(220,38,38,0.3); }
+
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-grid .kpi:last-child { grid-column: 1 / -1; }
+    .canvas-wrap { height: 390px; }
+  }
+  @media (max-width: 440px) {
+    .app { padding: 8px 8px 20px; gap: 8px; }
+    .topbar { padding: 8px 10px; }
+    .canvas-wrap { height: 330px; }
+    .kpi .k-val { font-size: 16px; }
+    .presets { width: 100%; }
+    .chip-btn { padding: 6px 9px; font-size: 11px; }
+    .tool-btn { padding: 6px 8px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">HP</div>
+      <div class="title-wrap">
+        <h1>Issiq pol — Mebel va Quvursiz Zonalar</h1>
+        <p>Devor+sm + Erkin quti + Haqiqiy avto-to'qish (0 mm to'qnashuv)</p>
+      </div>
+    </div>
+    <div class="presets" id="presetBar">
+      <button class="chip-btn active" data-preset="oshxona">🍳 Oshxona 20m²</button>
+      <button class="chip-btn" data-preset="studiya">🍽 Studiya 27m²</button>
+      <button class="chip-btn" data-preset="hammom">🚿 Hammom 8m²</button>
+      <button class="chip-btn" data-preset="yotoqxona">🛏 Yotoqxona 18m²</button>
+    </div>
+    <div class="top-actions">
+      <button class="btn-primary" id="btnAvto">⚡ Avto to'qish</button>
+      <button class="btn-icon" id="btnTheme" title="Yorug' / To'q tema">🌙</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-lbl">Jami xona</div>
+      <div class="k-val" id="kpiRoom">20.00 m²</div>
+      <div class="k-sub" id="kpiRoomDim">5.00 × 4.00 m</div>
+    </div>
+    <div class="kpi kpi-mebel">
+      <div class="k-lbl">🪑 Mebel (quvursiz)</div>
+      <div class="k-val" id="kpiMebel">−6.00 m²</div>
+      <div class="k-sub" id="kpiMebelSub">Union (burchaksiz dublikat)</div>
+    </div>
+    <div class="kpi kpi-ufh">
+      <div class="k-lbl">🔥 Toza issiq pol</div>
+      <div class="k-val" id="kpiUfh">14.00 m²</div>
+      <div class="k-sub" id="kpiUfhPct">70% qoplanish</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">⚡ Issiqlik quvvati</div>
+      <div class="k-val" id="kpiPower">1 330 W</div>
+      <div class="k-sub" id="kpiPowerSub">95 W/m² @ 150 mm</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">🔁 Konturlar</div>
+      <div class="k-val" id="kpiLoops">—</div>
+      <div class="k-sub" id="kpiLoopsSub">avto.js hisoblanmoqda…</div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section class="stage-card">
+      <div class="canvas-toolbar">
+        <div class="tool-group">
+          <button class="tool-btn" data-add="orolcha">+ Orolcha (180×90)</button>
+          <button class="tool-btn" data-add="vanna">+ Vanna (170×75)</button>
+          <button class="tool-btn" data-add="dush">+ Dush (90×90)</button>
+          <button class="tool-btn" data-add="shkaf">+ Shkaf (200×60)</button>
+          <button class="tool-btn" id="btnDraw">✏️ Chizmada chizish</button>
+        </div>
+        <button class="tool-btn" id="btnClearBoxes">🧹 Qutilarni tozalash</button>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="cad"></canvas>
+        <div class="badge-status" id="statusBadge">Yuklanmoqda…</div>
+      </div>
+
+      <div class="sel-bar" id="selBar">
+        <div class="sel-fields">
+          <strong style="font-size:12px" id="selTitle">Quti</strong>
+          <label class="mini-field">Eni (sm)<input type="number" id="selW" min="25" max="1000" step="5"></label>
+          <label class="mini-field">Chuq. (sm)<input type="number" id="selH" min="25" max="1000" step="5"></label>
+          <label class="mini-field">Chapdan (sm)<input type="number" id="selX" min="0" max="1200" step="5"></label>
+          <label class="mini-field">Yuqoridan (sm)<input type="number" id="selY" min="0" max="1200" step="5"></label>
+        </div>
+        <div class="tool-group">
+          <button class="btn-sm" id="btnSelRot">↻ 90°</button>
+          <button class="btn-danger-sm" id="btnSelDel">🗑 O'chirish</button>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="leg-items">
+          <span class="leg-dot"><span class="swatch" style="background:var(--red)"></span> Podacha (issiq)</span>
+          <span class="leg-dot"><span class="swatch" style="background:var(--blue)"></span> Obratka (qaytish)</span>
+          <span class="leg-dot"><span class="swatch-hatch"></span> Mebel (quvursiz)</span>
+          <span class="leg-dot"><span class="swatch" style="background:#059669;height:8px;width:8px;border-radius:2px"></span> Kollektor</span>
+        </div>
+        <div class="loops-chips" id="loopsChips"></div>
+      </div>
+    </section>
+
+    <aside class="panel-card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="wall">🧱 Devor (sm)</button>
+        <button class="tab-btn" data-tab="box">🪑 Erkin quti</button>
+        <button class="tab-btn" data-tab="room">🏠 Xona &amp; Quvur</button>
+      </div>
+
+      <div class="tab-pane active" id="pane-wall">
+        <div class="sec-title">1-usul: Devor bo'ylab mebel (1 · Г · П)</div>
+        <div class="wall-toggles" id="wallToggles">
+          <button class="wall-toggle-btn" data-wside="top"><span>⬆ Yuqori devor</span><span id="wt-top">O'chiq</span></button>
+          <button class="wall-toggle-btn" data-wside="left"><span>⬅ Chap devor</span><span id="wt-left">O'chiq</span></button>
+          <button class="wall-toggle-btn" data-wside="right"><span>➡ O'ng devor</span><span id="wt-right">O'chiq</span></button>
+          <button class="wall-toggle-btn" data-wside="bottom"><span>⬇ Pastki devor</span><span id="wt-bottom">O'chiq</span></button>
+        </div>
+        <div id="wallCards" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="note-box">
+          <strong>Burchak qoidasi:</strong> Ikki qo'shni devor yoqilganda (Г yoki П shakl) burchak maydoni faqat <strong>1 marta</strong> ayiriladi (haqiqiy Union). «Butun devor» rejimida eshik joyi +10 sm avtomatik ochiq qoldiriladi.
+        </div>
+      </div>
+
+      <div class="tab-pane" id="pane-box">
+        <div class="sec-title">2-usul: Erkin qutilar (Orolcha · Vanna · Dush)</div>
+        <div class="tool-group">
+          <button class="tool-btn" data-add="orolcha">+ Orolcha</button>
+          <button class="tool-btn" data-add="vanna">+ Vanna</button>
+          <button class="tool-btn" data-add="dush">+ Dush</button>
+          <button class="tool-btn" data-add="shkaf">+ Shkaf</button>
+        </div>
+        <div class="box-list" id="boxList"></div>
+        <div class="note-box">
+          Chizmada qutini o'rtasidan ushlab suring (5 sm setka + devorga magnit snap), qirra/burchagidan tortib o'lchamini o'zgartiring.
+        </div>
+      </div>
+
+      <div class="tab-pane" id="pane-room">
+        <div class="sec-title">Xona o'lchami va quvur qadami</div>
+        <div class="row2">
+          <div class="field"><label>Eni (m)</label><input type="number" id="inW" min="2" max="12" step="0.1"></div>
+          <div class="field"><label>Bo'yi (m)</label><input type="number" id="inH" min="2" max="12" step="0.1"></div>
+        </div>
+        <div class="field">
+          <label>Quvur qadami</label>
+          <div class="seg-group" id="pitchGroup">
+            <button class="seg-btn" data-pitch="0.10">100 mm</button>
+            <button class="seg-btn active" data-pitch="0.15">150 mm</button>
+            <button class="seg-btn" data-pitch="0.20">200 mm</button>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Eshik devori</label>
+            <select id="selDoorWall">
+              <option value="bottom">⬇ Pastki devor</option>
+              <option value="right">➡ O'ng devor</option>
+              <option value="top">⬆ Yuqori devor</option>
+              <option value="left">⬅ Chap devor</option>
+            </select>
+          </div>
+          <div class="field"><label>Eshik surish (m)</label><input type="number" id="inDoorPos" min="0.2" max="11" step="0.1"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Kollektor devori</label>
+            <select id="selKolWall">
+              <option value="bottom">⬇ Pastki devor</option>
+              <option value="right">➡ O'ng devor</option>
+              <option value="top">⬆ Yuqori devor</option>
+              <option value="left">⬅ Chap devor</option>
+            </select>
+          </div>
+          <div class="field"><label>Kollektor surish (m)</label><input type="number" id="inKolPos" min="0.3" max="11" step="0.1"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var WALL_META = {
+    top:    { label: '⬆ Yuqori devor', short: 'Yuqori' },
+    left:   { label: '⬅ Chap devor',   short: 'Chap' },
+    right:  { label: '➡ O\'ng devor',  short: 'O\'ng' },
+    bottom: { label: '⬇ Pastki devor', short: 'Pastki' }
+  };
+
+  var BOX_TEMPLATES = {
+    orolcha: { name: 'Orolcha', w: 1.80, h: 0.90 },
+    vanna:   { name: 'Vanna',   w: 1.70, h: 0.75 },
+    dush:    { name: 'Dush',    w: 0.90, h: 0.90 },
+    shkaf:   { name: 'Shkaf',   w: 2.00, h: 0.60 }
+  };
+
+  var SPECIFIC_W_M2 = { '0.1': 115, '0.15': 95, '0.2': 75 };
+
+  function makeDefaultWallFurn() {
+    return {
+      top:    { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 200 },
+      left:   { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 200 },
+      right:  { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 200 },
+      bottom: { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 200 }
+    };
+  }
+
+  var PRESETS = {
+    oshxona: {
+      name: 'Oshxona',
+      room: { w: 5.0, h: 4.0, pitch: 0.15, doorWall: 'bottom', doorPos: 3.6, kolWall: 'bottom', kolPos: 2.2 },
+      wallFurn: {
+        top:    { on: true,  depthCm: 60, mode: 'full',    startCm: 0,  lenCm: 500 },
+        left:   { on: true,  depthCm: 60, mode: 'full',    startCm: 0,  lenCm: 400 },
+        right:  { on: true,  depthCm: 60, mode: 'partial', startCm: 60, lenCm: 160 },
+        bottom: { on: false, depthCm: 60, mode: 'full',    startCm: 0,  lenCm: 500 }
+      },
+      boxes: []
+    },
+    studiya: {
+      name: 'Oshxona-Studiya',
+      room: { w: 6.0, h: 4.5, pitch: 0.15, doorWall: 'bottom', doorPos: 4.6, kolWall: 'bottom', kolPos: 3.2 },
+      wallFurn: {
+        top:    { on: true,  depthCm: 60, mode: 'full', startCm: 0, lenCm: 600 },
+        left:   { on: true,  depthCm: 60, mode: 'full', startCm: 0, lenCm: 450 },
+        right:  { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 450 },
+        bottom: { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 600 }
+      },
+      boxes: [
+        { id: 'b1', name: 'Orolcha', x: 2.40, y: 1.80, w: 1.80, h: 0.90 }
+      ]
+    },
+    hammom: {
+      name: 'Hammom',
+      room: { w: 3.2, h: 2.5, pitch: 0.10, doorWall: 'bottom', doorPos: 1.8, kolWall: 'left', kolPos: 1.05 },
+      wallFurn: makeDefaultWallFurn(),
+      boxes: [
+        { id: 'b1', name: 'Vanna',    x: 0.00, y: 0.00, w: 1.70, h: 0.75 },
+        { id: 'b2', name: 'Dush',     x: 2.30, y: 0.00, w: 0.90, h: 0.90 },
+        { id: 'b3', name: 'Rakovina', x: 0.00, y: 1.40, w: 0.50, h: 0.80 }
+      ]
+    },
+    yotoqxona: {
+      name: 'Yotoqxona',
+      room: { w: 4.5, h: 4.0, pitch: 0.15, doorWall: 'bottom', doorPos: 3.2, kolWall: 'bottom', kolPos: 1.8 },
+      wallFurn: {
+        top:    { on: true,  depthCm: 60, mode: 'full', startCm: 0, lenCm: 450 },
+        left:   { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 400 },
+        right:  { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 400 },
+        bottom: { on: false, depthCm: 60, mode: 'full', startCm: 0, lenCm: 450 }
+      },
+      boxes: []
+    }
+  };
+
+  var STATE = {
+    preset: 'oshxona',
+    theme: 'light',
+    tab: 'wall',
+    drawMode: false,
+    selectedBoxId: null,
+    nextBoxSeq: 10,
+    room: clone(PRESETS.oshxona.room),
+    wallFurn: clone(PRESETS.oshxona.wallFurn),
+    boxes: clone(PRESETS.oshxona.boxes),
+    geom: null,
+    avto: { halqa: [], podv: [], kolPos: [2.2, 3.88], kolRot: 0, failed: [], loopFail: [], error: null, ms: 0, subCount: 0 }
+  };
+
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function r4(v) { return Math.round(v * 10000) / 10000; }
+  function snap5(v) { return Math.round(v * 20) / 20; }
+
+  /* ================= 1. GEOMETRIYA (Union + Ochiq poligon dekompozitsiyasi) ================= */
+  function uniqSorted(arr) {
+    var s = arr.slice().sort(function(a, b) { return a - b; }), out = [];
+    for (var i = 0; i < s.length; i++) {
+      var v = +s[i].toFixed(6);
+      if (!out.length || Math.abs(v - out[out.length - 1]) > 1e-6) out.push(v);
+    }
+    return out;
+  }
+
+  function getDoorInterval(room) {
+    var len = (room.doorWall === 'top' || room.doorWall === 'bottom') ? room.w : room.h;
+    var dw = Math.min(0.90, Math.max(0.60, len - 0.40));
+    var s = clamp(room.doorPos, 0.20, Math.max(0.20, len - dw - 0.20));
+    return { start: r4(s), end: r4(s + dw), len: len, width: dw };
+  }
+
+  function subtractInterval(a, b, cutS, cutE) {
+    if (cutE <= a + 1e-6 || cutS >= b - 1e-6) return [[a, b]];
+    var res = [];
+    if (cutS - a > 0.05) res.push([a, Math.min(b, cutS)]);
+    if (b - cutE > 0.05) res.push([Math.max(a, cutE), b]);
+    return res;
+  }
+
+  function buildWallRects(room, wallFurn) {
+    var rects = [];
+    var door = getDoorInterval(room);
+    var gap = 0.10;
+    ['top', 'left', 'right', 'bottom'].forEach(function(side) {
+      var wf = wallFurn[side];
+      if (!wf || !wf.on) return;
+      var horiz = (side === 'top' || side === 'bottom');
+      var wallLen = horiz ? room.w : room.h;
+      var d = clamp((+wf.depthCm || 60) / 100, 0.10, Math.max(0.20, (horiz ? room.h : room.w) - 0.30));
+      var segs;
+      if (wf.mode === 'partial') {
+        var s0 = clamp((+wf.startCm || 0) / 100, 0, Math.max(0, wallLen - 0.10));
+        var l0 = clamp((+wf.lenCm || 100) / 100, 0.10, wallLen - s0);
+        segs = [[s0, s0 + l0]];
+      } else {
+        segs = [[0, wallLen]];
+        if (room.doorWall === side) {
+          segs = subtractInterval(0, wallLen, Math.max(0, door.start - gap), Math.min(wallLen, door.end + gap));
+        }
+      }
+      segs.forEach(function(seg, idx) {
+        var x0, y0, x1, y1;
+        if (side === 'top')    { x0 = seg[0]; x1 = seg[1]; y0 = 0; y1 = d; }
+        if (side === 'bottom') { x0 = seg[0]; x1 = seg[1]; y0 = room.h - d; y1 = room.h; }
+        if (side === 'left')   { x0 = 0; x1 = d; y0 = seg[0]; y1 = seg[1]; }
+        if (side === 'right')  { x0 = room.w - d; x1 = room.w; y0 = seg[0]; y1 = seg[1]; }
+        rects.push({
+          id: 'w_' + side + '_' + idx,
+          source: 'wall',
+          side: side,
+          name: WALL_META[side].short + ' (' + Math.round(d * 100) + ' sm)',
+          x0: r4(x0), y0: r4(y0), x1: r4(x1), y1: r4(y1)
+        });
+      });
+    });
+    return rects;
+  }
+
+  function buildGrid(W, H, rects) {
+    var xs = uniqSorted([0, W].concat(rects.reduce(function(acc, r) {
+      acc.push(clamp(r.x0, 0, W), clamp(r.x1, 0, W));
+      return acc;
+    }, [])));
+    var ys = uniqSorted([0, H].concat(rects.reduce(function(acc, r) {
+      acc.push(clamp(r.y0, 0, H), clamp(r.y1, 0, H));
+      return acc;
+    }, [])));
+    var nx = xs.length - 1, ny = ys.length - 1;
+    var mask = new Uint8Array(Math.max(0, nx * ny));
+    for (var j = 0; j < ny; j++) {
+      var cy = (ys[j] + ys[j + 1]) / 2;
+      for (var i = 0; i < nx; i++) {
+        var cx = (xs[i] + xs[i + 1]) / 2;
+        var hit = false;
+        for (var k = 0; k < rects.length; k++) {
+          var r = rects[k];
+          if (cx > r.x0 + 1e-7 && cx < r.x1 - 1e-7 && cy > r.y0 + 1e-7 && cy < r.y1 - 1e-7) { hit = true; break; }
+        }
+        if (!hit) mask[j * nx + i] = 1;
+      }
+    }
+    return { xs: xs, ys: ys, nx: nx, ny: ny, mask: mask };
+  }
+
+  function fallbackCellsToPolys(xs, ys, mask) {
+    if (window.HvacAvto && window.HvacAvto.HT && window.HvacAvto.HT.cellsToPolys) {
+      return window.HvacAvto.HT.cellsToPolys(xs, ys, mask);
+    }
+    var nx = xs.length - 1, ny = ys.length - 1, out = {};
+    function at(i, j) { return i >= 0 && j >= 0 && i < nx && j < ny && mask[j * nx + i]; }
+    function add(a, b) { var k = a[0] + ',' + a[1]; if (!out[k]) out[k] = []; out[k].push(b); }
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      if (!at(i, j)) continue;
+      if (!at(i, j - 1)) add([i, j], [i + 1, j]);
+      if (!at(i + 1, j)) add([i + 1, j], [i + 1, j + 1]);
+      if (!at(i, j + 1)) add([i + 1, j + 1], [i, j + 1]);
+      if (!at(i - 1, j)) add([i, j + 1], [i, j]);
+    }
+    var polys = [], keys;
+    while ((keys = Object.keys(out)).length) {
+      var k0 = keys[0], cur = k0.split(',').map(Number), prev = null, loop = [cur];
+      for (var g = 0; g < 100000; g++) {
+        var k = cur[0] + ',' + cur[1], lst = out[k];
+        if (!lst || !lst.length) break;
+        var pick = 0;
+        if (lst.length > 1 && prev) {
+          var din = [cur[0] - prev[0], cur[1] - prev[1]], best = -9;
+          for (var q = 0; q < lst.length; q++) {
+            var nb = lst[q], d = [nb[0] - cur[0], nb[1] - cur[1]];
+            var cr = din[0] * d[1] - din[1] * d[0], dt = din[0] * d[0] + din[1] * d[1];
+            var sc = cr > 0 ? 2 : dt > 0 ? 1 : 0;
+            if (sc > best) { best = sc; pick = q; }
+          }
+        }
+        var nxt = lst.splice(pick, 1)[0];
+        if (!lst.length) delete out[k];
+        prev = cur; cur = nxt;
+        if (cur[0] + ',' + cur[1] === k0) break;
+        loop.push(cur);
+      }
+      var pts = loop.map(function(ab) { return [xs[ab[0]], ys[ab[1]]]; });
+      if (pts.length >= 4) polys.push(pts);
+    }
+    return polys;
+  }
+
+  function polyAreaAbs(pts) {
+    var s = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[i], b = pts[(i + 1) % pts.length];
+      s += a[0] * b[1] - b[0] * a[1];
+    }
+    return Math.abs(s) / 2;
+  }
+
+  function splitComponents(xs, ys, nx, ny, mask) {
+    var vis = new Uint8Array(nx * ny), comps = [];
+    for (var q0 = 0; q0 < nx * ny; q0++) {
+      if (!mask[q0] || vis[q0]) continue;
+      var cm = new Uint8Array(nx * ny), st = [q0];
+      vis[q0] = 1;
+      var area = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      while (st.length) {
+        var q = st.pop(), i = q % nx, j = (q / nx) | 0;
+        cm[q] = 1;
+        area += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]);
+        x0 = Math.min(x0, xs[i]); x1 = Math.max(x1, xs[i + 1]);
+        y0 = Math.min(y0, ys[j]); y1 = Math.max(y1, ys[j + 1]);
+        var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (var d = 0; d < 4; d++) {
+          var ni = i + dirs[d][0], nj = j + dirs[d][1];
+          if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
+          var nq = nj * nx + ni;
+          if (mask[nq] && !vis[nq]) { vis[nq] = 1; st.push(nq); }
+        }
+      }
+      if (area >= 0.35 && Math.min(x1 - x0, y1 - y0) >= 0.35) {
+        comps.push({ mask: cm, area: area });
+      }
+    }
+    return comps;
+  }
+
+  function findHoleBBox(nx, ny, cm) {
+    var px = nx + 2, py = ny + 2, ext = new Uint8Array(px * py), st = [0];
+    ext[0] = 1;
+    while (st.length) {
+      var q = st.pop(), i = q % px, j = (q / px) | 0;
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var d = 0; d < 4; d++) {
+        var ni = i + dirs[d][0], nj = j + dirs[d][1];
+        if (ni < 0 || nj < 0 || ni >= px || nj >= py) continue;
+        var nq = nj * px + ni;
+        if (ext[nq]) continue;
+        var gi = ni - 1, gj = nj - 1;
+        var insideComp = gi >= 0 && gj >= 0 && gi < nx && gj < ny && cm[gj * nx + gi];
+        if (!insideComp) { ext[nq] = 1; st.push(nq); }
+      }
+    }
+    var hi0 = nx, hj0 = ny, hi1 = -1, hj1 = -1, found = false;
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      if (!cm[j * nx + i] && !ext[(j + 1) * px + (i + 1)]) {
+        found = true;
+        hi0 = Math.min(hi0, i); hi1 = Math.max(hi1, i + 1);
+        hj0 = Math.min(hj0, j); hj1 = Math.max(hj1, j + 1);
+      }
+    }
+    return found ? { hi0: hi0, hi1: hi1, hj0: hj0, hj1: hj1 } : null;
+  }
+
+  function decomposeSimple(xs, ys, nx, ny, mask, preferAxis) {
+    var out = [], queue = splitComponents(xs, ys, nx, ny, mask);
+    while (queue.length) {
+      var c = queue.shift();
+      var hole = findHoleBBox(nx, ny, c.mask);
+      if (!hole) {
+        fallbackCellsToPolys(xs, ys, c.mask).forEach(function(p) {
+          if (polyAreaAbs(p) >= 0.35) out.push(p);
+        });
+        continue;
+      }
+      var tryCut = function(axis, idx) {
+        var m1 = new Uint8Array(nx * ny), m2 = new Uint8Array(nx * ny);
+        for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+          if (!c.mask[j * nx + i]) continue;
+          if ((axis === 'x' ? i : j) < idx) m1[j * nx + i] = 1; else m2[j * nx + i] = 1;
+        }
+        return splitComponents(xs, ys, nx, ny, m1).concat(splitComponents(xs, ys, nx, ny, m2));
+      };
+      var cands = preferAxis === 'x'
+        ? [['x', hole.hi0], ['x', hole.hi1], ['y', hole.hj0], ['y', hole.hj1]]
+        : [['y', hole.hj0], ['y', hole.hj1], ['x', hole.hi0], ['x', hole.hi1]];
+      var picked = null;
+      for (var k = 0; k < cands.length; k++) {
+        var sp = tryCut(cands[k][0], cands[k][1]);
+        if (sp.length >= 2) { picked = sp; break; }
+      }
+      if (picked) {
+        for (var p = 0; p < picked.length; p++) queue.push(picked[p]);
+      } else {
+        var polys = fallbackCellsToPolys(xs, ys, c.mask);
+        if (polys.length) out.push(polys[0]);
+      }
+    }
+    return out;
+  }
+
+  function resolveCollectorPose(room, rawObs, door) {
+    var sidesOrder = [room.kolWall, 'bottom', 'right', 'top', 'left'];
+    var tried = {};
+    for (var si = 0; si < sidesOrder.length; si++) {
+      var side = sidesOrder[si];
+      if (tried[side]) continue;
+      tried[side] = true;
+      var horiz = (side === 'top' || side === 'bottom');
+      var wallLen = horiz ? room.w : room.h;
+      var margin = 0.25;
+      if (wallLen < 0.6) continue;
+      var target = clamp(side === room.kolWall ? room.kolPos : wallLen / 2, margin, wallLen - margin);
+      // Devor bo'ylab to'siqsiz va eshiksiz oraliq topamiz
+      var blocked = [];
+      if (room.doorWall === side) blocked.push([Math.max(0, door.start - 0.15), Math.min(wallLen, door.end + 0.15)]);
+      rawObs.forEach(function(o) {
+        if (side === 'top'    && o.y0 < 0.35) blocked.push([o.x0 - 0.12, o.x1 + 0.12]);
+        if (side === 'bottom' && o.y1 > room.h - 0.35) blocked.push([o.x0 - 0.12, o.x1 + 0.12]);
+        if (side === 'left'   && o.x0 < 0.35) blocked.push([o.y0 - 0.12, o.y1 + 0.12]);
+        if (side === 'right'  && o.x1 > room.w - 0.35) blocked.push([o.y0 - 0.12, o.y1 + 0.12]);
+      });
+      var isFree = function(t) {
+        if (t < margin || t > wallLen - margin) return false;
+        for (var i = 0; i < blocked.length; i++) if (t >= blocked[i][0] && t <= blocked[i][1]) return false;
+        return true;
+      };
+      var bestT = null;
+      if (isFree(target)) bestT = target;
+      else {
+        var bestD = 1e9;
+        for (var step = 0.05; step < wallLen; step += 0.05) {
+          if (isFree(step)) {
+            var d = Math.abs(step - target);
+            if (d < bestD) { bestD = d; bestT = step; }
+          }
+        }
+      }
+      if (bestT != null) {
+        var p, rot;
+        if (side === 'bottom') { p = [r4(bestT), r4(room.h - 0.12)]; rot = 0; }
+        if (side === 'top')    { p = [r4(bestT), 0.12]; rot = Math.PI; }
+        if (side === 'left')   { p = [0.12, r4(bestT)]; rot = Math.PI / 2; }
+        if (side === 'right')  { p = [r4(room.w - 0.12), r4(bestT)]; rot = -Math.PI / 2; }
+        return { p: p, rot: rot, side: side, shifted: side !== room.kolWall || Math.abs(bestT - target) > 0.06 };
+      }
+    }
+    return { p: [r4(room.w / 2), r4(room.h - 0.12)], rot: 0, side: 'bottom', shifted: true };
+  }
+
+  function computeGeometry() {
+    var room = STATE.room;
+    var W = room.w, H = room.h;
+    var wallRects = buildWallRects(room, STATE.wallFurn);
+    var boxRects = STATE.boxes.map(function(b) {
+      var x0 = clamp(b.x, 0, Math.max(0, W - 0.25));
+      var y0 = clamp(b.y, 0, Math.max(0, H - 0.25));
+      var x1 = clamp(x0 + b.w, x0 + 0.25, W);
+      var y1 = clamp(y0 + b.h, y0 + 0.25, H);
+      return { id: b.id, source: 'box', name: b.name, x0: r4(x0), y0: r4(y0), x1: r4(x1), y1: r4(y1) };
+    });
+    var rawObs = wallRects.concat(boxRects);
+
+    // Aniq Union maydoni va Union konturlari (shtrix dublikatsiz!)
+    var G0 = buildGrid(W, H, rawObs);
+    var unionMebelArea = 0;
+    var occMask = new Uint8Array(G0.nx * G0.ny);
+    for (var j = 0; j < G0.ny; j++) for (var i = 0; i < G0.nx; i++) {
+      var q = j * G0.nx + i;
+      if (!G0.mask[q]) {
+        occMask[q] = 1;
+        unionMebelArea += (G0.xs[i + 1] - G0.xs[i]) * (G0.ys[j + 1] - G0.ys[j]);
+      }
+    }
+    var unionPolys = fallbackCellsToPolys(G0.xs, G0.ys, occMask);
+    var roomArea = W * H;
+    var mebelArea = r4(unionMebelArea);
+    var ufhArea = Math.max(0, r4(roomArea - mebelArea));
+
+    // Avto.js uchun 5 sm buferli ochiq sub-poligonlar
+    var bufObs = rawObs.map(function(o) {
+      return {
+        x0: o.x0 <= 1e-4 ? 0 : Math.max(0, o.x0 - 0.05),
+        y0: o.y0 <= 1e-4 ? 0 : Math.max(0, o.y0 - 0.05),
+        x1: o.x1 >= W - 1e-4 ? W : Math.min(W, o.x1 + 0.05),
+        y1: o.y1 >= H - 1e-4 ? H : Math.min(H, o.y1 + 0.05)
+      };
+    });
+    var Gb = buildGrid(W, H, bufObs);
+    var door = getDoorInterval(room);
+    var kol = resolveCollectorPose(room, rawObs, door);
+    var pref = (kol.side === 'top' || kol.side === 'bottom') ? 'x' : 'y';
+    var openPolysA = decomposeSimple(Gb.xs, Gb.ys, Gb.nx, Gb.ny, Gb.mask, pref);
+    var openPolysB = decomposeSimple(Gb.xs, Gb.ys, Gb.nx, Gb.ny, Gb.mask, pref === 'x' ? 'y' : 'x');
+
+    return {
+      W: W, H: H,
+      roomArea: r4(roomArea),
+      mebelArea: mebelArea,
+      ufhArea: ufhArea,
+      rawObs: rawObs,
+      wallRects: wallRects,
+      boxRects: boxRects,
+      unionPolys: unionPolys,
+      openPolysA: openPolysA,
+      openPolysB: openPolysB,
+      door: door,
+      kol: kol
+    };
+  }
+
+  /* ================= 2. HAQIQIY avto.js DVIGATELI ================= */
+  function countAvtoStats(A, halqa, podv, rawObs) {
+    var lxL = 0, pxL = 0, obsHits = 0;
+    if (A && A.HT && A.HT.crossPt) {
+      for (var i = 0; i < halqa.length; i++) for (var j = i; j < halqa.length; j++) {
+        var A1 = halqa[i].path, B1 = halqa[j].path;
+        for (var u = 1; u < A1.length; u++) for (var v = (i === j ? u + 2 : 1); v < B1.length; v++) {
+          if (A.HT.crossPt(A1[u - 1], A1[u], B1[v - 1], B1[v])) lxL++;
+        }
+      }
+      for (var pi = 0; pi < podv.length; pi++) {
+        var segs = [podv[pi].s, podv[pi].r];
+        for (var si = 0; si < 2; si++) {
+          var P = segs[si];
+          for (var ji = 0; ji < halqa.length; ji++) {
+            var H = halqa[ji].path;
+            for (var pu = 1; pu < P.length; pu++) for (var hv = 1; hv < H.length; hv++) {
+              if (pu === P.length - 1 && (hv === 1 || hv === H.length - 1)) continue;
+              if (A.HT.crossPt(P[pu - 1], P[pu], H[hv - 1], H[hv])) pxL++;
+            }
+          }
+        }
+      }
+    }
+    function checkPath(pts) {
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        for (var t = 0; t <= 16; t++) {
+          var x = a[0] + (b[0] - a[0]) * t / 16, y = a[1] + (b[1] - a[1]) * t / 16;
+          for (var k = 0; k < rawObs.length; k++) {
+            var o = rawObs[k];
+            if (x > o.x0 + 0.005 && x < o.x1 - 0.005 && y > o.y0 + 0.005 && y < o.y1 - 0.005) obsHits++;
+          }
+        }
+      }
+    }
+    halqa.forEach(function(h) { checkPath(h.path); });
+    podv.forEach(function(p) { checkPath(p.s); checkPath(p.r); });
+    return { lxL: lxL, pxL: pxL, obsHits: obsHits };
+  }
+
+  function runWithPolys(A, geom, subPolys) {
+    var W = geom.W, H = geom.H, pitch = STATE.room.pitch;
+    var d = geom.door, dw = STATE.room.doorWall;
+    var doorSeg;
+    if (dw === 'bottom') doorSeg = { a: [d.start, H], b: [d.end, H] };
+    else if (dw === 'top') doorSeg = { a: [d.start, 0], b: [d.end, 0] };
+    else if (dw === 'left') doorSeg = { a: [0, d.start], b: [0, d.end] };
+    else doorSeg = { a: [W, d.start], b: [W, d.end] };
+
+    var rooms = [], pitchMap = {}, rids = [];
+    subPolys.forEach(function(pts, idx) {
+      var rid = idx + 1;
+      var area = polyAreaAbs(pts);
+      var loops = Math.max(1, Math.min(8, Math.ceil((area / pitch) / 85)));
+      rooms.push({ rid: rid, name: 'Z' + rid, pts: pts, ufh: true, loops: loops });
+      pitchMap[rid] = pitch;
+      rids.push(rid);
+    });
+    if (!rooms.length) {
+      return { halqa: [], podv: [], failed: ['noSpace'], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 }, subCount: 0 };
+    }
+    var uf = [{
+      fid: 0, height: 3,
+      walls: [
+        { a: [0, 0], b: [W, 0], thick: 0.2, ext: true },
+        { a: [W, 0], b: [W, H], thick: 0.2, ext: true },
+        { a: [W, H], b: [0, H], thick: 0.2, ext: true },
+        { a: [0, H], b: [0, 0], thick: 0.2, ext: true }
+      ],
+      doors: [doorSeg],
+      rooms: rooms,
+      kollektors: [{ p: geom.kol.p, rot: geom.kol.rot, conn: -1, rids: rids }]
+    }];
+    var hm = A.AD.toHM({ uf: uf, pitch: pitchMap, b64: true });
+    var R = A.AV.ufhB64(hm.m, {});
+    var out = A.AD.fromHM(hm.m, hm.map);
+    var K = (out[0] && out[0].kollektors && out[0].kollektors[0]) || {};
+    var halqa = [], podv = [];
+    Object.keys(K.halqa || {}).forEach(function(rid) {
+      (K.halqa[rid] || []).forEach(function(h, hi) {
+        halqa.push({ rid: rid, idx: hi, path: h.path, L: h.L });
+      });
+    });
+    Object.keys(K.podv || {}).forEach(function(rid) {
+      (K.podv[rid] || []).forEach(function(p, pi) {
+        podv.push({ rid: rid, idx: pi, s: p.s.plan, r: p.r.plan, Ls: p.s.L || 0, Lr: p.r.L || 0 });
+      });
+    });
+    var stats = countAvtoStats(A, halqa, podv, geom.rawObs);
+    return {
+      halqa: halqa, podv: podv,
+      failed: R.failed || [], loopFail: R.loopFail || [],
+      stats: stats, subCount: subPolys.length
+    };
+  }
+
+  function runAvtoSync() {
+    var A = window.HvacAvto;
+    if (!A || !STATE.geom) return;
+    var t0 = performance.now();
+    try {
+      var res = runWithPolys(A, STATE.geom, STATE.geom.openPolysA);
+      var badA = res.failed.length + res.loopFail.length + res.stats.obsHits + res.stats.lxL + res.stats.pxL;
+      if (badA > 0 && STATE.geom.openPolysB.length) {
+        var resB = runWithPolys(A, STATE.geom, STATE.geom.openPolysB);
+        var badB = resB.failed.length + resB.loopFail.length + resB.stats.obsHits + resB.stats.lxL + resB.stats.pxL;
+        if (badB < badA) res = resB;
+      }
+      STATE.avto = {
+        halqa: res.halqa, podv: res.podv,
+        kolPos: STATE.geom.kol.p, kolRot: STATE.geom.kol.rot, kolSide: STATE.geom.kol.side,
+        kolShifted: STATE.geom.kol.shifted,
+        failed: res.failed, loopFail: res.loopFail,
+        stats: res.stats, subCount: res.subCount,
+        error: null, ms: Math.round(performance.now() - t0)
+      };
+    } catch (e) {
+      STATE.avto = {
+        halqa: [], podv: [],
+        kolPos: STATE.geom.kol.p, kolRot: STATE.geom.kol.rot, kolSide: STATE.geom.kol.side,
+        failed: ['err'], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 },
+        error: String(e && e.message || e), ms: Math.round(performance.now() - t0)
+      };
+    }
+    updateKpisAndStatus();
+    drawCanvas();
+  }
+
+  var _avtoTimer = null;
+  function scheduleAvto(immediate) {
+    clearTimeout(_avtoTimer);
+    if (immediate) { runAvtoSync(); return; }
+    _avtoTimer = setTimeout(runAvtoSync, 160);
+  }
+
+  /* ================= 3. YAGONA BOSHQARUV FUNKSIYASI (Single Source of Truth) ================= */
+  function dispatch(action) {
+    if (!action || !action.type) return;
+    switch (action.type) {
+      case 'APPLY_PRESET': {
+        var p = PRESETS[action.key];
+        if (!p) return;
+        STATE.preset = action.key;
+        STATE.room = clone(p.room);
+        STATE.wallFurn = clone(p.wallFurn);
+        STATE.boxes = clone(p.boxes);
+        STATE.selectedBoxId = null;
+        STATE.drawMode = false;
+        break;
+      }
+      case 'SET_ROOM': {
+        STATE.preset = null;
+        Object.assign(STATE.room, action.patch);
+        STATE.room.w = clamp(+STATE.room.w || 5, 2, 12);
+        STATE.room.h = clamp(+STATE.room.h || 4, 2, 12);
+        STATE.room.pitch = +STATE.room.pitch || 0.15;
+        var dl = (STATE.room.doorWall === 'top' || STATE.room.doorWall === 'bottom') ? STATE.room.w : STATE.room.h;
+        STATE.room.doorPos = clamp(+STATE.room.doorPos || 0.5, 0.2, Math.max(0.2, dl - 1.1));
+        var kl = (STATE.room.kolWall === 'top' || STATE.room.kolWall === 'bottom') ? STATE.room.w : STATE.room.h;
+        STATE.room.kolPos = clamp(+STATE.room.kolPos || kl / 2, 0.25, Math.max(0.25, kl - 0.25));
+        break;
+      }
+      case 'SET_WALL_FURN': {
+        STATE.preset = null;
+        if (STATE.wallFurn[action.side]) {
+          Object.assign(STATE.wallFurn[action.side], action.patch);
+        }
+        break;
+      }
+      case 'ADD_BOX': {
+        STATE.preset = null;
+        var id = 'b' + (++STATE.nextBoxSeq);
+        var b = Object.assign({ id: id, name: 'Quti', x: 1.0, y: 1.0, w: 1.2, h: 0.8 }, action.box);
+        b.w = clamp(r2(b.w), 0.25, STATE.room.w);
+        b.h = clamp(r2(b.h), 0.25, STATE.room.h);
+        b.x = clamp(r2(b.x), 0, Math.max(0, STATE.room.w - b.w));
+        b.y = clamp(r2(b.y), 0, Math.max(0, STATE.room.h - b.h));
+        STATE.boxes.push(b);
+        STATE.selectedBoxId = id;
+        STATE.drawMode = false;
+        break;
+      }
+      case 'UPDATE_BOX': {
+        STATE.preset = null;
+        var bx = STATE.boxes.find(function(x) { return x.id === action.id; });
+        if (!bx) return;
+        Object.assign(bx, action.patch);
+        bx.w = clamp(r2(+bx.w || 0.5), 0.25, STATE.room.w);
+        bx.h = clamp(r2(+bx.h || 0.5), 0.25, STATE.room.h);
+        bx.x = clamp(r2(+bx.x || 0), 0, Math.max(0, STATE.room.w - bx.w));
+        bx.y = clamp(r2(+bx.y || 0), 0, Math.max(0, STATE.room.h - bx.h));
+        break;
+      }
+      case 'ROTATE_BOX': {
+        STATE.preset = null;
+        var br = STATE.boxes.find(function(x) { return x.id === action.id; });
+        if (!br) return;
+        var nw = br.h, nh = br.w;
+        var cx = br.x + br.w / 2, cy = br.y + br.h / 2;
+        br.w = clamp(r2(nw), 0.25, STATE.room.w);
+        br.h = clamp(r2(nh), 0.25, STATE.room.h);
+        br.x = clamp(snap5(cx - br.w / 2), 0, Math.max(0, STATE.room.w - br.w));
+        br.y = clamp(snap5(cy - br.h / 2), 0, Math.max(0, STATE.room.h - br.h));
+        break;
+      }
+      case 'REMOVE_BOX': {
+        STATE.preset = null;
+        STATE.boxes = STATE.boxes.filter(function(x) { return x.id !== action.id; });
+        if (STATE.selectedBoxId === action.id) STATE.selectedBoxId = null;
+        break;
+      }
+      case 'CLEAR_BOXES': {
+        STATE.preset = null;
+        STATE.boxes = [];
+        STATE.selectedBoxId = null;
+        break;
+      }
+      case 'SELECT_BOX': {
+        STATE.selectedBoxId = action.id || null;
+        renderSelectionBar();
+        renderBoxList();
+        drawCanvas();
+        return;
+      }
+      case 'SET_DRAW_MODE': {
+        STATE.drawMode = !!action.on;
+        document.getElementById('btnDraw').classList.toggle('active', STATE.drawMode);
+        drawCanvas();
+        return;
+      }
+      case 'SET_THEME': {
+        STATE.theme = action.theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', STATE.theme);
+        document.getElementById('btnTheme').textContent = STATE.theme === 'dark' ? '☀️' : '🌙';
+        drawCanvas();
+        return;
+      }
+      case 'SET_TAB': {
+        STATE.tab = action.tab;
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === STATE.tab); });
+        document.querySelectorAll('.tab-pane').forEach(function(p) { p.classList.toggle('active', p.id === 'pane-' + STATE.tab); });
+        return;
+      }
+    }
+
+    STATE.geom = computeGeometry();
+    renderAllUI();
+    drawCanvas();
+    scheduleAvto(!!action.immediate);
+  }
+
+  /* ================= 4. UI RENDER ================= */
+  function updateKpisAndStatus() {
+    var g = STATE.geom, a = STATE.avto;
+    if (!g) return;
+    document.getElementById('kpiRoom').textContent = g.roomArea.toFixed(2) + ' m²';
+    document.getElementById('kpiRoomDim').textContent = g.W.toFixed(2) + ' × ' + g.H.toFixed(2) + ' m';
+    document.getElementById('kpiMebel').textContent = '−' + g.mebelArea.toFixed(2) + ' m²';
+    var pct = g.roomArea > 0 ? Math.round((g.ufhArea / g.roomArea) * 100) : 0;
+    document.getElementById('kpiUfh').textContent = g.ufhArea.toFixed(2) + ' m²';
+    document.getElementById('kpiUfhPct').textContent = pct + '% ochiq yuza';
+
+    var spec = SPECIFIC_W_M2[String(STATE.room.pitch)] || 95;
+    var powerW = Math.round(g.ufhArea * spec);
+    document.getElementById('kpiPower').textContent = powerW.toLocaleString('uz-UZ').replace(/,/g, ' ') + ' W';
+    document.getElementById('kpiPowerSub').textContent = spec + ' W/m² @ ' + Math.round(STATE.room.pitch * 1000) + ' mm';
+
+    var totalL = 0;
+    (a.halqa || []).forEach(function(h) { totalL += (+h.L || 0); });
+    (a.podv || []).forEach(function(p) { totalL += (+p.Ls || 0) + (+p.Lr || 0); });
+    document.getElementById('kpiLoops').textContent = (a.halqa ? a.halqa.length : 0) + ' ta · ' + totalL.toFixed(1) + ' m';
+    document.getElementById('kpiLoopsSub').textContent = 'Podvodka: ' + (a.podv ? a.podv.length : 0) + ' juft · ' + (a.ms || 0) + ' ms';
+
+    var chips = document.getElementById('loopsChips');
+    chips.innerHTML = '';
+    (a.halqa || []).forEach(function(h, idx) {
+      var sp = document.createElement('span');
+      sp.className = 'loop-pill';
+      sp.textContent = 'K' + (idx + 1) + ': ' + (+h.L || 0).toFixed(1) + ' m';
+      chips.appendChild(sp);
+    });
+
+    var badge = document.getElementById('statusBadge');
+    if (!window.HvacAvto) {
+      badge.textContent = 'avto.js yuklanmoqda…';
+    } else if (a.error) {
+      badge.textContent = 'Xato: ' + a.error;
+    } else if (a.failed && a.failed.length || a.loopFail && a.loopFail.length) {
+      badge.textContent = '⚠️ Ba\'zi zona juda tor — ' + a.halqa.length + ' kontur to\'qildi';
+    } else if (a.halqa && a.halqa.length) {
+      badge.textContent = '✅ ' + a.halqa.length + ' kontur to\'qildi · Mebelda 0 mm · ' + (a.kolShifted ? 'Kollektor ochiq joyga surildi' : 'Kesishish: 0');
+    } else {
+      badge.textContent = 'Ochiq yuza yetarli emas (<0.35 m²)';
+    }
+  }
+
+  function renderPresetButtons() {
+    document.querySelectorAll('#presetBar .chip-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.preset === STATE.preset);
+    });
+  }
+
+  function renderRoomControls() {
+    document.getElementById('inW').value = STATE.room.w;
+    document.getElementById('inH').value = STATE.room.h;
+    document.getElementById('selDoorWall').value = STATE.room.doorWall;
+    document.getElementById('inDoorPos').value = STATE.room.doorPos;
+    document.getElementById('selKolWall').value = STATE.room.kolWall;
+    document.getElementById('inKolPos').value = STATE.room.kolPos;
+    document.querySelectorAll('#pitchGroup .seg-btn').forEach(function(b) {
+      b.classList.toggle('active', Math.abs(+b.dataset.pitch - STATE.room.pitch) < 0.01);
+    });
+  }
+
+  function renderWallControls() {
+    var cards = document.getElementById('wallCards');
+    cards.innerHTML = '';
+    ['top', 'left', 'right', 'bottom'].forEach(function(side) {
+      var wf = STATE.wallFurn[side];
+      var btn = document.querySelector('.wall-toggle-btn[data-wside="' + side + '"]');
+      var st = document.getElementById('wt-' + side);
+      if (btn && st) {
+        btn.classList.toggle('active', !!wf.on);
+        st.textContent = wf.on ? (wf.depthCm + ' sm') : 'O\'chiq';
+      }
+      if (!wf.on) return;
+      var horiz = (side === 'top' || side === 'bottom');
+      var maxLenCm = Math.round((horiz ? STATE.room.w : STATE.room.h) * 100);
+      var card = document.createElement('div');
+      card.className = 'wall-card';
+      card.innerHTML =
+        '<div class="wall-card-head"><span>' + WALL_META[side].label + '</span><span style="color:var(--accent)">' + wf.depthCm + ' sm</span></div>' +
+        '<div class="sm-chips">' +
+          '<button class="sm-chip ' + (wf.depthCm === 40 ? 'active' : '') + '" data-d="40">40 sm</button>' +
+          '<button class="sm-chip ' + (wf.depthCm === 60 ? 'active' : '') + '" data-d="60">60 sm</button>' +
+          '<button class="sm-chip ' + (wf.depthCm === 80 ? 'active' : '') + '" data-d="80">80 sm</button>' +
+          '<input class="sm-input" type="number" min="10" max="250" step="5" value="' + wf.depthCm + '" title="Chuqurlik (sm)">' +
+        '</div>' +
+        '<div class="seg-group">' +
+          '<button class="seg-btn ' + (wf.mode === 'full' ? 'active' : '') + '" data-mode="full">Butun devor</button>' +
+          '<button class="seg-btn ' + (wf.mode === 'partial' ? 'active' : '') + '" data-mode="partial">Qisman</button>' +
+        '</div>' +
+        (wf.mode === 'partial'
+          ? '<div class="row2">' +
+              '<div class="field"><label>Boshidan surish (sm)</label><input type="number" class="in-start" min="0" max="' + maxLenCm + '" step="5" value="' + wf.startCm + '"></div>' +
+              '<div class="field"><label>Uzunligi (sm)</label><input type="number" class="in-len" min="20" max="' + maxLenCm + '" step="5" value="' + wf.lenCm + '"></div>' +
+            '</div>'
+          : (STATE.room.doorWall === side ? '<div style="font-size:11px;color:var(--green)">✓ Eshik oldi (+10 sm) avtomatik ochiq</div>' : ''));
+      card.querySelectorAll('.sm-chip').forEach(function(c) {
+        c.addEventListener('click', function() { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { depthCm: +c.dataset.d }, immediate: true }); });
+      });
+      card.querySelector('.sm-input').addEventListener('change', function(e) {
+        dispatch({ type: 'SET_WALL_FURN', side: side, patch: { depthCm: clamp(+e.target.value || 60, 10, 250) }, immediate: true });
+      });
+      card.querySelectorAll('.seg-btn').forEach(function(m) {
+        m.addEventListener('click', function() { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { mode: m.dataset.mode }, immediate: true }); });
+      });
+      var inS = card.querySelector('.in-start'), inL = card.querySelector('.in-len');
+      if (inS) inS.addEventListener('change', function(e) { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { startCm: Math.max(0, +e.target.value || 0) }, immediate: true }); });
+      if (inL) inL.addEventListener('change', function(e) { dispatch({ type: 'SET_WALL_FURN', side: side, patch: { lenCm: Math.max(20, +e.target.value || 100) }, immediate: true }); });
+      cards.appendChild(card);
+    });
+  }
+
+  function renderBoxList() {
+    var list = document.getElementById('boxList');
+    list.innerHTML = '';
+    if (!STATE.boxes.length) {
+      list.innerHTML = '<div class="note-box">Hozircha erkin quti yo\'q. Yuqoridagi tugmalardan qo\'shing yoki «✏️ Chizmada chizish» ni bosing.</div>';
+      return;
+    }
+    STATE.boxes.forEach(function(b) {
+      var item = document.createElement('div');
+      item.className = 'box-item' + (b.id === STATE.selectedBoxId ? ' selected' : '');
+      var area = (b.w * b.h).toFixed(2);
+      item.innerHTML =
+        '<div class="box-item-info">' +
+          '<div class="box-item-title">' + b.name + ' (' + Math.round(b.w * 100) + '×' + Math.round(b.h * 100) + ' sm)</div>' +
+          '<div class="box-item-sub">Maydoni: ' + area + ' m² · Chapdan ' + Math.round(b.x * 100) + ' sm, Yuqoridan ' + Math.round(b.y * 100) + ' sm</div>' +
+        '</div>' +
+        '<div class="tool-group">' +
+          '<button class="btn-sm" title="90° burish">↻</button>' +
+          '<button class="btn-danger-sm" title="O\'chirish">🗑</button>' +
+        '</div>';
+      item.addEventListener('click', function(e) {
+        if (e.target.closest('button')) return;
+        dispatch({ type: 'SELECT_BOX', id: b.id });
+      });
+      item.querySelector('.btn-sm').addEventListener('click', function() { dispatch({ type: 'ROTATE_BOX', id: b.id, immediate: true }); });
+      item.querySelector('.btn-danger-sm').addEventListener('click', function() { dispatch({ type: 'REMOVE_BOX', id: b.id, immediate: true }); });
+      list.appendChild(item);
+    });
+  }
+
+  function renderSelectionBar() {
+    var bar = document.getElementById('selBar');
+    var b = STATE.boxes.find(function(x) { return x.id === STATE.selectedBoxId; });
+    if (!b) { bar.classList.remove('show'); return; }
+    bar.classList.add('show');
+    document.getElementById('selTitle').textContent = b.name + ' (' + (b.w * b.h).toFixed(2) + ' m²)';
+    document.getElementById('selW').value = Math.round(b.w * 100);
+    document.getElementById('selH').value = Math.round(b.h * 100);
+    document.getElementById('selX').value = Math.round(b.x * 100);
+    document.getElementById('selY').value = Math.round(b.y * 100);
+  }
+
+  function renderAllUI() {
+    renderPresetButtons();
+    renderRoomControls();
+    renderWallControls();
+    renderBoxList();
+    renderSelectionBar();
+    updateKpisAndStatus();
+  }
+
+  /* ================= 5. CANVAS CAD CHIZMASI ================= */
+  var canvas = document.getElementById('cad');
+  var wrap = document.getElementById('canvasWrap');
+  var VP = { scale: 80, ox: 40, oy: 40 };
+
+  function updateViewport() {
+    var dpr = window.devicePixelRatio || 1;
+    var cw = wrap.clientWidth, ch = wrap.clientHeight;
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+    }
+    var g = STATE.geom;
+    if (!g) return { dpr: dpr, cw: cw, ch: ch };
+    var pad = cw < 520 ? 34 : 46;
+    var sc = Math.min((cw - pad * 2) / g.W, (ch - pad * 2) / g.H);
+    VP.scale = Math.max(20, sc);
+    VP.ox = (cw - g.W * VP.scale) / 2;
+    VP.oy = (ch - g.H * VP.scale) / 2;
+    return { dpr: dpr, cw: cw, ch: ch };
+  }
+  function m2px(x, y) { return [VP.ox + x * VP.scale, VP.oy + y * VP.scale]; }
+  function px2m(px, py) { return [(px - VP.ox) / VP.scale, (py - VP.oy) / VP.scale]; }
+
+  function getHatchPattern(ctx) {
+    var p = document.createElement('canvas');
+    p.width = 12; p.height = 12;
+    var pc = p.getContext('2d');
+    var dark = STATE.theme === 'dark';
+    pc.fillStyle = dark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.16)';
+    pc.fillRect(0, 0, 12, 12);
+    pc.strokeStyle = dark ? 'rgba(148,163,184,0.38)' : 'rgba(71,85,105,0.42)';
+    pc.lineWidth = 1.2;
+    pc.beginPath();
+    pc.moveTo(-2, 10); pc.lineTo(10, -2);
+    pc.moveTo(2, 14);  pc.lineTo(14, 2);
+    pc.stroke();
+    return ctx.createPattern(p, 'repeat');
+  }
+
+  function drawCanvas(dragPreview) {
+    var vp = updateViewport();
+    var ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(vp.dpr, vp.dpr);
+    ctx.clearRect(0, 0, vp.cw, vp.ch);
+
+    var g = STATE.geom;
+    if (!g) { ctx.restore(); return; }
+    var dark = STATE.theme === 'dark';
+    var x0 = VP.ox, y0 = VP.oy, rw = g.W * VP.scale, rh = g.H * VP.scale;
+
+    // 1. Setka (0.5 m)
+    ctx.strokeStyle = dark ? 'rgba(148,163,184,0.09)' : 'rgba(148,163,184,0.22)';
+    ctx.lineWidth = 1;
+    for (var gx = 0.5; gx < g.W; gx += 0.5) {
+      var px = VP.ox + gx * VP.scale;
+      ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y0 + rh); ctx.stroke();
+    }
+    for (var gy = 0.5; gy < g.H; gy += 0.5) {
+      var py = VP.oy + gy * VP.scale;
+      ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x0 + rw, py); ctx.stroke();
+    }
+
+    // 2. Xona pol foni
+    ctx.fillStyle = dark ? 'rgba(30,41,59,0.55)' : 'rgba(248,250,252,0.85)';
+    ctx.fillRect(x0, y0, rw, rh);
+
+    // 3. Mebel Union konturlari (45° shtrix — burchakda 2 marta qoraymaydi!)
+    var hatch = getHatchPattern(ctx);
+    g.unionPolys.forEach(function(poly) {
+      ctx.beginPath();
+      poly.forEach(function(pt, i) {
+        var c = m2px(pt[0], pt[1]);
+        if (i === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]);
+      });
+      ctx.closePath();
+      ctx.fillStyle = hatch;
+      ctx.fill();
+      ctx.strokeStyle = dark ? '#94a3b8' : '#475569';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    });
+
+    // Devor mebellari yozuvlari (sm + m²)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    g.wallRects.forEach(function(r) {
+      var cx = VP.ox + ((r.x0 + r.x1) / 2) * VP.scale;
+      var cy = VP.oy + ((r.y0 + r.y1) / 2) * VP.scale;
+      var bw = (r.x1 - r.x0) * VP.scale, bh = (r.y1 - r.y0) * VP.scale;
+      if (Math.max(bw, bh) < 36) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (bh > bw * 1.4) ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = dark ? '#e2e8f0' : '#1e293b';
+      ctx.font = '700 11px -apple-system, sans-serif';
+      var lbl = Math.round((r.x1 - r.x0) * 100) + '×' + Math.round((r.y1 - r.y0) * 100) + ' sm';
+      ctx.fillText(lbl, 0, 0);
+      ctx.restore();
+    });
+
+    // 4. Haqiqiy avto.js quvurlari (Konturlar + Podvodka)
+    var a = STATE.avto || {};
+    var redC = dark ? '#f87171' : '#dc2626';
+    var blueC = dark ? '#60a5fa' : '#2563eb';
+    var pipeW = Math.max(2, Math.min(3.5, VP.scale * 0.032));
+
+    (a.halqa || []).forEach(function(h) {
+      var pts = h.path;
+      if (!pts || pts.length < 2) return;
+      var mid = Math.floor(pts.length / 2);
+      // Birinchi yarmi (podacha - qizil)
+      ctx.strokeStyle = redC; ctx.lineWidth = pipeW; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (var i = 0; i <= mid; i++) {
+        var c = m2px(pts[i][0], pts[i][1]);
+        if (i === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]);
+      }
+      ctx.stroke();
+      // Ikkinchi yarmi (obratka - ko'k)
+      ctx.strokeStyle = blueC;
+      ctx.beginPath();
+      for (var j = mid; j < pts.length; j++) {
+        var c2 = m2px(pts[j][0], pts[j][1]);
+        if (j === mid) ctx.moveTo(c2[0], c2[1]); else ctx.lineTo(c2[0], c2[1]);
+      }
+      ctx.stroke();
+    });
+
+    // Podvodkalar (s - qizil, r - ko'k)
+    (a.podv || []).forEach(function(p) {
+      [[p.s, redC], [p.r, blueC]].forEach(function(pair) {
+        var pts = pair[0];
+        if (!pts || pts.length < 2) return;
+        ctx.strokeStyle = pair[1];
+        ctx.lineWidth = pipeW * 1.15;
+        ctx.beginPath();
+        pts.forEach(function(pt, i) {
+          var c = m2px(pt[0], pt[1]);
+          if (i === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]);
+        });
+        ctx.stroke();
+      });
+    });
+
+    // 5. Erkin qutilar va tutqichlar
+    g.boxRects.forEach(function(r) {
+      var bx = VP.ox + r.x0 * VP.scale, by = VP.oy + r.y0 * VP.scale;
+      var bw = (r.x1 - r.x0) * VP.scale, bh = (r.y1 - r.y0) * VP.scale;
+      var sel = r.id === STATE.selectedBoxId;
+      ctx.strokeStyle = sel ? (dark ? '#fbbf24' : '#d97706') : (dark ? '#cbd5e1' : '#334155');
+      ctx.lineWidth = sel ? 2.4 : 1.5;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      var area = ((r.x1 - r.x0) * (r.y1 - r.y0)).toFixed(2);
+      ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+      ctx.font = '700 11px -apple-system, sans-serif';
+      ctx.fillText(r.name, bx + bw / 2, by + bh / 2 - 7);
+      ctx.font = '600 10px -apple-system, sans-serif';
+      ctx.fillStyle = dark ? '#cbd5e1' : '#475569';
+      ctx.fillText(Math.round((r.x1 - r.x0) * 100) + '×' + Math.round((r.y1 - r.y0) * 100) + ' (' + area + 'm²)', bx + bw / 2, by + bh / 2 + 7);
+
+      if (sel) {
+        var hs = getBoxHandlesPx(r);
+        hs.forEach(function(h) {
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = dark ? '#fbbf24' : '#d97706';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(h.px, h.py, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+      }
+    });
+
+    // Chizilayotgan preview quti
+    if (dragPreview) {
+      var px0 = VP.ox + dragPreview.x0 * VP.scale, py0 = VP.oy + dragPreview.y0 * VP.scale;
+      var pw = (dragPreview.x1 - dragPreview.x0) * VP.scale, ph = (dragPreview.y1 - dragPreview.y0) * VP.scale;
+      ctx.fillStyle = 'rgba(217,119,6,0.18)';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.fillRect(px0, py0, pw, ph);
+      ctx.strokeRect(px0, py0, pw, ph);
+      ctx.setLineDash([]);
+      ctx.fillStyle = dark ? '#fbbf24' : '#92400e';
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.fillText(Math.round((dragPreview.x1 - dragPreview.x0) * 100) + ' × ' + Math.round((dragPreview.y1 - dragPreview.y0) * 100) + ' sm', px0 + pw / 2, py0 + ph / 2);
+    }
+
+    // 6. Tashqi devorlar va eshik
+    var wt = 8;
+    ctx.strokeStyle = dark ? '#94a3b8' : '#1e293b';
+    ctx.lineWidth = wt;
+    ctx.strokeRect(x0 - wt / 2, y0 - wt / 2, rw + wt, rh + wt);
+
+    // Eshik
+    var d = g.door, dw = STATE.room.doorWall;
+    var da, db;
+    ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+    if (dw === 'bottom') {
+      da = m2px(d.start, g.H); db = m2px(d.end, g.H);
+      ctx.fillRect(da[0], y0 + rh - 1, db[0] - da[0], wt + 2);
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(da[0], da[1]); ctx.lineTo(da[0], da[1] - (db[0] - da[0])); ctx.stroke();
+      ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(da[0], da[1], db[0] - da[0], -Math.PI / 2, 0); ctx.stroke();
+    } else if (dw === 'top') {
+      da = m2px(d.start, 0); db = m2px(d.end, 0);
+      ctx.fillRect(da[0], y0 - wt - 1, db[0] - da[0], wt + 2);
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(da[0], da[1]); ctx.lineTo(da[0], da[1] + (db[0] - da[0])); ctx.stroke();
+      ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(da[0], da[1], db[0] - da[0], 0, Math.PI / 2); ctx.stroke();
+    } else if (dw === 'left') {
+      da = m2px(0, d.start); db = m2px(0, d.end);
+      ctx.fillRect(x0 - wt - 1, da[1], wt + 2, db[1] - da[1]);
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(da[0], da[1]); ctx.lineTo(da[0] + (db[1] - da[1]), da[1]); ctx.stroke();
+      ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(da[0], da[1], db[1] - da[1], 0, Math.PI / 2); ctx.stroke();
+    } else {
+      da = m2px(g.W, d.start); db = m2px(g.W, d.end);
+      ctx.fillRect(x0 + rw - 1, da[1], wt + 2, db[1] - da[1]);
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(da[0], da[1]); ctx.lineTo(da[0] - (db[1] - da[1]), da[1]); ctx.stroke();
+      ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(da[0], da[1], db[1] - da[1], Math.PI / 2, Math.PI); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // 7. Kollektor shkafchasi
+    var kp = m2px(g.kol.p[0], g.kol.p[1]);
+    ctx.save();
+    ctx.translate(kp[0], kp[1]);
+    var kHoriz = (g.kol.side === 'top' || g.kol.side === 'bottom');
+    var kw = kHoriz ? 44 : 18, kh = kHoriz ? 16 : 44;
+    ctx.fillStyle = '#059669';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-kw / 2, -kh / 2, kw, kh, 4);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 9px -apple-system, sans-serif';
+    if (!kHoriz) ctx.rotate(-Math.PI / 2);
+    ctx.fillText('KOL', 0, 0.5);
+    ctx.restore();
+
+    // 8. Tashqi o'lcham chiziqlari
+    ctx.fillStyle = dark ? '#94a3b8' : '#475569';
+    ctx.strokeStyle = dark ? '#64748b' : '#94a3b8';
+    ctx.lineWidth = 1;
+    ctx.font = '700 11px -apple-system, sans-serif';
+    // Tepa
+    ctx.beginPath(); ctx.moveTo(x0, y0 - 20); ctx.lineTo(x0 + rw, y0 - 20); ctx.stroke();
+    ctx.fillText(Math.round(g.W * 100) + ' sm (' + g.W.toFixed(2) + ' m)', x0 + rw / 2, y0 - 30);
+    // Chap
+    ctx.save();
+    ctx.translate(x0 - 26, y0 + rh / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(Math.round(g.H * 100) + ' sm (' + g.H.toFixed(2) + ' m)', 0, 0);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function getBoxHandlesPx(r) {
+    var x0 = VP.ox + r.x0 * VP.scale, y0 = VP.oy + r.y0 * VP.scale;
+    var x1 = VP.ox + r.x1 * VP.scale, y1 = VP.oy + r.y1 * VP.scale;
+    var xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+    return [
+      { code: 'nw', px: x0, py: y0 }, { code: 'n', px: xm, py: y0 }, { code: 'ne', px: x1, py: y0 },
+      { code: 'e',  px: x1, py: ym }, { code: 'se', px: x1, py: y1 }, { code: 's',  px: xm, py: y1 },
+      { code: 'sw', px: x0, py: y1 }, { code: 'w',  px: x0, py: ym }
+    ];
+  }
+
+  /* ================= 6. POINTER INTERAKSIYA (Drag / Resize / Draw / Snap) ================= */
+  var dragState = null;
+
+  function applySnap(val, targets, tol) {
+    for (var i = 0; i < targets.length; i++) {
+      if (Math.abs(val - targets[i]) <= tol) return targets[i];
+    }
+    return snap5(val);
+  }
+
+  canvas.addEventListener('pointerdown', function(e) {
+    if (!STATE.geom) return;
+    var rect = canvas.getBoundingClientRect();
+    var px = e.clientX - rect.left, py = e.clientY - rect.top;
+    var mPt = px2m(px, py);
+    canvas.setPointerCapture(e.pointerId);
+
+    if (STATE.drawMode) {
+      var sx = clamp(snap5(mPt[0]), 0, STATE.room.w);
+      var sy = clamp(snap5(mPt[1]), 0, STATE.room.h);
+      dragState = { kind: 'draw', x0: sx, y0: sy, x1: sx, y1: sy };
+      return;
+    }
+
+    // 1. Tanlangan qutining resize tutqichi
+    var selR = STATE.geom.boxRects.find(function(r) { return r.id === STATE.selectedBoxId; });
+    if (selR) {
+      var hs = getBoxHandlesPx(selR);
+      for (var i = 0; i < hs.length; i++) {
+        if (Math.hypot(px - hs[i].px, py - hs[i].py) <= 18) {
+          var bOrig = STATE.boxes.find(function(b) { return b.id === selR.id; });
+          dragState = { kind: 'resize', id: selR.id, code: hs[i].code, orig: clone(bOrig), startM: mPt };
+          return;
+        }
+      }
+    }
+
+    // 2. Kollektor bosilganmi
+    var kp = m2px(STATE.geom.kol.p[0], STATE.geom.kol.p[1]);
+    if (Math.hypot(px - kp[0], py - kp[1]) <= 24) {
+      dragState = { kind: 'kol' };
+      return;
+    }
+
+    // 3. Quti ichiga bosilganmi
+    for (var bi = STATE.geom.boxRects.length - 1; bi >= 0; bi--) {
+      var r = STATE.geom.boxRects[bi];
+      if (mPt[0] >= r.x0 && mPt[0] <= r.x1 && mPt[1] >= r.y0 && mPt[1] <= r.y1) {
+        dispatch({ type: 'SELECT_BOX', id: r.id });
+        var bo = STATE.boxes.find(function(b) { return b.id === r.id; });
+        dragState = { kind: 'move', id: r.id, orig: clone(bo), startM: mPt };
+        return;
+      }
+    }
+
+    dispatch({ type: 'SELECT_BOX', id: null });
+  });
+
+  canvas.addEventListener('pointermove', function(e) {
+    if (!dragState || !STATE.geom) return;
+    var rect = canvas.getBoundingClientRect();
+    var px = e.clientX - rect.left, py = e.clientY - rect.top;
+    var mPt = px2m(px, py);
+    var W = STATE.room.w, H = STATE.room.h;
+
+    if (dragState.kind === 'draw') {
+      var cx = clamp(snap5(mPt[0]), 0, W), cy = clamp(snap5(mPt[1]), 0, H);
+      dragState.x1 = cx; dragState.y1 = cy;
+      drawCanvas({
+        x0: Math.min(dragState.x0, cx), y0: Math.min(dragState.y0, cy),
+        x1: Math.max(dragState.x0, cx), y1: Math.max(dragState.y0, cy)
+      });
+      return;
+    }
+
+    if (dragState.kind === 'move') {
+      var dx = mPt[0] - dragState.startM[0], dy = mPt[1] - dragState.startM[1];
+      var nx = clamp(dragState.orig.x + dx, 0, Math.max(0, W - dragState.orig.w));
+      var ny = clamp(dragState.orig.y + dy, 0, Math.max(0, H - dragState.orig.h));
+      var snapX = [0, W - dragState.orig.w];
+      var snapY = [0, H - dragState.orig.h];
+      STATE.geom.wallRects.forEach(function(wr) {
+        snapX.push(wr.x0, wr.x1, wr.x0 - dragState.orig.w, wr.x1 - dragState.orig.w);
+        snapY.push(wr.y0, wr.y1, wr.y0 - dragState.orig.h, wr.y1 - dragState.orig.h);
+      });
+      nx = clamp(applySnap(nx, snapX, 0.08), 0, Math.max(0, W - dragState.orig.w));
+      ny = clamp(applySnap(ny, snapY, 0.08), 0, Math.max(0, H - dragState.orig.h));
+      var bx = STATE.boxes.find(function(b) { return b.id === dragState.id; });
+      if (bx) {
+        bx.x = r2(nx); bx.y = r2(ny);
+        STATE.geom = computeGeometry();
+        renderSelectionBar(); updateKpisAndStatus(); drawCanvas();
+      }
+      return;
+    }
+
+    if (dragState.kind === 'resize') {
+      var o = dragState.orig, c = dragState.code;
+      var x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+      var mx = clamp(snap5(mPt[0]), 0, W), my = clamp(snap5(mPt[1]), 0, H);
+      if (c.indexOf('w') >= 0) x0 = Math.min(x1 - 0.25, mx);
+      if (c.indexOf('e') >= 0) x1 = Math.max(x0 + 0.25, mx);
+      if (c.indexOf('n') >= 0) y0 = Math.min(y1 - 0.25, my);
+      if (c.indexOf('s') >= 0) y1 = Math.max(y0 + 0.25, my);
+      var bx2 = STATE.boxes.find(function(b) { return b.id === dragState.id; });
+      if (bx2) {
+        bx2.x = r2(x0); bx2.y = r2(y0); bx2.w = r2(x1 - x0); bx2.h = r2(y1 - y0);
+        STATE.geom = computeGeometry();
+        renderSelectionBar(); updateKpisAndStatus(); drawCanvas();
+      }
+      return;
+    }
+
+    if (dragState.kind === 'kol') {
+      var side = STATE.room.kolWall;
+      var pos = (side === 'top' || side === 'bottom') ? clamp(snap5(mPt[0]), 0.25, W - 0.25) : clamp(snap5(mPt[1]), 0.25, H - 0.25);
+      STATE.room.kolPos = r2(pos);
+      STATE.geom = computeGeometry();
+      renderRoomControls(); drawCanvas();
+    }
+  });
+
+  canvas.addEventListener('pointerup', function() {
+    if (!dragState) return;
+    var ds = dragState; dragState = null;
+    if (ds.kind === 'draw') {
+      var x0 = Math.min(ds.x0, ds.x1), y0 = Math.min(ds.y0, ds.y1);
+      var w = Math.abs(ds.x1 - ds.x0), h = Math.abs(ds.y1 - ds.y0);
+      if (w >= 0.25 && h >= 0.25) {
+        dispatch({ type: 'ADD_BOX', box: { name: 'Mebel', x: x0, y: y0, w: w, h: h }, immediate: true });
+      } else {
+        dispatch({ type: 'SET_DRAW_MODE', on: false });
+      }
+      return;
+    }
+    if (ds.kind === 'move' || ds.kind === 'resize' || ds.kind === 'kol') {
+      renderAllUI();
+      scheduleAvto(true);
+    }
+  });
+
+  /* ================= 7. EVENT BOG'LASHLAR ================= */
+  document.querySelectorAll('#presetBar .chip-btn').forEach(function(b) {
+    b.addEventListener('click', function() { dispatch({ type: 'APPLY_PRESET', key: b.dataset.preset, immediate: true }); });
+  });
+  document.getElementById('btnAvto').addEventListener('click', function() { runAvtoSync(); });
+  document.getElementById('btnTheme').addEventListener('click', function() {
+    dispatch({ type: 'SET_THEME', theme: STATE.theme === 'dark' ? 'light' : 'dark' });
+  });
+  document.getElementById('btnDraw').addEventListener('click', function() {
+    dispatch({ type: 'SET_DRAW_MODE', on: !STATE.drawMode });
+  });
+  document.getElementById('btnClearBoxes').addEventListener('click', function() {
+    dispatch({ type: 'CLEAR_BOXES', immediate: true });
+  });
+
+  document.querySelectorAll('[data-add]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      var t = BOX_TEMPLATES[b.dataset.add];
+      if (!t) return;
+      var cx = Math.max(0, snap5((STATE.room.w - t.w) / 2));
+      var cy = Math.max(0, snap5((STATE.room.h - t.h) / 2));
+      dispatch({ type: 'ADD_BOX', box: { name: t.name, x: cx, y: cy, w: t.w, h: t.h }, immediate: true });
+    });
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(function(b) {
+    b.addEventListener('click', function() { dispatch({ type: 'SET_TAB', tab: b.dataset.tab }); });
+  });
+
+  document.querySelectorAll('.wall-toggle-btn').forEach(function(b) {
+    b.addEventListener('click', function() {
+      var side = b.dataset.wside;
+      dispatch({ type: 'SET_WALL_FURN', side: side, patch: { on: !STATE.wallFurn[side].on }, immediate: true });
+    });
+  });
+
+  document.getElementById('inW').addEventListener('change', function(e) { dispatch({ type: 'SET_ROOM', patch: { w: +e.target.value }, immediate: true }); });
+  document.getElementById('inH').addEventListener('change', function(e) { dispatch({ type: 'SET_ROOM', patch: { h: +e.target.value }, immediate: true }); });
+  document.getElementById('selDoorWall').addEventListener('change', function(e) { dispatch({ type: 'SET_ROOM', patch: { doorWall: e.target.value }, immediate: true }); });
+  document.getElementById('inDoorPos').addEventListener('change', function(e) { dispatch({ type: 'SET_ROOM', patch: { doorPos: +e.target.value }, immediate: true }); });
+  document.getElementById('selKolWall').addEventListener('change', function(e) { dispatch({ type: 'SET_ROOM', patch: { kolWall: e.target.value }, immediate: true }); });
+  document.getElementById('inKolPos').addEventListener('change', function(e) { dispatch({ type: 'SET_ROOM', patch: { kolPos: +e.target.value }, immediate: true }); });
+  document.querySelectorAll('#pitchGroup .seg-btn').forEach(function(b) {
+    b.addEventListener('click', function() { dispatch({ type: 'SET_ROOM', patch: { pitch: +b.dataset.pitch }, immediate: true }); });
+  });
+
+  ['selW', 'selH', 'selX', 'selY'].forEach(function(fid) {
+    document.getElementById(fid).addEventListener('change', function() {
+      if (!STATE.selectedBoxId) return;
+      dispatch({
+        type: 'UPDATE_BOX',
+        id: STATE.selectedBoxId,
+        patch: {
+          w: (+document.getElementById('selW').value || 50) / 100,
+          h: (+document.getElementById('selH').value || 50) / 100,
+          x: (+document.getElementById('selX').value || 0) / 100,
+          y: (+document.getElementById('selY').value || 0) / 100
+        },
+        immediate: true
+      });
+    });
+  });
+  document.getElementById('btnSelRot').addEventListener('click', function() {
+    if (STATE.selectedBoxId) dispatch({ type: 'ROTATE_BOX', id: STATE.selectedBoxId, immediate: true });
+  });
+  document.getElementById('btnSelDel').addEventListener('click', function() {
+    if (STATE.selectedBoxId) dispatch({ type: 'REMOVE_BOX', id: STATE.selectedBoxId, immediate: true });
+  });
+
+  window.addEventListener('resize', function() { drawCanvas(); });
+
+  /* ================= 8. TEST VA AVTO.JS YUKLASH ================= */
+  window.__UFH_MEBEL = {
+    getState: function() { return STATE; },
+    dispatch: dispatch,
+    runAvtoSync: runAvtoSync,
+    getMetrics: function() {
+      return {
+        geom: STATE.geom,
+        avto: STATE.avto,
+        roomArea: STATE.geom ? STATE.geom.roomArea : 0,
+        mebelArea: STATE.geom ? STATE.geom.mebelArea : 0,
+        ufhArea: STATE.geom ? STATE.geom.ufhArea : 0
+      };
+    }
+  };
+
+  function boot() {
+    STATE.geom = computeGeometry();
+    renderAllUI();
+    drawCanvas();
+    if (window.HvacAvto) runAvtoSync();
+  }
+
+  function loadAvtoScript() {
+    var s = document.createElement('script');
+    s.src = 'lod400/ufh-avto.js';
+    s.onload = function() { runAvtoSync(); };
+    s.onerror = function() {
+      var s2 = document.createElement('script');
+      s2.src = 'avto.js';
+      s2.onload = function() { runAvtoSync(); };
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s);
+  }
+
+  boot();
+  loadAvtoScript();
+})();
+</script>
+</body>
+</html>
