@@ -542,7 +542,12 @@
   };
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
-  function safeNum(v, def) { var n = Number(v); return Number.isFinite(n) ? n : def; }
+  function safeNum(v, def) {
+    if (v === '' || v == null) return def;
+    if (typeof v === 'string' && !v.trim()) return def;
+    var n = Number(v);
+    return Number.isFinite(n) ? n : def;
+  }
   function clamp(v, a, b) { var n = Number(v); if (!Number.isFinite(n)) n = a; return Math.max(a, Math.min(b, n)); }
   function r2(v) { return Math.round(v * 100) / 100; }
   function r4(v) { return Math.round(v * 10000) / 10000; }
@@ -773,7 +778,7 @@
     return found ? { hi0: hi0, hi1: hi1, hj0: hj0, hj1: hj1 } : null;
   }
 
-  function decomposeSimple(xs, ys, nx, ny, mask, preferAxis) {
+  function decomposeWithOrder(xs, ys, nx, ny, mask, order) {
     var out = [], queue = splitComponents(xs, ys, nx, ny, mask);
     while (queue.length) {
       var c = queue.shift();
@@ -792,12 +797,10 @@
         }
         return splitComponents(xs, ys, nx, ny, m1).concat(splitComponents(xs, ys, nx, ny, m2));
       };
-      var cands = preferAxis === 'x'
-        ? [['x', hole.hi0], ['x', hole.hi1], ['y', hole.hj0], ['y', hole.hj1]]
-        : [['y', hole.hj0], ['y', hole.hj1], ['x', hole.hi0], ['x', hole.hi1]];
       var picked = null;
-      for (var k = 0; k < cands.length; k++) {
-        var sp = tryCut(cands[k][0], cands[k][1]);
+      for (var k = 0; k < order.length; k++) {
+        var key = order[k], ax = key[0], idx = hole[key.slice(1)];
+        var sp = tryCut(ax, idx);
         if (sp.length >= 2) { picked = sp; break; }
       }
       if (picked) {
@@ -900,9 +903,18 @@
     var Gb = buildGrid(W, H, bufObs);
     var door = getDoorInterval(room);
     var kol = resolveCollectorPose(room, rawObs, door);
-    var pref = (kol.side === 'top' || kol.side === 'bottom') ? 'x' : 'y';
-    var openPolysA = decomposeSimple(Gb.xs, Gb.ys, Gb.nx, Gb.ny, Gb.mask, pref);
-    var openPolysB = decomposeSimple(Gb.xs, Gb.ys, Gb.nx, Gb.ny, Gb.mask, pref === 'x' ? 'y' : 'x');
+    var orders;
+    if (kol.side === 'bottom') orders = [['yhj1','yhj0','xhi1','xhi0'], ['xhi1','xhi0','yhj1','yhj0'], ['xhi0','xhi1','yhj0','yhj1'], ['yhj0','yhj1','xhi0','xhi1']];
+    else if (kol.side === 'top') orders = [['yhj0','yhj1','xhi0','xhi1'], ['xhi0','xhi1','yhj0','yhj1'], ['xhi1','xhi0','yhj1','yhj0'], ['yhj1','yhj0','xhi1','xhi0']];
+    else if (kol.side === 'right') orders = [['xhi1','xhi0','yhj0','yhj1'], ['yhj0','yhj1','xhi1','xhi0'], ['yhj1','yhj0','xhi1','xhi0'], ['xhi0','xhi1','yhj0','yhj1']];
+    else orders = [['xhi0','xhi1','yhj0','yhj1'], ['yhj0','yhj1','xhi0','xhi1'], ['yhj1','yhj0','xhi0','xhi1'], ['xhi1','xhi0','yhj1','yhj0']];
+
+    var seenSig = {}, openPolyCands = [];
+    orders.forEach(function(ord) {
+      var polys = decomposeWithOrder(Gb.xs, Gb.ys, Gb.nx, Gb.ny, Gb.mask, ord);
+      var sig = JSON.stringify(polys);
+      if (!seenSig[sig]) { seenSig[sig] = true; openPolyCands.push(polys); }
+    });
 
     return {
       W: W, H: H,
@@ -913,8 +925,7 @@
       wallRects: wallRects,
       boxRects: boxRects,
       unionPolys: unionPolys,
-      openPolysA: openPolysA,
-      openPolysB: openPolysB,
+      openPolyCands: openPolyCands,
       door: door,
       kol: kol
     };
@@ -986,16 +997,21 @@
     '  self.onmessage=function(e){',
     '    var d=e.data, t0=Date.now();',
     '    try{',
-    '      if(!loaded){ try{ importScripts(d.u1); }catch(_){ importScripts(d.u2); } loaded=true; }',
-    '      var A=self.HvacAvto;',
-    '      var res=runWithPolys(A, d, d.openPolysA);',
-    '      var badA=res.failed.length+res.loopFail.length+res.stats.obsHits+res.stats.lxL+res.stats.pxL;',
-    '      if(badA>0 && d.openPolysB && d.openPolysB.length){',
-    '        var resB=runWithPolys(A, d, d.openPolysB);',
-    '        var badB=resB.failed.length+resB.loopFail.length+resB.stats.obsHits+resB.stats.lxL+resB.stats.pxL;',
-    '        if(badB<badA) res=resB;',
+    '      if(!loaded){',
+    '        if(d.avtoBlobUrl){ importScripts(d.avtoBlobUrl); }',
+    '        else { try{ importScripts(d.u1); }catch(_){ importScripts(d.u2); } }',
+    '        loaded=true;',
     '      }',
-    '      self.postMessage({ seq:d.seq, ok:true, result:res, ms:Date.now()-t0 });',
+    '      var A=self.HvacAvto;',
+    '      var cands=d.openPolyCands && d.openPolyCands.length ? d.openPolyCands : [[]];',
+    '      var best=null, bestBad=1e9;',
+    '      for(var ci=0; ci<cands.length; ci++){',
+    '        var res=runWithPolys(A, d, cands[ci]);',
+    '        var bad=(res.failed.length+res.loopFail.length)*1000 + res.stats.obsHits*100 + res.stats.lxL*10 + res.stats.pxL;',
+    '        if(bad<bestBad){ best=res; bestBad=bad; }',
+    '        if(bad===0) break;',
+    '      }',
+    '      self.postMessage({ seq:d.seq, ok:true, result:best, ms:Date.now()-t0 });',
     '    }catch(err){',
     '      self.postMessage({ seq:d.seq, ok:false, error:String(err&&err.message||err), ms:Date.now()-t0 });',
     '    }',
@@ -1004,6 +1020,25 @@
   ].join('\n');
 
   var workerBlobUrl = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'application/javascript' }));
+  var avtoBlobUrl = null;
+  var avtoFetchPromise = null;
+  function ensureAvtoBlobUrl() {
+    if (avtoBlobUrl) return Promise.resolve(avtoBlobUrl);
+    if (avtoFetchPromise) return avtoFetchPromise;
+    var u1 = new URL('lod400/ufh-avto.js', location.href).href;
+    var u2 = new URL('avto.js', location.href).href;
+    avtoFetchPromise = fetch(u1).then(function(r) {
+      if (!r.ok) throw new Error('404');
+      return r.text();
+    }).catch(function() {
+      return fetch(u2).then(function(r2) { return r2.text(); });
+    }).then(function(txt) {
+      avtoBlobUrl = URL.createObjectURL(new Blob([txt], { type: 'application/javascript' }));
+      return avtoBlobUrl;
+    }).catch(function() { return null; });
+    return avtoFetchPromise;
+  }
+
   var avtoWorker = null;
   var avtoSeq = 0;
   var avtoBusy = false;
@@ -1028,65 +1063,68 @@
 
   function startWorkerRun(seq) {
     if (seq !== avtoSeq || !STATE.geom) return;
-    killActiveWorker();
-    avtoBusy = true;
-    var g = STATE.geom;
-    var u1 = new URL('lod400/ufh-avto.js', location.href).href;
-    var u2 = new URL('avto.js', location.href).href;
-    avtoWorker = new Worker(workerBlobUrl);
-    avtoWorker.onmessage = function(e) {
-      var msg = e.data || {};
-      if (msg.seq !== avtoSeq) return;
-      clearTimeout(_avtoTimeout);
-      avtoBusy = false;
-      if (msg.ok) {
-        var res = msg.result;
-        STATE.avto = {
-          halqa: res.halqa, podv: res.podv,
-          kolPos: g.kol.p, kolRot: g.kol.rot, kolSide: g.kol.side,
-          kolShifted: g.kol.shifted,
-          failed: res.failed, loopFail: res.loopFail,
-          stats: res.stats, subCount: res.subCount,
-          busy: false, error: null, ms: msg.ms || 0
-        };
-      } else {
+    ensureAvtoBlobUrl().then(function(blobUrl) {
+      if (seq !== avtoSeq || !STATE.geom) return;
+      killActiveWorker();
+      avtoBusy = true;
+      var g = STATE.geom;
+      var u1 = new URL('lod400/ufh-avto.js', location.href).href;
+      var u2 = new URL('avto.js', location.href).href;
+      avtoWorker = new Worker(workerBlobUrl);
+      avtoWorker.onmessage = function(e) {
+        var msg = e.data || {};
+        if (msg.seq !== avtoSeq) return;
+        clearTimeout(_avtoTimeout);
+        avtoBusy = false;
+        if (msg.ok) {
+          var res = msg.result;
+          STATE.avto = {
+            halqa: res.halqa, podv: res.podv,
+            kolPos: g.kol.p, kolRot: g.kol.rot, kolSide: g.kol.side,
+            kolShifted: g.kol.shifted,
+            failed: res.failed, loopFail: res.loopFail,
+            stats: res.stats, subCount: res.subCount,
+            busy: false, error: null, ms: msg.ms || 0
+          };
+        } else {
+          STATE.avto = {
+            halqa: [], podv: [],
+            kolPos: g.kol.p, kolRot: g.kol.rot, kolSide: g.kol.side,
+            failed: ['err'], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 },
+            busy: false, error: msg.error || 'Worker xatosi', ms: msg.ms || 0
+          };
+        }
+        updateKpisAndStatus();
+        drawCanvas();
+        resolveAvtoWaiters();
+      };
+      avtoWorker.onerror = function(err) {
+        if (seq !== avtoSeq) return;
+        killActiveWorker();
+        STATE.avto.busy = false;
+        STATE.avto.error = String(err && err.message || 'Worker xatosi');
+        updateKpisAndStatus();
+        resolveAvtoWaiters();
+      };
+      _avtoTimeout = setTimeout(function() {
+        if (seq !== avtoSeq) return;
+        killActiveWorker();
         STATE.avto = {
           halqa: [], podv: [],
           kolPos: g.kol.p, kolRot: g.kol.rot, kolSide: g.kol.side,
-          failed: ['err'], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 },
-          busy: false, error: msg.error || 'Worker xatosi', ms: msg.ms || 0
+          failed: ['timeout'], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 },
+          busy: false, error: 'Juda katta xona (>15s) — o\'lchamni kichraytiring', ms: 15000
         };
-      }
-      updateKpisAndStatus();
-      drawCanvas();
-      resolveAvtoWaiters();
-    };
-    avtoWorker.onerror = function(err) {
-      if (seq !== avtoSeq) return;
-      killActiveWorker();
-      STATE.avto.busy = false;
-      STATE.avto.error = String(err && err.message || 'Worker xatosi');
-      updateKpisAndStatus();
-      resolveAvtoWaiters();
-    };
-    _avtoTimeout = setTimeout(function() {
-      if (seq !== avtoSeq) return;
-      killActiveWorker();
-      STATE.avto = {
-        halqa: [], podv: [],
-        kolPos: g.kol.p, kolRot: g.kol.rot, kolSide: g.kol.side,
-        failed: ['timeout'], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 },
-        busy: false, error: 'Juda katta xona (>15s) — o\'lchamni kichraytiring', ms: 15000
-      };
-      updateKpisAndStatus();
-      drawCanvas();
-      resolveAvtoWaiters();
-    }, 15000);
-    avtoWorker.postMessage({
-      seq: seq, u1: u1, u2: u2,
-      W: g.W, H: g.H, pitch: STATE.room.pitch,
-      doorWall: STATE.room.doorWall, door: g.door, kol: g.kol,
-      rawObs: g.rawObs, openPolysA: g.openPolysA, openPolysB: g.openPolysB
+        updateKpisAndStatus();
+        drawCanvas();
+        resolveAvtoWaiters();
+      }, 15000);
+      avtoWorker.postMessage({
+        seq: seq, avtoBlobUrl: blobUrl, u1: u1, u2: u2,
+        W: g.W, H: g.H, pitch: STATE.room.pitch,
+        doorWall: STATE.room.doorWall, door: g.door, kol: g.kol,
+        rawObs: g.rawObs, openPolyCands: g.openPolyCands
+      });
     });
   }
 
@@ -1248,12 +1286,16 @@
     });
 
     var badge = document.getElementById('statusBadge');
+    var cross = ((a.stats && a.stats.lxL) || 0) + ((a.stats && a.stats.pxL) || 0);
+    var hits = (a.stats && a.stats.obsHits) || 0;
     if (a.busy) {
       badge.textContent = '⏳ Quvur to\'qilmoqda…';
     } else if (a.error) {
       badge.textContent = 'Xato: ' + a.error;
-    } else if (a.failed && a.failed.length || a.loopFail && a.loopFail.length) {
+    } else if ((a.failed && a.failed.length) || (a.loopFail && a.loopFail.length)) {
       badge.textContent = '⚠️ Ba\'zi zona juda tor — ' + a.halqa.length + ' kontur to\'qildi';
+    } else if (a.halqa && a.halqa.length && (cross > 0 || hits > 0)) {
+      badge.textContent = '⚠️ ' + a.halqa.length + ' kontur · Mebelda ' + hits + ' · ' + cross + ' ta kesishish';
     } else if (a.halqa && a.halqa.length) {
       badge.textContent = '✅ ' + a.halqa.length + ' kontur to\'qildi · Mebelda 0 mm · ' + (a.kolShifted ? 'Kollektor ochiq joyga surildi' : 'Kesishish: 0');
     } else {
