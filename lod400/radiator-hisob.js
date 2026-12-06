@@ -158,12 +158,12 @@
           heights: [300, 400, 450, 500, 600, 900],
           defaultH: 500,
           variants: {
-            '300': { H_mm: 300, H_c_mm: 246, q50_m: 908,  q60_m: 1146, q70_m: 1397, qNative_m: 1397, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 3.18, mass_kg_m: 14.25 },
-            '400': { H_mm: 400, H_c_mm: 346, q50_m: 1183, q60_m: 1492, q70_m: 1820, qNative_m: 1820, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 4.40, mass_kg_m: 18.25 },
-            '450': { H_mm: 450, H_c_mm: 396, q50_m: 1305, q60_m: 1646, q70_m: 2007, qNative_m: 2007, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 4.77, mass_kg_m: 20.53 },
-            '500': { H_mm: 500, H_c_mm: 446, q50_m: 1433, q60_m: 1808, q70_m: 2205, qNative_m: 2205, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 5.30, mass_kg_m: 20.73 },
-            '600': { H_mm: 600, H_c_mm: 546, q50_m: 1671, q60_m: 2108, q70_m: 2571, qNative_m: 2571, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 6.36, mass_kg_m: 24.63 },
-            '900': { H_mm: 900, H_c_mm: 846, q50_m: 2270, q60_m: 2863, q70_m: 3492, qNative_m: 3492, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 9.54, mass_kg_m: 36.12 }
+            '300': { H_mm: 300, H_c_mm: 246, q50_m: 908,  q60_m: 1146, q70_m: 1397, qNative_m: 1397, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 3.18, mass_kg_m: 16.68 },
+            '400': { H_mm: 400, H_c_mm: 346, q50_m: 1183, q60_m: 1492, q70_m: 1820, qNative_m: 1820, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 4.77, mass_kg_m: 21.94 },
+            '450': { H_mm: 450, H_c_mm: 396, q50_m: 1305, q60_m: 1646, q70_m: 2007, qNative_m: 2007, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 5.30, mass_kg_m: 24.69 },
+            '500': { H_mm: 500, H_c_mm: 446, q50_m: 1433, q60_m: 1808, q70_m: 2205, qNative_m: 2205, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 5.30, mass_kg_m: 27.32 },
+            '600': { H_mm: 600, H_c_mm: 546, q50_m: 1671, q60_m: 2108, q70_m: 2571, qNative_m: 2571, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 6.36, mass_kg_m: 32.76 },
+            '900': { H_mm: 900, H_c_mm: 846, q50_m: 2270, q60_m: 2863, q70_m: 3492, qNative_m: 3492, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 9.54, mass_kg_m: 48.94 }
           }
         },
         {
@@ -245,12 +245,12 @@
           heights: [300, 400, 450, 500, 600, 900],
           defaultH: 500,
           variants: {
-            '300': { H_mm: 300, H_c_mm: 246, q50_m: 1314, q60_m: 1658, q70_m: 2022, qNative_m: 2022, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 5.13,  mass_kg_m: 19.28 },
-            '400': { H_mm: 400, H_c_mm: 346, q50_m: 1687, q60_m: 2129, q70_m: 2596, qNative_m: 2596, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 6.60,  mass_kg_m: 24.72 },
-            '450': { H_mm: 450, H_c_mm: 396, q50_m: 1864, q60_m: 2352, q70_m: 2868, qNative_m: 2868, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 7.70,  mass_kg_m: 27.81 },
-            '500': { H_mm: 500, H_c_mm: 446, q50_m: 1983, q60_m: 2501, q70_m: 3050, qNative_m: 3050, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 8.55,  mass_kg_m: 30.62 },
-            '600': { H_mm: 600, H_c_mm: 546, q50_m: 2257, q60_m: 2847, q70_m: 3472, qNative_m: 3472, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 10.26, mass_kg_m: 36.41 },
-            '900': { H_mm: 900, H_c_mm: 846, q50_m: 3127, q60_m: 3945, q70_m: 4811, qNative_m: 4811, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 15.39, mass_kg_m: 53.57 }
+            '300': { H_mm: 300, H_c_mm: 246, q50_m: 1314, q60_m: 1658, q70_m: 2022, qNative_m: 2022, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 5.13,  mass_kg_m: 25.19 },
+            '400': { H_mm: 400, H_c_mm: 346, q50_m: 1687, q60_m: 2129, q70_m: 2596, qNative_m: 2596, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 6.60,  mass_kg_m: 32.51 },
+            '450': { H_mm: 450, H_c_mm: 396, q50_m: 1864, q60_m: 2352, q70_m: 2868, qNative_m: 2868, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 7.70,  mass_kg_m: 36.57 },
+            '500': { H_mm: 500, H_c_mm: 446, q50_m: 1983, q60_m: 2501, q70_m: 3050, qNative_m: 3050, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 8.55,  mass_kg_m: 40.55 },
+            '600': { H_mm: 600, H_c_mm: 546, q50_m: 2257, q60_m: 2847, q70_m: 3472, qNative_m: 3472, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 10.26, mass_kg_m: 48.65 },
+            '900': { H_mm: 900, H_c_mm: 846, q50_m: 3127, q60_m: 3945, q70_m: 4811, qNative_m: 4811, qNativeDt: 70, bothOfficial: true, n: 1.280, water_l_m: 15.39, mass_kg_m: 72.52 }
           }
         }
       ]
