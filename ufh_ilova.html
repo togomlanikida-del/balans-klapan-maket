@@ -1133,6 +1133,10 @@ html, body {
       pA = [x0 + d / 2, y0]; pB = [x0 + d / 2, y1]; pDepth = [x0, (y0 + y1) / 2];
     }
     var aPx = m2px(pA[0], pA[1]), bPx = m2px(pB[0], pB[1]), dPx = m2px(pDepth[0], pDepth[1]);
+    if (wm.side === 'top') dPx[1] += 5;
+    else if (wm.side === 'bottom') dPx[1] -= 5;
+    else if (wm.side === 'left') dPx[0] += 5;
+    else dPx[0] -= 5;
     var r0 = m2px(x0, y0), r1 = m2px(x1, y1);
     if (wm.side === 'top' || wm.side === 'bottom') {
       delPx = (r1[0] - r0[0] >= 120)
@@ -1280,17 +1284,30 @@ html, body {
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     });
 
-    // 4.5. Xona nomlari va maydon badge (mebel razmeri va tutqichlari ostida tursin)
+    // 4.5. Xona nomlari va maydon badge (mebel ustiga chiqmaydigan ochiq nuqtada)
     STATE.rooms.forEach(function(rm) {
       var g = STATE.geomByRoom[rm.id];
       var ra = m2px(rm.x0, rm.y0), rb = m2px(rm.x1, rm.y1);
-      var cx = (ra[0] + rb[0]) / 2, cy = (ra[1] + rb[1]) / 2;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = dark ? 'rgba(11,20,36,0.78)' : 'rgba(255,255,255,0.88)';
       var txt = rm.name + ' ' + g.ufhArea.toFixed(1) + ' m²';
       ctx.font = VP.scale < 42 ? '700 9.5px sans-serif' : '700 11.5px sans-serif';
       var tw = Math.min(rb[0] - ra[0] - 8, ctx.measureText(txt).width + 12);
+      var cx = (ra[0] + rb[0]) / 2;
       var bx = Math.max(ra[0] + 4, Math.min(rb[0] - tw - 4, cx - tw / 2));
+      var rectsPx = (g.allRects || []).map(function(ar) {
+        var p0 = m2px(ar.x0, ar.y0), p1 = m2px(ar.x1, ar.y1);
+        return { x0: p0[0] - 8, y0: p0[1] - 12, x1: p1[0] + 8, y1: p1[1] + 12 };
+      });
+      var yFracs = [0.50, 0.28, 0.72, 0.18, 0.82];
+      var cy = ra[1] + (rb[1] - ra[1]) * 0.50;
+      for (var fi = 0; fi < yFracs.length; fi++) {
+        var ty = ra[1] + (rb[1] - ra[1]) * yFracs[fi];
+        var hit = rectsPx.some(function(rp) {
+          return bx < rp.x1 && (bx + tw) > rp.x0 && (ty - 10) < rp.y1 && (ty + 10) > rp.y0;
+        });
+        if (!hit) { cy = ty; break; }
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = dark ? 'rgba(11,20,36,0.78)' : 'rgba(255,255,255,0.88)';
       ctx.beginPath(); ctx.roundRect(bx, cy - 10, tw, 20, 6); ctx.fill();
       ctx.fillStyle = dark ? '#E9EFFA' : '#0F1B33';
       ctx.fillText(txt, bx + tw / 2, cy, tw - 6);
@@ -1467,7 +1484,7 @@ html, body {
       if (STATE.tool === 'mebel' || STATE.selectedMebelId === wm.id) {
         if (Math.hypot(px - hp.pDepth[0], py - hp.pDepth[1]) <= 18) {
           pushUndo(); STATE.selectedMebelId = wm.id; STATE.activeRoomId = wm.roomId;
-          drag = { kind: 'wallDepth', id: wm.id }; renderAll(); return;
+          drag = { kind: 'wallDepth', id: wm.id, startD: wm.depthCm / 100, startPt: mPt }; renderAll(); return;
         }
         if (Math.hypot(px - hp.pA[0], py - hp.pA[1]) <= 16) {
           pushUndo(); STATE.selectedMebelId = wm.id; STATE.activeRoomId = wm.roomId;
@@ -1563,11 +1580,11 @@ html, body {
       if (!wd) return;
       var rmD = STATE.rooms.find(function(r) { return r.id === wd.roomId; });
       var maxD = Math.min(2.0, Math.min(rmD.x1 - rmD.x0, rmD.y1 - rmD.y0) - 0.50);
-      var rawD = wd.side === 'top' ? (mPt[1] - rmD.y0)
-        : wd.side === 'bottom' ? (rmD.y1 - mPt[1])
-        : wd.side === 'left' ? (mPt[0] - rmD.x0)
-        : (rmD.x1 - mPt[0]);
-      var newD = clamp(snap1(rawD), 0.25, maxD);
+      var delta = wd.side === 'top' ? (mPt[1] - drag.startPt[1])
+        : wd.side === 'bottom' ? (drag.startPt[1] - mPt[1])
+        : wd.side === 'left' ? (mPt[0] - drag.startPt[0])
+        : (drag.startPt[0] - mPt[0]);
+      var newD = clamp(snap1(drag.startD + delta), 0.25, maxD);
       wd.depthCm = Math.round(newD * 100);
       STATE.depthCm = wd.depthCm;
       syncDepthChips(wd.depthCm);
