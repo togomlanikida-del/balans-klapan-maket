@@ -222,7 +222,8 @@ html, body {
   border: 1px solid transparent; border-radius: 11px;
   padding: 6px 9px 5px; font-size: 11px; color: var(--muted); cursor: pointer; min-width: 54px;
 }
-.tool .ic { height: 20px; line-height: 20px; margin-bottom: 3px; font-size: 15px; }
+.tool .ic { height: 20px; line-height: 20px; margin-bottom: 3px; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.tool .ic svg, .btn-mebel-go svg { display: block; flex: 0 0 auto; }
 .tool:hover { background: var(--primary-soft); color: var(--text); }
 .tool.on {
   background: var(--primary-soft); color: var(--accent); font-weight: 700;
@@ -375,7 +376,7 @@ html, body {
           <input id="inCalcArea" type="number" step="0.1" min="0.5" max="100">
           <span>m²</span>
         </div>
-        <button type="button" class="btn-mebel-go" id="btnOpenMebel">🪑 Chizmada mebel joyi</button>
+        <button type="button" class="btn-mebel-go" id="btnOpenMebel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12v-1.2A1.8 1.8 0 0 1 4.3 9h7.4a1.8 1.8 0 0 1 1.8 1.8V12"/><path d="M1.5 13.5A1.5 1.5 0 0 1 3 12h10a1.5 1.5 0 0 1 1.5 1.5V17H1.5v-3.5z"/><path d="M3.5 17v2M12.5 17v2"/><rect x="16" y="4.5" width="6.5" height="13.5" rx="1"/><path d="M19.25 4.5V18"/><path d="M17.8 11v1M20.7 11v1"/></svg>Chizmada mebel joyi</button>
       </div>
       <div class="mebel-note hidden" id="calcMebelNote"></div>
 
@@ -414,7 +415,7 @@ html, body {
     <div id="tools">
       <div class="tg">
         <button type="button" class="tool" data-tool="select"><div class="ic">↖</div>Tanlash</button>
-        <button type="button" class="tool mebel-btn on" data-tool="mebel" id="btnToolMebel"><div class="ic">🪑</div>Mebel</button>
+        <button type="button" class="tool mebel-btn on" data-tool="mebel" id="btnToolMebel"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12v-1.2A1.8 1.8 0 0 1 4.3 9h7.4a1.8 1.8 0 0 1 1.8 1.8V12"/><path d="M1.5 13.5A1.5 1.5 0 0 1 3 12h10a1.5 1.5 0 0 1 1.5 1.5V17H1.5v-3.5z"/><path d="M3.5 17v2M12.5 17v2"/><rect x="16" y="4.5" width="6.5" height="13.5" rx="1"/><path d="M19.25 4.5V18"/><path d="M17.8 11v1M20.7 11v1"/></svg></div>Mebel</button>
         <button type="button" class="tool avto-btn" id="btnAvtoRun"><div class="ic">β</div>Avto yotqizish</button>
         <button type="button" class="tool" data-tool="kol"><div class="ic">⊞</div>Kollektor</button>
         <button type="button" class="tool" id="btnRotateKol"><div class="ic">↻</div>Burish</button>
@@ -439,13 +440,12 @@ html, body {
       </div>
       <div class="mstrip">
         <b>Tayyor:</b>
-        <button type="button" class="mchip" data-add="orolcha">+ Orolcha</button>
-        <button type="button" class="mchip" data-add="vanna">+ Vanna</button>
+        <button type="button" class="mchip" data-add="divan">+ Divan</button>
         <button type="button" class="mchip" data-add="dush">+ Dush</button>
       </div>
     </div>
 
-    <div id="mebelHint" class="on">Devorga bosing — shkaf tushadi (uchidan tortib qisqartiring) · Xona ichida torting — erkin mebel</div>
+    <div id="mebelHint" class="on">Devorga bosing — shkaf (qirra va uchidan 1 sm ga cho'zing) · Xona ichida torting — erkin mebel</div>
 
     <div id="leg">
       <div><span class="sw" style="background:var(--supply-line)"></span>Podacha (borish)</div>
@@ -501,9 +501,8 @@ html, body {
   ];
 
   var BOX_TEMPLATES = {
-    orolcha: { name: 'Orolcha', w: 1.80, h: 0.90 },
-    vanna:   { name: 'Vanna',   w: 1.70, h: 0.75 },
-    dush:    { name: 'Dush',    w: 0.90, h: 0.90 }
+    divan: { name: 'Divan', w: 2.20, h: 0.90 },
+    dush:  { name: 'Dush',  w: 0.90, h: 0.90 }
   };
 
   var SPECIFIC_QV = { '0.1': 115, '0.15': 95, '0.2': 75 };
@@ -537,6 +536,7 @@ html, body {
   function r2(v) { return Math.round(v * 100) / 100; }
   function r4(v) { return Math.round(v * 10000) / 10000; }
   function snap5(v) { return Math.round(v * 20) / 20; }
+  function snap1(v) { return Math.round(v * 100) / 100; }
   function safeNum(v, def) {
     if (v === '' || v == null) return def;
     if (typeof v === 'string' && !v.trim()) return def;
@@ -1023,7 +1023,7 @@ html, body {
     var note = document.getElementById('calcMebelNote');
     if (g.mebelArea > 0.05) {
       note.classList.remove('hidden');
-      note.textContent = '🪑 Chizmadan mebel ayirildi: −' + g.mebelArea.toFixed(2) + ' m² (' + g.roomArea.toFixed(1) + ' − ' + g.mebelArea.toFixed(2) + ' = ' + g.autoArea.toFixed(2) + ' m²)';
+      note.textContent = 'Chizmadan mebel ayirildi: −' + g.mebelArea.toFixed(2) + ' m² (' + g.roomArea.toFixed(1) + ' − ' + g.mebelArea.toFixed(2) + ' = ' + g.autoArea.toFixed(2) + ' m²)';
     } else {
       note.classList.add('hidden');
     }
@@ -1111,25 +1111,75 @@ html, body {
     return ctx.createPattern(p, 'repeat');
   }
 
-  function getHandlePositionsForWallMebel(wm) {
+  function getWallHandlesPx(wm) {
     var rm = STATE.rooms.find(function(r) { return r.id === wm.roomId; });
     if (!rm) return null;
-    var d = clamp(wm.depthCm / 100, 0.2, 2.0);
-    var pA, pB, delP;
+    var wallLen = (wm.side === 'top' || wm.side === 'bottom') ? (rm.x1 - rm.x0) : (rm.y1 - rm.y0);
+    var d = clamp(wm.depthCm / 100, 0.25, Math.min(2.0, Math.min(rm.x1 - rm.x0, rm.y1 - rm.y0) - 0.50));
+    var s = clamp(wm.start, 0, Math.max(0, wallLen - 0.30));
+    var e = clamp(wm.end, s + 0.30, wallLen);
+    var x0, y0, x1, y1, pA, pB, pDepth, delPx;
     if (wm.side === 'top') {
-      pA = [rm.x0 + wm.start, rm.y0 + d / 2]; pB = [rm.x0 + wm.end, rm.y0 + d / 2];
-      delP = [(pA[0] + pB[0]) / 2, rm.y0 + d / 2];
+      x0 = rm.x0 + s; x1 = rm.x0 + e; y0 = rm.y0; y1 = rm.y0 + d;
+      pA = [x0, y0 + d / 2]; pB = [x1, y0 + d / 2]; pDepth = [(x0 + x1) / 2, y1];
     } else if (wm.side === 'bottom') {
-      pA = [rm.x0 + wm.start, rm.y1 - d / 2]; pB = [rm.x0 + wm.end, rm.y1 - d / 2];
-      delP = [(pA[0] + pB[0]) / 2, rm.y1 - d / 2];
+      x0 = rm.x0 + s; x1 = rm.x0 + e; y0 = rm.y1 - d; y1 = rm.y1;
+      pA = [x0, y0 + d / 2]; pB = [x1, y0 + d / 2]; pDepth = [(x0 + x1) / 2, y0];
     } else if (wm.side === 'left') {
-      pA = [rm.x0 + d / 2, rm.y0 + wm.start]; pB = [rm.x0 + d / 2, rm.y0 + wm.end];
-      delP = [rm.x0 + d / 2, (pA[1] + pB[1]) / 2];
+      x0 = rm.x0; x1 = rm.x0 + d; y0 = rm.y0 + s; y1 = rm.y0 + e;
+      pA = [x0 + d / 2, y0]; pB = [x0 + d / 2, y1]; pDepth = [x1, (y0 + y1) / 2];
     } else {
-      pA = [rm.x1 - d / 2, rm.y0 + wm.start]; pB = [rm.x1 - d / 2, rm.y0 + wm.end];
-      delP = [rm.x1 - d / 2, (pA[1] + pB[1]) / 2];
+      x0 = rm.x1 - d; x1 = rm.x1; y0 = rm.y0 + s; y1 = rm.y0 + e;
+      pA = [x0 + d / 2, y0]; pB = [x0 + d / 2, y1]; pDepth = [x0, (y0 + y1) / 2];
     }
-    return { pA: pA, pB: pB, delP: delP };
+    var aPx = m2px(pA[0], pA[1]), bPx = m2px(pB[0], pB[1]), dPx = m2px(pDepth[0], pDepth[1]);
+    var r0 = m2px(x0, y0), r1 = m2px(x1, y1);
+    if (wm.side === 'top' || wm.side === 'bottom') {
+      delPx = (r1[0] - r0[0] >= 120)
+        ? [r1[0] - 24, (r0[1] + r1[1]) / 2]
+        : [r1[0] - 14, wm.side === 'top' ? r1[1] + 13 : r0[1] - 13];
+    } else {
+      delPx = (r1[1] - r0[1] >= 120)
+        ? [(r0[0] + r1[0]) / 2, r1[1] - 24]
+        : [wm.side === 'left' ? r1[0] + 13 : r0[0] - 13, r1[1] - 14];
+    }
+    return { pA: aPx, pB: bPx, pDepth: dPx, delPx: delPx, side: wm.side, horiz: (wm.side === 'top' || wm.side === 'bottom'), x0: x0, y0: y0, x1: x1, y1: y1 };
+  }
+
+  function getBoxHandlesPx(b) {
+    var c0 = m2px(b.x, b.y), c1 = m2px(b.x + b.w, b.y + b.h);
+    var mx = (c0[0] + c1[0]) / 2, my = (c0[1] + c1[1]) / 2;
+    var handles = [
+      { k: 'nw', x: c0[0], y: c0[1], type: 'corner' },
+      { k: 'n',  x: mx,    y: c0[1], type: 'hEdge'  },
+      { k: 'ne', x: c1[0], y: c0[1], type: 'corner' },
+      { k: 'e',  x: c1[0], y: my,    type: 'vEdge'  },
+      { k: 'se', x: c1[0], y: c1[1], type: 'corner' },
+      { k: 's',  x: mx,    y: c1[1], type: 'hEdge'  },
+      { k: 'sw', x: c0[0], y: c1[1], type: 'corner' },
+      { k: 'w',  x: c0[0], y: my,    type: 'vEdge'  }
+    ];
+    var delPx = (c1[1] - c0[1] >= 36 && c1[0] - c0[0] >= 44) ? [c1[0] - 14, c0[1] + 14] : [c1[0] - 12, c0[1] - 12];
+    return { c0: c0, c1: c1, handles: handles, delPx: delPx };
+  }
+
+  function drawDimPill(ctx, cx, cy, txt, vertical, dark, accent) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (vertical) ctx.rotate(-Math.PI / 2);
+    var sm = VP.scale < 46;
+    ctx.font = sm ? '700 9px sans-serif' : '700 10.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var tw = ctx.measureText(txt).width + (sm ? 9 : 12);
+    var th = sm ? 14 : 18;
+    ctx.fillStyle = dark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)';
+    ctx.strokeStyle = accent ? '#D97706' : (dark ? '#475569' : '#CBD5E1');
+    ctx.lineWidth = accent ? 1.4 : 1;
+    ctx.beginPath(); ctx.roundRect(-tw / 2, -th / 2, tw, th, sm ? 4.5 : 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = dark ? '#F8FAFC' : '#0F1B33';
+    ctx.fillText(txt, 0, 0.5);
+    ctx.restore();
   }
 
   function drawCanvas(dragBoxPreview) {
@@ -1215,53 +1265,7 @@ html, body {
       });
     });
 
-    // 4. Devor mebellari tutqichlari (Mebel yoki Tanlash rejimida)
-    STATE.wallMebels.forEach(function(wm) {
-      var hp = getHandlePositionsForWallMebel(wm); if (!hp) return;
-      var sel = STATE.selectedMebelId === wm.id;
-      if (STATE.tool === 'mebel' || sel) {
-        [hp.pA, hp.pB].forEach(function(pt) {
-          var cp = m2px(pt[0], pt[1]);
-          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = sel ? '#D97706' : '#16306F'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(cp[0], cp[1], sel ? 6.5 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        });
-        if (sel) {
-          var dp = m2px(hp.delP[0], hp.delP[1]);
-          ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(dp[0], dp[1], 9, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('✕', dp[0], dp[1] + 0.5);
-        }
-      }
-    });
-
-    // 5. Erkin qutilar va tutqichlari
-    STATE.boxes.forEach(function(b) {
-      var c0 = m2px(b.x, b.y), c1 = m2px(b.x + b.w, b.y + b.h);
-      var sel = STATE.selectedMebelId === b.id;
-      ctx.strokeStyle = sel ? '#D97706' : wallC;
-      ctx.lineWidth = sel ? 2.4 : 1.5;
-      ctx.strokeRect(c0[0], c0[1], c1[0] - c0[0], c1[1] - c0[1]);
-      ctx.fillStyle = dark ? '#E9EFFA' : '#0F1B33';
-      ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(b.name + ' ' + Math.round(b.w * 100) + '×' + Math.round(b.h * 100), (c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2);
-      if (sel || STATE.tool === 'mebel') {
-        // Resize burchak tutqichi (SE)
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(c1[0], c1[1], 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // O'chirish (NE)
-        ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(c1[0], c0[1], 8.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '800 10px sans-serif'; ctx.fillText('✕', c1[0], c0[1] + 0.5);
-      }
-    });
-
-    if (dragBoxPreview) {
-      var p0 = m2px(dragBoxPreview.x0, dragBoxPreview.y0), p1 = m2px(dragBoxPreview.x1, dragBoxPreview.y1);
-      ctx.fillStyle = 'rgba(217,119,6,0.18)'; ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]); ctx.fillRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]);
-      ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); ctx.setLineDash([]);
-    }
-
-    // 6. Devorlar va eshiklar
+    // 4. Devorlar va eshiklar (tutqichlardan OLDIN — tutqichlar kesilmasin!)
     HOUSE_WALLS.forEach(function(w) {
       var a = m2px(w.a[0], w.a[1]), b = m2px(w.b[0], w.b[1]);
       ctx.strokeStyle = wallC; ctx.lineWidth = Math.max(3, (w.thick || 0.15) * VP.scale);
@@ -1276,7 +1280,7 @@ html, body {
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     });
 
-    // 7. Xona nomlari va maydon badge
+    // 4.5. Xona nomlari va maydon badge (mebel razmeri va tutqichlari ostida tursin)
     STATE.rooms.forEach(function(rm) {
       var g = STATE.geomByRoom[rm.id];
       var ra = m2px(rm.x0, rm.y0), rb = m2px(rm.x1, rm.y1);
@@ -1291,6 +1295,96 @@ html, body {
       ctx.fillStyle = dark ? '#E9EFFA' : '#0F1B33';
       ctx.fillText(txt, bx + tw / 2, cy, tw - 6);
     });
+
+    // 5. Devor mebellari razmer yozuvi + tutqichlari (devor ustida to'liq ko'rinadi)
+    STATE.wallMebels.forEach(function(wm) {
+      var rm = STATE.rooms.find(function(r) { return r.id === wm.roomId; });
+      if (!rm) return;
+      var sel = STATE.selectedMebelId === wm.id;
+      var g = STATE.geomByRoom[rm.id];
+      var segs = g ? g.wRects.filter(function(r) { return r.id === wm.id; }) : [];
+      segs.forEach(function(sg) {
+        var s0 = m2px(sg.x0, sg.y0), s1 = m2px(sg.x1, sg.y1);
+        if (sel) {
+          ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2.2;
+          ctx.strokeRect(s0[0], s0[1], s1[0] - s0[0], s1[1] - s0[1]);
+        }
+        var wCm = Math.round((sg.x1 - sg.x0) * 100);
+        var hCm = Math.round((sg.y1 - sg.y0) * 100);
+        var spanPx = Math.max(s1[0] - s0[0], s1[1] - s0[1]);
+        if (spanPx >= 42) {
+          var vert = (wm.side === 'left' || wm.side === 'right');
+          var tPos = spanPx >= 115 ? 0.34 : 0.50;
+          var pxC = vert ? (s0[0] + s1[0]) / 2 : (s0[0] + (s1[0] - s0[0]) * tPos);
+          var pyC = vert ? (s0[1] + (s1[1] - s0[1]) * tPos) : (s0[1] + s1[1]) / 2;
+          drawDimPill(ctx, pxC, pyC, wCm + ' × ' + hCm + ' sm', vert, dark, sel);
+        }
+      });
+
+      var hp = getWallHandlesPx(wm); if (!hp) return;
+      if (STATE.tool === 'mebel' || sel) {
+        // Ikkala uchi (uzunlikni surish)
+        [hp.pA, hp.pB].forEach(function(cp) {
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = sel ? '#D97706' : '#16306F'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cp[0], cp[1], sel ? 6.5 : 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        // Ichki qirra o'rtasi (chuqurlikni 1 sm aniqlikda tortish pill tutqichi)
+        var dp = hp.pDepth;
+        var pw = hp.horiz ? 22 : 12, ph = hp.horiz ? 12 : 22;
+        ctx.fillStyle = sel ? '#FEF3C7' : '#FFFFFF';
+        ctx.strokeStyle = sel ? '#D97706' : '#16306F';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(dp[0] - pw / 2, dp[1] - ph / 2, pw, ph, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = sel ? '#B45309' : '#16306F';
+        ctx.font = '800 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(hp.horiz ? '↕' : '↔', dp[0], dp[1] + 0.5);
+
+        if (sel) {
+          ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(hp.delPx[0], hp.delPx[1], 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '800 10.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('✕', hp.delPx[0], hp.delPx[1] + 0.5);
+        }
+      }
+    });
+
+    // 6. Erkin qutilar: jonli razmer + 4 burchak + 4 qirra tutqichlari
+    STATE.boxes.forEach(function(b) {
+      var bh = getBoxHandlesPx(b);
+      var c0 = bh.c0, c1 = bh.c1;
+      var sel = STATE.selectedMebelId === b.id;
+      ctx.strokeStyle = sel ? '#D97706' : wallC;
+      ctx.lineWidth = sel ? 2.4 : 1.5;
+      ctx.strokeRect(c0[0], c0[1], c1[0] - c0[0], c1[1] - c0[1]);
+      var label = b.name + ' · ' + Math.round(b.w * 100) + ' × ' + Math.round(b.h * 100) + ' sm';
+      drawDimPill(ctx, (c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, label, false, dark, sel);
+
+      if (sel || STATE.tool === 'mebel') {
+        bh.handles.forEach(function(h) {
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = sel ? '#D97706' : '#16306F'; ctx.lineWidth = 2;
+          if (h.type === 'corner') {
+            ctx.beginPath(); ctx.arc(h.x, h.y, sel ? 5.5 : 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            var ew = h.type === 'hEdge' ? 16 : 9, eh = h.type === 'hEdge' ? 9 : 16;
+            ctx.beginPath(); ctx.roundRect(h.x - ew / 2, h.y - eh / 2, ew, eh, 4.5); ctx.fill(); ctx.stroke();
+          }
+        });
+        ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(bh.delPx[0], bh.delPx[1], 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('✕', bh.delPx[0], bh.delPx[1] + 0.5);
+      }
+    });
+
+    if (dragBoxPreview) {
+      var p0 = m2px(dragBoxPreview.x0, dragBoxPreview.y0), p1 = m2px(dragBoxPreview.x1, dragBoxPreview.y1);
+      ctx.fillStyle = 'rgba(217,119,6,0.18)'; ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]); ctx.fillRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]);
+      ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); ctx.setLineDash([]);
+      var pwCm = Math.round((dragBoxPreview.x1 - dragBoxPreview.x0) * 100);
+      var phCm = Math.round((dragBoxPreview.y1 - dragBoxPreview.y0) * 100);
+      if (pwCm >= 10 || phCm >= 10) {
+        drawDimPill(ctx, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, pwCm + ' × ' + phCm + ' sm', false, dark, true);
+      }
+    }
 
     // 8. Kollektor
     var kp = m2px(STATE.kol.p[0], STATE.kol.p[1]);
@@ -1334,47 +1428,55 @@ html, body {
       return;
     }
 
-    // 1. Tanlangan mebelning X o'chirish tugmasi yoki tutqichlari
+    // 1. Mebel X o'chirish tugmalari va tutqichlari (erkin quti + devor mebeli)
     for (var i = STATE.boxes.length - 1; i >= 0; i--) {
       var b = STATE.boxes[i];
-      var c0 = m2px(b.x, b.y), c1 = m2px(b.x + b.w, b.y + b.h);
-      if (Math.hypot(px - c1[0], py - c0[1]) <= 15) {
+      var bh = getBoxHandlesPx(b);
+      if ((STATE.selectedMebelId === b.id || STATE.tool === 'mebel') && Math.hypot(px - bh.delPx[0], py - bh.delPx[1]) <= 14) {
         pushUndo();
         STATE.boxes = STATE.boxes.filter(function(x) { return x.id !== b.id; });
         STATE.selectedMebelId = null;
         renderAll(); scheduleAvto(false, 300);
         return;
       }
-      if (Math.hypot(px - c1[0], py - c1[1]) <= 16) {
-        pushUndo();
-        STATE.selectedMebelId = b.id;
-        drag = { kind: 'boxResize', id: b.id, orig: clone(b) };
-        renderAll(); return;
+      if (STATE.selectedMebelId === b.id || STATE.tool === 'mebel') {
+        for (var hi = 0; hi < bh.handles.length; hi++) {
+          var hh = bh.handles[hi];
+          if (Math.hypot(px - hh.x, py - hh.y) <= 15) {
+            pushUndo();
+            STATE.selectedMebelId = b.id;
+            STATE.activeRoomId = b.roomId;
+            drag = { kind: 'boxResize', id: b.id, handle: hh.k, orig: clone(b) };
+            renderAll(); return;
+          }
+        }
       }
     }
 
     for (var wi = STATE.wallMebels.length - 1; wi >= 0; wi--) {
       var wm = STATE.wallMebels[wi];
-      var hp = getHandlePositionsForWallMebel(wm);
+      var hp = getWallHandlesPx(wm);
       if (!hp) continue;
-      if (STATE.selectedMebelId === wm.id) {
-        var dp = m2px(hp.delP[0], hp.delP[1]);
-        if (Math.hypot(px - dp[0], py - dp[1]) <= 15) {
-          pushUndo();
-          STATE.wallMebels = STATE.wallMebels.filter(function(x) { return x.id !== wm.id; });
-          STATE.selectedMebelId = null;
-          renderAll(); scheduleAvto(false, 300);
-          return;
+      if (STATE.selectedMebelId === wm.id && Math.hypot(px - hp.delPx[0], py - hp.delPx[1]) <= 15) {
+        pushUndo();
+        STATE.wallMebels = STATE.wallMebels.filter(function(x) { return x.id !== wm.id; });
+        STATE.selectedMebelId = null;
+        renderAll(); scheduleAvto(false, 300);
+        return;
+      }
+      if (STATE.tool === 'mebel' || STATE.selectedMebelId === wm.id) {
+        if (Math.hypot(px - hp.pDepth[0], py - hp.pDepth[1]) <= 18) {
+          pushUndo(); STATE.selectedMebelId = wm.id; STATE.activeRoomId = wm.roomId;
+          drag = { kind: 'wallDepth', id: wm.id }; renderAll(); return;
         }
-      }
-      var pA = m2px(hp.pA[0], hp.pA[1]), pB = m2px(hp.pB[0], hp.pB[1]);
-      if (Math.hypot(px - pA[0], py - pA[1]) <= 16) {
-        pushUndo(); STATE.selectedMebelId = wm.id;
-        drag = { kind: 'wallEnd', id: wm.id, end: 'start' }; renderAll(); return;
-      }
-      if (Math.hypot(px - pB[0], py - pB[1]) <= 16) {
-        pushUndo(); STATE.selectedMebelId = wm.id;
-        drag = { kind: 'wallEnd', id: wm.id, end: 'end' }; renderAll(); return;
+        if (Math.hypot(px - hp.pA[0], py - hp.pA[1]) <= 16) {
+          pushUndo(); STATE.selectedMebelId = wm.id; STATE.activeRoomId = wm.roomId;
+          drag = { kind: 'wallEnd', id: wm.id, end: 'start' }; renderAll(); return;
+        }
+        if (Math.hypot(px - hp.pB[0], py - hp.pB[1]) <= 16) {
+          pushUndo(); STATE.selectedMebelId = wm.id; STATE.activeRoomId = wm.roomId;
+          drag = { kind: 'wallEnd', id: wm.id, end: 'end' }; renderAll(); return;
+        }
       }
     }
 
@@ -1417,8 +1519,8 @@ html, body {
         renderAll(); scheduleAvto(false, 350);
         return;
       }
-      // Xona ichida bo'sh joydan tortish -> erkin quti chizish
-      drag = { kind: 'boxDraw', roomId: rm.id, x0: snap5(mPt[0]), y0: snap5(mPt[1]), x1: snap5(mPt[0]), y1: snap5(mPt[1]) };
+      // Xona ichida bo'sh joydan tortish -> erkin quti chizish (1 sm qadam)
+      drag = { kind: 'boxDraw', roomId: rm.id, x0: snap1(mPt[0]), y0: snap1(mPt[1]), x1: snap1(mPt[0]), y1: snap1(mPt[1]) };
       renderAll(); return;
     }
 
@@ -1426,6 +1528,12 @@ html, body {
     drag = { kind: 'pan', startPx: [px, py], origOx: VP.ox, origOy: VP.oy };
     renderAll();
   });
+
+  function syncDepthChips(cm) {
+    document.querySelectorAll('#mebelBar [data-depth]').forEach(function(x) {
+      x.classList.toggle('on', +x.dataset.depth === cm);
+    });
+  }
 
   cv.addEventListener('pointermove', function(e) {
     if (!drag) return;
@@ -1445,30 +1553,58 @@ html, body {
       var rm = STATE.rooms.find(function(r) { return r.id === wm.roomId; });
       var horiz = (wm.side === 'top' || wm.side === 'bottom');
       var maxL = horiz ? (rm.x1 - rm.x0) : (rm.y1 - rm.y0);
-      var pos = snap5(horiz ? (mPt[0] - rm.x0) : (mPt[1] - rm.y0));
-      if (drag.end === 'start') wm.start = r2(clamp(pos, 0, wm.end - 0.35));
-      else wm.end = r2(clamp(pos, wm.start + 0.35, maxL));
+      var pos = snap1(horiz ? (mPt[0] - rm.x0) : (mPt[1] - rm.y0));
+      if (drag.end === 'start') wm.start = r2(clamp(pos, 0, wm.end - 0.30));
+      else wm.end = r2(clamp(pos, wm.start + 0.30, maxL));
+      recomputeGeometry(); renderDrawPanel(); drawCanvas(); return;
+    }
+    if (drag.kind === 'wallDepth') {
+      var wd = STATE.wallMebels.find(function(x) { return x.id === drag.id; });
+      if (!wd) return;
+      var rmD = STATE.rooms.find(function(r) { return r.id === wd.roomId; });
+      var maxD = Math.min(2.0, Math.min(rmD.x1 - rmD.x0, rmD.y1 - rmD.y0) - 0.50);
+      var rawD = wd.side === 'top' ? (mPt[1] - rmD.y0)
+        : wd.side === 'bottom' ? (rmD.y1 - mPt[1])
+        : wd.side === 'left' ? (mPt[0] - rmD.x0)
+        : (rmD.x1 - mPt[0]);
+      var newD = clamp(snap1(rawD), 0.25, maxD);
+      wd.depthCm = Math.round(newD * 100);
+      STATE.depthCm = wd.depthCm;
+      syncDepthChips(wd.depthCm);
       recomputeGeometry(); renderDrawPanel(); drawCanvas(); return;
     }
     if (drag.kind === 'boxMove') {
       var bx = STATE.boxes.find(function(x) { return x.id === drag.id; });
       var rm2 = STATE.rooms.find(function(r) { return r.id === bx.roomId; });
       var dx = mPt[0] - drag.startM[0], dy = mPt[1] - drag.startM[1];
-      bx.x = r2(clamp(snap5(drag.orig.x + dx), rm2.x0, rm2.x1 - bx.w));
-      bx.y = r2(clamp(snap5(drag.orig.y + dy), rm2.y0, rm2.y1 - bx.h));
+      bx.x = r2(clamp(snap1(drag.orig.x + dx), rm2.x0, rm2.x1 - bx.w));
+      bx.y = r2(clamp(snap1(drag.orig.y + dy), rm2.y0, rm2.y1 - bx.h));
       recomputeGeometry(); renderDrawPanel(); drawCanvas(); return;
     }
     if (drag.kind === 'boxResize') {
       var b2 = STATE.boxes.find(function(x) { return x.id === drag.id; });
       var rm3 = STATE.rooms.find(function(r) { return r.id === b2.roomId; });
-      b2.w = r2(clamp(snap5(mPt[0] - b2.x), 0.30, rm3.x1 - b2.x));
-      b2.h = r2(clamp(snap5(mPt[1] - b2.y), 0.30, rm3.y1 - b2.y));
+      var o = drag.orig, hk = drag.handle || 'se';
+      if (hk.indexOf('w') >= 0) {
+        var nx = clamp(snap1(mPt[0]), rm3.x0, o.x + o.w - 0.30);
+        b2.x = r2(nx); b2.w = r2(o.x + o.w - nx);
+      } else if (hk.indexOf('e') >= 0) {
+        var nx1 = clamp(snap1(mPt[0]), o.x + 0.30, rm3.x1);
+        b2.w = r2(nx1 - o.x);
+      }
+      if (hk.indexOf('n') >= 0) {
+        var ny = clamp(snap1(mPt[1]), rm3.y0, o.y + o.h - 0.30);
+        b2.y = r2(ny); b2.h = r2(o.y + o.h - ny);
+      } else if (hk.indexOf('s') >= 0) {
+        var ny1 = clamp(snap1(mPt[1]), o.y + 0.30, rm3.y1);
+        b2.h = r2(ny1 - o.y);
+      }
       recomputeGeometry(); renderDrawPanel(); drawCanvas(); return;
     }
     if (drag.kind === 'boxDraw') {
       var rm4 = STATE.rooms.find(function(r) { return r.id === drag.roomId; });
-      drag.x1 = clamp(snap5(mPt[0]), rm4.x0, rm4.x1);
-      drag.y1 = clamp(snap5(mPt[1]), rm4.y0, rm4.y1);
+      drag.x1 = clamp(snap1(mPt[0]), rm4.x0, rm4.x1);
+      drag.y1 = clamp(snap1(mPt[1]), rm4.y0, rm4.y1);
       drawCanvas({ x0: Math.min(drag.x0, drag.x1), y0: Math.min(drag.y0, drag.y1), x1: Math.max(drag.x0, drag.x1), y1: Math.max(drag.y0, drag.y1) });
     }
   });
@@ -1488,7 +1624,7 @@ html, body {
       } else { drawCanvas(); }
       return;
     }
-    if (d.kind === 'wallEnd' || d.kind === 'boxMove' || d.kind === 'boxResize') {
+    if (d.kind === 'wallEnd' || d.kind === 'wallDepth' || d.kind === 'boxMove' || d.kind === 'boxResize') {
       renderAll(); scheduleAvto(false, 350);
     }
   });
@@ -1550,7 +1686,13 @@ html, body {
   document.querySelectorAll('#mebelBar [data-depth]').forEach(function(b) {
     b.addEventListener('click', function() {
       STATE.depthCm = +b.dataset.depth;
-      document.querySelectorAll('#mebelBar [data-depth]').forEach(function(x) { x.classList.toggle('on', x === b); });
+      syncDepthChips(STATE.depthCm);
+      var selWm = STATE.wallMebels.find(function(w) { return w.id === STATE.selectedMebelId; });
+      if (selWm) {
+        pushUndo();
+        selWm.depthCm = STATE.depthCm;
+        renderAll(); scheduleAvto(false, 350);
+      }
     });
   });
   function smartBoxPos(rm, w, h, key) {
@@ -1566,14 +1708,13 @@ html, body {
     }
     if (fx1 - fx0 < w + 0.2) { fx0 = rm.x0; fx1 = rm.x1; }
     if (fy1 - fy0 < h + 0.2) { fy0 = rm.y0; fy1 = rm.y1; }
-    if (key === 'orolcha') {
-      return {
-        x: clamp(snap5(fx0 + (fx1 - fx0 - w) / 2), rm.x0, rm.x1 - w),
-        y: clamp(snap5(fy0 + (fy1 - fy0 - h) / 2), rm.y0, rm.y1 - h)
-      };
-    }
     var doors = HOUSE_DOORS.filter(function(d) { return d.rooms.indexOf(rm.id) >= 0; });
-    var cands = [
+    var cands = key === 'divan' ? [
+      { x: r2(fx0 + (fx1 - fx0 - w) / 2), y: r2(fy1 - h) },
+      { x: r2(fx0 + (fx1 - fx0 - w) / 2), y: r2(fy0) },
+      { x: r2(fx0), y: r2(fy0 + (fy1 - fy0 - h) / 2) },
+      { x: r2(fx1 - w), y: r2(fy0 + (fy1 - fy0 - h) / 2) }
+    ] : [
       { x: r2(fx1 - w), y: r2(fy1 - h) },
       { x: r2(fx1 - w), y: r2(fy0) },
       { x: r2(fx0),     y: r2(fy1 - h) },
@@ -1581,18 +1722,20 @@ html, body {
     ];
     var best = cands[0], bestScore = -1e9;
     cands.forEach(function(c) {
-      var cx = c.x + w / 2, cy = c.y + h / 2, sc = 0;
+      var cx = clamp(snap1(c.x), rm.x0, rm.x1 - w);
+      var cy = clamp(snap1(c.y), rm.y0, rm.y1 - h);
+      var mcx = cx + w / 2, mcy = cy + h / 2, sc = 0;
       doors.forEach(function(d) {
         var dx = (d.a[0] + d.b[0]) / 2, dy = (d.a[1] + d.b[1]) / 2;
-        sc += Math.hypot(cx - dx, cy - dy);
+        sc += Math.hypot(mcx - dx, mcy - dy);
       });
       var ov = STATE.boxes.some(function(b) {
-        return b.roomId === rm.id && Math.max(c.x, b.x) < Math.min(c.x + w, b.x + b.w) && Math.max(c.y, b.y) < Math.min(c.y + h, b.y + b.h);
+        return b.roomId === rm.id && Math.max(cx, b.x) < Math.min(cx + w, b.x + b.w) && Math.max(cy, b.y) < Math.min(cy + h, b.y + b.h);
       });
       if (ov) sc -= 10;
-      if (sc > bestScore) { bestScore = sc; best = c; }
+      if (sc > bestScore) { bestScore = sc; best = { x: cx, y: cy }; }
     });
-    return { x: clamp(snap5(best.x), rm.x0, rm.x1 - w), y: clamp(snap5(best.y), rm.y0, rm.y1 - h) };
+    return best;
   }
   document.querySelectorAll('#mebelBar [data-add]').forEach(function(b) {
     b.addEventListener('click', function() {
@@ -1650,6 +1793,32 @@ html, body {
         if (!avtoBusy && !_avtoTimer && !(STATE.avto && STATE.avto.busy)) { resolve(STATE.avto); return; }
         _waiters.push(resolve);
       });
+    },
+    getWallHandlesScreen: function(id) {
+      var wm = STATE.wallMebels.find(function(x) { return x.id === id; });
+      if (!wm) return null;
+      var r = cv.getBoundingClientRect();
+      var hp = getWallHandlesPx(wm);
+      return hp ? {
+        pA: [r.left + hp.pA[0], r.top + hp.pA[1]],
+        pB: [r.left + hp.pB[0], r.top + hp.pB[1]],
+        pDepth: [r.left + hp.pDepth[0], r.top + hp.pDepth[1]],
+        delPx: [r.left + hp.delPx[0], r.top + hp.delPx[1]],
+        scale: VP.scale
+      } : null;
+    },
+    getBoxHandlesScreen: function(id) {
+      var b = STATE.boxes.find(function(x) { return x.id === id; });
+      if (!b) return null;
+      var r = cv.getBoundingClientRect();
+      var bh = getBoxHandlesPx(b);
+      return {
+        c0: [r.left + bh.c0[0], r.top + bh.c0[1]],
+        c1: [r.left + bh.c1[0], r.top + bh.c1[1]],
+        delPx: [r.left + bh.delPx[0], r.top + bh.delPx[1]],
+        handles: bh.handles.map(function(h) { return { k: h.k, x: r.left + h.x, y: r.top + h.y }; }),
+        scale: VP.scale
+      };
     },
     getMetrics: function() {
       return {
