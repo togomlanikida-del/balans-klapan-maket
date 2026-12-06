@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — 3 Tur · 13 Brend Radiatorlar Zavod Pasporti va Hisob-Kitob Maketi</title>
+  <title>HVAC PRO — 3 Tur · 13 Brend Radiatorlar Zavod Pasporti v2 (0.0 W Aniq Hisob)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -260,10 +260,10 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO · PASPORT</span>
-      <span class="badge ok">3 TUR · 13 BREND · 90 SERIYA</span>
+      <span class="badge">HVAC PRO · PASPORT v2</span>
+      <span class="badge ok" id="lbl-total-meta">3 TUR · 13 BREND · 113 SERIYA</span>
       <div>
-        <h1>13 Brend Radiatorlar — Zavod Pasporti va Shaffof Hisob-Kitob Maketi</h1>
+        <h1>13 Brend Radiatorlar — Zavod Pasporti v2 va 0.0 W Shaffof Hisob Maketi</h1>
         <p>EN 442 (ΔT=50°C) · GOST 31311 (ΔT=70°C) · GB/T 13754 (ΔT=64.5°C) · ΔT=(T_pod+T_obr)/2 − T_xona</p>
       </div>
     </div>
@@ -305,10 +305,12 @@
           <input type="number" id="inp-room" class="num-inp" min="5" max="35" step="1" value="22" oninput="setTemp()">
         </div>
       </div>
-      <div class="chips">
-        <button type="button" class="chip-btn" onclick="applyTempPreset(75,55,22)">75/55/22</button>
-        <button type="button" class="chip-btn" onclick="applyTempPreset(75,65,20)">75/65/20 (EN442)</button>
-        <button type="button" class="chip-btn" onclick="applyTempPreset(90,70,20)">90/70/20 (GOST)</button>
+      <div class="chips" id="temp-presets">
+        <button type="button" class="chip-btn" onclick="applyTempPreset(75,55,22)">75/55/22 (ΔT=43)</button>
+        <button type="button" class="chip-btn" onclick="applyTempPreset(70,55,22)">70/55/22 (ΔT=40.5)</button>
+        <button type="button" class="chip-btn" onclick="applyTempPreset(75,65,20)">75/65/20 (ΔT=50 EN442)</button>
+        <button type="button" class="chip-btn" onclick="applyTempPreset(90,70,20)">90/70/20 (ΔT=60)</button>
+        <button type="button" class="chip-btn" onclick="applyTempPreset(95,85,20)">95/85/20 (ΔT=70 GOST)</button>
         <button type="button" class="chip-btn" onclick="applyTempPreset(55,45,22)">55/45/22 (T.Nasos)</button>
         <button type="button" class="chip-btn" onclick="applyRoom(20)">Xona 20°</button>
         <button type="button" class="chip-btn" onclick="applyRoom(22)">22°</button>
@@ -381,6 +383,7 @@
         <div>
           <div class="podbor-title" id="res-title">—</div>
           <div class="podbor-sub" id="res-sub">—</div>
+          <div class="podbor-sub" id="res-source" style="color:var(--accent); font-weight:700; margin-top:3px;">—</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="res-badges"></div>
       </div>
@@ -450,6 +453,7 @@
               <th>Podbor / Bo'linish</th>
               <th class="num-cell">Pasport (ΔT)</th>
               <th class="num-cell">EN 442 (50°C)</th>
+              <th class="num-cell">GOST (70°C)</th>
               <th class="num-cell">Haqiqiy (Joriy ΔT)</th>
               <th class="num-cell">Zaxira</th>
               <th class="num-cell">L × H × D (mm)</th>
@@ -808,6 +812,8 @@
     });
 
     var brands = E.getBrandsByTur(tur);
+    var totalSerAll = E.BRENDLAR.reduce(function (acc, b) { return acc + b.seriyalar.length; }, 0);
+    el('lbl-total-meta').textContent = '3 TUR · ' + E.BRENDLAR.length + ' BREND · ' + totalSerAll + ' SERIYA';
     var found = E.findBrandAndSeries(state.brandId, state.seriesId);
     var brand = found.brand;
     var series = found.series;
@@ -849,6 +855,7 @@
     // Podbor sarlavha & nishonlar
     el('res-title').textContent = brand.brend + ' · ' + series.nom + ' — ' + res.unitLabel;
     el('res-sub').textContent = res.material + ' · ' + res.ulanish + (res.extraNote ? (' · ' + res.extraNote) : '');
+    el('res-source').textContent = 'Rasmiy manba: ' + brand.manbaQisqa + ' (' + res.qNativeBadge + ')';
 
     var badges = [];
     badges.push('<span class="badge">' + esc(res.stepInfo) + '</span>');
@@ -871,7 +878,7 @@
     el('col1-unit').textContent = unitLbl + ': ' + res.qNative_unit + ' W';
 
     el('col2-total').textContent = Math.round(res.q50_total) + ' W';
-    el('col2-unit').textContent = unitLbl + ': ' + res.q50_unit + ' W (GOST 70°C: ' + Math.round(res.q70_total) + ' W)';
+    el('col2-unit').textContent = unitLbl + ': ' + res.q50_unit + ' W · GOST 70°C: ' + Math.round(res.q70_total) + ' W (' + res.q70_unit + ' W/birlik)';
 
     var col3 = el('col3-card');
     col3.classList.remove('ok-col', 'bad-col');
@@ -930,6 +937,7 @@
         '<td>' + esc(r.unitLabel) + '</td>' +
         '<td class="num-cell">' + Math.round(r.qNative_total) + ' W <small style="color:var(--muted)">(' + r.qNativeDt + '°)</small></td>' +
         '<td class="num-cell">' + Math.round(r.q50_total) + ' W</td>' +
+        '<td class="num-cell">' + Math.round(r.q70_total) + ' W</td>' +
         '<td class="num-cell" style="color:var(--accent)">' + r.qReal_total + ' W</td>' +
         '<td class="num-cell" style="color:' + zCol + '">' + zSign + r.diffW + ' W (' + zSign + r.diffPct + '%)</td>' +
         '<td class="num-cell">' + r.unitWidthMm + '×' + r.H_mm + '×' + r.D_mm + '</td>' +
