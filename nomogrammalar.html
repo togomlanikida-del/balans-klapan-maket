@@ -343,7 +343,7 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
     var rows = [];
     if (S.mode === 'afc' && D.afcSteps) {
       var wp70 = API.waterProps(70);
-      var html = '<div class="tbl-wrap"><table class="ntbl' + (D.afcSteps.length > 10 ? ' compact' : '') + '"><thead><tr><th>Sozlama</th><th>Oqim (l/soat)</th><th>G (kg/s @ 70°C)</th><th>ΔP_min (kPa)</th><th>ΔP_max (kPa)</th><th>Q @ ΔT=10K (Vt)</th><th>Q @ ΔT=20K (Vt)</th></tr></thead><tbody>';
+      var html = '<div class="tbl-wrap"><table class="ntbl' + (D.afcSteps.length > 10 ? ' compact' : '') + '"><thead><tr><th>Sozlama</th><th>Oqim (l/soat)</th><th>G (kg/soat @ 70°C)</th><th>ΔP_min (kPa)</th><th>ΔP_max (kPa)</th><th>Q @ ΔT=10K (Vt)</th><th>Q @ ΔT=20K (Vt)</th></tr></thead><tbody>';
       D.afcSteps.forEach(function (st) {
         var lh = st[0], pos = st[1], dpMin = st[2] || 10;
         var gKgh = lh * wp70.rho / 1000;
@@ -372,7 +372,7 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
     }
 
     var compactCls = rows.length > 12 ? ' compact' : '';
-    var tHtml = '<div class="tbl-wrap"><table class="ntbl' + compactCls + '"><thead><tr><th>Sozlama</th><th>Kv (m³/s)</th>';
+    var tHtml = '<div class="tbl-wrap"><table class="ntbl' + compactCls + '"><thead><tr><th>Sozlama</th><th>Kv (m³/soat)</th>';
     DP_COLS.forEach(function (dp) { tHtml += '<th>' + dp + ' kPa</th>'; });
     tHtml += '<th>Q @10kPa ΔT10 (Vt)</th><th>Q @10kPa ΔT20 (Vt)</th></tr></thead><tbody>';
     rows.forEach(function (r) {
