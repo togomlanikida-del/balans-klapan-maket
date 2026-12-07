@@ -791,8 +791,8 @@
         togri: 'R402TG (to‘g‘ri)'
       },
       dns: {
-        DN10: { kvs: 1.49, kvFixedXp2K: 0.47, xpNote: 'Xp=2K Kv=0.47, Kvs=1.49 (R16TG bilan balans)' },
-        DN15: { kvs: 1.52, kvFixedXp2K: 0.54, xpNote: 'Xp=2K Kv=0.54, Kvs=1.52 (R16TG bilan balans)' }
+        DN10: { kvs: 1.49, kvFixedXp2K: 0.47, kvFixedXp1K: 0.25, xpNote: 'Xp=1K: 0.25, Xp=2K: 0.47, Kvs=1.49 (R16TG bilan balans)' },
+        DN15: { kvs: 1.52, kvFixedXp2K: 0.54, kvFixedXp1K: 0.28, xpNote: 'Xp=1K: 0.28, Xp=2K: 0.54, Kvs=1.52 (R16TG bilan balans)' }
       },
       sourceDoc: 'Giacomini TG Series Technical Datasheet',
       sourceUrl: 'https://www.giacomini.com'
@@ -1015,11 +1015,12 @@
       },
       dns: {
         DN10: {
-          kvs: 1.20, ab: 1.0, xpNote: '3/8" burchak 0.097..1.20 (to‘g‘ri 1.49)',
-          g: [[0.097,1],[0.28,2],[0.56,3],[0.92,4],[1.10,5],[1.19,6],[1.20,7]]
+          kvs: 1.20, kvsStraight: 1.49, ab: 1.0, xpNote: '3/8" burchak 0.097..1.20 (to‘g‘ri 0.10..1.49)',
+          g: [[0.097,1],[0.28,2],[0.56,3],[0.92,4],[1.10,5],[1.19,6],[1.20,7]],
+          gStraight: [[0.10,1],[0.28,2],[0.58,3],[0.93,4],[1.24,5],[1.45,6],[1.49,7]]
         },
         DN15: {
-          kvs: 1.20, ab: 1.0, xpNote: '1/2" burchak 0.12..1.20 (to‘g‘ri 0.16..1.52)',
+          kvs: 1.20, kvsStraight: 1.52, ab: 1.0, xpNote: '1/2" burchak 0.12..1.20 (to‘g‘ri 0.16..1.52)',
           g: [[0.12,1],[0.32,2],[0.63,3],[0.92,4],[1.10,5],[1.18,6],[1.20,7]],
           gStraight: [[0.16,1],[0.28,2],[0.56,3],[0.92,4],[1.27,5],[1.44,6],[1.52,7]]
         }
@@ -1048,7 +1049,7 @@
         togri: 'Art. 1615 / 1625'
       },
       dns: {
-        DN15: { kvs: 1.42, kvFixedXp2K: 0.65, xpNote: '1617/1627 Kvs=1.25; 1615/1625 Kvs=1.42' }
+        DN15: { kvs: 1.25, kvsStraight: 1.42, kvFixedXp2K: 0.65, xpNote: '1617/1627 Kvs=1.25; 1615/1625 Kvs=1.42' }
       },
       sourceDoc: 'FAR Rubinetterie Datasheet Art. 1615-1627',
       sourceUrl: 'https://www.far.eu'
@@ -1136,11 +1137,11 @@
       },
       dns: {
         DN10: {
-          kvs: 1.12, kvFixedXp2K: 0.63,
+          kvs: 1.12, kvFixedXp2K: 0.63, kvFixedXp1K: 0.34,
           xpNote: 'Xp=1K: 0.34, Xp=2K: 0.63, Kvs=1.12 (obratka 396/296 orqali balans)'
         },
         DN15: {
-          kvs: 1.32, kvFixedXp2K: 0.63,
+          kvs: 1.32, kvFixedXp2K: 0.63, kvFixedXp1K: 0.34,
           xpNote: 'Xp=1K: 0.34, Xp=2K: 0.63, Kvs=1.32 (obratka 396/296 orqali balans)'
         }
       },
@@ -1300,6 +1301,7 @@
     var shapeKeys = Object.keys(S.shapes || {});
     var shape = (opts.shape && S.shapes[opts.shape]) ? opts.shape : shapeKeys[0];
     var articleText = (S.shapes && S.shapes[shape]) ? S.shapes[shape] : S.name;
+    var effKvs = (shape === 'togri' && D.kvsStraight != null) ? D.kvsStraight : D.kvs;
 
     var res = {
       ok: true,
@@ -1320,7 +1322,7 @@
       settingInterp: null,
       kvReq: +(flow.gKgH / (100 * Math.sqrt(dp))).toFixed(4),
       kvPicked: null,
-      kvs: D.kvs,
+      kvs: effKvs,
       dpActualKpa: null,
       shortfallPct: 0,
       returnValveResult: null,
@@ -1367,13 +1369,15 @@
 
     // --- B) Fixed-Kv podacha + Obratka lockshield orqali balanslash (ITAP 894/896, Giacomini TG, FAR 1617) ---
     if (S.mode === 'fixed_kv_return_bal') {
-      var kvPod = (opts.xpMode === '1K' && D.kvFixedXp1K) ? D.kvFixedXp1K : (D.kvFixedXp2K || D.kvs);
+      var kvPod = (opts.xpMode === '1K' && D.kvFixedXp1K) ? D.kvFixedXp1K : (D.kvFixedXp2K || effKvs);
       var reqPod = res.kvReq;
-      if (reqPod > D.kvs + 1e-9) {
+      if (reqPod > effKvs + 1e-9) {
+        var gMaxPodKvs = effKvs * 100 * Math.sqrt(dp);
         res.status = 'small';
         res.statusText = 'kichik (Kv_req > Kvs)';
         res.settingLabel = 'kichik';
-        res.guide = S.name + ' Kvs=' + D.kvs + ' dan katta (Kv_req=' + reqPod.toFixed(3) + '). DN ni oshiring.';
+        res.shortfallPct = +((1 - gMaxPodKvs / flow.gKgH) * 100).toFixed(1);
+        res.guide = S.name + ' Kvs=' + effKvs + ' dan katta (Kv_req=' + reqPod.toFixed(3) + '). DN ni oshiring.';
         return res;
       }
       // Podachada ketadigan bosim (kPa): ΔP_pod = (G_kg_h / (100 * Kv_pod))^2
@@ -1382,19 +1386,63 @@
       var retSeries = SERIES_MAP[S.pairReturnId];
       if (dpObr <= 0.2) {
         // Podacha deyarli butun bosimni yedi; obratka to'liq ochiq
-        res.status = reqPod > kvPod ? 'open' : 'ok';
-        res.statusText = reqPod > kvPod ? 'ochiq (podacha Xp=2K chegarada)' : 'Podacha yetarli, obratka to‘liq ochiq';
-        res.settingLabel = 'Obratka: T.O. (to‘liq ochiq)';
         res.kvPicked = kvPod;
         res.dpActualKpa = +dpPod.toFixed(2);
-        res.guide = S.name + ' da ichki prednastroyka yo‘q (Kv=' + kvPod + '). Juft obratkani (' + (retSeries ? retSeries.name : 'detentore') + ') to‘liq oching.';
+        if (reqPod > kvPod + 1e-9) {
+          var gMaxPod = kvPod * 100 * Math.sqrt(dp);
+          var kamPod = +((1 - gMaxPod / flow.gKgH) * 100).toFixed(1);
+          res.status = 'open';
+          res.shortfallPct = kamPod;
+          res.statusText = 'ochiq (podacha Xp chegarada: ' + kamPod + '% kam)';
+          res.settingLabel = 'ochiq (obratka T.O.)';
+          res.guide = S.name + ' (Kv=' + kvPod + ') to‘liq ochiq obratkada ham ' + kamPod + '% oqim yetmaydi. ΔP ni oshiring yoki prednastroykali kattaroq seriya tanlang.';
+        } else {
+          res.status = noiseWarn ? 'noise' : 'ok';
+          res.statusText = noiseWarn ? ('Shovqin (ΔP > ' + dpNoiseLimit + ' kPa)') : 'Podacha yetarli, obratka to‘liq ochiq';
+          res.settingLabel = 'Obratka: T.O. (to‘liq ochiq)';
+          res.guide = S.name + ' da ichki prednastroyka yo‘q (Kv=' + kvPod + '). Juft obratkani (' + (retSeries ? retSeries.name : 'detentore') + ') to‘liq oching.' + (noiseWarn ? ' DIQQAT: ΔP=' + dp.toFixed(1) + ' kPa > ' + dpNoiseLimit + ' kPa!' : '');
+        }
         return res;
       }
       if (retSeries) {
         var retDn = retSeries.dns[dn] ? dn : Object.keys(retSeries.dns)[0];
         var retD = retSeries.dns[retDn];
         var retSet = valveSet(retD, flow.gKgH, dpObr);
-        if (retSet && !retSet.small && !retSet.open) {
+        if (retSet && retSet.small) {
+          var gMaxRetKvs = retD.kvs * 100 * Math.sqrt(dpObr);
+          var kamRetSmall = +((1 - gMaxRetKvs / flow.gKgH) * 100).toFixed(1);
+          res.status = 'small';
+          res.shortfallPct = kamRetSmall;
+          res.statusText = 'kichik (obratka Kvs=' + retD.kvs + ' yetmaydi)';
+          res.settingLabel = 'kichik (obratka)';
+          res.kvPicked = retD.kvs;
+          res.dpActualKpa = +(dpPod + Math.pow(flow.gKgH / (100 * retD.kvs), 2)).toFixed(2);
+          res.guide = S.name + ' (ΔP_pod=' + dpPod.toFixed(1) + ' kPa) dan keyin qolgan ' + dpObr.toFixed(1) + ' kPa uchun juft obratka (' + retSeries.name + ' ' + retDn + ', Kvs=' + retD.kvs + ') kichik (Kv_req=' + retSet.req.toFixed(3) + '). Kattaroq DN tanlang.';
+          return res;
+        }
+        if (retSet && retSet.open) {
+          var lastRet = retD.g[retD.g.length - 1];
+          var gMaxRet = lastRet[0] * 100 * Math.sqrt(dpObr);
+          var kamRetOpen = +((1 - gMaxRet / flow.gKgH) * 100).toFixed(1);
+          res.status = 'open';
+          res.shortfallPct = kamRetOpen;
+          res.statusText = 'ochiq (obratka Max: ' + kamRetOpen + '% kam)';
+          res.settingLabel = 'ochiq (obratka Max)';
+          res.kvPicked = lastRet[0];
+          res.dpActualKpa = +(dpPod + Math.pow(flow.gKgH / (100 * lastRet[0]), 2)).toFixed(2);
+          res.returnValveResult = {
+            series: retSeries,
+            dn: retDn,
+            dpObrKpa: +dpObr.toFixed(2),
+            turns: lastRet[1],
+            turnsInterp: lastRet[1],
+            kvReq: +retSet.req.toFixed(4),
+            kvPicked: lastRet[0]
+          };
+          res.guide = S.name + ' bilan juft obratka (' + retSeries.name + ' ' + retDn + ') to‘liq ochiq holatda ham (' + lastRet[1] + ' ayl., Kv=' + lastRet[0] + ') oqim ' + kamRetOpen + '% yetmaydi. Kattaroq DN yoki ΔP tanlang.';
+          return res;
+        }
+        if (retSet) {
           var retInterp = interpSetting(retD.g, retSet.req);
           res.settingLabel = retSet.h + ' aylanish (obratka)';
           res.settingInterp = retInterp;
@@ -1417,16 +1465,19 @@
           return res;
         }
       }
+      res.status = noiseWarn ? 'noise' : 'ok';
       res.settingLabel = 'Obratka: Max';
       res.kvPicked = kvPod;
+      res.dpActualKpa = +dpPod.toFixed(2);
+      res.guide = S.name + ' (Kv=' + kvPod + ') uchun juft obratkani to‘liq oching.';
       return res;
     }
 
     // --- C) Standart Kv jadvali (prednastroykali TRV, Lockshield yoki H-blok) ---
     var gTable = D.g;
-    if (opts.shape === 'togri' && D.gStraight) gTable = D.gStraight;
+    if (shape === 'togri' && D.gStraight) gTable = D.gStraight;
     if (opts.xpMode === '1K' && D.gXp1K) gTable = D.gXp1K;
-    var V = { kvs: D.kvs, g: gTable };
+    var V = { kvs: effKvs, g: gTable };
     var vs = valveSet(V, flow.gKgH, dp);
     if (!vs) return { ok: false, error: 'Hisob amalga oshmadi.' };
 
@@ -1434,9 +1485,9 @@
       res.status = 'small';
       res.statusText = 'kichik (Kv_req > Kvs)';
       res.settingLabel = 'kichik';
-      var gMaxKvs = D.kvs * 100 * Math.sqrt(dp);
+      var gMaxKvs = effKvs * 100 * Math.sqrt(dp);
       res.shortfallPct = +((1 - gMaxKvs / flow.gKgH) * 100).toFixed(1);
-      res.guide = 'Kerakli Kv=' + vs.req.toFixed(3) + ' > Kvs=' + D.kvs + '. Kattaroq DN yoki boshqa seriya tanlang.';
+      res.guide = 'Kerakli Kv=' + vs.req.toFixed(3) + ' > Kvs=' + effKvs + '. Kattaroq DN yoki boshqa seriya tanlang.';
       return res;
     }
 
@@ -1485,11 +1536,16 @@
     var sumQ = 0, sumG = 0, maxDp = 0;
     var warnNoise = 0, warnSmall = 0, warnOpen = 0, warnLowDp = 0;
 
+    (radiators || []).forEach(function (r) {
+      var dp = +r.dpKpa || 0;
+      if (dp > maxDp) maxDp = dp;
+    });
+    var dpCircuit = opts.dpCircuitKpa || (maxDp * 1.6);
+
     (radiators || []).forEach(function (r, idx) {
       var q = +r.qWatt || 0;
       var dp = +r.dpKpa || 0;
       sumQ += q;
-      if (dp > maxDp) maxDp = dp;
       var calc = calcValve({
         seriesId: r.seriesId || seriesId,
         dn: r.dn || dn,
@@ -1498,7 +1554,7 @@
         t1: t1,
         t2: t2,
         dpKpa: dp,
-        dpCircuitKpa: opts.dpCircuitKpa || (maxDp * 1.6),
+        dpCircuitKpa: dpCircuit,
         useMagC: !!opts.useMagC
       });
       if (calc.ok) sumG += calc.flow.gKgH;
