@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Pasport Hisobi va Tanlash Maketi v2</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v3 va Solishtirish Maketi</title>
   <style>
     :root {
       color-scheme: dark;
       --bg: #0b1120;
       --bg-grad: radial-gradient(circle at 20% 0%, #1e293b 0%, #0f172a 55%, #020617 100%);
-      --panel: rgba(15, 23, 42, 0.96);
-      --card: rgba(30, 41, 59, 0.9);
-      --card-2: rgba(15, 23, 42, 0.74);
+      --panel: rgba(15, 23, 42, 0.95);
+      --card: rgba(30, 41, 59, 0.88);
+      --card-2: rgba(15, 23, 42, 0.72);
       --border: rgba(148, 163, 184, 0.24);
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -34,7 +34,7 @@
       --panel: #f8fafc;
       --card: #ffffff;
       --card-2: #f1f5f9;
-      --border: rgba(15, 23, 42, 0.15);
+      --border: rgba(15, 23, 42, 0.14);
       --text: #0f172a;
       --muted: #475569;
       --accent: #0284c7;
@@ -85,15 +85,15 @@
       appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
       padding: 6px 10px; min-height: 34px; border-radius: 8px; font-size: 12px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      text-decoration: none; transition: border-color 0.14s, background 0.14s, transform 0.08s; white-space: nowrap; max-width: 100%;
+      text-decoration: none;
+      transition: border-color 0.14s, background 0.14s, transform 0.08s; white-space: nowrap; max-width: 100%;
     }
     .btn:hover { background: var(--btn-hover); }
     .btn:active { transform: scale(0.98); }
     .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
-    .btn.good { border-color: var(--good); color: var(--good); }
-    .btn.good.on { background: var(--good-bg); }
-    .btn.bad { border-color: var(--bad); color: var(--bad); }
-    .btn.warn { border-color: var(--warn); color: var(--warn); background: var(--warn-bg); }
+    .btn.primary { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .btn.good.on { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+    .btn.warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
 
     aside.side {
       background: var(--panel); border-right: 1px solid var(--border);
@@ -116,27 +116,27 @@
     .chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip-btn {
       border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
-      padding: 5px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      padding: 5px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
       cursor: pointer; transition: 0.12s; max-width: 100%; text-align: left;
     }
     .chip-btn:hover { background: var(--btn-hover); }
     .chip-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .chip-btn.warn-chip { border-color: var(--warn); }
 
-    .slider-row { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
+    .slider-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
     .slider-row input[type=range] { flex: 1 1 auto; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
-    .num-inp, .sel-inp, .txt-inp {
+    .num-inp, .sel-inp {
       padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
       background: var(--btn-bg); color: var(--text); font-weight: 700; font-size: 12.5px;
       min-width: 0; max-width: 100%;
     }
-    .num-inp { width: 84px; text-align: right; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .num-inp { width: 78px; text-align: right; }
+    .slider-row .num-inp { width: 82px; flex: 0 0 82px; text-align: right; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; justify-content: space-between; }
     .fld label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fld .num-inp, .fld .sel-inp, .fld .txt-inp { width: 100%; text-align: left; }
-    .fld .slider-row .num-inp { width: 84px; flex: 0 0 84px; text-align: right; }
+    .fld .num-inp { width: 100%; text-align: left; }
 
     .dt-strip {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
@@ -144,36 +144,69 @@
       text-align: center;
     }
     .dt-cell span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
-    .dt-cell strong { font-size: 13px; font-weight: 800; color: var(--accent); }
+    .dt-cell strong { font-size: 13.5px; font-weight: 800; color: var(--accent); }
 
     .alert-box {
       padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
       border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad);
-      display: none; word-break: break-word; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      display: none; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
     .alert-box.warn { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
     .alert-box.show { display: flex; }
 
-    .podbor-top {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    /* Korpus & Brend Selector */
+    .tur-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .tur-btn {
+      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--btn-bg); color: var(--text); cursor: pointer;
+      font-weight: 800; font-size: 12.5px; text-align: center; transition: 0.14s;
     }
-    .podbor-title { font-size: 16.5px; font-weight: 900; line-height: 1.25; word-break: break-word; }
-    .podbor-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .tur-btn span { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+    .tur-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .tur-btn.on span { color: var(--accent); }
 
-    .power-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .series-wrap { max-height: 156px; overflow-y: auto; padding-right: 2px; }
+
+    /* 4 ta quvvat solishtirma ustuni */
+    .power-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .p-col {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
     }
     .p-col.primary { border-color: var(--accent); background: var(--accent-bg); }
     .p-col.ok-col { border-color: var(--good); background: var(--good-bg); }
-    .p-col.warn-col { border-color: var(--warn); background: var(--warn-bg); }
     .p-col.bad-col { border-color: var(--bad); background: var(--bad-bg); }
     .p-col .p-head { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
     .p-col .p-sub { font-size: 11px; color: var(--muted); }
-    .p-col .p-big { font-size: 20px; font-weight: 900; line-height: 1.15; letter-spacing: -0.3px; }
-    .p-col .p-unit { font-size: 12px; font-weight: 700; }
+    .p-col .p-big { font-size: 21px; font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; }
+    .p-col .p-unit { font-size: 11.5px; font-weight: 700; }
 
+    .formula-bar {
+      background: var(--card-2); border: 1px dashed var(--accent); border-radius: 8px;
+      padding: 8px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 700; color: var(--accent); word-break: break-word;
+    }
+
+    .podbor-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .podbor-title { font-size: 16px; font-weight: 900; line-height: 1.25; }
+    .podbor-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .manual-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+    }
+    .manual-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .manual-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .step-btn {
+      width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--btn-bg); color: var(--text); font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .step-btn:hover { background: var(--btn-hover); }
+
+    /* L / M / H 3 ta tezlik kartochkasi */
     .speed-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
     .sp-card {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
@@ -184,91 +217,77 @@
     .sp-card.active { border-color: var(--good); background: var(--good-bg); }
     .sp-card.over-db { border-style: dashed; opacity: 0.85; }
     .sp-card .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; }
-    .sp-card .sp-q { font-size: 17px; font-weight: 900; margin: 4px 0 2px; }
+    .sp-card .sp-q { font-size: 14.5px; font-weight: 900; margin: 4px 0 2px; }
     .sp-card .sp-meta { font-size: 11px; color: var(--muted); }
 
-    .detail-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; align-items: stretch; }
+    /* Vizual + Fizik 2-ustun */
+    .detail-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; align-items: stretch; }
     .svg-box {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
     }
-    .svg-box svg { width: 100%; height: auto; max-height: 220px; display: block; }
-    .spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .svg-box svg { width: 100%; height: auto; max-height: 250px; display: block; }
+    .spec-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+    }
     .spec-item {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
       padding: 8px 9px; min-width: 0;
     }
     .spec-item .sk { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-    .spec-item .sv { font-size: 13px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+    .spec-item .sv { font-size: 13.5px; font-weight: 800; margin-top: 2px; word-break: break-word; }
     .spec-item .sn { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    .formula-bar {
-      background: var(--card-2); border: 1px dashed var(--accent); border-radius: 8px;
-      padding: 8px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px; font-weight: 700; color: var(--accent); word-break: break-word;
+    /* Yig'ma pasport & matritsa bloki */
+    details.pass-details {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px;
     }
+    details.pass-details summary {
+      cursor: pointer; font-weight: 800; font-size: 12px; color: var(--accent); list-style: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    details.pass-details[open] summary { margin-bottom: 10px; }
 
+    /* Jadval */
     .tbl-wrap {
       width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px;
       background: var(--card-2); -webkit-overflow-scrolling: touch;
     }
-    table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
     table.cmp-tbl th, table.cmp-tbl td {
-      padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+      padding: 5px 3.5px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
     }
     table.cmp-tbl th {
-      font-size: 10px; text-transform: uppercase; letter-spacing: 0.35px;
+      font-size: 9px; text-transform: uppercase; letter-spacing: 0.2px;
       color: var(--muted); background: var(--panel); position: sticky; top: 0;
+    }
+    @media (max-width: 1220px) {
+      table.cmp-tbl { min-width: 820px; }
     }
     table.cmp-tbl tbody tr { cursor: pointer; transition: background 0.12s; }
     table.cmp-tbl tbody tr:hover { background: var(--accent-bg); }
     table.cmp-tbl tbody tr.active-row { background: var(--accent-bg); outline: 1px solid var(--accent); }
     .num-cell { text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 700; }
 
-    .room-inp { padding: 4px 5px; border-radius: 6px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); font-size: 11.5px; font-weight: 700; max-width: 128px; }
-    .room-num { width: 64px; text-align: right; }
-    .room-name { width: 96px; }
-
-    .alt-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    .alt-btn {
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      padding: 8px 9px; border-radius: 8px; cursor: pointer; text-align: left; transition: 0.12s; min-width: 0;
-    }
-    .alt-btn:hover { border-color: var(--accent); background: var(--accent-bg); }
-    .alt-btn.on { border-color: var(--good); background: var(--good-bg); }
-    .alt-btn .am { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .alt-btn .as { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    @media (max-width: 1200px) {
-      table.cmp-tbl { min-width: 720px; }
-    }
-    @media (max-width: 1080px) {
+    @media (max-width: 1120px) {
       .power-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .alt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
       aside.side { border-right: none; border-bottom: 1px solid var(--border); }
       .detail-grid { grid-template-columns: 1fr; }
+      .speed-cards { grid-template-columns: 1fr; }
     }
-    @media (max-width: 560px) {
+    @media (max-width: 520px) {
       header.topbar { padding: 8px 10px; }
       .topbar h1 { font-size: 13.5px; }
       main.workspace { padding: 10px; gap: 10px; }
       aside.side { padding: 10px; }
-      .power-cols { grid-template-columns: 1fr 1fr; }
-      .speed-cards { grid-template-columns: 1fr; }
-      .spec-grid { grid-template-columns: 1fr; }
-      .alt-list { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: 1fr 1fr; }
-      .p-col .p-big { font-size: 17px; }
-    }
-    @media (max-width: 380px) {
+      .tur-tabs { grid-template-columns: 1fr; }
       .power-cols { grid-template-columns: 1fr; }
-      .grid-3 { grid-template-columns: 1fr 1fr; }
-      .grid-4 { grid-template-columns: 1fr; }
-      .num-inp { width: 68px; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .spec-grid { grid-template-columns: 1fr; }
+      .p-col .p-big { font-size: 19px; }
     }
   </style>
 </head>
@@ -276,317 +295,267 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO</span>
+      <span class="badge">HVAC PRO · ZAVOD PASPORTI v3</span>
+      <span class="badge ok" id="lbl-total-meta">3 KORPUS · 2 BREND (5 OILA) · 144 MODEL</span>
       <div>
-        <h1>MDV &amp; Midea Fankoyllar — Pasport Hisobi va Teplopoterya Podbori</h1>
-        <p>144 ta zavod modeli (MDKH1/2/3 &amp; MKH1/2/3 AC/DC, 2/4-quvur) · MDV Section 11.2 trilinear matritsa · K_coil · Gidravlika</p>
+        <h1>MDV &amp; Midea Fankoyllar — Zavod Pasporti va Haqiqiy Quvvat Solishtirish Maketi</h1>
+        <p>100% Zavod pasporti (45/40°C va 65/55°C) · K_rejim (MDV 11.2 trilinear / LMTD) · Q_haqiqiy ↔ Q_pasport ↔ Q_kerak solishtirish</p>
       </div>
     </div>
     <div class="top-actions">
-      <span class="badge ok" id="dbBadge">144 model · 0 xato</span>
-      <a class="btn" href="fankoyl_pasport_tekshiruv.html?v=1" target="_blank" rel="noopener">📋 144 Model Pasport Jadvali</a>
-      <button type="button" class="btn" id="btnTheme">☀️ Yorug' tema</button>
+      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=1">📋 144 Model Zavod Pasport Tekshiruvi</a>
+      <a class="btn" id="btn-audit-pdf" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
+      <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
     </div>
   </header>
 
   <aside class="side">
     <div class="card">
-      <div class="sec-title">
-        <span>1. Xona issiqlik yo'qotishi</span>
-        <span class="badge" id="qReqBadge">Q_talab: 3 200 Vt</span>
+      <div class="sec-title"><span>1. Kerakli issiqlik quvvati Q_kerak</span><span id="lbl-q" class="badge">2200 W</span></div>
+      <div class="slider-row">
+        <input type="range" id="inp-q-range" min="200" max="15000" step="50" value="2200" oninput="setQ(this.value)">
+        <input type="number" id="inp-q" class="num-inp" min="50" max="50000" step="50" value="2200" oninput="setQ(this.value)">
       </div>
-      <div class="fld">
-        <label for="inpHeatLoss">Teplopoterya (Vt)</label>
-        <div class="slider-row">
-          <input type="range" id="rngHeatLoss" min="0" max="15000" step="100" value="3200">
-          <input type="number" class="num-inp" id="inpHeatLoss" min="0" max="50000" step="50" value="3200">
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="fld">
-          <label for="inpUfhW">Issiq pol qoplaydi (Vt)</label>
-          <input type="number" class="num-inp" id="inpUfhW" min="0" max="30000" step="50" value="0">
-        </div>
-        <div class="fld">
-          <label for="inpLmax">Maks. uzunlik L_max (mm)</label>
-          <input type="number" class="num-inp" id="inpLmax" min="0" max="3000" step="10" placeholder="Cheklovsiz">
-        </div>
-      </div>
-      <div class="chips" id="lmaxChips">
-        <button type="button" class="chip-btn on" data-lmax="">Cheklovsiz</button>
-        <button type="button" class="chip-btn" data-lmax="800">≤ 800 mm</button>
-        <button type="button" class="chip-btn" data-lmax="1050">≤ 1050 mm</button>
-        <button type="button" class="chip-btn" data-lmax="1250">≤ 1250 mm</button>
+      <div class="chips" id="q-presets">
+        <button type="button" class="chip-btn" data-q="800" onclick="setQ(800)">800 W</button>
+        <button type="button" class="chip-btn" data-q="1500" onclick="setQ(1500)">1500 W</button>
+        <button type="button" class="chip-btn on" data-q="2200" onclick="setQ(2200)">2200 W</button>
+        <button type="button" class="chip-btn" data-q="3500" onclick="setQ(3500)">3500 W</button>
+        <button type="button" class="chip-btn" data-q="5000" onclick="setQ(5000)">5000 W</button>
+        <button type="button" class="chip-btn" data-q="8000" onclick="setQ(8000)">8000 W</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="sec-title"><span>2. Suv va xona harorati</span></div>
-      <div class="chips" id="tempPresetChips"></div>
+      <div class="sec-title"><span>2. Harorat rejimi (°C)</span><span id="lbl-dt-badge" class="badge ok">ΔT_suv = 10.0°C</span></div>
       <div class="grid-3">
         <div class="fld">
-          <label for="inpTpod">T_pod (°C)</label>
-          <input type="number" class="num-inp" id="inpTpod" min="3" max="85" step="1" value="45">
+          <label for="inp-sup">Podacha °C</label>
+          <input type="number" id="inp-sup" class="num-inp" min="3" max="85" step="1" value="60" oninput="setTemp()">
         </div>
         <div class="fld">
-          <label for="inpTobr">T_obr (°C)</label>
-          <input type="number" class="num-inp" id="inpTobr" min="3" max="85" step="1" value="40">
+          <label for="inp-ret">Obratka °C</label>
+          <input type="number" id="inp-ret" class="num-inp" min="3" max="85" step="1" value="50" oninput="setTemp()">
         </div>
         <div class="fld">
-          <label for="inpTxona">T_xona (°C)</label>
-          <input type="number" class="num-inp" id="inpTxona" min="0" max="30" step="0.5" value="20">
+          <label for="inp-room">Xona °C</label>
+          <input type="number" id="inp-room" class="num-inp" min="0" max="30" step="1" value="20" oninput="setTemp()">
         </div>
+      </div>
+      <div class="chips" id="temp-presets">
+        <button type="button" class="chip-btn" data-t="75/55/22" onclick="applyTempPreset(75,55,22)">75/55/22 (Qozon)</button>
+        <button type="button" class="chip-btn" data-t="70/55/22" onclick="applyTempPreset(70,55,22)">70/55/22 (Qozon)</button>
+        <button type="button" class="chip-btn on" data-t="60/50/20" onclick="applyTempPreset(60,50,20)">60/50/20 (Standart fankoyl)</button>
+        <button type="button" class="chip-btn" data-t="55/45/22" onclick="applyTempPreset(55,45,22)">55/45/22 (Kondens. / T.Nasos)</button>
+        <button type="button" class="chip-btn" data-t="45/40/20" onclick="applyTempPreset(45,40,20)">45/40/20 (2-quvur Pasport K=1.000)</button>
+        <button type="button" class="chip-btn" data-t="65/55/20" onclick="applyTempPreset(65,55,20)">65/55/20 (4-quvur Pasport K=1.000)</button>
+        <button type="button" class="chip-btn" onclick="applyRoom(20)">Xona 20°</button>
+        <button type="button" class="chip-btn" onclick="applyRoom(22)">22°</button>
+        <button type="button" class="chip-btn" onclick="applyRoom(24)">24°</button>
       </div>
       <div class="dt-strip">
-        <div class="dt-cell"><span>ΔT_suv</span><strong id="lblDtSuv">5.0 °C</strong></div>
-        <div class="dt-cell"><span>T_suv o'rta</span><strong id="lblTmean">42.5 °C</strong></div>
-        <div class="dt-cell"><span>LMTD</span><strong id="lblLmtd">22.41 °C</strong></div>
+        <div class="dt-cell"><span>T_o'rtacha</span><strong id="lbl-tmean">55.0°C</strong></div>
+        <div class="dt-cell"><span>ΔT_suv</span><strong id="lbl-dt">10.0°C</strong></div>
+        <div class="dt-cell"><span>K_rejim (pasportga)</span><strong id="lbl-sc">1.000</strong></div>
       </div>
-      <div class="alert-box" id="tempAlert"></div>
+      <div id="dt-warn" class="alert-box"></div>
     </div>
 
     <div class="card">
-      <div class="sec-title">
-        <span>3. Xona turi va shovqin</span>
-        <span class="badge" id="dbBadgeSide">≤ 38 dB(A)</span>
-      </div>
-      <div class="chips" id="roomPresetChips"></div>
-      <div class="grid-2">
+      <div class="sec-title"><span>3. Deraza, joy va shovqin cheklovi</span><button type="button" class="chip-btn" onclick="clearWindowLimits()">Cheklovsiz</button></div>
+      <div class="grid-3">
         <div class="fld">
-          <label for="inpDbCeiling">Shovqin chegarasi dB(A)</label>
-          <input type="number" class="num-inp" id="inpDbCeiling" min="15" max="65" step="1" value="38">
+          <label for="inp-maxw">Deraza eni maxL</label>
+          <input type="number" id="inp-maxw" class="num-inp" min="200" max="6000" step="50" value="1400" placeholder="Cheklovsiz" oninput="setLimits()">
         </div>
         <div class="fld">
-          <label for="selSpeed">Tezlik rejimi</label>
-          <select class="sel-inp" id="selSpeed">
-            <option value="avto">Avto (dB bo'yicha)</option>
-            <option value="L">L — Past (Jim)</option>
-            <option value="M">M — O'rta</option>
-            <option value="H">H — Yuqori</option>
-          </select>
+          <label for="inp-maxh">Ost maxH</label>
+          <input type="number" id="inp-maxh" class="num-inp" min="150" max="3000" step="50" value="650" placeholder="Cheklovsiz" oninput="setLimits()">
+        </div>
+        <div class="fld">
+          <label for="inp-maxdb">Maks. dB(A)</label>
+          <input type="number" id="inp-maxdb" class="num-inp" min="15" max="65" step="1" value="38" placeholder="Cheklovsiz" oninput="setLimits()">
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="sec-title"><span>4. Podbor filtrlari</span></div>
-      <div class="fld">
-        <label>Brend</label>
-        <div class="chips" id="fltBrand">
-          <button type="button" class="chip-btn on" data-val="all">Ikkalasi (144)</button>
-          <button type="button" class="chip-btn" data-val="MDV">MDV (36)</button>
-          <button type="button" class="chip-btn" data-val="Midea">Midea (108)</button>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="fld">
-          <label for="fltMotor">Motor turi</label>
-          <select class="sel-inp" id="fltMotor">
-            <option value="all">Barchasi (AC + DC)</option>
-            <option value="DC">DC Inverter</option>
-            <option value="AC">AC Motor</option>
-          </select>
-        </div>
-        <div class="fld">
-          <label for="fltPipes">Quvur tizimi</label>
-          <select class="sel-inp" id="fltPipes">
-            <option value="all">Barchasi (2 + 4)</option>
-            <option value="2">2-quvurli</option>
-            <option value="4">4-quvurli</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="fld">
-          <label for="fltChassis">Korpus turi</label>
-          <select class="sel-inp" id="fltChassis">
-            <option value="all">Barchasi (H1/H2/H3)</option>
-            <option value="H2">H2 — Korpusli (pastdan)</option>
-            <option value="H1">H1 — Korpusli (yon/orqa)</option>
-            <option value="H3">H3 — Korpussiz (12 Pa)</option>
-          </select>
-        </div>
-        <div class="fld">
-          <label for="fltRows">Issiqlik almashgich</label>
-          <select class="sel-inp" id="fltRows">
-            <option value="all">Avto (R3 / R4)</option>
-            <option value="3">R3 — 3-qatorli</option>
-            <option value="4">R4 — 4-qatorli</option>
-          </select>
-        </div>
+      <div class="chips" id="limit-presets">
+        <button type="button" class="chip-btn on" data-lim="1400/650/38" onclick="setLimitPreset(1400,650,38)">1400×650 · ≤38 dB (Mehmonxona)</button>
+        <button type="button" class="chip-btn" data-lim="1200/550/33" onclick="setLimitPreset(1200,550,33)">1200×550 · ≤33 dB (Yotoqxona)</button>
+        <button type="button" class="chip-btn" data-lim="//48" onclick="setLimitPreset('','',48)">Cheklovsiz · ≤48 dB (Ofis)</button>
+        <button type="button" class="chip-btn" data-lim="//" onclick="setLimitPreset('','','')">Cheklovsiz</button>
       </div>
     </div>
   </aside>
 
   <main class="workspace">
-    <!-- Bevosita Model Tanlagich (Brend -> Seriya -> Model -> Tezlik) -->
-    <section class="card" id="directPickerCard">
-      <div class="sec-title">
-        <span>Bevosita model tanlagich (144 ta modeldan 1:1 pasport tekshiruvi)</span>
-        <button type="button" class="chip-btn" id="btnResetPick" style="display:none">↺ Avto teplopoterya podboriga qaytish</button>
+    <!-- 1-KARTA: KORPUS, BREND VA MODEL/O'LCHAM TANLOVI -->
+    <section class="card">
+      <div class="tur-tabs" id="tur-tabs">
+        <button type="button" class="tur-btn on" data-tur="H2" onclick="setTur('H2')">
+          Korpusli · Pastdan havo (H2)<span>D=200 mm · MDV MDKH2 · Midea MKH2 (48 model)</span>
+        </button>
+        <button type="button" class="tur-btn" data-tur="H1" onclick="setTur('H1')">
+          Korpusli · Yondan/Orqadan (H1)<span>D=211 mm · MDV MDKH1 · Midea MKH1 (48 model)</span>
+        </button>
+        <button type="button" class="tur-btn" data-tur="H3" onclick="setTur('H3')">
+          Korpussiz · Yashirin kanal (H3)<span>ESP 12 Pa · MDV MDKH3 · Midea MKH3 (48 model)</span>
+        </button>
       </div>
-      <div class="grid-4">
-        <div class="fld">
-          <label for="dirBrand">Brend</label>
-          <select class="sel-inp" id="dirBrand">
-            <option value="MDV">MDV (36)</option>
-            <option value="Midea">Midea (108)</option>
-          </select>
-        </div>
-        <div class="fld">
-          <label for="dirSeries">Seriya</label>
-          <select class="sel-inp" id="dirSeries"></select>
-        </div>
-        <div class="fld">
-          <label for="dirModel">Model</label>
-          <select class="sel-inp" id="dirModel"></select>
-        </div>
-        <div class="fld">
-          <label for="dirSpeed">Tezlik</label>
-          <select class="sel-inp" id="dirSpeed">
-            <option value="H">H — Yuqori</option>
-            <option value="M">M — O'rta</option>
-            <option value="L">L — Past (Jim)</option>
-          </select>
+
+      <div>
+        <div class="sec-title" style="margin-bottom:6px"><span>Brend va tizimni tanlang</span><span id="lbl-brand-meta"></span></div>
+        <div class="chips" id="brand-chips"></div>
+      </div>
+
+      <div>
+        <div class="sec-title" style="margin-bottom:6px"><span>Model va o'lcham — nechiga nechiligi (<span id="lbl-series-count">0</span> ta variant)</span><span id="lbl-brand-country"></span></div>
+        <div class="series-wrap">
+          <div class="chips" id="series-chips"></div>
         </div>
       </div>
-      <div class="alert-box warn" id="pipe4HintBox"></div>
+      <div id="brand-note" style="font-size:11.5px; color:var(--muted);"></div>
+      <div id="pipe4-hint" class="alert-box warn"></div>
     </section>
 
-    <!-- 1. Bitta xona chuqur hisob va podbor -->
-    <section class="card" id="pickSection">
+    <!-- 2-KARTA: PASPORT <-> KERAKLI <-> HAQIQIY SOLISHTIRISH -->
+    <section class="card">
       <div class="podbor-top">
         <div>
-          <div class="podbor-title" id="pickTitle">Fankoyl tanlanmoqda...</div>
-          <div class="podbor-sub" id="pickSub"></div>
+          <div class="podbor-title" id="res-title">—</div>
+          <div class="podbor-sub" id="res-sub">—</div>
+          <div class="podbor-sub" id="res-source" style="color:var(--accent); font-weight:700; margin-top:3px;">—</div>
         </div>
-        <div class="chips" id="pickBadges"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="res-badges"></div>
       </div>
 
-      <div class="power-cols" id="powerCols"></div>
-      <div class="formula-bar" id="formulaBar"></div>
-
-      <div class="sec-title">
-        <span>L / M / H Tezliklar Taqqoslovi (Bosib qo'lda almashtiring)</span>
+      <!-- AVTO VS QO'LDA BOSHQARUV -->
+      <div class="manual-bar">
+        <div class="manual-group">
+          <button type="button" class="btn on" id="btn-mode-auto" onclick="setCalcMode('auto')">⚡ Avto podbor</button>
+          <button type="button" class="btn" id="btn-mode-manual" onclick="setCalcMode('manual')">✋ Qo'lda tanlash</button>
+        </div>
+        <div class="manual-group" id="manual-controls"></div>
       </div>
-      <div class="speed-cards" id="speedCards"></div>
 
+      <!-- 4 TA YIRIK SOLISHTIRMA USTUN -->
+      <div class="power-cols">
+        <div class="p-col">
+          <div class="p-head">1. BIZGA KERAKLI (Q_KERAK)</div>
+          <div class="p-sub" id="col0-badge">—</div>
+          <div class="p-big" id="col0-total">—</div>
+          <div class="p-unit" id="col0-unit">—</div>
+        </div>
+        <div class="p-col">
+          <div class="p-head">2. ZAVOD PASPORT QUVVATI</div>
+          <div class="p-sub" id="col1-badge">—</div>
+          <div class="p-big" id="col1-total">—</div>
+          <div class="p-unit" id="col1-unit">—</div>
+        </div>
+        <div class="p-col primary">
+          <div class="p-head">3. REJIM KOEFFITSIYENTI (K)</div>
+          <div class="p-sub" id="col2-badge">—</div>
+          <div class="p-big" id="col2-total">—</div>
+          <div class="p-unit" id="col2-unit">—</div>
+        </div>
+        <div class="p-col ok-col" id="col3-card">
+          <div class="p-head">4. HAQIQIY BERISHI (JORIY °C DA)</div>
+          <div class="p-sub" id="col3-badge">—</div>
+          <div class="p-big" id="col3-total">—</div>
+          <div class="p-unit" id="col3-diff">—</div>
+        </div>
+      </div>
+
+      <div class="formula-bar" id="formula-bar">—</div>
+      <div id="fit-warn" class="alert-box warn"></div>
+
+      <!-- L / M / H 3 TA TEZLIK SOLISHTIRMA KARTOCHKASI -->
+      <div class="sec-title"><span>L / M / H tezliklar bo'yicha Pasport ↔ Haqiqiy solishtiruvi (bosib qo'lda tanlang)</span></div>
+      <div class="speed-cards" id="speed-cards"></div>
+
+      <!-- 2D MASSHTABLI DERAZA SXEMASI + 6 TA FIZIK & GIDRAVLIK KARTA -->
       <div class="detail-grid">
         <div class="svg-box">
-          <div class="sec-title"><span>O'lcham va gidravlik chizma</span><span id="svgDimLabel"></span></div>
-          <svg id="fankoylSvg" viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" aria-label="Fankoyl texnik chizmasi"></svg>
+          <div class="sec-title"><span>2D Masshtabli Deraza / Devor Joylashuvi</span><span id="viz-dim-label">—</span></div>
+          <svg id="viz-svg" viewBox="0 0 560 235" preserveAspectRatio="xMidYMid meet" aria-label="Fankoyl 2D masshtabli sxema"></svg>
         </div>
-        <div class="spec-grid" id="specGrid"></div>
+        <div class="spec-grid" id="spec-grid"></div>
       </div>
 
-      <div class="sec-title"><span>Eng yaqin muqobil modellar (bosib tekshiring)</span></div>
-      <div class="alt-list" id="altList"></div>
+      <!-- YIG'MA 1:1 PDF ZAVOD PASPORTI + SECTION 11.2 MATRITSA -->
+      <details class="pass-details" id="pass-details">
+        <summary>
+          <span id="pass-det-title">📑 1:1 Zavod Pasport Jadvali (H/M/L) va Section 11.2 Matritsani ko'rish</span>
+          <span class="badge" id="pass-det-badge">PDF —</span>
+        </summary>
+        <div id="pass-pdf-note" class="alert-box warn" style="margin-bottom:8px;"></div>
+        <div class="tbl-wrap" style="margin-bottom:10px;">
+          <table class="cmp-tbl" style="min-width:540px;">
+            <thead>
+              <tr>
+                <th>Ko'rsatkich (Zavod pasporti)</th>
+                <th>Birlik</th>
+                <th class="num-cell">H (Yuqori)</th>
+                <th class="num-cell">M (O'rta)</th>
+                <th class="num-cell">L (Past)</th>
+              </tr>
+            </thead>
+            <tbody id="pass-card-tbody"></tbody>
+          </table>
+        </div>
+        <div class="sec-title" style="margin-bottom:6px;">
+          <span id="mtx-title">EWT × ΔT_suv Matritsa</span>
+          <div class="chips" id="mtx-room-chips"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="cmp-tbl" style="min-width:540px;">
+            <thead>
+              <tr>
+                <th>EWT T_pod (°C)</th>
+                <th>ΔT_suv (°C)</th>
+                <th class="num-cell">Haqiqiy (kVt)</th>
+                <th class="num-cell">Suv (m³/soat)</th>
+                <th class="num-cell">Suv (L/soat)</th>
+                <th class="num-cell">ΔP / WPD (kPa)</th>
+                <th class="num-cell">K_rejim</th>
+              </tr>
+            </thead>
+            <tbody id="mtx-tbody"></tbody>
+          </table>
+        </div>
+      </details>
     </section>
 
-    <!-- Zavod Pasport Kartasi (1:1 PDF jadvali bilan solishtirish) -->
-    <section class="card" id="passportCard">
-      <div class="sec-title">
-        <span id="passCardTitle">Zavod Pasport Kartasi (PDF 1:1 solishtirish)</span>
-        <span class="badge" id="passPdfBadge"></span>
-      </div>
-      <div class="alert-box warn" id="passPdfNote"></div>
-      <div class="tbl-wrap">
-        <table class="cmp-tbl" id="passCardTbl">
-          <thead>
-            <tr>
-              <th>Ko'rsatkich (Zavod pasporti)</th>
-              <th>Birlik</th>
-              <th class="num-cell">H (Yuqori)</th>
-              <th class="num-cell">M (O'rta)</th>
-              <th class="num-cell">L (Past)</th>
-            </tr>
-          </thead>
-          <tbody id="passCardTbody"></tbody>
-        </table>
-      </div>
-      <div class="formula-bar" id="passMetaBar"></div>
-    </section>
-
-    <!-- 2. Ko'p xonali loyiha jadvali -->
+    <!-- 3-KARTA: BARCHA BREND VA MODELLARNI YONMA-YON SOLISHTIRISH JADVALI -->
     <section class="card">
-      <div class="sec-title">
-        <span>Ko'p xonali loyiha — Avto podbor va Spetsifikatsiya</span>
+      <div class="podbor-top">
+        <div>
+          <div class="sec-title" style="font-size:12px;"><span>📊 Barcha brend va modellarni yonma-yon solishtirish (<span id="cmp-count">0</span> qator)</span></div>
+          <div style="font-size:11px; color:var(--muted);">Joriy Q_kerak, harorat rejimi, deraza va dB(A) cheklovlari bo'yicha pasport va haqiqiy quvvat solishtiruvi. Qatorni bossangiz tepada ochiladi.</div>
+        </div>
         <div class="chips">
-          <button type="button" class="btn good" id="btnAddRoom">+ Xona qo'shish</button>
+          <button type="button" class="chip-btn on" id="btn-cmp-family" onclick="setCmpScope('family')">Joriy brend/seriya</button>
+          <button type="button" class="chip-btn" id="btn-cmp-tur" onclick="setCmpScope('tur')">Joriy korpus turi — MDV vs Midea (48)</button>
+          <button type="button" class="chip-btn" id="btn-cmp-all" onclick="setCmpScope('all')">Barcha 144 model (3 korpus)</button>
         </div>
       </div>
       <div class="tbl-wrap">
-        <table class="cmp-tbl" id="roomsTable">
+        <table class="cmp-tbl">
           <thead>
             <tr>
-              <th>Xona</th>
-              <th>Turi (dB)</th>
-              <th class="num-cell">Yo'qotish (Vt)</th>
-              <th class="num-cell">UFH (Vt)</th>
-              <th class="num-cell">Talab (Vt)</th>
-              <th>Model</th>
-              <th class="num-cell">Soni</th>
-              <th class="num-cell">Tezlik / dB</th>
-              <th class="num-cell">Q_haq (Vt)</th>
-              <th class="num-cell">L/soat</th>
-              <th class="num-cell">ΔP (kPa)</th>
-              <th></th>
+              <th>Brend &amp; Model</th>
+              <th>Tizim</th>
+              <th class="num-cell">L×H×D (mm)</th>
+              <th>Podbor</th>
+              <th class="num-cell">1 dona Pasp.</th>
+              <th class="num-cell">Jami Pasp.</th>
+              <th class="num-cell">K_rejim</th>
+              <th class="num-cell">Haqiqiy (W)</th>
+              <th class="num-cell">Farq / Zaxira</th>
+              <th class="num-cell">Suv (L/soat) · ΔP</th>
+              <th class="num-cell">Sovitish</th>
+              <th class="num-cell">Vazn · Rezba</th>
             </tr>
           </thead>
-          <tbody id="roomsTbody"></tbody>
-        </table>
-      </div>
-      <div class="dt-strip" id="projectSummaryStrip" style="grid-template-columns: repeat(4, minmax(0, 1fr));"></div>
-      <div class="formula-bar" id="specSummaryBar"></div>
-    </section>
-
-    <!-- 3. Seriyaning 150..800 barcha modellari jonli jadvali -->
-    <section class="card">
-      <div class="sec-title">
-        <span id="seriesTitle">Tanlangan seriyaning 150–800 barcha modellari (jonli hisob)</span>
-        <span class="badge" id="seriesCondBadge"></span>
-      </div>
-      <div class="tbl-wrap">
-        <table class="cmp-tbl" id="seriesTable">
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>Tizim / Qator</th>
-              <th class="num-cell">Q_pasport (kVt)</th>
-              <th class="num-cell">Q_haqiqiy (kVt)</th>
-              <th class="num-cell">Suv (L/soat)</th>
-              <th class="num-cell">ΔP (kPa)</th>
-              <th class="num-cell">Shovqin dB(A)</th>
-              <th class="num-cell">Havo (m³/soat)</th>
-              <th class="num-cell">Elektr (Vt)</th>
-              <th>O'lcham L×H×D (mm)</th>
-            </tr>
-          </thead>
-          <tbody id="seriesTbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 4. Tanlangan modelning EWT x dT x T_xona matritsasi -->
-    <section class="card">
-      <div class="sec-title">
-        <span id="matrixTitle">Tanlangan modelning EWT × ΔT_suv @ T_xona matritsasi</span>
-        <div class="chips" id="matrixRoomChips"></div>
-      </div>
-      <div class="tbl-wrap">
-        <table class="cmp-tbl" id="matrixTable">
-          <thead>
-            <tr>
-              <th>EWT T_pod (°C)</th>
-              <th>ΔT_suv (°C)</th>
-              <th class="num-cell">Q_haqiqiy (kVt)</th>
-              <th class="num-cell">WF (m³/soat)</th>
-              <th class="num-cell">WF (L/soat)</th>
-              <th class="num-cell">ΔP / WPD (kPa)</th>
-              <th class="num-cell">K_coil / ΔT</th>
-            </tr>
-          </thead>
-          <tbody id="matrixTbody"></tbody>
+          <tbody id="cmp-tbody"></tbody>
         </table>
       </div>
     </section>
@@ -599,36 +568,37 @@
   'use strict';
   var E = window.FankoylEngine;
 
-  // Boshlang'ich holat: 45/40°C @ 20°C rasmiy pasport rejimi (Q_haqiqiy = Q_pasport 1:1)
+  var BRAND_FAMILIES = [
+    { id: 'mdv_ac_2',   brand: 'MDV',   motor: 'AC', pipes: 2, label: 'MDV · AC 2-quvur (12)',   note: 'Rasmiy MDV 115-bet PDF (5–13 betlar + Section 11.2 24 ta jadval). AC motor, 2-quvurli (45/40°C pasport).' },
+    { id: 'midea_dc_2', brand: 'Midea', motor: 'DC', pipes: 2, label: 'Midea · DC 2-quvur (12)', note: 'Midea DM25-03.01.15 (19–21 betlar). DC Inverter (jim va kam elektr sarfi), 2-quvurli (45/40°C pasport, K_coil bilan hisoblanadi).' },
+    { id: 'midea_ac_2', brand: 'Midea', motor: 'AC', pipes: 2, label: 'Midea · AC 2-quvur (12)', note: 'Midea DM25-03.01.15 (23–27 betlar). AC motor, 2-quvurli (45/40°C pasport, MDV bilan 1:1 shassi).' },
+    { id: 'midea_dc_4', brand: 'Midea', motor: 'DC', pipes: 4, label: 'Midea · DC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (22–23 betlar). DC Inverter, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport).' },
+    { id: 'midea_ac_4', brand: 'Midea', motor: 'AC', pipes: 4, label: 'Midea · AC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (27–29 betlar). AC motor, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport).' }
+  ];
+
   var state = {
-    theme: 'dark',
-    Qneeded_W: 3200,
-    UFH_W: 0,
-    L_max: '',
-    T_pod: 45,
-    T_obr: 40,
-    T_xona: 20,
-    roomType: 'living',
-    dbCeiling: 38,
-    speed: 'avto',
-    brand: 'all',
-    motor: 'all',
-    pipes: 'all',
-    chassis: 'all',
-    rows: 'all',
-    manualModelId: null,
-    manualSpeed: null,
-    matrixTr: 20,
-    rooms: [
-      { id: 1, name: 'Yotoqxona 1', type: 'bedroom', lossW: 2400, ufhW: 0, lmax: '' },
-      { id: 2, name: 'Bolalar xonasi', type: 'kids', lossW: 2100, ufhW: 500, lmax: '' },
-      { id: 3, name: 'Mehmonxona', type: 'living', lossW: 4800, ufhW: 0, lmax: '' },
-      { id: 4, name: 'Oshxona', type: 'kitchen', lossW: 2900, ufhW: 800, lmax: '' }
-    ],
-    nextRoomId: 5
+    tur: 'H2',            // 'H2' | 'H1' | 'H3'
+    familyId: 'mdv_ac_2',
+    modelId: 'MDKH2-250-R3',
+    qReq: 2200,
+    sup: 60,
+    ret: 50,
+    room: 20,
+    maxW: 1400,
+    maxH: 650,
+    maxDb: 38,
+    calcMode: 'auto',     // 'auto' | 'manual'
+    manualSpeed: 'M',
+    manualCount: 1,
+    cmpScope: 'family',   // 'family' | 'tur' | 'all'
+    matrixTr: 20
   };
 
   function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
   function fmtN(v, dec) {
     if (!isFinite(v)) return '0';
     var s = dec != null ? Number(v).toFixed(dec) : String(Math.round(v));
@@ -636,146 +606,424 @@
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     return parts.join('.');
   }
-  function escHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+
+  function getFamily(fid) {
+    for (var i = 0; i < BRAND_FAMILIES.length; i++) {
+      if (BRAND_FAMILIES[i].id === fid) return BRAND_FAMILIES[i];
+    }
+    return BRAND_FAMILIES[0];
+  }
+
+  function familyIdOfModel(m) {
+    if (m.brand === 'MDV') return 'mdv_ac_2';
+    return 'midea_' + m.motor.toLowerCase() + '_' + m.pipes;
+  }
+
+  function modelsFor(tur, fid) {
+    var fam = getFamily(fid);
+    return E.FANKOYL_MODELS.filter(function (m) {
+      return m.chassis === tur && m.brand === fam.brand && m.motor === fam.motor && m.pipes === fam.pipes;
+    }).sort(function (a, b) {
+      if (a.rows !== b.rows) return a.rows - b.rows;
+      return a.size - b.size;
     });
   }
 
-  function seriesKeyOf(m) {
-    return m.series + '|' + m.motor + '|' + m.pipes + '|R' + m.rows;
-  }
-  function seriesLabelOf(m) {
-    var ch = m.chassis === 'H1' ? 'Korpusli (yon/orqa)' : (m.chassis === 'H2' ? 'Korpusli (pastdan)' : 'Korpussiz 12 Pa');
-    return m.series + ' · ' + m.motor + ' · ' + m.pipes + '-quv · R' + m.rows + ' (' + ch + ')';
-  }
+  // Model uchun berilgan sharoitda (qReq, T_pod, T_obr, T_xona, maxW, maxH, maxDb) hisob-kitob
+  function evaluateModel(m, opts) {
+    var qReq = opts.qReq;
+    var sup = opts.sup;
+    var ret = opts.ret;
+    var room = opts.room;
+    var maxW = opts.maxW;
+    var maxH = opts.maxH;
+    var maxDb = opts.maxDb;
 
-  // Yagona markaziy holat yangilovchi (Single Source of Truth)
-  function updateState(patch) {
-    for (var k in patch) {
-      if (Object.prototype.hasOwnProperty.call(patch, k)) {
-        state[k] = patch[k];
+    var spChosen = 'H', cnt = 1, ptChosen = null;
+    if (opts.manualSpeed) {
+      spChosen = opts.manualSpeed;
+      ptChosen = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: spChosen });
+      if (opts.manualCount != null) {
+        cnt = opts.manualCount;
+      } else {
+        cnt = ptChosen.Q_W > 0 ? Math.max(1, Math.ceil(qReq / ptChosen.Q_W)) : 1;
+      }
+    } else {
+      // Avto: dB chegarasida eng jim tezlik (L -> M -> H) va 1..12 dona
+      var spOrder = ['L', 'M', 'H'];
+      var foundSingle = null;
+      for (var s = 0; s < 3; s++) {
+        var sp = spOrder[s];
+        var spIdx = sp === 'L' ? 2 : (sp === 'M' ? 1 : 0);
+        if (maxDb != null && m.spl[spIdx] > maxDb) continue;
+        var pt = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: sp });
+        if (pt.Q_W >= qReq) {
+          foundSingle = { sp: sp, pt: pt, cnt: 1 };
+          break;
+        }
+      }
+      if (foundSingle) {
+        spChosen = foundSingle.sp;
+        ptChosen = foundSingle.pt;
+        cnt = 1;
+      } else {
+        // 1 dona dB ichida yetmasa: avval N=2..12 dona dB ichida tekshir
+        var foundMulti = null;
+        for (var n = 2; n <= 12 && !foundMulti; n++) {
+          for (var s2 = 0; s2 < 3; s2++) {
+            var sp2 = spOrder[s2];
+            var idx2 = sp2 === 'L' ? 2 : (sp2 === 'M' ? 1 : 0);
+            if (maxDb != null && m.spl[idx2] > maxDb) continue;
+            var pt2 = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: sp2 });
+            if (pt2.Q_W * n >= qReq) {
+              foundMulti = { sp: sp2, pt: pt2, cnt: n };
+              break;
+            }
+          }
+        }
+        if (foundMulti) {
+          spChosen = foundMulti.sp;
+          ptChosen = foundMulti.pt;
+          cnt = foundMulti.cnt;
+        } else {
+          // dB chegara hammasidan past bo'lsa, eng jim yoki eng kuchli tezlikda ko'rsat
+          var bestSp = (maxDb != null) ? 'L' : 'H';
+          if (maxDb != null) {
+            for (var s3 = 2; s3 >= 0; s3--) {
+              var sp3 = ['H', 'M', 'L'][s3];
+              if (m.spl[s3] <= maxDb) bestSp = sp3;
+            }
+          }
+          spChosen = bestSp;
+          ptChosen = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: spChosen });
+          cnt = ptChosen.Q_W > 0 ? Math.max(1, Math.ceil(qReq / ptChosen.Q_W)) : 1;
+        }
       }
     }
-    if (patch.theme) {
-      document.documentElement.setAttribute('data-theme', state.theme);
-      el('btnTheme').textContent = state.theme === 'dark' ? '☀️ Yorug\' tema' : '🌙 To\'q tema';
+
+    var qPasport_unit = ptChosen.Q_nom_W;
+    var qPasport_total = qPasport_unit * cnt;
+    var qReal_unit = ptChosen.Q_W;
+    var qReal_total = qReal_unit * cnt;
+    var diffW = qReal_total - qReq;
+    var diffPct = qReq > 0 ? +((diffW / qReq) * 100).toFixed(1) : 0;
+
+    var fitsW = (maxW == null) || (m.L <= maxW);
+    var fitsH = (maxH == null) || (m.H <= maxH);
+    var fitsDb = (maxDb == null) || (ptChosen.spl <= maxDb);
+    var fitsAll = fitsW && fitsH && fitsDb;
+
+    return {
+      model: m,
+      speed: spChosen,
+      count: cnt,
+      pt: ptChosen,
+      qPasport_unit: qPasport_unit,
+      qPasport_total: qPasport_total,
+      qReal_unit: qReal_unit,
+      qReal_total: qReal_total,
+      diffW: diffW,
+      diffPct: diffPct,
+      totalG_Lh: ptChosen.G_Lh * cnt,
+      totalG_m3h: +(ptChosen.G_m3h * cnt).toFixed(3),
+      dP_kPa: ptChosen.dP_kPa,
+      fitsW: fitsW,
+      fitsH: fitsH,
+      fitsDb: fitsDb,
+      fitsAll: fitsAll,
+      totalWidthMm: m.L * cnt
+    };
+  }
+
+  function autoPickInGroup(list, opts) {
+    // 1) Sig'adigan (L, H, dB) va 1 donada qoplaydigan eng ixcham + jim model
+    var evals = list.map(function (m) { return evaluateModel(m, opts); });
+    var rank = function (e) {
+      var penalty = 0;
+      if (!e.fitsAll) penalty += 1e7;
+      if (e.diffW < 0) penalty += 1e6;
+      // Kam son (1 dona afzal), kichik o'lcham, jimroq dB, minimal zaxira
+      return penalty + e.count * 10000 + e.model.size * 5 + e.pt.spl * 2 + Math.max(0, e.diffW) * 0.01;
+    };
+    evals.sort(function (a, b) { return rank(a) - rank(b); });
+    return evals[0];
+  }
+
+  window.toggleTheme = function () {
+    var html = document.documentElement;
+    var next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    el('btn-theme').textContent = next === 'light' ? '🌙 Tungi tema' : "☀️ Yorug' tema";
+  };
+
+  window.setQ = function (val) {
+    var v = Math.max(50, Math.min(50000, Math.round(Number(val) || 2200)));
+    state.qReq = v;
+    el('inp-q').value = v;
+    el('inp-q-range').value = Math.min(15000, v);
+    el('lbl-q').textContent = v + ' W';
+    document.querySelectorAll('#q-presets .chip-btn').forEach(function (c) {
+      c.classList.toggle('on', Number(c.getAttribute('data-q')) === v);
+    });
+    if (state.calcMode === 'auto') autoUpdateActiveModel();
+    render();
+  };
+
+  window.setTemp = function () {
+    state.sup = Number(el('inp-sup').value);
+    state.ret = Number(el('inp-ret').value);
+    state.room = Number(el('inp-room').value);
+    if (state.calcMode === 'auto') autoUpdateActiveModel();
+    render();
+  };
+
+  window.applyTempPreset = function (s, r, rm) {
+    el('inp-sup').value = s;
+    el('inp-ret').value = r;
+    el('inp-room').value = rm;
+    state.sup = s; state.ret = r; state.room = rm;
+    if (state.calcMode === 'auto') autoUpdateActiveModel();
+    render();
+  };
+
+  window.applyRoom = function (rm) {
+    el('inp-room').value = rm;
+    state.room = rm;
+    if (state.calcMode === 'auto') autoUpdateActiveModel();
+    render();
+  };
+
+  window.setLimits = function () {
+    var mw = el('inp-maxw').value.trim();
+    var mh = el('inp-maxh').value.trim();
+    var md = el('inp-maxdb').value.trim();
+    state.maxW = mw === '' ? null : Math.max(200, Number(mw) || 0);
+    state.maxH = mh === '' ? null : Math.max(150, Number(mh) || 0);
+    state.maxDb = md === '' ? null : Math.max(15, Number(md) || 38);
+    if (state.calcMode === 'auto') autoUpdateActiveModel();
+    render();
+  };
+
+  window.clearWindowLimits = function () {
+    el('inp-maxw').value = '';
+    el('inp-maxh').value = '';
+    el('inp-maxdb').value = '';
+    state.maxW = null; state.maxH = null; state.maxDb = null;
+    if (state.calcMode === 'auto') autoUpdateActiveModel();
+    render();
+  };
+
+  window.setLimitPreset = function (w, h, db) {
+    el('inp-maxw').value = w;
+    el('inp-maxh').value = h;
+    el('inp-maxdb').value = db;
+    window.setLimits();
+  };
+
+  function autoUpdateActiveModel() {
+    var list = modelsFor(state.tur, state.familyId);
+    if (list.length) {
+      var best = autoPickInGroup(list, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
+      });
+      state.modelId = best.model.id;
+    }
+  }
+
+  window.setTur = function (tur) {
+    state.tur = tur;
+    state.calcMode = 'auto';
+    autoUpdateActiveModel();
+    render();
+  };
+
+  window.selectFamily = function (fid) {
+    state.familyId = fid;
+    state.calcMode = 'auto';
+    autoUpdateActiveModel();
+    render();
+  };
+
+  window.selectModel = function (modelId, optSpeed) {
+    var m = E.MODEL_BY_ID[modelId];
+    if (!m) return;
+    state.tur = m.chassis;
+    state.familyId = familyIdOfModel(m);
+    state.modelId = m.id;
+    if (optSpeed) {
+      state.calcMode = 'manual';
+      state.manualSpeed = optSpeed;
+      var ev = evaluateModel(m, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb, manualSpeed: optSpeed
+      });
+      state.manualCount = ev.count;
+    } else if (state.calcMode === 'manual') {
+      var ev2 = evaluateModel(m, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
+      });
+      state.manualSpeed = ev2.speed;
+      state.manualCount = ev2.count;
     }
     render();
-  }
+  };
 
-  function renderPresetButtons() {
-    var tHtml = '';
-    for (var i = 0; i < E.TEMP_PRESETS.length; i++) {
-      var tp = E.TEMP_PRESETS[i];
-      var on = (state.T_pod === tp.pod && state.T_obr === tp.obr) ? ' on' : '';
-      tHtml += '<button type="button" class="chip-btn' + on + '" data-pod="' + tp.pod + '" data-obr="' + tp.obr + '">' + tp.label + '</button>';
-    }
-    el('tempPresetChips').innerHTML = tHtml;
-
-    var rHtml = '';
-    for (var j = 0; j < E.ROOM_PRESETS.length; j++) {
-      var rp = E.ROOM_PRESETS[j];
-      var ron = (state.roomType === rp.key && state.dbCeiling === rp.db) ? ' on' : '';
-      rHtml += '<button type="button" class="chip-btn' + ron + '" data-rtype="' + rp.key + '" data-db="' + rp.db + '">' + rp.label + ' ≤' + rp.db + ' dB</button>';
-    }
-    el('roomPresetChips').innerHTML = rHtml;
-
-    var mHtml = '';
-    for (var k = 0; k < E.TRS.length; k++) {
-      var tr = E.TRS[k];
-      var mon = (state.matrixTr === tr) ? ' on' : '';
-      mHtml += '<button type="button" class="chip-btn' + mon + '" data-mtr="' + tr + '">T_xona = ' + tr + '°C</button>';
-    }
-    el('matrixRoomChips').innerHTML = mHtml;
-  }
-
-  function syncDirectPicker(activeModel, activeSpeed) {
-    el('dirBrand').value = activeModel.brand;
-
-    // Build series options for activeModel.brand
-    var serMap = {};
-    var serList = [];
-    for (var i = 0; i < E.FANKOYL_MODELS.length; i++) {
-      var m = E.FANKOYL_MODELS[i];
-      if (m.brand !== activeModel.brand) continue;
-      var sk = seriesKeyOf(m);
-      if (!serMap[sk]) {
-        serMap[sk] = true;
-        serList.push({ key: sk, label: seriesLabelOf(m) });
-      }
-    }
-    var activeSk = seriesKeyOf(activeModel);
-    el('dirSeries').innerHTML = serList.map(function (s) {
-      return '<option value="' + escHtml(s.key) + '"' + (s.key === activeSk ? ' selected' : '') + '>' + escHtml(s.label) + '</option>';
-    }).join('');
-
-    // Build model options in activeSk
-    var mods = E.FANKOYL_MODELS.filter(function (m) {
-      return m.brand === activeModel.brand && seriesKeyOf(m) === activeSk;
-    }).sort(function (a, b) { return a.size - b.size; });
-
-    el('dirModel').innerHTML = mods.map(function (m) {
-      return '<option value="' + escHtml(m.id) + '"' + (m.id === activeModel.id ? ' selected' : '') + '>' + escHtml(m.id) + ' (' + m.heat_cap[0] + ' kVt)</option>';
-    }).join('');
-    el('dirSpeed').value = activeSpeed;
-
-    // 4-pipe temperature hint
-    var hintEl = el('pipe4HintBox');
-    if (activeModel.pipes === 4 && (state.T_pod !== 65 || state.T_obr !== 55)) {
-      hintEl.className = 'alert-box warn show';
-      hintEl.innerHTML =
-        '<span>4-quvurli model (<strong>' + escHtml(activeModel.id) + '</strong>) zavod pasporti <strong>65/55°C @ 20°C</strong> da berilgan (hozir ' + state.T_pod + '/' + state.T_obr + '°C).</span>' +
-        '<button type="button" class="btn warn" id="btnSwitch6555" style="min-height:28px;padding:3px 9px;">65/55°C pasport rejimiga o\'tish</button>';
-    } else if (activeModel.pipes === 2 && state.T_pod === 65 && state.T_obr === 55) {
-      hintEl.className = 'alert-box warn show';
-      hintEl.innerHTML =
-        '<span>2-quvurli model (<strong>' + escHtml(activeModel.id) + '</strong>) zavod pasporti <strong>45/40°C @ 20°C</strong> da berilgan (hozir 65/55°C).</span>' +
-        '<button type="button" class="btn warn" id="btnSwitch4540" style="min-height:28px;padding:3px 9px;">45/40°C pasport rejimiga o\'tish</button>';
+  window.setCalcMode = function (mode) {
+    state.calcMode = mode;
+    if (mode === 'auto') {
+      autoUpdateActiveModel();
     } else {
-      hintEl.className = 'alert-box';
-      hintEl.innerHTML = '';
+      var m = E.MODEL_BY_ID[state.modelId];
+      var ev = evaluateModel(m, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
+      });
+      state.manualSpeed = ev.speed;
+      state.manualCount = ev.count;
     }
+    render();
+  };
+
+  window.setManualSpeed = function (sp) {
+    var m = E.MODEL_BY_ID[state.modelId];
+    if (state.calcMode !== 'manual') {
+      var ev = evaluateModel(m, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb, manualSpeed: sp
+      });
+      state.manualCount = ev.count;
+    }
+    state.calcMode = 'manual';
+    state.manualSpeed = sp;
+    render();
+  };
+
+  window.stepManualCount = function (delta) {
+    if (state.calcMode !== 'manual') window.setCalcMode('manual');
+    state.manualCount = Math.max(1, Math.min(20, (state.manualCount || 1) + delta));
+    render();
+  };
+
+  window.setCmpScope = function (sc) {
+    state.cmpScope = sc;
+    el('btn-cmp-family').classList.toggle('on', sc === 'family');
+    el('btn-cmp-tur').classList.toggle('on', sc === 'tur');
+    el('btn-cmp-all').classList.toggle('on', sc === 'all');
+    render();
+  };
+
+  window.setMatrixTr = function (tr) {
+    state.matrixTr = tr;
+    render();
+  };
+
+  function renderManualControls(res) {
+    var box = el('manual-controls');
+    el('btn-mode-auto').classList.toggle('on', state.calcMode === 'auto');
+    el('btn-mode-manual').classList.toggle('on', state.calcMode === 'manual');
+    var sp = res.speed;
+    var cnt = res.count;
+    var spBtns = ['L', 'M', 'H'].map(function (code) {
+      var lbl = code === 'L' ? 'L Past' : (code === 'M' ? 'M O\'rta' : 'H Yuqori');
+      return '<button type="button" class="chip-btn' + (code === sp ? ' on' : '') + '" onclick="setManualSpeed(\'' + code + '\')">' + lbl + '</button>';
+    }).join('');
+    box.innerHTML =
+      '<label>Tezlik:</label>' + spBtns +
+      '<label style="margin-left:6px;">Dona:</label>' +
+      '<button type="button" class="step-btn" onclick="stepManualCount(-1)">−</button>' +
+      '<strong id="man-cnt" style="min-width:24px;text-align:center;">' + cnt + '</strong>' +
+      '<button type="button" class="step-btn" onclick="stepManualCount(1)">+</button>';
   }
 
-  function drawFankoylSvg(m, pt, count) {
-    var svg = el('fankoylSvg');
-    var L = m.L, H = m.H, D = m.D;
-    var chName = m.chassis === 'H3' ? 'Korpussiz (yashirin 12 Pa)' : (m.chassis === 'H1' ? 'Korpusli (yon/orqa)' : 'Korpusli (pastdan)');
-    var boxColor = m.chassis === 'H3' ? '#64748b' : '#38bdf8';
-    var fillBg = m.chassis === 'H3' ? 'rgba(100,116,139,0.16)' : 'rgba(56,189,248,0.12)';
-    var countBadge = count > 1 ? ('<rect x="16" y="14" width="66" height="24" rx="6" fill="#f59e0b"/>' +
-      '<text x="49" y="30" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="900">' + count + ' dona</text>') : '';
-    svg.innerHTML =
-      '<defs>' +
-        '<marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">' +
-          '<path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"/>' +
-        '</marker>' +
-      '</defs>' +
-      '<rect x="70" y="38" width="260" height="96" rx="10" fill="' + fillBg + '" stroke="' + boxColor + '" stroke-width="2.2"/>' +
-      '<rect x="86" y="50" width="228" height="22" rx="4" fill="rgba(148,163,184,0.22)" stroke="' + boxColor + '" stroke-width="1"/>' +
-      '<line x1="94" y1="57" x2="306" y2="57" stroke="' + boxColor + '" stroke-width="1.2" stroke-dasharray="6 4"/>' +
-      '<line x1="94" y1="64" x2="306" y2="64" stroke="' + boxColor + '" stroke-width="1.2" stroke-dasharray="6 4"/>' +
-      '<circle cx="135" cy="102" r="18" fill="rgba(56,189,248,0.15)" stroke="' + boxColor + '" stroke-width="1.6"/>' +
-      '<circle cx="200" cy="102" r="18" fill="rgba(56,189,248,0.15)" stroke="' + boxColor + '" stroke-width="1.6"/>' +
-      '<circle cx="265" cy="102" r="18" fill="rgba(56,189,248,0.15)" stroke="' + boxColor + '" stroke-width="1.6"/>' +
-      '<text x="200" y="106" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">' + escHtml(m.id) + '</text>' +
-      countBadge +
-      '<path d="M330 76 L372 76" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>' +
-      '<text x="376" y="79" fill="#ef4444" font-size="10.5" font-weight="800">' + pt.T_pod + '°C</text>' +
-      '<path d="M330 108 L372 108" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>' +
-      '<text x="376" y="111" fill="#38bdf8" font-size="10.5" font-weight="800">' + pt.T_obr + '°C</text>' +
-      '<line x1="70" y1="154" x2="330" y2="154" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr)"/>' +
-      '<text x="200" y="170" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">L = ' + L + ' mm · D = ' + D + ' mm · H = ' + H + ' mm</text>' +
-      '<text x="200" y="188" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">' + chName + ' · ' + m.pipes + '-quvur · ' + m.rows + '-qator · ' + m.conn + '</text>';
+  function renderSvg(res) {
+    var m = res.model;
+    var svg = el('viz-svg');
+    var W = 560, H = 235;
+    var winW = state.maxW || Math.max(res.totalWidthMm + 250, 1400);
+    var winH = state.maxH || 750;
+    var floorY = 205;
+    var wallTop = 20;
+
+    var totalNeedsW = Math.max(winW, res.totalWidthMm + (res.count > 1 ? 140 : 0), 1000);
+    var totalNeedsH = Math.max(winH, m.H + 160, 750);
+    var scaleX = (W - 95) / totalNeedsW;
+    var scaleY = (floorY - wallTop - 15) / totalNeedsH;
+    var sc = Math.min(scaleX, scaleY);
+
+    var radHpx = m.H * sc;
+    var floorGapMm = (res.fitsH && state.maxH) ? Math.min(90, Math.max(25, state.maxH - m.H - 18)) : 80;
+    var radFloorGapPx = Math.max(12, floorGapMm * sc);
+    var radBotY = floorY - radFloorGapPx;
+    var radTopY = radBotY - radHpx;
+
+    var sillH = (state.maxH || 750) + 40;
+    var winWpx = (state.maxW ? state.maxW : 0) * sc;
+    var winBotY = state.maxH ? (floorY - Math.max(sillH * sc, (res.fitsH ? radHpx + radFloorGapPx + 10 : state.maxH * sc))) : 0;
+    var cx = W / 2;
+
+    var parts = [];
+    parts.push('<line x1="20" y1="' + floorY + '" x2="' + (W - 20) + '" y2="' + floorY + '" stroke="#64748b" stroke-width="2"/>');
+    parts.push('<text x="26" y="' + (floorY + 14) + '" fill="#94a3b8" font-size="10" font-weight="700">Pol (0 mm)</text>');
+
+    if (state.maxH) {
+      parts.push('<line x1="35" y1="' + winBotY.toFixed(1) + '" x2="' + (W - 35) + '" y2="' + winBotY.toFixed(1) + '" stroke="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" stroke-width="1.5" stroke-dasharray="5,4"/>');
+      parts.push('<text x="' + (W - 35) + '" y="' + (winBotY - 6).toFixed(1) + '" text-anchor="end" fill="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" font-size="10.5" font-weight="700">Ost cheklovi maxH=' + state.maxH + ' mm</text>');
+    }
+    if (state.maxW) {
+      var wx1 = cx - winWpx / 2;
+      var wy1 = state.maxH ? Math.max(12, winBotY - 62) : 18;
+      var wh = state.maxH ? Math.max(24, winBotY - wy1) : 56;
+      parts.push('<rect x="' + wx1.toFixed(1) + '" y="' + wy1.toFixed(1) + '" width="' + winWpx.toFixed(1) + '" height="' + wh.toFixed(1) + '" fill="rgba(56,189,248,0.08)" stroke="' + (res.fitsW ? '#38bdf8' : '#ef4444') + '" stroke-width="1.5"/>');
+      parts.push('<text x="' + cx + '" y="' + (wy1 + 15).toFixed(1) + '" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">Deraza eni = ' + state.maxW + ' mm</text>');
+    }
+
+    var nUnits = Math.min(res.count, 4);
+    var gapPx = nUnits > 1 ? 18 : 0;
+    var uPx = Math.max(24, m.L * sc);
+    var sumPx = uPx * nUnits + gapPx * (nUnits - 1);
+    var curX = cx - sumPx / 2;
+
+    for (var i = 0; i < nUnits; i++) {
+      var col = res.fitsAll ? '#38bdf8' : '#ef4444';
+      var fill = res.fitsAll ? (m.chassis === 'H3' ? 'rgba(148,163,184,0.18)' : 'rgba(56,189,248,0.22)') : 'rgba(239,68,68,0.22)';
+      var dash = m.chassis === 'H3' ? ' stroke-dasharray="6,3"' : '';
+      parts.push('<rect x="' + curX.toFixed(1) + '" y="' + radTopY.toFixed(1) + '" width="' + uPx.toFixed(1) + '" height="' + radHpx.toFixed(1) + '" rx="4" fill="' + fill + '" stroke="' + col + '" stroke-width="2"' + dash + '/>');
+
+      // Yuqori havo panjarasi va ventilyatorlar
+      parts.push('<rect x="' + (curX + 6).toFixed(1) + '" y="' + (radTopY + 5).toFixed(1) + '" width="' + Math.max(8, uPx - 12).toFixed(1) + '" height="' + Math.max(4, radHpx * 0.14).toFixed(1) + '" rx="2" fill="' + col + '" fill-opacity="0.32"/>');
+      var fans = m.size <= 150 ? 1 : (m.size <= 500 ? 2 : 3);
+      var fRad = Math.min(13, Math.max(5, radHpx * 0.16));
+      for (var f = 0; f < fans; f++) {
+        var fcx = curX + (uPx * (f + 1)) / (fans + 1);
+        var fcy = radTopY + radHpx * 0.58;
+        parts.push('<circle cx="' + fcx.toFixed(1) + '" cy="' + fcy.toFixed(1) + '" r="' + fRad.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-opacity="0.65" stroke-width="1.4"/>');
+      }
+
+      // Podacha qizil, Obratka ko'k
+      parts.push('<circle cx="' + (curX + uPx - 4).toFixed(1) + '" cy="' + (radTopY + 12).toFixed(1) + '" r="3.5" fill="#ef4444"/>');
+      parts.push('<circle cx="' + (curX + uPx - 4).toFixed(1) + '" cy="' + (radBotY - 12).toFixed(1) + '" r="3.5" fill="#3b82f6"/>');
+
+      parts.push('<text x="' + (curX + uPx / 2).toFixed(1) + '" y="' + (floorY - 2).toFixed(1) + '" text-anchor="middle" fill="' + col + '" font-size="10.5" font-weight="800">' + m.L + ' mm</text>');
+      curX += uPx + gapPx;
+    }
+
+    var hx = Math.max(42, cx - sumPx / 2 - 20);
+    parts.push('<line x1="' + hx.toFixed(1) + '" y1="' + radTopY.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + radBotY.toFixed(1) + '" stroke="#f59e0b" stroke-width="1.5"/>');
+    parts.push('<text x="' + (hx - 5).toFixed(1) + '" y="' + ((radTopY + radBotY) / 2).toFixed(1) + '" text-anchor="end" fill="#f59e0b" font-size="10.5" font-weight="800">H=' + m.H + '</text>');
+
+    svg.innerHTML = parts.join('');
+    el('viz-dim-label').textContent = m.L + ' × ' + m.H + ' × ' + m.D + ' mm' + (res.count > 1 ? (' (' + res.count + ' dona)') : '');
   }
 
-  function renderPassportCard(m) {
+  function renderPassportAndMatrix(res) {
+    var m = res.model;
     var pdfName = m.brand === 'MDV' ? 'MDV 115-bet PDF' : 'Midea DM25-03.01.15 (32-bet PDF)';
-    el('passCardTitle').textContent = 'Zavod Pasport Kartasi — ' + m.id + ' (1:1 PDF jadvali)';
-    el('passPdfBadge').textContent = pdfName + ' · ' + m.page + '-bet';
+    el('pass-det-title').textContent = '📑 1:1 Zavod Pasport Jadvali — ' + m.id + ' va EWT × ΔT Matritsasi';
+    el('pass-det-badge').textContent = pdfName + ' · ' + m.page + '-bet';
 
-    var noteEl = el('passPdfNote');
+    var noteEl = el('pass-pdf-note');
     if (m.pdfNote) {
       noteEl.className = 'alert-box warn show';
       noteEl.textContent = 'PDF bosma/OCR tuzatish izohi: ' + m.pdfNote;
@@ -785,570 +1033,261 @@
     }
 
     var eb = E.checkEnergyBalance(m);
-    var rows = [
-      ['Sovitish — Umumiy quvvat (7/12°C @ 27/19°C)', 'kVt', m.cool_tot[0].toFixed(2), m.cool_tot[1].toFixed(2), m.cool_tot[2].toFixed(2)],
-      ['Sovitish — Sezgir quvvat (Sensible)', 'kVt', m.cool_sens ? m.cool_sens[0].toFixed(2) : 'Pasportda yo\'q', m.cool_sens ? m.cool_sens[1].toFixed(2) : '—', m.cool_sens ? m.cool_sens[2].toFixed(2) : '—'],
-      ['Sovitish — Suv sarfi', 'L/soat (m³/soat)', m.cool_wf[0] + ' (' + (m.cool_wf[0]/1000).toFixed(3) + ')', m.cool_wf[1] + ' (' + (m.cool_wf[1]/1000).toFixed(3) + ')', m.cool_wf[2] + ' (' + (m.cool_wf[2]/1000).toFixed(3) + ')'],
-      ['Sovitish — Gidravlik qarshilik (WPD)', 'kPa', m.cool_wpd[0].toFixed(2), m.cool_wpd[1].toFixed(2), m.cool_wpd[2].toFixed(2)],
-      ['Isitish — Pasport quvvati (' + m.nom_heat_cond + ')', 'kVt', m.heat_cap[0].toFixed(2), m.heat_cap[1].toFixed(2), m.heat_cap[2].toFixed(2)],
-      ['Isitish — Suv sarfi', 'L/soat (m³/soat)', m.heat_wf[0] + ' (' + (m.heat_wf[0]/1000).toFixed(3) + ')', m.heat_wf[1] + ' (' + (m.heat_wf[1]/1000).toFixed(3) + ')', m.heat_wf[2] + ' (' + (m.heat_wf[2]/1000).toFixed(3) + ')'],
-      ['Isitish — Gidravlik qarshilik (WPD)', 'kPa', m.heat_wpd[0].toFixed(2), m.heat_wpd[1].toFixed(2), m.heat_wpd[2].toFixed(2)],
-      ['Havo sarfi', 'm³/soat', m.airflow[0], m.airflow[1], m.airflow[2]],
-      ['Shovqin — Tovush bosimi (SPL)', 'dB(A)', m.spl[0], m.spl[1], m.spl[2]],
-      ['Shovqin — Tovush quvvati (SWL)', 'dB(A)', m.swl ? m.swl[0] : '—', m.swl ? m.swl[1] : '—', m.swl ? m.swl[2] : '—'],
-      ['Elektr quvvati', 'Vt', m.power_w[0], m.power_w[1], m.power_w[2]],
-      ['Ishchi tok', 'A', m.current_a[0], m.current_a[1] != null ? m.current_a[1] : '—', m.current_a[2] != null ? m.current_a[2] : '—']
+    var pRows = [
+      ['Sovitish — Umumiy (7/12°C @ 27/19°C)', 'kVt', m.cool_tot[0].toFixed(2), m.cool_tot[1].toFixed(2), m.cool_tot[2].toFixed(2)],
+      ['Sovitish — Sezgir (Sensible)', 'kVt', m.cool_sens ? m.cool_sens[0].toFixed(2) : 'Pasportda yo\'q', m.cool_sens ? m.cool_sens[1].toFixed(2) : '—', m.cool_sens ? m.cool_sens[2].toFixed(2) : '—'],
+      ['Sovitish — Suv sarfi / WPD', 'L/soat · kPa', m.cool_wf[0] + ' · ' + m.cool_wpd[0], m.cool_wf[1] + ' · ' + m.cool_wpd[1], m.cool_wf[2] + ' · ' + m.cool_wpd[2]],
+      ['Isitish — Pasport (' + m.nom_heat_cond + ')', 'kVt', m.heat_cap[0].toFixed(2), m.heat_cap[1].toFixed(2), m.heat_cap[2].toFixed(2)],
+      ['Isitish — Suv sarfi / WPD', 'L/soat · kPa', m.heat_wf[0] + ' · ' + m.heat_wpd[0], m.heat_wf[1] + ' · ' + m.heat_wpd[1], m.heat_wf[2] + ' · ' + m.heat_wpd[2]],
+      ['Havo sarfi / Shovqin SPL', 'm³/soat · dB(A)', m.airflow[0] + ' · ' + m.spl[0], m.airflow[1] + ' · ' + m.spl[1], m.airflow[2] + ' · ' + m.spl[2]],
+      ['Elektr / Tok / Balans ΔT', 'Vt · A · °C', m.power_w[0] + 'Vt · ' + m.current_a[0] + 'A · ' + eb.heatDt[0] + '°', m.power_w[1] + 'Vt · ' + (m.current_a[1] || '—') + 'A · ' + eb.heatDt[1] + '°', m.power_w[2] + 'Vt · ' + (m.current_a[2] || '—') + 'A · ' + eb.heatDt[2] + '°']
     ];
-
-    el('passCardTbody').innerHTML = rows.map(function (r) {
-      return '<tr><td><strong>' + escHtml(r[0]) + '</strong></td><td>' + escHtml(r[1]) + '</td><td class="num-cell">' + escHtml(r[2]) + '</td><td class="num-cell">' + escHtml(r[3]) + '</td><td class="num-cell">' + escHtml(r[4]) + '</td></tr>';
+    el('pass-card-tbody').innerHTML = pRows.map(function (r) {
+      return '<tr><td><strong>' + esc(r[0]) + '</strong></td><td>' + esc(r[1]) + '</td><td class="num-cell">' + esc(r[2]) + '</td><td class="num-cell">' + esc(r[3]) + '</td><td class="num-cell">' + esc(r[4]) + '</td></tr>';
     }).join('');
 
-    el('passMetaBar').textContent =
-      'O\'lcham: L=' + m.L + ' × H=' + m.H + ' × D=' + m.D + ' mm' + (m.chassis === 'H3' ? ' (flanets L=' + m.L_flange + ' mm)' : '') +
-      ' · Vazn: ' + m.weight + ' kg · Ulanish: ' + m.conn + ' · Drenaj: ' + m.drain + ' · ESP: ' + m.esp + ' Pa' +
-      ' · Balans ΔT (H/M/L): sovitish ' + eb.coolDt.join('/') + '°C, isitish ' + eb.heatDt.join('/') + '°C';
-  }
+    el('mtx-room-chips').innerHTML = E.TRS.map(function (tr) {
+      return '<button type="button" class="chip-btn' + (tr === state.matrixTr ? ' on' : '') + '" onclick="setMatrixTr(' + tr + ')">T_xona = ' + tr + '°C</button>';
+    }).join('');
+    var tkey = E.getTableKey(m);
+    el('mtx-title').textContent = (m.brand === 'MDV' ? 'MDV Asl Section 11.2' : 'K_coil Matritsa (' + tkey + ')') + ' · Tezlik ' + res.speed + ' @ T_xona=' + state.matrixTr + '°C';
 
-  function renderPickSection(pickRes) {
-    var m, sp, pt, count, totalQ_W, totalG_Lh, reservePct, isManual = false;
-
-    if (state.manualModelId && E.MODEL_BY_ID[state.manualModelId]) {
-      m = E.MODEL_BY_ID[state.manualModelId];
-      sp = state.manualSpeed || (state.speed === 'avto' ? 'H' : state.speed);
-      pt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: sp });
-      var qReq = Math.max(0, state.Qneeded_W - state.UFH_W);
-      count = qReq > 0 && pt.Q_W > 0 ? Math.max(1, Math.ceil(qReq / pt.Q_W)) : 1;
-      totalQ_W = pt.Q_W * count;
-      totalG_Lh = pt.G_Lh * count;
-      reservePct = qReq > 0 ? +(((totalQ_W - qReq) / qReq) * 100).toFixed(1) : 0;
-      isManual = true;
-    } else if (pickRes.best) {
-      m = pickRes.best.model;
-      sp = pickRes.best.speed;
-      pt = pickRes.best.unit;
-      count = pickRes.best.count;
-      totalQ_W = pickRes.best.totalQ_W;
-      totalG_Lh = pickRes.best.totalG_Lh;
-      reservePct = pickRes.best.reservePct;
-    } else {
-      var fallback = E.FANKOYL_MODELS.filter(function (x) {
-        if (state.brand !== 'all' && x.brand !== state.brand) return false;
-        if (state.motor !== 'all' && x.motor !== state.motor) return false;
-        if (state.pipes !== 'all' && x.pipes !== +state.pipes) return false;
-        if (state.chassis !== 'all' && x.chassis !== state.chassis) return false;
-        if (state.rows !== 'all' && x.rows !== +state.rows) return false;
-        return true;
-      })[0] || E.FANKOYL_MODELS[0];
-      m = fallback;
-      sp = state.speed === 'avto' ? 'L' : state.speed;
-      pt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: sp });
-      count = 0;
-      totalQ_W = 0;
-      totalG_Lh = 0;
-      reservePct = 0;
-    }
-
-    el('btnResetPick').style.display = isManual ? 'inline-flex' : 'none';
-    syncDirectPicker(m, sp);
-
-    if (pickRes.zeroNeed && !isManual) {
-      el('pickTitle').textContent = '0 dona fankoyl — Issiq pol xona yukini qoplaydi';
-      el('pickSub').textContent = 'Teplopoterya: ' + fmtN(state.Qneeded_W) + ' Vt · Issiq pol: ' + fmtN(state.UFH_W) + ' Vt · Sof talab: 0 Vt';
-    } else if (!pickRes.ok && !isManual) {
-      el('pickTitle').textContent = '⚠️ Chegara ichida mos model topilmadi';
-      el('pickSub').textContent = pickRes.message || 'Filtrlar, L_max yoki dB chegarasini kengaytiring';
-    } else {
-      var prefix = count > 1 ? (count + ' × ') : '';
-      el('pickTitle').textContent = prefix + m.id + ' (' + m.brand + ' · ' + m.motor + ' · ' + m.pipes + '-quvur)';
-      el('pickSub').textContent =
-        'Tezlik: ' + sp + ' (' + pt.spl + ' dB(A)) · O\'lcham: ' + m.L + '×' + m.H + '×' + m.D + ' mm · ' +
-        (isManual ? 'Qo\'lda tanlangan (1:1 tekshiruv)' : (count > 1 ? 'Avto bo\'lingan (' + count + ' dona)' : 'Avto optimal tanlov'));
-    }
-
-    var badges = [
-      '<span class="badge">' + m.brand + ' (p.' + m.page + ')</span>',
-      '<span class="badge">' + m.motor + '</span>',
-      '<span class="badge">' + m.pipes + '-quvur · R' + m.rows + '</span>',
-      '<span class="badge ' + (pt.spl <= state.dbCeiling ? 'ok' : 'warn') + '">' + pt.spl + ' dB(A) / ≤' + state.dbCeiling + '</span>'
-    ];
-    if (count > 1) badges.push('<span class="badge warn">' + count + ' dona</span>');
-    el('pickBadges').innerHTML = badges.join('');
-
-    var qReqW = Math.max(0, state.Qneeded_W - state.UFH_W);
-    var resClass = reservePct >= 0 ? 'ok-col' : 'bad-col';
-    el('powerCols').innerHTML =
-      '<div class="p-col">' +
-        '<div class="p-head">Xona talabi (Q_talab)</div>' +
-        '<div class="p-big">' + fmtN(qReqW) + ' <span class="p-unit">Vt</span></div>' +
-        '<div class="p-sub">Yo\'qotish ' + fmtN(state.Qneeded_W) + ' − UFH ' + fmtN(state.UFH_W) + '</div>' +
-      '</div>' +
-      '<div class="p-col">' +
-        '<div class="p-head">Pasport quvvati (' + m.nom_heat_cond + ')</div>' +
-        '<div class="p-big">' + fmtN(pt.Q_nom_W * Math.max(1, count)) + ' <span class="p-unit">Vt</span></div>' +
-        '<div class="p-sub">1 dona: ' + pt.Q_nom_kW.toFixed(2) + ' kVt (' + sp + ')</div>' +
-      '</div>' +
-      '<div class="p-col primary">' +
-        '<div class="p-head">Haqiqiy quvvat (Q_haqiqiy)</div>' +
-        '<div class="p-big">' + fmtN(totalQ_W) + ' <span class="p-unit">Vt</span></div>' +
-        '<div class="p-sub">' + (totalQ_W / 1000).toFixed(2) + ' kVt · ' + state.T_pod + '/' + state.T_obr + '°C @ ' + state.T_xona + '°C (K=' + pt.K_coil.toFixed(3) + ')</div>' +
-      '</div>' +
-      '<div class="p-col ' + resClass + '">' +
-        '<div class="p-head">Zaxira va Gidravlika</div>' +
-        '<div class="p-big">' + (reservePct >= 0 ? '+' : '') + reservePct.toFixed(1) + '<span class="p-unit">%</span></div>' +
-        '<div class="p-sub">Suv: ' + fmtN(totalG_Lh) + ' L/soat · ΔP: ' + pt.dP_kPa.toFixed(1) + ' kPa</div>' +
-      '</div>';
-
-    var eb = E.checkEnergyBalance(m);
-    el('formulaBar').textContent =
-      'Q_haqiqiy = ' + (totalQ_W / 1000).toFixed(2) + ' kVt (K_coil=' + pt.K_coil.toFixed(4) + ') | ' +
-      'G = Q / (1.163 × ' + pt.dT_suv.toFixed(1) + ') = ' + (totalG_Lh / 1000).toFixed(3) + ' m³/soat (' + fmtN(totalG_Lh) + ' L/soat) | ' +
-      'ΔP = ' + pt.dP_kPa.toFixed(2) + ' kPa (' + pt.dP_m.toFixed(2) + ' m s.u.) | Pasport balans: ' + (eb.ok ? 'TASDIQLANDI' : 'TEKSHIRING');
-
-    var spOrder = ['L', 'M', 'H'];
-    var spNames = { L: 'L — Past (Jim)', M: 'M — O\'rta', H: 'H — Yuqori' };
-    var spHtml = '';
-    for (var s = 0; s < 3; s++) {
-      var code = spOrder[s];
-      var spt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: code });
-      var active = code === sp ? ' active' : '';
-      var overDb = spt.spl > state.dbCeiling ? ' over-db' : '';
-      spHtml +=
-        '<button type="button" class="sp-card' + active + overDb + '" data-pick-speed="' + code + '" data-pick-model="' + escHtml(m.id) + '">' +
-          '<div class="sp-top"><span>' + spNames[code] + '</span><span class="badge ' + (spt.spl <= state.dbCeiling ? 'ok' : 'warn') + '">' + spt.spl + ' dB(A)</span></div>' +
-          '<div class="sp-q">' + fmtN(spt.Q_W) + ' Vt <small style="font-size:11px;font-weight:700;color:var(--muted)">(' + spt.Q_kW.toFixed(2) + ' kVt)</small></div>' +
-          '<div class="sp-meta">Suv: ' + fmtN(spt.G_Lh) + ' L/soat · ΔP: ' + spt.dP_kPa.toFixed(1) + ' kPa · Havo: ' + spt.airflow + ' m³/soat · ' + spt.power_w + ' Vt</div>' +
-        '</button>';
-    }
-    el('speedCards').innerHTML = spHtml;
-
-    el('svgDimLabel').textContent = m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
-    drawFankoylSvg(m, pt, count);
-
-    var sensStr = m.cool_sens ? ('Sezgir: ' + m.cool_sens[pt.spIdx].toFixed(2) + ' kVt') : 'Sezgir: pasportda yo\'q';
-    el('specGrid').innerHTML =
-      '<div class="spec-item"><div class="sk">Suv sarfi (1 dona / Jami)</div><div class="sv">' + fmtN(pt.G_Lh) + ' / ' + fmtN(totalG_Lh) + ' L/soat</div><div class="sn">' + (totalG_Lh / 1000).toFixed(3) + ' m³/soat · ' + (totalG_Lh / 60).toFixed(1) + ' L/min</div></div>' +
-      '<div class="spec-item"><div class="sk">Gidravlik qarshilik ΔP</div><div class="sv">' + pt.dP_kPa.toFixed(2) + ' kPa (' + pt.dP_m.toFixed(2) + ' m s.u.)</div><div class="sn">Pasport WPD (' + sp + '): ' + m.heat_wpd[pt.spIdx] + ' kPa</div></div>' +
-      '<div class="spec-item"><div class="sk">Yozgi sovitish (7/12°C @ 27/19°C)</div><div class="sv">' + m.cool_tot[pt.spIdx].toFixed(2) + ' kVt (' + sensStr + ')</div><div class="sn">Suv: ' + fmtN(m.cool_wf[pt.spIdx]) + ' L/soat · ΔP: ' + m.cool_wpd[pt.spIdx] + ' kPa</div></div>' +
-      '<div class="spec-item"><div class="sk">Havo sarfi &amp; Shovqin</div><div class="sv">' + m.airflow[pt.spIdx] + ' m³/soat · ' + pt.spl + ' dB(A)</div><div class="sn">ESP: ' + m.esp + ' Pa · Elektr: ' + m.power_w[pt.spIdx] + ' Vt</div></div>' +
-      '<div class="spec-item"><div class="sk">Ulanishlar &amp; Drenaj</div><div class="sv">' + m.conn + ' · Drenaj ' + m.drain + '</div><div class="sn">Maks. ishchi bosim: 1.6 MPa (16 bar)</div></div>' +
-      '<div class="spec-item"><div class="sk">O\'lchamlar L×H×D &amp; Vazn</div><div class="sv">' + m.L + '×' + m.H + '×' + m.D + ' mm</div><div class="sn">Vazn: ' + m.weight + ' kg · ' + (m.chassis === 'H3' ? 'Flanets L=' + m.L_flange + ' mm' : 'Korpusli') + '</div></div>';
-
-    var alts = pickRes.alternatives || [];
-    var altHtml = '';
-    for (var a = 0; a < alts.length; a++) {
-      var al = alts[a];
-      var on = al.model.id === m.id ? ' on' : '';
-      altHtml +=
-        '<button type="button" class="alt-btn' + on + '" data-alt-model="' + escHtml(al.model.id) + '" data-alt-speed="' + al.speed + '">' +
-          '<div class="am">' + (al.count > 1 ? al.count + '× ' : '') + escHtml(al.model.id) + ' (' + al.speed + ')</div>' +
-          '<div class="as">' + fmtN(al.totalQ_W) + ' Vt · ' + al.unit.spl + ' dB(A) · ' + fmtN(al.totalG_Lh) + ' L/soat · ' + al.dP_kPa.toFixed(1) + ' kPa</div>' +
-        '</button>';
-    }
-    el('altList').innerHTML = altHtml || '<div class="podbor-sub">Muqobil variantlar mavjud emas</div>';
-
-    renderPassportCard(m);
-    return { model: m, pt: pt };
-  }
-
-  function computeRoomPick(r) {
-    var dbLim = E.noiseLimitFor(r.type);
-    return E.fankoylPick({
-      Qneeded_W: r.lossW,
-      UFH_W: r.ufhW,
-      T_pod: state.T_pod,
-      T_obr: state.T_obr,
-      T_xona: state.T_xona,
-      dbCeiling: dbLim,
-      L_max: r.lmax ? +r.lmax : (state.L_max ? +state.L_max : null),
-      speed: state.speed,
-      filters: { brand: state.brand, motor: state.motor, pipes: state.pipes, chassis: state.chassis, rows: state.rows }
-    });
-  }
-
-  function formatRoomOutputCells(r, pick) {
-    var reqW = Math.max(0, r.lossW - r.ufhW);
-    var modTxt = '—', cntTxt = '0', spTxt = '—', qTxt = '0', gTxt = '0', dpTxt = '0';
-    if (pick.zeroNeed) {
-      modTxt = 'Issiq pol qoplaydi';
-    } else if (pick.best) {
-      var b = pick.best;
-      modTxt = b.model.id + ' (' + b.model.brand + ')';
-      cntTxt = b.count + ' dona';
-      spTxt = b.speed + ' / ' + b.unit.spl + ' dB';
-      qTxt = fmtN(b.totalQ_W);
-      gTxt = fmtN(b.totalG_Lh);
-      dpTxt = b.dP_kPa.toFixed(1);
-    } else {
-      modTxt = 'Topilmadi (filtr/dB)';
-    }
-    return { reqW: reqW, modTxt: modTxt, cntTxt: cntTxt, spTxt: spTxt, qTxt: qTxt, gTxt: gTxt, dpTxt: dpTxt };
-  }
-
-  function updateRoomsSummary() {
-    var totLoss = 0, totFankoylW = 0, totFlowLh = 0, maxDpKpa = 0, totPowerW = 0;
-    var specMap = {};
-    for (var i = 0; i < state.rooms.length; i++) {
-      var r = state.rooms[i];
-      var pick = computeRoomPick(r);
-      totLoss += +r.lossW || 0;
-      if (pick.best) {
-        var b = pick.best;
-        totFankoylW += b.totalQ_W;
-        totFlowLh += b.totalG_Lh;
-        if (b.dP_kPa > maxDpKpa) maxDpKpa = b.dP_kPa;
-        totPowerW += b.unit.power_w * b.count;
-        specMap[b.model.id] = (specMap[b.model.id] || 0) + b.count;
-      }
-    }
-    el('projectSummaryStrip').innerHTML =
-      '<div class="dt-cell"><span>Jami Teplopoterya</span><strong>' + (totLoss / 1000).toFixed(2) + ' kVt</strong></div>' +
-      '<div class="dt-cell"><span>Jami Fankoyl quvvati</span><strong>' + (totFankoylW / 1000).toFixed(2) + ' kVt</strong></div>' +
-      '<div class="dt-cell"><span>Jami suv sarfi</span><strong>' + fmtN(totFlowLh) + ' L/soat (' + (totFlowLh / 1000).toFixed(2) + ' m³/soat)</strong></div>' +
-      '<div class="dt-cell"><span>Maks. ΔP / Elektr</span><strong>' + maxDpKpa.toFixed(1) + ' kPa / ' + fmtN(totPowerW) + ' Vt</strong></div>';
-
-    var specParts = [];
-    for (var mid in specMap) {
-      if (Object.prototype.hasOwnProperty.call(specMap, mid)) {
-        specParts.push(specMap[mid] + ' × ' + mid);
-      }
-    }
-    el('specSummaryBar').textContent = 'Spetsifikatsiya: ' + (specParts.length ? specParts.join('  |  ') : 'Uskuna tanlanmagan');
-  }
-
-  function renderRoomsTable() {
-    var html = '';
-    for (var i = 0; i < state.rooms.length; i++) {
-      var r = state.rooms[i];
-      var pick = computeRoomPick(r);
-      var c = formatRoomOutputCells(r, pick);
-
-      var typeOpts = '';
-      for (var p = 0; p < E.ROOM_PRESETS.length; p++) {
-        var rp = E.ROOM_PRESETS[p];
-        typeOpts += '<option value="' + rp.key + '"' + (r.type === rp.key ? ' selected' : '') + '>' + rp.label + ' (≤' + rp.db + ')</option>';
-      }
-
-      html +=
-        '<tr data-room-idx="' + i + '">' +
-          '<td><input type="text" class="room-inp room-name" data-rf="name" value="' + escHtml(r.name) + '"></td>' +
-          '<td><select class="room-inp" data-rf="type">' + typeOpts + '</select></td>' +
-          '<td class="num-cell"><input type="number" class="room-inp room-num" data-rf="lossW" min="0" step="100" value="' + r.lossW + '"></td>' +
-          '<td class="num-cell"><input type="number" class="room-inp room-num" data-rf="ufhW" min="0" step="100" value="' + r.ufhW + '"></td>' +
-          '<td class="num-cell">' + fmtN(c.reqW) + '</td>' +
-          '<td><strong>' + escHtml(c.modTxt) + '</strong></td>' +
-          '<td class="num-cell">' + c.cntTxt + '</td>' +
-          '<td class="num-cell">' + c.spTxt + '</td>' +
-          '<td class="num-cell">' + c.qTxt + '</td>' +
-          '<td class="num-cell">' + c.gTxt + '</td>' +
-          '<td class="num-cell">' + c.dpTxt + '</td>' +
-          '<td><button type="button" class="btn bad" style="min-height:26px;padding:2px 7px;" data-del-room="' + i + '">✕</button></td>' +
-        '</tr>';
-    }
-    el('roomsTbody').innerHTML = html;
-    updateRoomsSummary();
-  }
-
-  function renderSeriesTable(activeModel, activeSpeed) {
-    var peers = E.FANKOYL_MODELS.filter(function (x) {
-      return x.brand === activeModel.brand && x.series === activeModel.series &&
-             x.motor === activeModel.motor && x.pipes === activeModel.pipes && x.rows === activeModel.rows;
-    }).sort(function (a, b) { return a.size - b.size; });
-
-    el('seriesTitle').textContent = activeModel.brand + ' ' + activeModel.series + ' (' + activeModel.motor + ', ' + activeModel.pipes + '-quvur, R' + activeModel.rows + ') — 150..800 modellar';
-    el('seriesCondBadge').textContent = state.T_pod + '/' + state.T_obr + '°C @ ' + state.T_xona + '°C · Tezlik ' + activeSpeed;
-
-    var html = '';
-    for (var i = 0; i < peers.length; i++) {
-      var m = peers[i];
-      var pt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: activeSpeed });
-      var on = m.id === activeModel.id ? ' class="active-row"' : '';
-      html +=
-        '<tr' + on + ' data-pick-row="' + escHtml(m.id) + '">' +
-          '<td><strong>' + escHtml(m.id) + '</strong></td>' +
-          '<td>' + m.pipes + '-quvur · R' + m.rows + '</td>' +
-          '<td class="num-cell">' + pt.Q_nom_kW.toFixed(2) + '</td>' +
-          '<td class="num-cell" style="color:var(--accent)">' + pt.Q_kW.toFixed(2) + '</td>' +
-          '<td class="num-cell">' + fmtN(pt.G_Lh) + '</td>' +
-          '<td class="num-cell">' + pt.dP_kPa.toFixed(2) + '</td>' +
-          '<td class="num-cell">' + m.spl.join('/') + '</td>' +
-          '<td class="num-cell">' + m.airflow.join('/') + '</td>' +
-          '<td class="num-cell">' + m.power_w.join('/') + '</td>' +
-          '<td>' + m.L + '×' + m.H + '×' + m.D + '</td>' +
-        '</tr>';
-    }
-    el('seriesTbody').innerHTML = html;
-  }
-
-  function renderMatrixTable(activeModel, activeSpeed) {
-    var tkey = E.getTableKey(activeModel);
-    var trVal = state.matrixTr;
-    var dtCur = state.T_pod - state.T_obr;
-
-    if (activeModel.brand === 'MDV') {
-      el('matrixTitle').textContent = 'MDV Asl Section 11.2 Matritsasi: ' + activeModel.id + ' (' + tkey + ', T_xona = ' + trVal + '°C, Tezlik ' + activeSpeed + ')';
-    } else if (activeModel.pipes === 2) {
-      el('matrixTitle').textContent = activeModel.id + ' Haqiqiy Matritsa (Pasport 45/40°C × K_coil [' + tkey + '], T_xona = ' + trVal + '°C, Tezlik ' + activeSpeed + ')';
-    } else {
-      el('matrixTitle').textContent = activeModel.id + ' 4-Quvurli Matritsa (Pasport 65/55°C LMTD, T_xona = ' + trVal + '°C, Tezlik ' + activeSpeed + ' · tayanch: ' + tkey + ')';
-    }
-
-    var ewtsToShow = activeModel.pipes === 4 ? [45, 50, 55, 60, 65, 70] : E.EWTS;
-    var dtsToShow = [5, 6, 8, 10, 15, 20];
-    var html = '';
-
-    for (var ei = 0; ei < ewtsToShow.length; ei++) {
-      var ewt = ewtsToShow[ei];
-      for (var di = 0; di < dtsToShow.length; di++) {
-        var dt = dtsToShow[di];
-        var isMatch = (ewt === state.T_pod && dt === dtCur && trVal === state.T_xona);
-        var cls = isMatch ? ' class="active-row"' : '';
-        if (ewt - dt <= trVal) {
-          html += '<tr' + cls + '><td>' + ewt + '°C</td><td>' + dt + '°C</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">T_obr ≤ T_xona</td></tr>';
+    var ewts = m.pipes === 4 ? [45, 50, 55, 60, 65, 70] : E.EWTS;
+    var dts = [5, 6, 8, 10, 15, 20];
+    var dtCur = state.sup - state.ret;
+    var mHtml = '';
+    for (var ei = 0; ei < ewts.length; ei++) {
+      var ewt = ewts[ei];
+      for (var di = 0; di < dts.length; di++) {
+        var dt = dts[di];
+        var cls = (ewt === state.sup && dt === dtCur && state.matrixTr === state.room) ? ' class="active-row"' : '';
+        if (ewt - dt <= state.matrixTr) {
+          mHtml += '<tr' + cls + '><td>' + ewt + '°C</td><td>' + dt + '°C</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">T_obr ≤ T_x</td></tr>';
         } else {
-          var pt = E.calcFankoylPoint(activeModel, { T_pod: ewt, T_obr: ewt - dt, T_xona: trVal, speed: activeSpeed });
-          html +=
-            '<tr' + cls + ' data-mtx-ewt="' + ewt + '" data-mtx-dt="' + dt + '">' +
-              '<td><strong>' + ewt + '°C</strong></td>' +
-              '<td>' + dt + '°C</td>' +
-              '<td class="num-cell" style="color:var(--accent)">' + pt.Q_kW.toFixed(2) + '</td>' +
-              '<td class="num-cell">' + pt.G_m3h.toFixed(3) + '</td>' +
-              '<td class="num-cell">' + fmtN(pt.G_Lh) + '</td>' +
-              '<td class="num-cell">' + pt.dP_kPa.toFixed(2) + '</td>' +
-              '<td class="num-cell">K=' + pt.K_coil.toFixed(3) + ' · ' + dt + '°C</td>' +
-            '</tr>';
+          var p = E.calcFankoylPoint(m, { T_pod: ewt, T_obr: ewt - dt, T_xona: state.matrixTr, speed: res.speed });
+          mHtml += '<tr' + cls + ' onclick="applyTempPreset(' + ewt + ',' + (ewt - dt) + ',' + state.matrixTr + ')">' +
+            '<td><strong>' + ewt + '°C</strong></td><td>' + dt + '°C</td>' +
+            '<td class="num-cell" style="color:var(--accent)">' + p.Q_kW.toFixed(2) + '</td>' +
+            '<td class="num-cell">' + p.G_m3h.toFixed(3) + '</td>' +
+            '<td class="num-cell">' + fmtN(p.G_Lh) + '</td>' +
+            '<td class="num-cell">' + p.dP_kPa.toFixed(2) + '</td>' +
+            '<td class="num-cell">' + p.K_coil.toFixed(3) + '</td></tr>';
         }
       }
     }
-    el('matrixTbody').innerHTML = html;
+    el('mtx-tbody').innerHTML = mHtml;
   }
 
   function render() {
-    renderPresetButtons();
-
-    var qReq = Math.max(0, state.Qneeded_W - state.UFH_W);
-    el('qReqBadge').textContent = 'Q_talab: ' + fmtN(qReq) + ' Vt';
-    el('dbBadgeSide').textContent = '≤ ' + state.dbCeiling + ' dB(A)';
-
-    var dtSuv = state.T_pod - state.T_obr;
-    var tMean = (state.T_pod + state.T_obr) / 2;
-    var lmtdVal = E.lmtd(state.T_pod, state.T_obr, state.T_xona);
-    el('lblDtSuv').textContent = dtSuv.toFixed(1) + ' °C';
-    el('lblTmean').textContent = tMean.toFixed(1) + ' °C';
-    el('lblLmtd').textContent = lmtdVal.toFixed(2) + ' °C';
-
-    var alertEl = el('tempAlert');
-    if (dtSuv <= 0 || state.T_pod <= state.T_xona || state.T_obr <= state.T_xona) {
-      alertEl.className = 'alert-box show';
-      alertEl.textContent = 'T_obr ≤ T_xona yoki T_pod ≤ T_obr — isitish quvvati Q = 0 Vt!';
-    } else if (state.T_pod > 75 || state.T_pod < 3) {
-      alertEl.className = 'alert-box show';
-      alertEl.textContent = 'Suv harorati zavod chegarasidan tashqarida (ruxsat: 3–75°C)!';
-    } else if (state.T_pod > 65) {
-      alertEl.className = 'alert-box warn show';
-      alertEl.textContent = 'Tavsiya etilgan suv harorati 65°C dan yuqori (maks. ruxsat 75°C).';
-    } else {
-      alertEl.className = 'alert-box';
-      alertEl.textContent = '';
-    }
-
-    var pickRes = E.fankoylPick({
-      Qneeded_W: state.Qneeded_W,
-      UFH_W: state.UFH_W,
-      T_pod: state.T_pod,
-      T_obr: state.T_obr,
-      T_xona: state.T_xona,
-      dbCeiling: state.dbCeiling,
-      L_max: state.L_max ? +state.L_max : null,
-      speed: state.speed,
-      filters: { brand: state.brand, motor: state.motor, pipes: state.pipes, chassis: state.chassis, rows: state.rows }
+    var tur = state.tur;
+    document.querySelectorAll('.tur-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tur') === tur);
     });
 
-    var active = renderPickSection(pickRes);
-    renderRoomsTable();
-    renderSeriesTable(active.model, active.pt.speed);
-    renderMatrixTable(active.model, active.pt.speed);
+    // Sync active preset chips
+    var curT = state.sup + '/' + state.ret + '/' + state.room;
+    document.querySelectorAll('#temp-presets [data-t]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-t') === curT);
+    });
+    var curLim = (state.maxW || '') + '/' + (state.maxH || '') + '/' + (state.maxDb || '');
+    document.querySelectorAll('#limit-presets [data-lim]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lim') === curLim);
+    });
+
+    var fam = getFamily(state.familyId);
+    var list = modelsFor(tur, state.familyId);
+    var m = E.MODEL_BY_ID[state.modelId];
+    if (!m || m.chassis !== tur || familyIdOfModel(m) !== state.familyId) {
+      m = autoPickInGroup(list, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
+      }).model;
+      state.modelId = m.id;
+    }
+
+    // Brend/Tizim chiplari (5 ta oila)
+    el('brand-chips').innerHTML = BRAND_FAMILIES.map(function (f) {
+      return '<button type="button" class="chip-btn' + (f.id === fam.id ? ' on' : '') + '" onclick="selectFamily(\'' + f.id + '\')">' + esc(f.label) + '</button>';
+    }).join('');
+    el('lbl-brand-meta').textContent = fam.brand + ' · ' + fam.motor + ' · ' + fam.pipes + '-quvur';
+    el('lbl-brand-country').textContent = fam.brand === 'MDV' ? 'MDV Section 11.2 + Pasport' : 'Midea Pasport + K_coil';
+    el('brand-note').textContent = fam.note;
+    el('lbl-series-count').textContent = list.length;
+
+    // Model & o'lcham chiplari (nechiga nechiligi!)
+    el('series-chips').innerHTML = list.map(function (x) {
+      var lbl = x.size + ' R' + x.rows + ' · ' + x.L + '×' + x.H + '×' + x.D;
+      return '<button type="button" class="chip-btn' + (x.id === m.id ? ' on' : '') + '" onclick="selectModel(\'' + esc(x.id) + '\')">' + esc(lbl) + '</button>';
+    }).join('');
+
+    // 4-quvurli modelda 65/55°C o'tish eslatmasi
+    var p4Hint = el('pipe4-hint');
+    if (m.pipes === 4 && (state.sup !== 65 || state.ret !== 55)) {
+      p4Hint.className = 'alert-box warn show';
+      p4Hint.innerHTML =
+        '<span>4-quvurli model (<strong>' + esc(m.id) + '</strong>) zavod pasporti <strong>65/55°C @ 20°C</strong> da berilgan (hozir ' + state.sup + '/' + state.ret + '°C).</span>' +
+        '<button type="button" class="btn warn" style="min-height:28px;padding:3px 9px;" onclick="applyTempPreset(65,55,20)">65/55/20 Pasport rejimiga o\'tish</button>';
+    } else {
+      p4Hint.className = 'alert-box';
+      p4Hint.innerHTML = '';
+    }
+
+    // Tanlangan model hisobi
+    var res = evaluateModel(m, {
+      qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+      maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb,
+      manualSpeed: state.calcMode === 'manual' ? state.manualSpeed : null,
+      manualCount: state.calcMode === 'manual' ? state.manualCount : null
+    });
+
+    // Harorat paneli yangilash
+    var dTsuv = state.sup - state.ret;
+    var tMean = (state.sup + state.ret) / 2;
+    el('lbl-tmean').textContent = tMean.toFixed(1) + '°C';
+    el('lbl-dt').textContent = dTsuv.toFixed(1) + '°C';
+    el('lbl-sc').textContent = res.pt.K_coil.toFixed(3);
+    var dtBadge = el('lbl-dt-badge');
+    dtBadge.textContent = 'ΔT_suv = ' + dTsuv.toFixed(1) + '°C';
+    dtBadge.className = 'badge ' + (res.pt.ok ? (dTsuv < 4 ? 'warn' : 'ok') : 'bad');
+
+    var dtWarn = el('dt-warn');
+    if (res.pt.warnings.length) {
+      dtWarn.textContent = res.pt.warnings.join(' ');
+      dtWarn.classList.add('show');
+    } else {
+      dtWarn.classList.remove('show');
+    }
+
+    // 2-Karta sarlavha & nishonlar
+    el('res-title').textContent =
+      m.brand + ' · ' + m.id + ' — ' + res.count + ' dona · Tezlik ' + res.speed + ' · ' + m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
+    el('res-sub').textContent =
+      m.motor + ' motor · ' + m.pipes + '-quvurli · ' + m.rows + '-qatorli · ' +
+      (m.chassis === 'H3' ? 'Korpussiz yashirin (ESP 12 Pa)' : (m.chassis === 'H1' ? 'Korpusli (yon/orqa so\'rish)' : 'Korpusli (pastdan so\'rish)')) +
+      ' · ' + m.conn;
+    el('res-source').textContent =
+      'Rasmiy manba: ' + (m.brand === 'MDV' ? 'MDV 115-bet PDF' : 'Midea DM25-03.01.15 PDF') + ' (' + m.page + '-bet · Pasport sharti: ' + m.nom_heat_cond + ')';
+
+    var badges = [];
+    if (m.pipes === 4) badges.push('<span class="badge warn">4-quvur · 65/55°C</span>');
+    badges.push('<span class="badge ' + (res.fitsDb ? 'ok' : 'bad') + '">' + res.pt.spl + ' dB(A)' + (state.maxDb != null ? (' / ≤' + state.maxDb) : '') + '</span>');
+    badges.push('<span class="badge ' + ((res.fitsW && res.fitsH) ? 'ok' : 'bad') + '">' + ((res.fitsW && res.fitsH) ? 'Joyga sig\'adi ✓' : 'O\'lchamdan oshdi!') + '</span>');
+    if (res.count > 1) badges.push('<span class="badge warn">' + res.count + '× dona bo\'lindi</span>');
+    el('res-badges').innerHTML = badges.join('');
+
+    renderManualControls(res);
+
+    // 4 TA YIRIK SOLISHTIRMA USTUN
+    el('col0-badge').textContent = 'Joy: ' + (state.maxW || '∞') + '×' + (state.maxH || '∞') + ' mm · ≤' + (state.maxDb || '∞') + ' dB';
+    el('col0-total').textContent = fmtN(state.qReq) + ' W';
+    el('col0-unit').textContent = (state.qReq / 1000).toFixed(2) + ' kVt kerak';
+
+    var pL = Math.round(m.heat_cap[2] * 1000), pM = Math.round(m.heat_cap[1] * 1000), pH = Math.round(m.heat_cap[0] * 1000);
+    el('col1-badge').textContent = m.nom_heat_cond + ' (' + res.count + ' × ' + res.qPasport_unit + ' W)';
+    el('col1-total').textContent = fmtN(res.qPasport_total) + ' W';
+    el('col1-unit').textContent = '1 dona L/M/H: ' + pL + ' / ' + pM + ' / ' + pH + ' W';
+
+    el('col2-badge').textContent = 'Joriy ' + state.sup + '/' + state.ret + '°C @ ' + state.room + '°C';
+    el('col2-total').textContent = res.pt.K_coil.toFixed(3);
+    el('col2-unit').textContent = '1 dona (' + res.speed + '): ' + fmtN(res.qReal_unit) + ' W';
+
+    var col3 = el('col3-card');
+    col3.classList.remove('ok-col', 'bad-col');
+    col3.classList.add(res.diffW >= 0 && res.pt.ok ? 'ok-col' : 'bad-col');
+    el('col3-badge').textContent = res.count + ' dona · Tezlik ' + res.speed + ' (' + res.pt.spl + ' dB)';
+    el('col3-total').textContent = fmtN(res.qReal_total) + ' W';
+    var sign = res.diffW >= 0 ? '+' : '';
+    el('col3-diff').textContent = res.diffW >= 0
+      ? ('Q_kerak ga: +' + fmtN(res.diffW) + ' W (+' + res.diffPct + '%)')
+      : ('Q_kerak ga: ' + fmtN(res.diffW) + ' W yetmaydi!');
+
+    el('formula-bar').textContent =
+      'Q_haqiqiy = Q_pasport × N × K = ' + res.qPasport_unit + ' × ' + res.count + ' × ' + res.pt.K_coil.toFixed(3) +
+      ' = ' + fmtN(res.qReal_total) + ' W (' + (res.qReal_total / 1000).toFixed(2) + ' kVt) · Suv = ' + fmtN(res.totalG_Lh) +
+      ' L/soat (' + res.totalG_m3h.toFixed(3) + ' m³/soat) · ΔP = ' + res.dP_kPa.toFixed(2) + ' kPa';
+
+    // Cheklov ogohlantirishlari
+    var fitMsgs = [];
+    if (!res.fitsW) fitMsgs.push('Uzunlik L=' + m.L + ' mm > Deraza eni maxL=' + state.maxW + ' mm.');
+    if (!res.fitsH) fitMsgs.push('Balandlik H=' + m.H + ' mm > Deraza osti maxH=' + state.maxH + ' mm.');
+    if (!res.fitsDb) fitMsgs.push('Shovqin ' + res.pt.spl + ' dB(A) > Maks. dB=' + state.maxDb + ' dB(A).');
+    var fitWarn = el('fit-warn');
+    if (fitMsgs.length) {
+      fitWarn.textContent = '⚠️ ' + fitMsgs.join(' ');
+      fitWarn.classList.add('show');
+    } else {
+      fitWarn.classList.remove('show');
+    }
+
+    // L / M / H 3 ta tezlik solishtirma kartasi
+    el('speed-cards').innerHTML = ['L', 'M', 'H'].map(function (code) {
+      var spt = E.calcFankoylPoint(m, { T_pod: state.sup, T_obr: state.ret, T_xona: state.room, speed: code });
+      var active = code === res.speed ? ' active' : '';
+      var overDb = (state.maxDb != null && spt.spl > state.maxDb) ? ' over-db' : '';
+      var spTitle = code === 'L' ? 'L — Past (Jim)' : (code === 'M' ? 'M — O\'rta' : 'H — Yuqori');
+      return '<button type="button" class="sp-card' + active + overDb + '" onclick="setManualSpeed(\'' + code + '\')">' +
+        '<div class="sp-top"><span>' + spTitle + '</span><span class="badge ' + (state.maxDb == null || spt.spl <= state.maxDb ? 'ok' : 'warn') + '">' + spt.spl + ' dB(A)</span></div>' +
+        '<div class="sp-q">Pasport: ' + fmtN(spt.Q_nom_W) + ' W ↔ Haqiqiy: <span style="color:var(--accent)">' + fmtN(spt.Q_W) + ' W</span></div>' +
+        '<div class="sp-meta">Suv: ' + fmtN(spt.G_Lh) + ' L/soat · ΔP: ' + spt.dP_kPa.toFixed(1) + ' kPa · Havo: ' + spt.airflow + ' m³/soat · ' + spt.power_w + ' Vt</div>' +
+      '</button>';
+    }).join('');
+
+    // 2D Masshtabli SVG + 6 ta Fizik & Gidravlik karta
+    renderSvg(res);
+    var sensTxt = m.cool_sens ? ('Sezgir: ' + Math.round(m.cool_sens[res.pt.spIdx] * 1000) + ' W') : 'Sezgir: pasportda yo\'q';
+    var specs = [
+      { k: 'Nechiga nechi (L × H × D mm)', v: m.L + ' × ' + m.H + ' × ' + m.D + ' mm', n: (res.count > 1 ? ('Jami ' + res.count + ' dona = ' + res.totalWidthMm + ' mm') : '1 dona gabariti') + (m.chassis === 'H3' ? (' · Flanets L=' + m.L_flange + ' mm') : '') },
+      { k: 'Suv sarfi (1 dona / Jami)', v: fmtN(res.pt.G_Lh) + ' / ' + fmtN(res.totalG_Lh) + ' L/soat', n: res.totalG_m3h.toFixed(3) + ' m³/soat · ' + (res.totalG_Lh / 60).toFixed(1) + ' L/min' },
+      { k: 'Gidravlik qarshilik ΔP', v: res.dP_kPa.toFixed(2) + ' kPa (' + res.pt.dP_m.toFixed(2) + ' m s.u.)', n: 'Pasport WPD (' + res.speed + '): ' + m.heat_wpd[res.pt.spIdx] + ' kPa' },
+      { k: 'Shovqin & Havo sarfi', v: res.pt.spl + ' dB(A) · ' + m.airflow[res.pt.spIdx] + ' m³/soat', n: 'Elektr: ' + m.power_w[res.pt.spIdx] + ' Vt · ESP: ' + m.esp + ' Pa' },
+      { k: 'Yozgi sovitish (7/12°C @ 27/19°C)', v: fmtN(Math.round(m.cool_tot[res.pt.spIdx] * 1000)) + ' W (' + sensTxt + ')', n: 'Suv: ' + fmtN(m.cool_wf[res.pt.spIdx]) + ' L/soat · ΔP: ' + m.cool_wpd[res.pt.spIdx] + ' kPa' },
+      { k: 'Ulanish, Drenaj, Vazn', v: m.conn + ' · ' + m.weight + ' kg', n: 'Drenaj: ' + m.drain + ' · Maks. bosim: 1.6 MPa (16 bar)' }
+    ];
+    el('spec-grid').innerHTML = specs.map(function (sp) {
+      return '<div class="spec-item"><div class="sk">' + esc(sp.k) + '</div><div class="sv">' + esc(sp.v) + '</div><div class="sn">' + esc(sp.n) + '</div></div>';
+    }).join('');
+
+    renderPassportAndMatrix(res);
+
+    // 3-KARTA: YONMA-YON SOLISHTIRISH JADVALI
+    var cmpList;
+    if (state.cmpScope === 'family') cmpList = modelsFor(tur, state.familyId);
+    else if (state.cmpScope === 'tur') cmpList = E.FANKOYL_MODELS.filter(function (x) { return x.chassis === tur; });
+    else cmpList = E.FANKOYL_MODELS.slice();
+
+    var cmpEvals = cmpList.map(function (cm) {
+      return evaluateModel(cm, {
+        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
+        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
+      });
+    });
+
+    el('cmp-count').textContent = cmpEvals.length;
+    el('cmp-tbody').innerHTML = cmpEvals.map(function (r) {
+      var cm = r.model;
+      var active = cm.id === m.id ? ' class="active-row"' : '';
+      var zSign = r.diffW >= 0 ? '+' : '';
+      var zCol = r.diffW >= 0 && r.pt.ok ? 'var(--good)' : 'var(--bad)';
+      var fitMark = r.fitsAll ? '' : ' ⚠️';
+      return '<tr' + active + ' onclick="selectModel(\'' + esc(cm.id) + '\')">' +
+        '<td><strong>' + esc(cm.brand) + '</strong> ' + esc(cm.id) + fitMark + '</td>' +
+        '<td>' + cm.motor + '·' + cm.pipes + 'q·R' + cm.rows + '</td>' +
+        '<td class="num-cell">' + cm.L + '×' + cm.H + '×' + cm.D + '</td>' +
+        '<td>' + r.count + '×·' + r.speed + '·' + r.pt.spl + 'dB</td>' +
+        '<td class="num-cell">' + fmtN(r.qPasport_unit) + ' W</td>' +
+        '<td class="num-cell">' + fmtN(r.qPasport_total) + ' W</td>' +
+        '<td class="num-cell">' + r.pt.K_coil.toFixed(3) + '</td>' +
+        '<td class="num-cell" style="color:var(--accent)">' + fmtN(r.qReal_total) + ' W</td>' +
+        '<td class="num-cell" style="color:' + zCol + '">' + zSign + fmtN(r.diffW) + ' (' + zSign + r.diffPct + '%)</td>' +
+        '<td class="num-cell">' + fmtN(r.totalG_Lh) + ' · ' + r.dP_kPa.toFixed(1) + '</td>' +
+        '<td class="num-cell">' + fmtN(Math.round(cm.cool_tot[r.pt.spIdx] * 1000 * r.count)) + ' W</td>' +
+        '<td class="num-cell">' + (cm.weight * r.count).toFixed(1) + 'kg·' + esc(cm.conn) + '</td>' +
+      '</tr>';
+    }).join('');
   }
 
-  // Event bindings
-  el('btnTheme').addEventListener('click', function () {
-    updateState({ theme: state.theme === 'dark' ? 'light' : 'dark' });
-  });
-
-  el('rngHeatLoss').addEventListener('input', function (e) {
-    el('inpHeatLoss').value = e.target.value;
-    updateState({ Qneeded_W: +e.target.value || 0, manualModelId: null, manualSpeed: null });
-  });
-  el('inpHeatLoss').addEventListener('input', function (e) {
-    var v = Math.max(0, +e.target.value || 0);
-    el('rngHeatLoss').value = Math.min(15000, v);
-    updateState({ Qneeded_W: v, manualModelId: null, manualSpeed: null });
-  });
-  el('inpUfhW').addEventListener('input', function (e) {
-    updateState({ UFH_W: Math.max(0, +e.target.value || 0), manualModelId: null, manualSpeed: null });
-  });
-  el('inpLmax').addEventListener('input', function (e) {
-    var v = e.target.value;
-    document.querySelectorAll('#lmaxChips .chip-btn').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-lmax') === v);
-    });
-    updateState({ L_max: v, manualModelId: null, manualSpeed: null });
-  });
-  el('lmaxChips').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-lmax]');
-    if (!btn) return;
-    var v = btn.getAttribute('data-lmax');
-    el('inpLmax').value = v;
-    document.querySelectorAll('#lmaxChips .chip-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
-    updateState({ L_max: v, manualModelId: null, manualSpeed: null });
-  });
-
-  el('tempPresetChips').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-pod]');
-    if (!btn) return;
-    var pod = +btn.getAttribute('data-pod');
-    var obr = +btn.getAttribute('data-obr');
-    el('inpTpod').value = pod;
-    el('inpTobr').value = obr;
-    updateState({ T_pod: pod, T_obr: obr });
-  });
-  el('inpTpod').addEventListener('input', function (e) { updateState({ T_pod: +e.target.value }); });
-  el('inpTobr').addEventListener('input', function (e) { updateState({ T_obr: +e.target.value }); });
-  el('inpTxona').addEventListener('input', function (e) { updateState({ T_xona: +e.target.value }); });
-
-  el('roomPresetChips').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-rtype]');
-    if (!btn) return;
-    var rt = btn.getAttribute('data-rtype');
-    var db = +btn.getAttribute('data-db');
-    el('inpDbCeiling').value = db;
-    updateState({ roomType: rt, dbCeiling: db, manualModelId: null, manualSpeed: null });
-  });
-  el('inpDbCeiling').addEventListener('input', function (e) {
-    updateState({ dbCeiling: Math.max(15, +e.target.value || 38), manualModelId: null, manualSpeed: null });
-  });
-  el('selSpeed').addEventListener('change', function (e) {
-    updateState({ speed: e.target.value, manualSpeed: null });
-  });
-
-  el('fltBrand').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-val]');
-    if (!btn) return;
-    var v = btn.getAttribute('data-val');
-    document.querySelectorAll('#fltBrand .chip-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
-    updateState({ brand: v, manualModelId: null, manualSpeed: null });
-  });
-  el('fltMotor').addEventListener('change', function (e) { updateState({ motor: e.target.value, manualModelId: null, manualSpeed: null }); });
-  el('fltPipes').addEventListener('change', function (e) { updateState({ pipes: e.target.value, manualModelId: null, manualSpeed: null }); });
-  el('fltChassis').addEventListener('change', function (e) { updateState({ chassis: e.target.value, manualModelId: null, manualSpeed: null }); });
-  el('fltRows').addEventListener('change', function (e) { updateState({ rows: e.target.value, manualModelId: null, manualSpeed: null }); });
-
-  // Direct Model Picker handlers
-  el('dirBrand').addEventListener('change', function (e) {
-    var br = e.target.value;
-    var first = E.FANKOYL_MODELS.find(function (m) { return m.brand === br; });
-    if (first) updateState({ manualModelId: first.id, manualSpeed: el('dirSpeed').value || 'H' });
-  });
-  el('dirSeries').addEventListener('change', function (e) {
-    var br = el('dirBrand').value;
-    var sk = e.target.value;
-    var first = E.FANKOYL_MODELS.find(function (m) { return m.brand === br && seriesKeyOf(m) === sk; });
-    if (first) updateState({ manualModelId: first.id, manualSpeed: el('dirSpeed').value || 'H' });
-  });
-  el('dirModel').addEventListener('change', function (e) {
-    updateState({ manualModelId: e.target.value, manualSpeed: el('dirSpeed').value || 'H' });
-  });
-  el('dirSpeed').addEventListener('change', function (e) {
-    updateState({ manualModelId: el('dirModel').value, manualSpeed: e.target.value });
-  });
-  el('pipe4HintBox').addEventListener('click', function (e) {
-    if (e.target.id === 'btnSwitch6555') {
-      el('inpTpod').value = 65; el('inpTobr').value = 55; el('inpTxona').value = 20;
-      updateState({ T_pod: 65, T_obr: 55, T_xona: 20 });
-    } else if (e.target.id === 'btnSwitch4540') {
-      el('inpTpod').value = 45; el('inpTobr').value = 40; el('inpTxona').value = 20;
-      updateState({ T_pod: 45, T_obr: 40, T_xona: 20 });
-    }
-  });
-
-  el('speedCards').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-pick-speed]');
-    if (!btn) return;
-    updateState({ manualModelId: btn.getAttribute('data-pick-model'), manualSpeed: btn.getAttribute('data-pick-speed') });
-  });
-  el('altList').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-alt-model]');
-    if (!btn) return;
-    updateState({ manualModelId: btn.getAttribute('data-alt-model'), manualSpeed: btn.getAttribute('data-alt-speed') });
-  });
-  el('seriesTbody').addEventListener('click', function (e) {
-    var tr = e.target.closest('[data-pick-row]');
-    if (!tr) return;
-    updateState({ manualModelId: tr.getAttribute('data-pick-row') });
-  });
-  el('btnResetPick').addEventListener('click', function () {
-    updateState({ manualModelId: null, manualSpeed: null });
-  });
-
-  el('matrixRoomChips').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-mtr]');
-    if (!btn) return;
-    updateState({ matrixTr: +btn.getAttribute('data-mtr') });
-  });
-  el('matrixTbody').addEventListener('click', function (e) {
-    var tr = e.target.closest('[data-mtx-ewt]');
-    if (!tr) return;
-    var ewt = +tr.getAttribute('data-mtx-ewt');
-    var dt = +tr.getAttribute('data-mtx-dt');
-    el('inpTpod').value = ewt;
-    el('inpTobr').value = ewt - dt;
-    el('inpTxona').value = state.matrixTr;
-    updateState({ T_pod: ewt, T_obr: ewt - dt, T_xona: state.matrixTr });
-  });
-
-  el('btnAddRoom').addEventListener('click', function () {
-    state.rooms.push({ id: state.nextRoomId++, name: 'Xona ' + state.nextRoomId, type: 'living', lossW: 3000, ufhW: 0, lmax: '' });
-    render();
-  });
-  el('roomsTbody').addEventListener('input', function (e) {
-    var tr = e.target.closest('[data-room-idx]');
-    var rf = e.target.getAttribute('data-rf');
-    if (!tr || !rf) return;
-    var idx = +tr.getAttribute('data-room-idx');
-    if (rf === 'name') {
-      state.rooms[idx].name = e.target.value;
-      return;
-    }
-    if (rf === 'lossW') state.rooms[idx].lossW = Math.max(0, +e.target.value || 0);
-    else if (rf === 'ufhW') state.rooms[idx].ufhW = Math.max(0, +e.target.value || 0);
-    var c = formatRoomOutputCells(state.rooms[idx], computeRoomPick(state.rooms[idx]));
-    tr.children[4].textContent = fmtN(c.reqW);
-    tr.children[5].innerHTML = '<strong>' + escHtml(c.modTxt) + '</strong>';
-    tr.children[6].textContent = c.cntTxt;
-    tr.children[7].textContent = c.spTxt;
-    tr.children[8].textContent = c.qTxt;
-    tr.children[9].textContent = c.gTxt;
-    tr.children[10].textContent = c.dpTxt;
-    updateRoomsSummary();
-  });
-  el('roomsTbody').addEventListener('change', function (e) {
-    var tr = e.target.closest('[data-room-idx]');
-    var rf = e.target.getAttribute('data-rf');
-    if (!tr || !rf) return;
-    var idx = +tr.getAttribute('data-room-idx');
-    if (rf === 'type') {
-      state.rooms[idx].type = e.target.value;
-      renderRoomsTable();
-    }
-  });
-  el('roomsTbody').addEventListener('click', function (e) {
-    var del = e.target.closest('[data-del-room]');
-    if (!del) return;
-    var idx = +del.getAttribute('data-del-room');
-    state.rooms.splice(idx, 1);
-    renderRoomsTable();
-  });
-
+  // Boshlang'ich avto-podbor va chizish
+  autoUpdateActiveModel();
   render();
 })();
 </script>
