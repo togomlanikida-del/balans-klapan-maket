@@ -445,7 +445,7 @@ html, body {
       </div>
     </div>
 
-    <div id="mebelHint" class="on">Devorga bosing — shkaf (qirra va uchidan 1 sm ga cho'zing) · Xona ichida torting — erkin mebel</div>
+    <div id="mebelHint" class="on">Devorga bosing — shkaf (qirra va uchidan 5 sm qadamda cho'zing) · Xona ichida torting — erkin mebel</div>
 
     <div id="leg">
       <div><span class="sw" style="background:var(--supply-line)"></span>Podacha (borish)</div>
@@ -472,32 +472,32 @@ html, body {
 (function(){
   'use strict';
 
-  /* ===== 1. HAQIQIY 4 XONALI UY REJASI VA HOLAT ===== */
+  /* ===== 1. HAQIQIY 4 XONALI UY REJASI VA HOLAT (Devorlar xonalar tashqarisida, 0 mm ichkariga kirmaydi) ===== */
   var ROOMS_DEF = [
     { id: 'osh', name: 'Oshxona',    x0: 0.0, y0: 0.0, x1: 5.0, y1: 4.0, pitch: 0.15, qv: 95 },
-    { id: 'meh', name: 'Mehmonxona', x0: 0.0, y0: 4.0, x1: 6.0, y1: 8.0, pitch: 0.20, qv: 75 },
-    { id: 'kor', name: 'Koridor',    x0: 5.0, y0: 0.0, x1: 7.0, y1: 4.0, pitch: 0.20, qv: 75 },
-    { id: 'ham', name: 'Hammom',     x0: 7.0, y0: 0.0, x1: 9.5, y1: 2.4, pitch: 0.15, qv: 105 }
+    { id: 'meh', name: 'Mehmonxona', x0: 0.0, y0: 4.2, x1: 6.0, y1: 8.2, pitch: 0.20, qv: 75 },
+    { id: 'kor', name: 'Koridor',    x0: 5.2, y0: 0.0, x1: 7.2, y1: 4.0, pitch: 0.20, qv: 75 },
+    { id: 'ham', name: 'Hammom',     x0: 7.4, y0: 0.0, x1: 9.9, y1: 2.4, pitch: 0.15, qv: 105 }
   ];
 
-  // Devorlar va eshiklar (to'liq uy)
+  // Devorlar qalinligi 0.20 m xonalar orasida/tashqarisida — ichki yuzasi rm.x0/y0/x1/y1 bilan 100% ustma-ust!
   var HOUSE_WALLS = [
-    { a: [0, 0],   b: [9.5, 0],   thick: 0.2,  ext: true },
-    { a: [9.5, 0], b: [9.5, 2.4], thick: 0.2,  ext: true },
-    { a: [9.5, 2.4], b: [7, 2.4], thick: 0.2,  ext: true },
-    { a: [7, 2.4], b: [7, 4],     thick: 0.2,  ext: true },
-    { a: [7, 4],   b: [6, 4],     thick: 0.2,  ext: true },
-    { a: [6, 4],   b: [6, 8],     thick: 0.2,  ext: true },
-    { a: [6, 8],   b: [0, 8],     thick: 0.2,  ext: true },
-    { a: [0, 8],   b: [0, 0],     thick: 0.2,  ext: true },
-    { a: [5, 0],   b: [5, 4],     thick: 0.15, ext: false },
-    { a: [7, 0],   b: [7, 2.4],   thick: 0.15, ext: false },
-    { a: [0, 4],   b: [6, 4],     thick: 0.15, ext: false }
+    { a: [-0.1, -0.1], b: [10.0, -0.1], thick: 0.2, ext: true },
+    { a: [10.0, -0.1], b: [10.0, 2.5],  thick: 0.2, ext: true },
+    { a: [10.0, 2.5],  b: [7.3, 2.5],   thick: 0.2, ext: true },
+    { a: [7.3, 2.5],   b: [7.3, 4.1],   thick: 0.2, ext: true },
+    { a: [7.3, 4.1],   b: [6.1, 4.1],   thick: 0.2, ext: true },
+    { a: [6.1, 4.1],   b: [6.1, 8.3],   thick: 0.2, ext: true },
+    { a: [6.1, 8.3],   b: [-0.1, 8.3],  thick: 0.2, ext: true },
+    { a: [-0.1, 8.3],  b: [-0.1, -0.1], thick: 0.2, ext: true },
+    { a: [5.1, 0.0],   b: [5.1, 4.1],   thick: 0.2, ext: false },
+    { a: [7.3, 0.0],   b: [7.3, 2.5],   thick: 0.2, ext: false },
+    { a: [0.0, 4.1],   b: [6.1, 4.1],   thick: 0.2, ext: false }
   ];
   var HOUSE_DOORS = [
-    { a: [5.0, 2.7],  b: [5.0, 3.6],  rooms: ['osh', 'kor'], sideOf: { osh: 'right', kor: 'left' } },
-    { a: [7.0, 0.8],  b: [7.0, 1.6],  rooms: ['kor', 'ham'], sideOf: { kor: 'right', ham: 'left' } },
-    { a: [5.05, 4.0], b: [5.95, 4.0], rooms: ['kor', 'meh'], sideOf: { kor: 'bottom', meh: 'top' } }
+    { a: [5.1, 2.7],  b: [5.1, 3.6],  rooms: ['osh', 'kor'], sideOf: { osh: 'right', kor: 'left' } },
+    { a: [7.3, 0.8],  b: [7.3, 1.6],  rooms: ['kor', 'ham'], sideOf: { kor: 'right', ham: 'left' } },
+    { a: [5.25, 4.1], b: [5.95, 4.1], rooms: ['kor', 'meh'], sideOf: { kor: 'bottom', meh: 'top' } }
   ];
 
   var BOX_TEMPLATES = {
@@ -525,7 +525,7 @@ html, body {
       { id: 'wm_3', roomId: 'osh', side: 'right', depthCm: 60, start: 0.6, end: 2.2 }
     ],
     boxes: [],
-    kol: { p: [6.88, 3.2], rot: -Math.PI / 2 },
+    kol: { p: [7.08, 3.2], rot: -Math.PI / 2 },
     undoStack: [],
     geomByRoom: {},
     avto: { halqaByRoom: {}, podvByRoom: {}, failed: [], loopFail: [], stats: { lxL: 0, pxL: 0, obsHits: 0 }, busy: false, error: null, ms: 0 }
@@ -536,7 +536,6 @@ html, body {
   function r2(v) { return Math.round(v * 100) / 100; }
   function r4(v) { return Math.round(v * 10000) / 10000; }
   function snap5(v) { return Math.round(v * 20) / 20; }
-  function snap1(v) { return Math.round(v * 100) / 100; }
   function safeNum(v, def) {
     if (v === '' || v == null) return def;
     if (typeof v === 'string' && !v.trim()) return def;
@@ -1086,11 +1085,11 @@ html, body {
 
   function calcFit() {
     var cw = wrap.clientWidth || 800, ch = wrap.clientHeight || 500;
-    var padX = cw < 520 ? 22 : 44, padY = cw < 520 ? 74 : 62;
-    var sc = Math.min((cw - padX * 2) / 9.5, (ch - padY * 2) / 8.0);
+    var padX = cw < 520 ? 20 : 40, padY = cw < 520 ? 74 : 60;
+    var sc = Math.min((cw - padX * 2) / 10.30, (ch - padY * 2) / 8.60);
     VP.scale = Math.max(18, sc);
-    VP.ox = (cw - 9.5 * VP.scale) / 2;
-    VP.oy = (ch - 8.0 * VP.scale) / 2 + (cw < 520 ? 18 : 10);
+    VP.ox = (cw - 10.30 * VP.scale) / 2 - (-0.20) * VP.scale;
+    VP.oy = (ch - 8.60 * VP.scale) / 2 - (-0.20) * VP.scale + (cw < 520 ? 18 : 10);
     VP.manual = false;
   }
   function fitView() {
@@ -1118,7 +1117,7 @@ html, body {
     var d = clamp(wm.depthCm / 100, 0.25, Math.min(2.0, Math.min(rm.x1 - rm.x0, rm.y1 - rm.y0) - 0.50));
     var s = clamp(wm.start, 0, Math.max(0, wallLen - 0.30));
     var e = clamp(wm.end, s + 0.30, wallLen);
-    var x0, y0, x1, y1, pA, pB, pDepth, delPx;
+    var x0, y0, x1, y1, pA, pB, pDepth;
     if (wm.side === 'top') {
       x0 = rm.x0 + s; x1 = rm.x0 + e; y0 = rm.y0; y1 = rm.y0 + d;
       pA = [x0, y0 + d / 2]; pB = [x1, y0 + d / 2]; pDepth = [(x0 + x1) / 2, y1];
@@ -1138,16 +1137,8 @@ html, body {
     else if (wm.side === 'left') dPx[0] += 5;
     else dPx[0] -= 5;
     var r0 = m2px(x0, y0), r1 = m2px(x1, y1);
-    if (wm.side === 'top' || wm.side === 'bottom') {
-      delPx = (r1[0] - r0[0] >= 120)
-        ? [r1[0] - 24, (r0[1] + r1[1]) / 2]
-        : [r1[0] - 14, wm.side === 'top' ? r1[1] + 13 : r0[1] - 13];
-    } else {
-      delPx = (r1[1] - r0[1] >= 120)
-        ? [(r0[0] + r1[0]) / 2, r1[1] - 24]
-        : [wm.side === 'left' ? r1[0] + 13 : r0[0] - 13, r1[1] - 14];
-    }
-    return { pA: aPx, pB: bPx, pDepth: dPx, delPx: delPx, side: wm.side, horiz: (wm.side === 'top' || wm.side === 'bottom'), x0: x0, y0: y0, x1: x1, y1: y1 };
+    var delPx = [(r0[0] + r1[0]) / 2, (r0[1] + r1[1]) / 2];
+    return { r0: r0, r1: r1, pA: aPx, pB: bPx, pDepth: dPx, delPx: delPx, side: wm.side, horiz: (wm.side === 'top' || wm.side === 'bottom'), x0: x0, y0: y0, x1: x1, y1: y1 };
   }
 
   function getBoxHandlesPx(b) {
@@ -1163,27 +1154,162 @@ html, body {
       { k: 'sw', x: c0[0], y: c1[1], type: 'corner' },
       { k: 'w',  x: c0[0], y: my,    type: 'vEdge'  }
     ];
-    var delPx = (c1[1] - c0[1] >= 36 && c1[0] - c0[0] >= 44) ? [c1[0] - 14, c0[1] + 14] : [c1[0] - 12, c0[1] - 12];
+    var delPx = [mx, my];
     return { c0: c0, c1: c1, handles: handles, delPx: delPx };
   }
 
-  function drawDimPill(ctx, cx, cy, txt, vertical, dark, accent) {
+  function boxesHit(a, b) {
+    return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  }
+
+  function computeCadLayout(r0, r1, wCm, hCm, handleBoxes, opts) {
+    var W = r1[0] - r0[0], H = r1[1] - r0[1];
+    var cx = (r0[0] + r1[0]) / 2, cy = (r0[1] + r1[1]) / 2;
+    var delR = (W >= 54 && H >= 44) ? 8 : (H >= 28 ? 6.5 : 5.5);
+    var delBox = { x0: cx - delR, y0: cy - delR, x1: cx + delR, y1: cy + delR };
+    var showDel = !opts || opts.showDel !== false;
+    var baseFs = VP.scale < 45 ? 8 : (W < 76 || H < 36 ? 8.5 : 9.5);
+    var topFs = Math.min(baseFs, Math.max(6.8, (W - 12) * 0.28));
+    var sideFs = Math.min(baseFs, Math.max(6.8, (H - 10) * 0.34));
+    var topTh = Math.round(topFs + 2);
+    var sideTh = Math.round(sideFs + 2);
+    var topTxt = wCm + ' sm', sideTxt = hCm + ' sm';
+    var topW = Math.max(15, topTxt.length * topFs * 0.50 + 3);
+    var sideLen = Math.max(15, sideTxt.length * sideFs * 0.50 + 2.5);
+
+    var horizCab = opts && opts.horizCab;
+    var sideX = (W >= 54) ? (r1[0] - (horizCab ? 15.5 : 12.5)) : cx;
+    var sideArrow = { x1: sideX, y1: r0[1] + 1, x2: sideX, y2: r1[1] - 1 };
+    var sideAvoid = handleBoxes.concat(showDel ? [delBox] : []);
+    var sideBox = null, sideY = cy;
+    var sMinY = r0[1] + 4 + sideLen / 2, sMaxY = r1[1] - 4 - sideLen / 2;
+    var sFracs = [0.50, 0.28, 0.72, 0.18, 0.82];
+    if (H >= 24 && sMaxY >= sMinY - 1) {
+      var sLo = Math.min(sMinY, cy), sHi = Math.max(sMaxY, cy);
+      for (var si = 0; si < sFracs.length; si++) {
+        var ty = r0[1] + H * sFracs[si];
+        ty = Math.max(sLo, Math.min(sHi, ty));
+        var candS = { x0: sideX - sideTh / 2, y0: ty - sideLen / 2, x1: sideX + sideTh / 2, y1: ty + sideLen / 2 };
+        if (!sideAvoid.some(function(ab) { return boxesHit(candS, ab); })) {
+          sideY = ty; sideBox = candS; break;
+        }
+      }
+      if (!sideBox) {
+        sideY = Math.max(sLo, Math.min(sHi, cy));
+        sideBox = { x0: sideX - sideTh / 2, y0: sideY - sideLen / 2, x1: sideX + sideTh / 2, y1: sideY + sideLen / 2 };
+      }
+    }
+
+    var topY = (H >= 48) ? (r0[1] + 11.5) : (r0[1] + Math.max(6.5, H * 0.24));
+    var topArrow = { x1: r0[0] + 1, y1: topY, x2: r1[0] - 1, y2: topY };
+    var topAvoid = sideAvoid.concat(sideBox ? [sideBox] : []);
+    var topBox = null, topX = cx;
+    var tMinX = r0[0] + 5 + topW / 2, tMaxX = r1[0] - 5 - topW / 2;
+    var tFracs = [0.50, 0.42, 0.28, 0.72, 0.18, 0.82];
+    if (W >= 28 && tMaxX >= tMinX - 1) {
+      var tLo = Math.min(tMinX, cx), tHi = Math.max(tMaxX, cx);
+      for (var ti = 0; ti < tFracs.length; ti++) {
+        var tx = r0[0] + W * tFracs[ti];
+        tx = Math.max(tLo, Math.min(tHi, tx));
+        var candT = { x0: tx - topW / 2, y0: topY - topTh / 2, x1: tx + topW / 2, y1: topY + topTh / 2 };
+        if (!topAvoid.some(function(ab) { return boxesHit(candT, ab); })) {
+          topX = tx; topBox = candT; break;
+        }
+      }
+      if (!topBox) {
+        topX = Math.max(tLo, Math.min(tHi, cx));
+        topBox = { x0: topX - topW / 2, y0: topY - topTh / 2, x1: topX + topW / 2, y1: topY + topTh / 2 };
+      }
+    }
+
+    var overlapCount = 0;
+    var checkPairs = [];
+    if (topBox) checkPairs.push(topBox);
+    if (sideBox) checkPairs.push(sideBox);
+    if (showDel) checkPairs.push(delBox);
+    for (var i = 0; i < checkPairs.length; i++) {
+      for (var j = i + 1; j < checkPairs.length; j++) {
+        if (boxesHit(checkPairs[i], checkPairs[j])) overlapCount++;
+      }
+      for (var hi = 0; hi < handleBoxes.length; hi++) {
+        if (boxesHit(checkPairs[i], handleBoxes[hi])) overlapCount++;
+      }
+    }
+
+    return {
+      r0: r0, r1: r1, delPx: [cx, cy], delR: delR, delBox: delBox, showDel: showDel,
+      fs: baseFs, topFs: topFs, sideFs: sideFs,
+      topArrow: topArrow, topTxt: topTxt, topX: topX, topY: topY, topW: topW, topBox: topBox,
+      sideArrow: sideArrow, sideTxt: sideTxt, sideX: sideX, sideY: sideY, sideLen: sideLen, sideBox: sideBox,
+      overlapCount: overlapCount
+    };
+  }
+
+  function drawCadDimLine(ctx, x1, y1, x2, y2, lx, ly, txt, fs, vertical, dark, accent) {
+    var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+    if (L < 12) return;
+    var lineC = accent ? '#D97706' : (dark ? '#94A3B8' : '#475569');
+    var ux = dx / L, uy = dy / L, nx = -uy, ny = ux, ah = 4.2, aw = 2.1;
+    ctx.strokeStyle = lineC; ctx.fillStyle = lineC; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1); ctx.lineTo(x1 + ux * ah + nx * aw, y1 + uy * ah + ny * aw); ctx.lineTo(x1 + ux * ah - nx * aw, y1 + uy * ah - ny * aw); ctx.closePath();
+    ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * ah + nx * aw, y2 - uy * ah + ny * aw); ctx.lineTo(x2 - ux * ah - nx * aw, y2 - uy * ah - ny * aw); ctx.closePath();
+    ctx.fill();
+
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate(lx, ly);
     if (vertical) ctx.rotate(-Math.PI / 2);
-    var sm = VP.scale < 46;
-    ctx.font = sm ? '700 9px sans-serif' : '700 10.5px sans-serif';
+    ctx.font = '700 ' + fs + 'px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    var tw = ctx.measureText(txt).width + (sm ? 9 : 12);
-    var th = sm ? 14 : 18;
-    ctx.fillStyle = dark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)';
+    var tw = ctx.measureText(txt).width + 3;
+    var th = Math.round(fs + 2);
+    ctx.fillStyle = dark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)';
     ctx.strokeStyle = accent ? '#D97706' : (dark ? '#475569' : '#CBD5E1');
-    ctx.lineWidth = accent ? 1.4 : 1;
-    ctx.beginPath(); ctx.roundRect(-tw / 2, -th / 2, tw, th, sm ? 4.5 : 6); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.roundRect(-tw / 2, -th / 2, tw, th, 3.5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = dark ? '#F8FAFC' : '#0F1B33';
     ctx.fillText(txt, 0, 0.5);
     ctx.restore();
+  }
+
+  function drawFurnitureCad(ctx, cad, dark, accent, nameTag) {
+    if (cad.topBox) {
+      drawCadDimLine(ctx, cad.topArrow.x1, cad.topArrow.y1, cad.topArrow.x2, cad.topArrow.y2, cad.topX, cad.topY, cad.topTxt, cad.topFs, false, dark, accent);
+    }
+    if (cad.sideBox) {
+      drawCadDimLine(ctx, cad.sideArrow.x1, cad.sideArrow.y1, cad.sideArrow.x2, cad.sideArrow.y2, cad.sideX, cad.sideY, cad.sideTxt, cad.sideFs, true, dark, accent);
+    }
+    if (nameTag && (cad.r1[0] - cad.r0[0]) >= 66 && (cad.r1[1] - cad.r0[1]) >= 58) {
+      ctx.save();
+      ctx.font = '700 8.5px sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = dark ? 'rgba(226,232,240,0.72)' : 'rgba(15,27,51,0.62)';
+      ctx.fillText(nameTag, cad.r0[0] + 6, cad.r1[1] - 4);
+      ctx.restore();
+    }
+  }
+
+  function wallHandleBoxesOf(hp, sel) {
+    var ar = sel ? 6.5 : 5.5;
+    var pw = hp.horiz ? 22 : 12, ph = hp.horiz ? 12 : 22;
+    return [
+      { x0: hp.pA[0] - ar, y0: hp.pA[1] - ar, x1: hp.pA[0] + ar, y1: hp.pA[1] + ar },
+      { x0: hp.pB[0] - ar, y0: hp.pB[1] - ar, x1: hp.pB[0] + ar, y1: hp.pB[1] + ar },
+      { x0: hp.pDepth[0] - pw / 2, y0: hp.pDepth[1] - ph / 2, x1: hp.pDepth[0] + pw / 2, y1: hp.pDepth[1] + ph / 2 }
+    ];
+  }
+
+  function boxHandleBoxesOf(bh, sel) {
+    return bh.handles.map(function(h) {
+      if (h.type === 'corner') {
+        var cr = sel ? 5.5 : 4.5;
+        return { x0: h.x - cr, y0: h.y - cr, x1: h.x + cr, y1: h.y + cr };
+      }
+      var ew = h.type === 'hEdge' ? 16 : 9, eh = h.type === 'hEdge' ? 9 : 16;
+      return { x0: h.x - ew / 2, y0: h.y - eh / 2, x1: h.x + ew / 2, y1: h.y + eh / 2 };
+    });
   }
 
   function drawCanvas(dragBoxPreview) {
@@ -1207,13 +1333,13 @@ html, body {
 
     // 1. Setka (0.5 m)
     ctx.strokeStyle = gridC; ctx.lineWidth = 1;
-    for (var gx = 0; gx <= 9.5; gx += 0.5) {
+    for (var gx = 0; gx <= 9.95; gx += 0.5) {
       var px = VP.ox + gx * VP.scale;
-      ctx.beginPath(); ctx.moveTo(px, VP.oy); ctx.lineTo(px, VP.oy + 8 * VP.scale); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, VP.oy); ctx.lineTo(px, VP.oy + 8.2 * VP.scale); ctx.stroke();
     }
-    for (var gy = 0; gy <= 8.0; gy += 0.5) {
+    for (var gy = 0; gy <= 8.25; gy += 0.5) {
       var py = VP.oy + gy * VP.scale;
-      ctx.beginPath(); ctx.moveTo(VP.ox, py); ctx.lineTo(VP.ox + 9.5 * VP.scale, py); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(VP.ox, py); ctx.lineTo(VP.ox + 9.9 * VP.scale, py); ctx.stroke();
     }
 
     // 2. Xonalar foni va mebel Union shtrixi (evenodd)
@@ -1269,10 +1395,10 @@ html, body {
       });
     });
 
-    // 4. Devorlar va eshiklar (tutqichlardan OLDIN — tutqichlar kesilmasin!)
+    // 4. Devorlar va eshiklar (xonalar tashqarisida, 0 mm ichkariga kirmaydi)
     HOUSE_WALLS.forEach(function(w) {
       var a = m2px(w.a[0], w.a[1]), b = m2px(w.b[0], w.b[1]);
-      ctx.strokeStyle = wallC; ctx.lineWidth = Math.max(3, (w.thick || 0.15) * VP.scale);
+      ctx.strokeStyle = wallC; ctx.lineWidth = Math.max(2, (w.thick || 0.2) * VP.scale);
       ctx.lineCap = 'square';
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     });
@@ -1313,13 +1439,15 @@ html, body {
       ctx.fillText(txt, bx + tw / 2, cy, tw - 6);
     });
 
-    // 5. Devor mebellari razmer yozuvi + tutqichlari (devor ustida to'liq ko'rinadi)
+    // 5. Devor mebellari: CAD tepa+yon strelkali razmerlar, markaziy X va tutqichlar
     STATE.wallMebels.forEach(function(wm) {
       var rm = STATE.rooms.find(function(r) { return r.id === wm.roomId; });
       if (!rm) return;
       var sel = STATE.selectedMebelId === wm.id;
+      var hp = getWallHandlesPx(wm); if (!hp) return;
       var g = STATE.geomByRoom[rm.id];
       var segs = g ? g.wRects.filter(function(r) { return r.id === wm.id; }) : [];
+      var hBoxes = wallHandleBoxesOf(hp, sel);
       segs.forEach(function(sg) {
         var s0 = m2px(sg.x0, sg.y0), s1 = m2px(sg.x1, sg.y1);
         if (sel) {
@@ -1328,24 +1456,15 @@ html, body {
         }
         var wCm = Math.round((sg.x1 - sg.x0) * 100);
         var hCm = Math.round((sg.y1 - sg.y0) * 100);
-        var spanPx = Math.max(s1[0] - s0[0], s1[1] - s0[1]);
-        if (spanPx >= 42) {
-          var vert = (wm.side === 'left' || wm.side === 'right');
-          var tPos = spanPx >= 115 ? 0.34 : 0.50;
-          var pxC = vert ? (s0[0] + s1[0]) / 2 : (s0[0] + (s1[0] - s0[0]) * tPos);
-          var pyC = vert ? (s0[1] + (s1[1] - s0[1]) * tPos) : (s0[1] + s1[1]) / 2;
-          drawDimPill(ctx, pxC, pyC, wCm + ' × ' + hCm + ' sm', vert, dark, sel);
-        }
+        var cad = computeCadLayout(s0, s1, wCm, hCm, hBoxes, { showDel: sel, horizCab: hp.horiz });
+        drawFurnitureCad(ctx, cad, dark, sel, null);
       });
 
-      var hp = getWallHandlesPx(wm); if (!hp) return;
       if (STATE.tool === 'mebel' || sel) {
-        // Ikkala uchi (uzunlikni surish)
         [hp.pA, hp.pB].forEach(function(cp) {
           ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = sel ? '#D97706' : '#16306F'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(cp[0], cp[1], sel ? 6.5 : 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         });
-        // Ichki qirra o'rtasi (chuqurlikni 1 sm aniqlikda tortish pill tutqichi)
         var dp = hp.pDepth;
         var pw = hp.horiz ? 22 : 12, ph = hp.horiz ? 12 : 22;
         ctx.fillStyle = sel ? '#FEF3C7' : '#FFFFFF';
@@ -1357,14 +1476,14 @@ html, body {
         ctx.fillText(hp.horiz ? '↕' : '↔', dp[0], dp[1] + 0.5);
 
         if (sel) {
-          ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(hp.delPx[0], hp.delPx[1], 9, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = '800 10.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(hp.delPx[0], hp.delPx[1], 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText('✕', hp.delPx[0], hp.delPx[1] + 0.5);
         }
       }
     });
 
-    // 6. Erkin qutilar: jonli razmer + 4 burchak + 4 qirra tutqichlari
+    // 6. Erkin qutilar: CAD tepa+yon razmerlar, markaziy X va 8 ta tutqich
     STATE.boxes.forEach(function(b) {
       var bh = getBoxHandlesPx(b);
       var c0 = bh.c0, c1 = bh.c1;
@@ -1372,10 +1491,12 @@ html, body {
       ctx.strokeStyle = sel ? '#D97706' : wallC;
       ctx.lineWidth = sel ? 2.4 : 1.5;
       ctx.strokeRect(c0[0], c0[1], c1[0] - c0[0], c1[1] - c0[1]);
-      var label = b.name + ' · ' + Math.round(b.w * 100) + ' × ' + Math.round(b.h * 100) + ' sm';
-      drawDimPill(ctx, (c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, label, false, dark, sel);
+      var showCtrl = sel || STATE.tool === 'mebel';
+      var bHBoxes = showCtrl ? boxHandleBoxesOf(bh, sel) : [];
+      var cadB = computeCadLayout(c0, c1, Math.round(b.w * 100), Math.round(b.h * 100), bHBoxes, { showDel: showCtrl });
+      drawFurnitureCad(ctx, cadB, dark, sel, b.name);
 
-      if (sel || STATE.tool === 'mebel') {
+      if (showCtrl) {
         bh.handles.forEach(function(h) {
           ctx.fillStyle = '#fff'; ctx.strokeStyle = sel ? '#D97706' : '#16306F'; ctx.lineWidth = 2;
           if (h.type === 'corner') {
@@ -1385,8 +1506,8 @@ html, body {
             ctx.beginPath(); ctx.roundRect(h.x - ew / 2, h.y - eh / 2, ew, eh, 4.5); ctx.fill(); ctx.stroke();
           }
         });
-        ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(bh.delPx[0], bh.delPx[1], 8.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(bh.delPx[0], bh.delPx[1], cadB.delR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(cadB.delR + 1.5) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('✕', bh.delPx[0], bh.delPx[1] + 0.5);
       }
     });
@@ -1398,8 +1519,9 @@ html, body {
       ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); ctx.setLineDash([]);
       var pwCm = Math.round((dragBoxPreview.x1 - dragBoxPreview.x0) * 100);
       var phCm = Math.round((dragBoxPreview.y1 - dragBoxPreview.y0) * 100);
-      if (pwCm >= 10 || phCm >= 10) {
-        drawDimPill(ctx, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, pwCm + ' × ' + phCm + ' sm', false, dark, true);
+      if (pwCm >= 15 && phCm >= 15) {
+        var cadPrev = computeCadLayout(p0, p1, pwCm, phCm, [], { showDel: false });
+        drawFurnitureCad(ctx, cadPrev, dark, true, null);
       }
     }
 
@@ -1507,8 +1629,18 @@ html, body {
       }
     }
 
-    // 3. Mebel rejimida devor yoki xona ichi
+    // 3. Mebel rejimida devor (devor qalinligi ustida ham!) yoki xona ichi
     var rm = findRoomAt(mPt[0], mPt[1]);
+    var clickedOnWallOnly = false;
+    if (!rm && STATE.tool === 'mebel') {
+      var nearRm = null, nearD = 0.24;
+      STATE.rooms.forEach(function(r) {
+        var cx = clamp(mPt[0], r.x0, r.x1), cy = clamp(mPt[1], r.y0, r.y1);
+        var d = Math.hypot(mPt[0] - cx, mPt[1] - cy);
+        if (d < nearD) { nearD = d; nearRm = r; }
+      });
+      if (nearRm) { rm = nearRm; clickedOnWallOnly = true; }
+    }
     if (rm) STATE.activeRoomId = rm.id;
     if (STATE.tool === 'mebel' && rm) {
       // Devor mebeli ustiga bosilganmi?
@@ -1518,7 +1650,7 @@ html, body {
         STATE.selectedMebelId = hitWm.id;
         renderAll(); return;
       }
-      // Yangi devorga bosish (<= 24 px ichkaridan)
+      // Yangi devorga bosish (<= 24 px ichkaridan yoki devor qalinligi ustidan)
       var tolM = 24 / VP.scale;
       var nw = findNearestWallSide(rm, mPt[0], mPt[1], Math.max(0.28, tolM));
       if (nw) {
@@ -1536,9 +1668,11 @@ html, body {
         renderAll(); scheduleAvto(false, 350);
         return;
       }
-      // Xona ichida bo'sh joydan tortish -> erkin quti chizish (1 sm qadam)
-      drag = { kind: 'boxDraw', roomId: rm.id, x0: snap1(mPt[0]), y0: snap1(mPt[1]), x1: snap1(mPt[0]), y1: snap1(mPt[1]) };
-      renderAll(); return;
+      if (!clickedOnWallOnly) {
+        // Xona ichida bo'sh joydan tortish -> erkin quti chizish (5 sm qadam)
+        drag = { kind: 'boxDraw', roomId: rm.id, x0: snap5(mPt[0]), y0: snap5(mPt[1]), x1: snap5(mPt[0]), y1: snap5(mPt[1]) };
+        renderAll(); return;
+      }
     }
 
     STATE.selectedMebelId = null;
@@ -1570,9 +1704,20 @@ html, body {
       var rm = STATE.rooms.find(function(r) { return r.id === wm.roomId; });
       var horiz = (wm.side === 'top' || wm.side === 'bottom');
       var maxL = horiz ? (rm.x1 - rm.x0) : (rm.y1 - rm.y0);
-      var pos = snap1(horiz ? (mPt[0] - rm.x0) : (mPt[1] - rm.y0));
-      if (drag.end === 'start') wm.start = r2(clamp(pos, 0, wm.end - 0.30));
-      else wm.end = r2(clamp(pos, wm.start + 0.30, maxL));
+      var rawPos = horiz ? (mPt[0] - rm.x0) : (mPt[1] - rm.y0);
+      if (drag.end === 'start') {
+        if (rawPos <= 0.025) { wm.start = 0; }
+        else {
+          var newLenS = clamp(snap5(wm.end - rawPos), 0.30, wm.end);
+          wm.start = r2(Math.max(0, wm.end - newLenS));
+        }
+      } else {
+        if (rawPos >= maxL - 0.025) { wm.end = r2(maxL); }
+        else {
+          var newLenE = clamp(snap5(rawPos - wm.start), 0.30, maxL - wm.start);
+          wm.end = r2(Math.min(maxL, wm.start + newLenE));
+        }
+      }
       recomputeGeometry(); renderDrawPanel(); drawCanvas(); return;
     }
     if (drag.kind === 'wallDepth') {
@@ -1584,7 +1729,7 @@ html, body {
         : wd.side === 'bottom' ? (drag.startPt[1] - mPt[1])
         : wd.side === 'left' ? (mPt[0] - drag.startPt[0])
         : (drag.startPt[0] - mPt[0]);
-      var newD = clamp(snap1(drag.startD + delta), 0.25, maxD);
+      var newD = clamp(snap5(drag.startD + delta), 0.25, maxD);
       wd.depthCm = Math.round(newD * 100);
       STATE.depthCm = wd.depthCm;
       syncDepthChips(wd.depthCm);
@@ -1594,8 +1739,8 @@ html, body {
       var bx = STATE.boxes.find(function(x) { return x.id === drag.id; });
       var rm2 = STATE.rooms.find(function(r) { return r.id === bx.roomId; });
       var dx = mPt[0] - drag.startM[0], dy = mPt[1] - drag.startM[1];
-      bx.x = r2(clamp(snap1(drag.orig.x + dx), rm2.x0, rm2.x1 - bx.w));
-      bx.y = r2(clamp(snap1(drag.orig.y + dy), rm2.y0, rm2.y1 - bx.h));
+      bx.x = r2(clamp(snap5(drag.orig.x + dx), rm2.x0, rm2.x1 - bx.w));
+      bx.y = r2(clamp(snap5(drag.orig.y + dy), rm2.y0, rm2.y1 - bx.h));
       recomputeGeometry(); renderDrawPanel(); drawCanvas(); return;
     }
     if (drag.kind === 'boxResize') {
@@ -1603,25 +1748,25 @@ html, body {
       var rm3 = STATE.rooms.find(function(r) { return r.id === b2.roomId; });
       var o = drag.orig, hk = drag.handle || 'se';
       if (hk.indexOf('w') >= 0) {
-        var nx = clamp(snap1(mPt[0]), rm3.x0, o.x + o.w - 0.30);
-        b2.x = r2(nx); b2.w = r2(o.x + o.w - nx);
+        var newW = (mPt[0] <= rm3.x0 + 0.025) ? (o.x + o.w - rm3.x0) : clamp(snap5(o.x + o.w - mPt[0]), 0.30, o.x + o.w - rm3.x0);
+        b2.w = r2(newW); b2.x = r2(Math.max(rm3.x0, o.x + o.w - newW));
       } else if (hk.indexOf('e') >= 0) {
-        var nx1 = clamp(snap1(mPt[0]), o.x + 0.30, rm3.x1);
-        b2.w = r2(nx1 - o.x);
+        var newWE = (mPt[0] >= rm3.x1 - 0.025) ? (rm3.x1 - o.x) : clamp(snap5(mPt[0] - o.x), 0.30, rm3.x1 - o.x);
+        b2.w = r2(newWE);
       }
       if (hk.indexOf('n') >= 0) {
-        var ny = clamp(snap1(mPt[1]), rm3.y0, o.y + o.h - 0.30);
-        b2.y = r2(ny); b2.h = r2(o.y + o.h - ny);
+        var newH = (mPt[1] <= rm3.y0 + 0.025) ? (o.y + o.h - rm3.y0) : clamp(snap5(o.y + o.h - mPt[1]), 0.30, o.y + o.h - rm3.y0);
+        b2.h = r2(newH); b2.y = r2(Math.max(rm3.y0, o.y + o.h - newH));
       } else if (hk.indexOf('s') >= 0) {
-        var ny1 = clamp(snap1(mPt[1]), o.y + 0.30, rm3.y1);
-        b2.h = r2(ny1 - o.y);
+        var newHS = (mPt[1] >= rm3.y1 - 0.025) ? (rm3.y1 - o.y) : clamp(snap5(mPt[1] - o.y), 0.30, rm3.y1 - o.y);
+        b2.h = r2(newHS);
       }
       recomputeGeometry(); renderDrawPanel(); drawCanvas(); return;
     }
     if (drag.kind === 'boxDraw') {
       var rm4 = STATE.rooms.find(function(r) { return r.id === drag.roomId; });
-      drag.x1 = clamp(snap1(mPt[0]), rm4.x0, rm4.x1);
-      drag.y1 = clamp(snap1(mPt[1]), rm4.y0, rm4.y1);
+      drag.x1 = clamp(snap5(mPt[0]), rm4.x0, rm4.x1);
+      drag.y1 = clamp(snap5(mPt[1]), rm4.y0, rm4.y1);
       drawCanvas({ x0: Math.min(drag.x0, drag.x1), y0: Math.min(drag.y0, drag.y1), x1: Math.max(drag.x0, drag.x1), y1: Math.max(drag.y0, drag.y1) });
     }
   });
@@ -1739,8 +1884,8 @@ html, body {
     ];
     var best = cands[0], bestScore = -1e9;
     cands.forEach(function(c) {
-      var cx = clamp(snap1(c.x), rm.x0, rm.x1 - w);
-      var cy = clamp(snap1(c.y), rm.y0, rm.y1 - h);
+      var cx = clamp(snap5(c.x), rm.x0, rm.x1 - w);
+      var cy = clamp(snap5(c.y), rm.y0, rm.y1 - h);
       var mcx = cx + w / 2, mcy = cy + h / 2, sc = 0;
       doors.forEach(function(d) {
         var dx = (d.a[0] + d.b[0]) / 2, dy = (d.a[1] + d.b[1]) / 2;
@@ -1837,6 +1982,20 @@ html, body {
         scale: VP.scale
       };
     },
+    getCadLayout: function(id) {
+      var b = STATE.boxes.find(function(x) { return x.id === id; });
+      if (b) {
+        var bh = getBoxHandlesPx(b), sel = STATE.selectedMebelId === b.id, showCtrl = sel || STATE.tool === 'mebel';
+        return computeCadLayout(bh.c0, bh.c1, Math.round(b.w * 100), Math.round(b.h * 100), showCtrl ? boxHandleBoxesOf(bh, sel) : [], { showDel: showCtrl });
+      }
+      var wm = STATE.wallMebels.find(function(x) { return x.id === id; });
+      if (wm) {
+        var hp = getWallHandlesPx(wm), selW = STATE.selectedMebelId === wm.id;
+        return hp ? computeCadLayout(hp.r0, hp.r1, Math.round((hp.x1 - hp.x0) * 100), Math.round((hp.y1 - hp.y0) * 100), wallHandleBoxesOf(hp, selW), { showDel: selW, horizCab: hp.horiz }) : null;
+      }
+      return null;
+    },
+    getWallsDef: function() { return HOUSE_WALLS; },
     getMetrics: function() {
       return {
         view: STATE.view,
