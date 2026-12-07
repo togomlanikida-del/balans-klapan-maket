@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Pasport Hisobi va Tanlash Maketi</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 20% 0%, #1e293b 0%, #0f172a 55%, #020617 100%);
+      --panel: rgba(15, 23, 42, 0.96);
+      --card: rgba(30, 41, 59, 0.9);
+      --card-2: rgba(15, 23, 42, 0.74);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.15);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+      --shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --bg-grad: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      --panel: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.15);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --bad: #dc2626;
+      --bad-bg: rgba(220, 38, 38, 0.12);
+      --btn-bg: #ffffff;
+      --btn-hover: #e2e8f0;
+      --shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; min-height: 100%; overflow-x: hidden;
+      background: var(--bg-grad); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px; line-height: 1.45;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      min-height: 100vh; width: 100%; max-width: 100%;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; background: var(--panel); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+      flex-wrap: wrap; min-width: 0;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+    .topbar h1 { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .topbar p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 6px 10px; min-height: 34px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: border-color 0.14s, background 0.14s, transform 0.08s; white-space: nowrap; max-width: 100%;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .btn.good { border-color: var(--good); color: var(--good); }
+    .btn.good.on { background: var(--good-bg); }
+    .btn.bad { border-color: var(--bad); color: var(--bad); }
+
+    aside.side {
+      background: var(--panel); border-right: 1px solid var(--border);
+      padding: 12px; display: flex; flex-direction: column; gap: 11px;
+      min-width: 0; max-width: 100%;
+    }
+    main.workspace {
+      padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 14px;
+      min-width: 0; max-width: 100%;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: var(--shadow); min-width: 0; max-width: 100%;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.55px;
+      color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 5px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: 0.12s; max-width: 100%; text-align: left;
+    }
+    .chip-btn:hover { background: var(--btn-hover); }
+    .chip-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    .slider-row { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
+    .slider-row input[type=range] { flex: 1 1 auto; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
+    .num-inp, .sel-inp, .txt-inp {
+      padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--btn-bg); color: var(--text); font-weight: 700; font-size: 12.5px;
+      min-width: 0; max-width: 100%;
+    }
+    .num-inp { width: 84px; text-align: right; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; justify-content: space-between; }
+    .fld label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fld .num-inp, .fld .sel-inp, .fld .txt-inp { width: 100%; text-align: left; }
+    .fld .slider-row .num-inp { width: 84px; flex: 0 0 84px; text-align: right; }
+
+    .dt-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+      text-align: center;
+    }
+    .dt-cell span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .dt-cell strong { font-size: 13px; font-weight: 800; color: var(--accent); }
+
+    .alert-box {
+      padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad);
+      display: none; word-break: break-word;
+    }
+    .alert-box.warn { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .alert-box.show { display: block; }
+
+    .podbor-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .podbor-title { font-size: 16.5px; font-weight: 900; line-height: 1.25; word-break: break-word; }
+    .podbor-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+
+    .power-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .p-col {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    }
+    .p-col.primary { border-color: var(--accent); background: var(--accent-bg); }
+    .p-col.ok-col { border-color: var(--good); background: var(--good-bg); }
+    .p-col.warn-col { border-color: var(--warn); background: var(--warn-bg); }
+    .p-col.bad-col { border-color: var(--bad); background: var(--bad-bg); }
+    .p-col .p-head { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .p-col .p-sub { font-size: 11px; color: var(--muted); }
+    .p-col .p-big { font-size: 20px; font-weight: 900; line-height: 1.15; letter-spacing: -0.3px; }
+    .p-col .p-unit { font-size: 12px; font-weight: 700; }
+
+    .speed-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .sp-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px 10px; cursor: pointer; transition: 0.14s; text-align: left; color: var(--text);
+      min-width: 0;
+    }
+    .sp-card:hover { border-color: var(--accent); }
+    .sp-card.active { border-color: var(--good); background: var(--good-bg); }
+    .sp-card.over-db { border-style: dashed; opacity: 0.85; }
+    .sp-card .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; }
+    .sp-card .sp-q { font-size: 17px; font-weight: 900; margin: 4px 0 2px; }
+    .sp-card .sp-meta { font-size: 11px; color: var(--muted); }
+
+    .detail-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; align-items: stretch; }
+    .svg-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    }
+    .svg-box svg { width: 100%; height: auto; max-height: 220px; display: block; }
+    .spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .spec-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 9px; min-width: 0;
+    }
+    .spec-item .sk { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .spec-item .sv { font-size: 13px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+    .spec-item .sn { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .formula-bar {
+      background: var(--card-2); border: 1px dashed var(--accent); border-radius: 8px;
+      padding: 8px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; font-weight: 700; color: var(--accent); word-break: break-word;
+    }
+
+    .tbl-wrap {
+      width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--card-2); -webkit-overflow-scrolling: touch;
+    }
+    table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    table.cmp-tbl th, table.cmp-tbl td {
+      padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+    }
+    table.cmp-tbl th {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.35px;
+      color: var(--muted); background: var(--panel); position: sticky; top: 0;
+    }
+    table.cmp-tbl tbody tr { cursor: pointer; transition: background 0.12s; }
+    table.cmp-tbl tbody tr:hover { background: var(--accent-bg); }
+    table.cmp-tbl tbody tr.active-row { background: var(--accent-bg); outline: 1px solid var(--accent); }
+    .num-cell { text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    .room-inp { padding: 4px 5px; border-radius: 6px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); font-size: 11.5px; font-weight: 700; max-width: 128px; }
+    .room-num { width: 64px; text-align: right; }
+    .room-name { width: 96px; }
+
+    @media (max-width: 1200px) {
+      table.cmp-tbl { min-width: 720px; }
+    }
+
+    .alt-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .alt-btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 8px 9px; border-radius: 8px; cursor: pointer; text-align: left; transition: 0.12s; min-width: 0;
+    }
+    .alt-btn:hover { border-color: var(--accent); background: var(--accent-bg); }
+    .alt-btn.on { border-color: var(--good); background: var(--good-bg); }
+    .alt-btn .am { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alt-btn .as { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    @media (max-width: 1080px) {
+      .power-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .alt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+      aside.side { border-right: none; border-bottom: 1px solid var(--border); }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      header.topbar { padding: 8px 10px; }
+      .topbar h1 { font-size: 13.5px; }
+      main.workspace { padding: 10px; gap: 10px; }
+      aside.side { padding: 10px; }
+      .power-cols { grid-template-columns: 1fr 1fr; }
+      .speed-cards { grid-template-columns: 1fr; }
+      .spec-grid { grid-template-columns: 1fr; }
+      .alt-list { grid-template-columns: 1fr; }
+      .p-col .p-big { font-size: 17px; }
+    }
+    @media (max-width: 380px) {
+      .power-cols { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .num-inp { width: 68px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-box">
+      <span class="badge">HVAC PRO</span>
+      <div>
+        <h1>MDV &amp; Midea Fankoyllar — Pasport Hisobi va Teplopoterya Podbori</h1>
+        <p>144 ta zavod modeli (MDKH1/2/3 &amp; MKH1/2/3 AC/DC, 2/4-quvur) · 24 ta MDV Section 11.2 trilinear matritsa · Gidravlika</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge ok" id="dbBadge">144 model · 0 xato</span>
+      <button type="button" class="btn" id="btnTheme">☀️ Yorug' tema</button>
+    </div>
+  </header>
+
+  <aside class="side">
+    <div class="card">
+      <div class="sec-title">
+        <span>1. Xona issiqlik yo'qotishi</span>
+        <span class="badge" id="qReqBadge">Q_talab: 3 200 Vt</span>
+      </div>
+      <div class="fld">
+        <label for="inpHeatLoss">Teplopoterya (Vt)</label>
+        <div class="slider-row">
+          <input type="range" id="rngHeatLoss" min="0" max="15000" step="100" value="3200">
+          <input type="number" class="num-inp" id="inpHeatLoss" min="0" max="50000" step="50" value="3200">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="fld">
+          <label for="inpUfhW">Issiq pol qoplaydi (Vt)</label>
+          <input type="number" class="num-inp" id="inpUfhW" min="0" max="30000" step="50" value="0">
+        </div>
+        <div class="fld">
+          <label for="inpLmax">Maks. uzunlik L_max (mm)</label>
+          <input type="number" class="num-inp" id="inpLmax" min="0" max="3000" step="10" placeholder="Cheklovsiz">
+        </div>
+      </div>
+      <div class="chips" id="lmaxChips">
+        <button type="button" class="chip-btn on" data-lmax="">Cheklovsiz</button>
+        <button type="button" class="chip-btn" data-lmax="800">≤ 800 mm</button>
+        <button type="button" class="chip-btn" data-lmax="1050">≤ 1050 mm</button>
+        <button type="button" class="chip-btn" data-lmax="1250">≤ 1250 mm</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>2. Suv va xona harorati</span></div>
+      <div class="chips" id="tempPresetChips"></div>
+      <div class="grid-3">
+        <div class="fld">
+          <label for="inpTpod">T_pod (°C)</label>
+          <input type="number" class="num-inp" id="inpTpod" min="3" max="85" step="1" value="50">
+        </div>
+        <div class="fld">
+          <label for="inpTobr">T_obr (°C)</label>
+          <input type="number" class="num-inp" id="inpTobr" min="3" max="85" step="1" value="40">
+        </div>
+        <div class="fld">
+          <label for="inpTxona">T_xona (°C)</label>
+          <input type="number" class="num-inp" id="inpTxona" min="0" max="30" step="0.5" value="20">
+        </div>
+      </div>
+      <div class="dt-strip">
+        <div class="dt-cell"><span>ΔT_suv</span><strong id="lblDtSuv">10.0 °C</strong></div>
+        <div class="dt-cell"><span>T_suv o'rta</span><strong id="lblTmean">45.0 °C</strong></div>
+        <div class="dt-cell"><span>LMTD</span><strong id="lblLmtd">24.66 °C</strong></div>
+      </div>
+      <div class="alert-box" id="tempAlert"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>3. Xona turi va shovqin</span>
+        <span class="badge" id="dbBadgeSide">≤ 38 dB(A)</span>
+      </div>
+      <div class="chips" id="roomPresetChips"></div>
+      <div class="grid-2">
+        <div class="fld">
+          <label for="inpDbCeiling">Shovqin chegarasi dB(A)</label>
+          <input type="number" class="num-inp" id="inpDbCeiling" min="15" max="65" step="1" value="38">
+        </div>
+        <div class="fld">
+          <label for="selSpeed">Tezlik rejimi</label>
+          <select class="sel-inp" id="selSpeed">
+            <option value="avto">Avto (dB bo'yicha)</option>
+            <option value="L">L — Past (Jim)</option>
+            <option value="M">M — O'rta</option>
+            <option value="H">H — Yuqori</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>4. Model filtrlari</span></div>
+      <div class="fld">
+        <label>Brend</label>
+        <div class="chips" id="fltBrand">
+          <button type="button" class="chip-btn on" data-val="all">Ikkalasi (144)</button>
+          <button type="button" class="chip-btn" data-val="MDV">MDV (36)</button>
+          <button type="button" class="chip-btn" data-val="Midea">Midea (108)</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="fld">
+          <label for="fltMotor">Motor turi</label>
+          <select class="sel-inp" id="fltMotor">
+            <option value="all">Barchasi (AC + DC)</option>
+            <option value="DC">DC Inverter</option>
+            <option value="AC">AC Motor</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="fltPipes">Quvur tizimi</label>
+          <select class="sel-inp" id="fltPipes">
+            <option value="all">Barchasi (2 + 4)</option>
+            <option value="2">2-quvurli</option>
+            <option value="4">4-quvurli</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="fld">
+          <label for="fltChassis">Korpus turi</label>
+          <select class="sel-inp" id="fltChassis">
+            <option value="all">Barchasi (H1/H2/H3)</option>
+            <option value="H2">H2 — Korpusli (pastdan)</option>
+            <option value="H1">H1 — Korpusli (yon/orqa)</option>
+            <option value="H3">H3 — Korpussiz (12 Pa)</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="fltRows">Issiqlik almashgich</label>
+          <select class="sel-inp" id="fltRows">
+            <option value="all">Avto (R3 / R4)</option>
+            <option value="3">R3 — 3-qatorli</option>
+            <option value="4">R4 — 4-qatorli</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <!-- 1. Bitta xona chuqur hisob va podbor -->
+    <section class="card" id="pickSection">
+      <div class="podbor-top">
+        <div>
+          <div class="podbor-title" id="pickTitle">Fankoyl tanlanmoqda...</div>
+          <div class="podbor-sub" id="pickSub"></div>
+        </div>
+        <div class="chips" id="pickBadges"></div>
+      </div>
+
+      <div class="power-cols" id="powerCols"></div>
+      <div class="formula-bar" id="formulaBar"></div>
+
+      <div class="sec-title">
+        <span>L / M / H Tezliklar Taqqoslovi (Bosib qo'lda almashtiring)</span>
+        <button type="button" class="chip-btn" id="btnResetPick" style="display:none">↺ Avto tanlovga qaytish</button>
+      </div>
+      <div class="speed-cards" id="speedCards"></div>
+
+      <div class="detail-grid">
+        <div class="svg-box">
+          <div class="sec-title"><span>O'lcham va gidravlik chizma</span><span id="svgDimLabel"></span></div>
+          <svg id="fankoylSvg" viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" aria-label="Fankoyl texnik chizmasi"></svg>
+        </div>
+        <div class="spec-grid" id="specGrid"></div>
+      </div>
+
+      <div class="sec-title"><span>Eng yaqin muqobil modellar (bosib tekshiring)</span></div>
+      <div class="alt-list" id="altList"></div>
+    </section>
+
+    <!-- 2. Ko'p xonali loyiha jadvali -->
+    <section class="card">
+      <div class="sec-title">
+        <span>Ko'p xonali loyiha — Avto podbor va Spetsifikatsiya</span>
+        <div class="chips">
+          <button type="button" class="btn good" id="btnAddRoom">+ Xona qo'shish</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="cmp-tbl" id="roomsTable">
+          <thead>
+            <tr>
+              <th>Xona</th>
+              <th>Turi (dB)</th>
+              <th class="num-cell">Yo'qotish (Vt)</th>
+              <th class="num-cell">UFH (Vt)</th>
+              <th class="num-cell">Talab (Vt)</th>
+              <th>Model</th>
+              <th class="num-cell">Soni</th>
+              <th class="num-cell">Tezlik / dB</th>
+              <th class="num-cell">Q_haq (Vt)</th>
+              <th class="num-cell">L/soat</th>
+              <th class="num-cell">ΔP (kPa)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="roomsTbody"></tbody>
+        </table>
+      </div>
+      <div class="dt-strip" id="projectSummaryStrip" style="grid-template-columns: repeat(4, minmax(0, 1fr));"></div>
+      <div class="formula-bar" id="specSummaryBar"></div>
+    </section>
+
+    <!-- 3. Seriyaning 150..800 barcha modellari jonli jadvali -->
+    <section class="card">
+      <div class="sec-title">
+        <span id="seriesTitle">Tanlangan seriyaning 150–800 barcha modellari (jonli hisob)</span>
+        <span class="badge" id="seriesCondBadge"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="cmp-tbl" id="seriesTable">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Tizim / Qator</th>
+              <th class="num-cell">Q_pasport (kVt)</th>
+              <th class="num-cell">Q_haqiqiy (kVt)</th>
+              <th class="num-cell">Suv (L/soat)</th>
+              <th class="num-cell">ΔP (kPa)</th>
+              <th class="num-cell">Shovqin dB(A)</th>
+              <th class="num-cell">Havo (m³/soat)</th>
+              <th class="num-cell">Elektr (Vt)</th>
+              <th>O'lcham L×H×D (mm)</th>
+            </tr>
+          </thead>
+          <tbody id="seriesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. MDV Section 11.2 EWT x dT x T_xona zavod matritsasi -->
+    <section class="card">
+      <div class="sec-title">
+        <span id="matrixTitle">Zavod pasport matritsasi (MDV Section 11.2: EWT × ΔT_suv @ T_xona)</span>
+        <div class="chips" id="matrixRoomChips"></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="cmp-tbl" id="matrixTable">
+          <thead>
+            <tr>
+              <th>EWT T_pod (°C)</th>
+              <th>ΔT_suv (°C)</th>
+              <th class="num-cell">TH (kVt)</th>
+              <th class="num-cell">WF (m³/soat)</th>
+              <th class="num-cell">WF (L/soat)</th>
+              <th class="num-cell">WPD (kPa)</th>
+              <th class="num-cell">Energiya balansi ΔT</th>
+            </tr>
+          </thead>
+          <tbody id="matrixTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="lod400/fankoyl-mdv-midea-hisob.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.FankoylEngine;
+
+  // Yagona markaziy holat (Single Source of Truth)
+  var state = {
+    theme: 'dark',
+    Qneeded_W: 3200,
+    UFH_W: 0,
+    L_max: '',
+    T_pod: 50,
+    T_obr: 40,
+    T_xona: 20,
+    roomType: 'living',
+    dbCeiling: 38,
+    speed: 'avto',
+    brand: 'all',
+    motor: 'all',
+    pipes: 'all',
+    chassis: 'all',
+    rows: 'all',
+    manualModelId: null,
+    manualSpeed: null,
+    matrixTr: 20,
+    rooms: [
+      { id: 1, name: 'Yotoqxona 1', type: 'bedroom', lossW: 2400, ufhW: 0, lmax: '' },
+      { id: 2, name: 'Bolalar xonasi', type: 'kids', lossW: 2100, ufhW: 500, lmax: '' },
+      { id: 3, name: 'Mehmonxona', type: 'living', lossW: 4800, ufhW: 0, lmax: '' },
+      { id: 4, name: 'Oshxona', type: 'kitchen', lossW: 2900, ufhW: 800, lmax: '' }
+    ],
+    nextRoomId: 5
+  };
+
+  function el(id) { return document.getElementById(id); }
+  function fmtN(v, dec) {
+    if (!isFinite(v)) return '0';
+    var s = dec != null ? Number(v).toFixed(dec) : String(Math.round(v));
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return parts.join('.');
+  }
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  // Yagona holat yangilovchi funksiya (Single Source of Truth)
+  function updateState(patch) {
+    for (var k in patch) {
+      if (Object.prototype.hasOwnProperty.call(patch, k)) {
+        state[k] = patch[k];
+      }
+    }
+    if (patch.theme) {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      el('btnTheme').textContent = state.theme === 'dark' ? '☀️ Yorug\' tema' : '🌙 To\'q tema';
+    }
+    render();
+  }
+
+  function renderPresetButtons() {
+    // Temp presets
+    var tHtml = '';
+    for (var i = 0; i < E.TEMP_PRESETS.length; i++) {
+      var tp = E.TEMP_PRESETS[i];
+      var on = (state.T_pod === tp.pod && state.T_obr === tp.obr) ? ' on' : '';
+      tHtml += '<button type="button" class="chip-btn' + on + '" data-pod="' + tp.pod + '" data-obr="' + tp.obr + '">' + tp.label + '</button>';
+    }
+    el('tempPresetChips').innerHTML = tHtml;
+
+    // Room presets
+    var rHtml = '';
+    for (var j = 0; j < E.ROOM_PRESETS.length; j++) {
+      var rp = E.ROOM_PRESETS[j];
+      var ron = (state.roomType === rp.key && state.dbCeiling === rp.db) ? ' on' : '';
+      rHtml += '<button type="button" class="chip-btn' + ron + '" data-rtype="' + rp.key + '" data-db="' + rp.db + '">' + rp.label + ' ≤' + rp.db + ' dB</button>';
+    }
+    el('roomPresetChips').innerHTML = rHtml;
+
+    // Matrix room temp chips
+    var mHtml = '';
+    for (var k = 0; k < E.TRS.length; k++) {
+      var tr = E.TRS[k];
+      var mon = (state.matrixTr === tr) ? ' on' : '';
+      mHtml += '<button type="button" class="chip-btn' + mon + '" data-mtr="' + tr + '">T_xona = ' + tr + '°C</button>';
+    }
+    el('matrixRoomChips').innerHTML = mHtml;
+  }
+
+  function drawFankoylSvg(m, pt, count) {
+    var svg = el('fankoylSvg');
+    var L = m.L, H = m.H, D = m.D;
+    var chName = m.chassis === 'H3' ? 'Korpussiz (yashirin 12 Pa)' : (m.chassis === 'H1' ? 'Korpusli (yon/orqa)' : 'Korpusli (pastdan)');
+    var boxColor = m.chassis === 'H3' ? '#64748b' : '#38bdf8';
+    var fillBg = m.chassis === 'H3' ? 'rgba(100,116,139,0.16)' : 'rgba(56,189,248,0.12)';
+    var countBadge = count > 1 ? ('<rect x="16" y="14" width="66" height="24" rx="6" fill="#f59e0b"/>' +
+      '<text x="49" y="30" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="900">' + count + ' dona</text>') : '';
+    svg.innerHTML =
+      '<defs>' +
+        '<marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">' +
+          '<path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"/>' +
+        '</marker>' +
+      '</defs>' +
+      '<rect x="70" y="38" width="260" height="96" rx="10" fill="' + fillBg + '" stroke="' + boxColor + '" stroke-width="2.2"/>' +
+      '<rect x="86" y="50" width="228" height="22" rx="4" fill="rgba(148,163,184,0.22)" stroke="' + boxColor + '" stroke-width="1"/>' +
+      '<line x1="94" y1="57" x2="306" y2="57" stroke="' + boxColor + '" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+      '<line x1="94" y1="64" x2="306" y2="64" stroke="' + boxColor + '" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+      '<circle cx="135" cy="102" r="18" fill="rgba(56,189,248,0.15)" stroke="' + boxColor + '" stroke-width="1.6"/>' +
+      '<circle cx="200" cy="102" r="18" fill="rgba(56,189,248,0.15)" stroke="' + boxColor + '" stroke-width="1.6"/>' +
+      '<circle cx="265" cy="102" r="18" fill="rgba(56,189,248,0.15)" stroke="' + boxColor + '" stroke-width="1.6"/>' +
+      '<text x="200" y="106" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">' + escHtml(m.id) + '</text>' +
+      countBadge +
+      '<!-- Supply/Return pipes -->' +
+      '<path d="M330 76 L372 76" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>' +
+      '<text x="376" y="79" fill="#ef4444" font-size="10.5" font-weight="800">' + pt.T_pod + '°C</text>' +
+      '<path d="M330 108 L372 108" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>' +
+      '<text x="376" y="111" fill="#38bdf8" font-size="10.5" font-weight="800">' + pt.T_obr + '°C</text>' +
+      '<!-- Dimension lines -->' +
+      '<line x1="70" y1="154" x2="330" y2="154" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr)"/>' +
+      '<text x="200" y="170" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">L = ' + L + ' mm · D = ' + D + ' mm · H = ' + H + ' mm</text>' +
+      '<text x="200" y="188" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">' + chName + ' · ' + m.pipes + '-quvur · ' + m.rows + '-qator · ' + m.conn + '</text>';
+  }
+
+  function renderPickSection(pickRes) {
+    var m, sp, pt, count, totalQ_W, totalG_Lh, reservePct, isManual = false;
+
+    if (state.manualModelId && E.MODEL_BY_ID[state.manualModelId]) {
+      m = E.MODEL_BY_ID[state.manualModelId];
+      sp = state.manualSpeed || (state.speed === 'avto' ? 'L' : state.speed);
+      pt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: sp });
+      var qReq = Math.max(0, state.Qneeded_W - state.UFH_W);
+      count = qReq > 0 && pt.Q_W > 0 ? Math.max(1, Math.ceil(qReq / pt.Q_W)) : 1;
+      totalQ_W = pt.Q_W * count;
+      totalG_Lh = pt.G_Lh * count;
+      reservePct = qReq > 0 ? +(((totalQ_W - qReq) / qReq) * 100).toFixed(1) : 0;
+      isManual = true;
+    } else if (pickRes.best) {
+      m = pickRes.best.model;
+      sp = pickRes.best.speed;
+      pt = pickRes.best.unit;
+      count = pickRes.best.count;
+      totalQ_W = pickRes.best.totalQ_W;
+      totalG_Lh = pickRes.best.totalG_Lh;
+      reservePct = pickRes.best.reservePct;
+    } else {
+      // Fallback: first matching filtered model just to inspect
+      var fallback = E.FANKOYL_MODELS.filter(function (x) {
+        if (state.brand !== 'all' && x.brand !== state.brand) return false;
+        if (state.motor !== 'all' && x.motor !== state.motor) return false;
+        if (state.pipes !== 'all' && x.pipes !== +state.pipes) return false;
+        if (state.chassis !== 'all' && x.chassis !== state.chassis) return false;
+        if (state.rows !== 'all' && x.rows !== +state.rows) return false;
+        return true;
+      })[0] || E.FANKOYL_MODELS[0];
+      m = fallback;
+      sp = state.speed === 'avto' ? 'L' : state.speed;
+      pt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: sp });
+      count = 0;
+      totalQ_W = 0;
+      totalG_Lh = 0;
+      reservePct = 0;
+    }
+
+    el('btnResetPick').style.display = isManual ? 'inline-flex' : 'none';
+
+    if (pickRes.zeroNeed && !isManual) {
+      el('pickTitle').textContent = '0 dona fankoyl — Issiq pol xona yukini qoplaydi';
+      el('pickSub').textContent = 'Teplopoterya: ' + fmtN(state.Qneeded_W) + ' Vt · Issiq pol: ' + fmtN(state.UFH_W) + ' Vt · Sof talab: 0 Vt';
+    } else if (!pickRes.ok && !isManual) {
+      el('pickTitle').textContent = '⚠️ Chegara ichida mos model topilmadi';
+      el('pickSub').textContent = pickRes.message || 'Filtrlar, L_max yoki dB chegarasini kengaytiring';
+    } else {
+      var prefix = count > 1 ? (count + ' × ') : '';
+      el('pickTitle').textContent = prefix + m.id + ' (' + m.brand + ' · ' + m.motor + ' · ' + m.pipes + '-quvur)';
+      el('pickSub').textContent =
+        'Tezlik: ' + sp + ' (' + pt.spl + ' dB(A)) · O\'lcham: ' + m.L + '×' + m.H + '×' + m.D + ' mm · ' +
+        (isManual ? 'Qo\'lda tanlangan' : (count > 1 ? 'Avto bo\'lingan (' + count + ' dona)' : 'Avto optimal tanlov'));
+    }
+
+    // Badges
+    var badges = [
+      '<span class="badge">' + m.brand + '</span>',
+      '<span class="badge">' + m.motor + '</span>',
+      '<span class="badge">' + m.pipes + '-quvur · R' + m.rows + '</span>',
+      '<span class="badge ' + (pt.spl <= state.dbCeiling ? 'ok' : 'warn') + '">' + pt.spl + ' dB(A) / ≤' + state.dbCeiling + '</span>'
+    ];
+    if (count > 1) badges.push('<span class="badge warn">' + count + ' dona</span>');
+    el('pickBadges').innerHTML = badges.join('');
+
+    // 4 Power Columns
+    var qReqW = Math.max(0, state.Qneeded_W - state.UFH_W);
+    var resClass = reservePct >= 0 ? 'ok-col' : 'bad-col';
+    el('powerCols').innerHTML =
+      '<div class="p-col">' +
+        '<div class="p-head">Xona talabi (Q_talab)</div>' +
+        '<div class="p-big">' + fmtN(qReqW) + ' <span class="p-unit">Vt</span></div>' +
+        '<div class="p-sub">Yo\'qotish ' + fmtN(state.Qneeded_W) + ' − UFH ' + fmtN(state.UFH_W) + '</div>' +
+      '</div>' +
+      '<div class="p-col">' +
+        '<div class="p-head">Pasport quvvati (' + m.nom_heat_cond + ')</div>' +
+        '<div class="p-big">' + fmtN(pt.Q_nom_W * Math.max(1, count)) + ' <span class="p-unit">Vt</span></div>' +
+        '<div class="p-sub">1 dona: ' + pt.Q_nom_kW.toFixed(2) + ' kVt (' + sp + ')</div>' +
+      '</div>' +
+      '<div class="p-col primary">' +
+        '<div class="p-head">Haqiqiy quvvat (Q_haqiqiy)</div>' +
+        '<div class="p-big">' + fmtN(totalQ_W) + ' <span class="p-unit">Vt</span></div>' +
+        '<div class="p-sub">' + (totalQ_W / 1000).toFixed(2) + ' kVt · ' + state.T_pod + '/' + state.T_obr + '°C @ ' + state.T_xona + '°C</div>' +
+      '</div>' +
+      '<div class="p-col ' + resClass + '">' +
+        '<div class="p-head">Zaxira va Gidravlika</div>' +
+        '<div class="p-big">' + (reservePct >= 0 ? '+' : '') + reservePct.toFixed(1) + '<span class="p-unit">%</span></div>' +
+        '<div class="p-sub">Suv: ' + fmtN(totalG_Lh) + ' L/soat · ΔP: ' + pt.dP_kPa.toFixed(1) + ' kPa</div>' +
+      '</div>';
+
+    var eb = E.checkEnergyBalance(m);
+    el('formulaBar').textContent =
+      'G = Q / (1.163 × ΔT) = ' + (totalQ_W / 1000).toFixed(2) + ' / (1.163 × ' + pt.dT_suv.toFixed(1) + ') = ' +
+      (totalG_Lh / 1000).toFixed(3) + ' m³/soat (' + fmtN(totalG_Lh) + ' L/soat) | ΔP = ' + pt.dP_kPa.toFixed(2) + ' kPa (' + pt.dP_m.toFixed(2) + ' m s.u.)' +
+      ' | Pasport balans: ' + (eb.ok ? 'TASDIQLANDI' : 'TEKSHIRING');
+
+    // L/M/H speed comparison cards
+    var spOrder = ['L', 'M', 'H'];
+    var spNames = { L: 'L — Past (Jim)', M: 'M — O\'rta', H: 'H — Yuqori' };
+    var spHtml = '';
+    for (var s = 0; s < 3; s++) {
+      var code = spOrder[s];
+      var spt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: code });
+      var active = code === sp ? ' active' : '';
+      var overDb = spt.spl > state.dbCeiling ? ' over-db' : '';
+      spHtml +=
+        '<button type="button" class="sp-card' + active + overDb + '" data-pick-speed="' + code + '" data-pick-model="' + escHtml(m.id) + '">' +
+          '<div class="sp-top"><span>' + spNames[code] + '</span><span class="badge ' + (spt.spl <= state.dbCeiling ? 'ok' : 'warn') + '">' + spt.spl + ' dB(A)</span></div>' +
+          '<div class="sp-q">' + fmtN(spt.Q_W) + ' Vt <small style="font-size:11px;font-weight:700;color:var(--muted)">(' + spt.Q_kW.toFixed(2) + ' kVt)</small></div>' +
+          '<div class="sp-meta">Suv: ' + fmtN(spt.G_Lh) + ' L/soat · ΔP: ' + spt.dP_kPa.toFixed(1) + ' kPa · Havo: ' + spt.airflow + ' m³/soat · ' + spt.power_w + ' Vt</div>' +
+        '</button>';
+    }
+    el('speedCards').innerHTML = spHtml;
+
+    // SVG & Spec Grid
+    el('svgDimLabel').textContent = m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
+    drawFankoylSvg(m, pt, count);
+
+    el('specGrid').innerHTML =
+      '<div class="spec-item"><div class="sk">Suv sarfi (1 dona / Jami)</div><div class="sv">' + fmtN(pt.G_Lh) + ' / ' + fmtN(totalG_Lh) + ' L/soat</div><div class="sn">' + (totalG_Lh / 1000).toFixed(3) + ' m³/soat · ' + (totalG_Lh / 60).toFixed(1) + ' L/min</div></div>' +
+      '<div class="spec-item"><div class="sk">Gidravlik qarshilik ΔP</div><div class="sv">' + pt.dP_kPa.toFixed(2) + ' kPa (' + pt.dP_m.toFixed(2) + ' m s.u.)</div><div class="sn">Pasport WPD (' + sp + '): ' + m.heat_wpd[pt.spIdx] + ' kPa</div></div>' +
+      '<div class="spec-item"><div class="sk">Yozgi sovitish (7/12°C @ 27/19°C)</div><div class="sv">' + m.cool_tot[pt.spIdx].toFixed(2) + ' kVt (Sezgir: ' + m.cool_sens[pt.spIdx].toFixed(2) + ')</div><div class="sn">Suv: ' + fmtN(m.cool_wf[pt.spIdx]) + ' L/soat · ΔP: ' + m.cool_wpd[pt.spIdx] + ' kPa</div></div>' +
+      '<div class="spec-item"><div class="sk">Havo sarfi &amp; Shovqin</div><div class="sv">' + m.airflow[pt.spIdx] + ' m³/soat · ' + pt.spl + ' dB(A)</div><div class="sn">ESP: ' + m.esp + ' Pa · Elektr: ' + m.power_w[pt.spIdx] + ' Vt</div></div>' +
+      '<div class="spec-item"><div class="sk">Ulanishlar &amp; Drenaj</div><div class="sv">' + m.conn + ' · Drenaj ' + m.drain + '</div><div class="sn">Maks. ishchi bosim: 1.6 MPa (16 bar)</div></div>' +
+      '<div class="spec-item"><div class="sk">O\'lchamlar L×H×D &amp; Vazn</div><div class="sv">' + m.L + '×' + m.H + '×' + m.D + ' mm</div><div class="sn">Vazn: ' + m.weight + ' kg · ' + (m.chassis === 'H3' ? 'Flanets L=' + m.L_flange + ' mm' : 'Korpusli') + '</div></div>';
+
+    // Alternatives
+    var alts = pickRes.alternatives || [];
+    var altHtml = '';
+    for (var a = 0; a < alts.length; a++) {
+      var al = alts[a];
+      var on = al.model.id === m.id ? ' on' : '';
+      altHtml +=
+        '<button type="button" class="alt-btn' + on + '" data-alt-model="' + escHtml(al.model.id) + '" data-alt-speed="' + al.speed + '">' +
+          '<div class="am">' + (al.count > 1 ? al.count + '× ' : '') + escHtml(al.model.id) + ' (' + al.speed + ')</div>' +
+          '<div class="as">' + fmtN(al.totalQ_W) + ' Vt · ' + al.unit.spl + ' dB(A) · ' + fmtN(al.totalG_Lh) + ' L/soat · ' + al.dP_kPa.toFixed(1) + ' kPa</div>' +
+        '</button>';
+    }
+    el('altList').innerHTML = altHtml || '<div class="podbor-sub">Muqobil variantlar mavjud emas</div>';
+
+    return { model: m, pt: pt };
+  }
+
+  function computeRoomPick(r) {
+    var dbLim = E.noiseLimitFor(r.type);
+    return E.fankoylPick({
+      Qneeded_W: r.lossW,
+      UFH_W: r.ufhW,
+      T_pod: state.T_pod,
+      T_obr: state.T_obr,
+      T_xona: state.T_xona,
+      dbCeiling: dbLim,
+      L_max: r.lmax ? +r.lmax : (state.L_max ? +state.L_max : null),
+      speed: state.speed,
+      filters: { brand: state.brand, motor: state.motor, pipes: state.pipes, chassis: state.chassis, rows: state.rows }
+    });
+  }
+
+  function formatRoomOutputCells(r, pick) {
+    var reqW = Math.max(0, r.lossW - r.ufhW);
+    var modTxt = '—', cntTxt = '0', spTxt = '—', qTxt = '0', gTxt = '0', dpTxt = '0';
+    if (pick.zeroNeed) {
+      modTxt = 'Issiq pol qoplaydi';
+    } else if (pick.best) {
+      var b = pick.best;
+      modTxt = b.model.id + ' (' + b.model.brand + ')';
+      cntTxt = b.count + ' dona';
+      spTxt = b.speed + ' / ' + b.unit.spl + ' dB';
+      qTxt = fmtN(b.totalQ_W);
+      gTxt = fmtN(b.totalG_Lh);
+      dpTxt = b.dP_kPa.toFixed(1);
+    } else {
+      modTxt = 'Topilmadi (filtr/dB)';
+    }
+    return { reqW: reqW, modTxt: modTxt, cntTxt: cntTxt, spTxt: spTxt, qTxt: qTxt, gTxt: gTxt, dpTxt: dpTxt };
+  }
+
+  function updateRoomsSummary() {
+    var totLoss = 0, totFankoylW = 0, totFlowLh = 0, maxDpKpa = 0, totPowerW = 0;
+    var specMap = {};
+    for (var i = 0; i < state.rooms.length; i++) {
+      var r = state.rooms[i];
+      var pick = computeRoomPick(r);
+      totLoss += +r.lossW || 0;
+      if (pick.best) {
+        var b = pick.best;
+        totFankoylW += b.totalQ_W;
+        totFlowLh += b.totalG_Lh;
+        if (b.dP_kPa > maxDpKpa) maxDpKpa = b.dP_kPa;
+        totPowerW += b.unit.power_w * b.count;
+        specMap[b.model.id] = (specMap[b.model.id] || 0) + b.count;
+      }
+    }
+    el('projectSummaryStrip').innerHTML =
+      '<div class="dt-cell"><span>Jami Teplopoterya</span><strong>' + (totLoss / 1000).toFixed(2) + ' kVt</strong></div>' +
+      '<div class="dt-cell"><span>Jami Fankoyl quvvati</span><strong>' + (totFankoylW / 1000).toFixed(2) + ' kVt</strong></div>' +
+      '<div class="dt-cell"><span>Jami suv sarfi</span><strong>' + fmtN(totFlowLh) + ' L/soat (' + (totFlowLh / 1000).toFixed(2) + ' m³/soat)</strong></div>' +
+      '<div class="dt-cell"><span>Maks. ΔP / Elektr</span><strong>' + maxDpKpa.toFixed(1) + ' kPa / ' + fmtN(totPowerW) + ' Vt</strong></div>';
+
+    var specParts = [];
+    for (var mid in specMap) {
+      if (Object.prototype.hasOwnProperty.call(specMap, mid)) {
+        specParts.push(specMap[mid] + ' × ' + mid);
+      }
+    }
+    el('specSummaryBar').textContent = 'Spetsifikatsiya: ' + (specParts.length ? specParts.join('  |  ') : 'Uskuna tanlanmagan');
+  }
+
+  function renderRoomsTable() {
+    var html = '';
+    for (var i = 0; i < state.rooms.length; i++) {
+      var r = state.rooms[i];
+      var pick = computeRoomPick(r);
+      var c = formatRoomOutputCells(r, pick);
+
+      var typeOpts = '';
+      for (var p = 0; p < E.ROOM_PRESETS.length; p++) {
+        var rp = E.ROOM_PRESETS[p];
+        typeOpts += '<option value="' + rp.key + '"' + (r.type === rp.key ? ' selected' : '') + '>' + rp.label + ' (≤' + rp.db + ')</option>';
+      }
+
+      html +=
+        '<tr data-room-idx="' + i + '">' +
+          '<td><input type="text" class="room-inp room-name" data-rf="name" value="' + escHtml(r.name) + '"></td>' +
+          '<td><select class="room-inp" data-rf="type">' + typeOpts + '</select></td>' +
+          '<td class="num-cell"><input type="number" class="room-inp room-num" data-rf="lossW" min="0" step="100" value="' + r.lossW + '"></td>' +
+          '<td class="num-cell"><input type="number" class="room-inp room-num" data-rf="ufhW" min="0" step="100" value="' + r.ufhW + '"></td>' +
+          '<td class="num-cell">' + fmtN(c.reqW) + '</td>' +
+          '<td><strong>' + escHtml(c.modTxt) + '</strong></td>' +
+          '<td class="num-cell">' + c.cntTxt + '</td>' +
+          '<td class="num-cell">' + c.spTxt + '</td>' +
+          '<td class="num-cell">' + c.qTxt + '</td>' +
+          '<td class="num-cell">' + c.gTxt + '</td>' +
+          '<td class="num-cell">' + c.dpTxt + '</td>' +
+          '<td><button type="button" class="btn bad" style="min-height:26px;padding:2px 7px;" data-del-room="' + i + '">✕</button></td>' +
+        '</tr>';
+    }
+    el('roomsTbody').innerHTML = html;
+    updateRoomsSummary();
+  }
+
+  function renderSeriesTable(activeModel, activeSpeed) {
+    var peers = E.FANKOYL_MODELS.filter(function (x) {
+      return x.brand === activeModel.brand && x.series === activeModel.series &&
+             x.motor === activeModel.motor && x.pipes === activeModel.pipes && x.rows === activeModel.rows;
+    }).sort(function (a, b) { return a.size - b.size; });
+
+    el('seriesTitle').textContent = activeModel.brand + ' ' + activeModel.series + ' (' + activeModel.motor + ', ' + activeModel.pipes + '-quvur, R' + activeModel.rows + ') — 150..800 modellar';
+    el('seriesCondBadge').textContent = state.T_pod + '/' + state.T_obr + '°C @ ' + state.T_xona + '°C · Tezlik ' + activeSpeed;
+
+    var html = '';
+    for (var i = 0; i < peers.length; i++) {
+      var m = peers[i];
+      var pt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: activeSpeed });
+      var on = m.id === activeModel.id ? ' class="active-row"' : '';
+      html +=
+        '<tr' + on + ' data-pick-row="' + escHtml(m.id) + '">' +
+          '<td><strong>' + escHtml(m.id) + '</strong></td>' +
+          '<td>' + m.pipes + '-quvur · R' + m.rows + '</td>' +
+          '<td class="num-cell">' + pt.Q_nom_kW.toFixed(2) + '</td>' +
+          '<td class="num-cell" style="color:var(--accent)">' + pt.Q_kW.toFixed(2) + '</td>' +
+          '<td class="num-cell">' + fmtN(pt.G_Lh) + '</td>' +
+          '<td class="num-cell">' + pt.dP_kPa.toFixed(2) + '</td>' +
+          '<td class="num-cell">' + m.spl.join('/') + '</td>' +
+          '<td class="num-cell">' + m.airflow.join('/') + '</td>' +
+          '<td class="num-cell">' + m.power_w.join('/') + '</td>' +
+          '<td>' + m.L + '×' + m.H + '×' + m.D + '</td>' +
+        '</tr>';
+    }
+    el('seriesTbody').innerHTML = html;
+  }
+
+  function renderMatrixTable(activeModel) {
+    var tkey = E.getTableKey(activeModel);
+    var tbl = E.MDV_HEAT_TABLES[tkey];
+    var trIdx = E.TRS.indexOf(state.matrixTr);
+    if (trIdx < 0) trIdx = 2;
+
+    var mNote = activeModel.pipes === 4 ? ' (4-quvurli F-R4 nominal 65/55°C; jadval 2-quvurli MDV 11.2 etaloni)' : '';
+    el('matrixTitle').textContent = 'Zavod pasport matritsasi: ' + tkey + ' (T_xona = ' + state.matrixTr + '°C, Tezlik H)' + mNote;
+    var html = '';
+    var dtCur = state.T_pod - state.T_obr;
+
+    for (var ei = 0; ei < E.EWTS.length; ei++) {
+      var ewt = E.EWTS[ei];
+      for (var di = 0; di < E.DTS.length; di++) {
+        var dt = E.DTS[di];
+        var cell = tbl[String(ewt)][String(dt)][trIdx];
+        var isMatch = (ewt === state.T_pod && dt === dtCur && state.matrixTr === state.T_xona);
+        var cls = isMatch ? ' class="active-row"' : '';
+        if (!cell) {
+          html += '<tr' + cls + '><td>' + ewt + '°C</td><td>' + dt + '°C</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">T_obr ≤ T_xona</td></tr>';
+        } else {
+          var dtCalc = cell[1] > 0 ? (cell[0] / (cell[1] * 1.163)).toFixed(2) : '—';
+          html +=
+            '<tr' + cls + ' data-mtx-ewt="' + ewt + '" data-mtx-dt="' + dt + '">' +
+              '<td><strong>' + ewt + '°C</strong></td>' +
+              '<td>' + dt + '°C</td>' +
+              '<td class="num-cell" style="color:var(--accent)">' + cell[0].toFixed(2) + '</td>' +
+              '<td class="num-cell">' + cell[1].toFixed(2) + '</td>' +
+              '<td class="num-cell">' + fmtN(cell[1] * 1000) + '</td>' +
+              '<td class="num-cell">' + cell[2].toFixed(2) + '</td>' +
+              '<td class="num-cell">' + dtCalc + '°C</td>' +
+            '</tr>';
+        }
+      }
+    }
+    el('matrixTbody').innerHTML = html;
+  }
+
+  function render() {
+    renderPresetButtons();
+
+    var qReq = Math.max(0, state.Qneeded_W - state.UFH_W);
+    el('qReqBadge').textContent = 'Q_talab: ' + fmtN(qReq) + ' Vt';
+    el('dbBadgeSide').textContent = '≤ ' + state.dbCeiling + ' dB(A)';
+
+    var dtSuv = state.T_pod - state.T_obr;
+    var tMean = (state.T_pod + state.T_obr) / 2;
+    var lmtdVal = E.lmtd(state.T_pod, state.T_obr, state.T_xona);
+    el('lblDtSuv').textContent = dtSuv.toFixed(1) + ' °C';
+    el('lblTmean').textContent = tMean.toFixed(1) + ' °C';
+    el('lblLmtd').textContent = lmtdVal.toFixed(2) + ' °C';
+
+    var alertEl = el('tempAlert');
+    if (dtSuv <= 0 || state.T_pod <= state.T_xona || state.T_obr <= state.T_xona) {
+      alertEl.className = 'alert-box show';
+      alertEl.textContent = 'T_obr ≤ T_xona yoki T_pod ≤ T_obr — isitish quvvati Q = 0 Vt!';
+    } else if (state.T_pod > 75 || state.T_pod < 3) {
+      alertEl.className = 'alert-box show';
+      alertEl.textContent = 'Suv harorati zavod chegarasidan tashqarida (ruxsat: 3–75°C)!';
+    } else if (state.T_pod > 65) {
+      alertEl.className = 'alert-box warn show';
+      alertEl.textContent = 'Tavsiya etilgan suv harorati 65°C dan yuqori (maks. ruxsat 75°C).';
+    } else {
+      alertEl.className = 'alert-box';
+      alertEl.textContent = '';
+    }
+
+    var pickRes = E.fankoylPick({
+      Qneeded_W: state.Qneeded_W,
+      UFH_W: state.UFH_W,
+      T_pod: state.T_pod,
+      T_obr: state.T_obr,
+      T_xona: state.T_xona,
+      dbCeiling: state.dbCeiling,
+      L_max: state.L_max ? +state.L_max : null,
+      speed: state.speed,
+      filters: { brand: state.brand, motor: state.motor, pipes: state.pipes, chassis: state.chassis, rows: state.rows }
+    });
+
+    var active = renderPickSection(pickRes);
+    renderRoomsTable();
+    renderSeriesTable(active.model, active.pt.speed);
+    renderMatrixTable(active.model);
+  }
+
+  // Event bindings
+  el('btnTheme').addEventListener('click', function () {
+    updateState({ theme: state.theme === 'dark' ? 'light' : 'dark' });
+  });
+
+  el('rngHeatLoss').addEventListener('input', function (e) {
+    el('inpHeatLoss').value = e.target.value;
+    updateState({ Qneeded_W: +e.target.value || 0, manualModelId: null, manualSpeed: null });
+  });
+  el('inpHeatLoss').addEventListener('input', function (e) {
+    var v = Math.max(0, +e.target.value || 0);
+    el('rngHeatLoss').value = Math.min(15000, v);
+    updateState({ Qneeded_W: v, manualModelId: null, manualSpeed: null });
+  });
+  el('inpUfhW').addEventListener('input', function (e) {
+    updateState({ UFH_W: Math.max(0, +e.target.value || 0), manualModelId: null, manualSpeed: null });
+  });
+  el('inpLmax').addEventListener('input', function (e) {
+    var v = e.target.value;
+    document.querySelectorAll('#lmaxChips .chip-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lmax') === v);
+    });
+    updateState({ L_max: v, manualModelId: null, manualSpeed: null });
+  });
+  el('lmaxChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-lmax]');
+    if (!btn) return;
+    var v = btn.getAttribute('data-lmax');
+    el('inpLmax').value = v;
+    document.querySelectorAll('#lmaxChips .chip-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
+    updateState({ L_max: v, manualModelId: null, manualSpeed: null });
+  });
+
+  el('tempPresetChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pod]');
+    if (!btn) return;
+    var pod = +btn.getAttribute('data-pod');
+    var obr = +btn.getAttribute('data-obr');
+    el('inpTpod').value = pod;
+    el('inpTobr').value = obr;
+    updateState({ T_pod: pod, T_obr: obr });
+  });
+  el('inpTpod').addEventListener('input', function (e) { updateState({ T_pod: +e.target.value }); });
+  el('inpTobr').addEventListener('input', function (e) { updateState({ T_obr: +e.target.value }); });
+  el('inpTxona').addEventListener('input', function (e) { updateState({ T_xona: +e.target.value }); });
+
+  el('roomPresetChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-rtype]');
+    if (!btn) return;
+    var rt = btn.getAttribute('data-rtype');
+    var db = +btn.getAttribute('data-db');
+    el('inpDbCeiling').value = db;
+    updateState({ roomType: rt, dbCeiling: db, manualModelId: null, manualSpeed: null });
+  });
+  el('inpDbCeiling').addEventListener('input', function (e) {
+    updateState({ dbCeiling: Math.max(15, +e.target.value || 38), manualModelId: null, manualSpeed: null });
+  });
+  el('selSpeed').addEventListener('change', function (e) {
+    updateState({ speed: e.target.value, manualSpeed: null });
+  });
+
+  el('fltBrand').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-val]');
+    if (!btn) return;
+    var v = btn.getAttribute('data-val');
+    document.querySelectorAll('#fltBrand .chip-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
+    updateState({ brand: v, manualModelId: null, manualSpeed: null });
+  });
+  el('fltMotor').addEventListener('change', function (e) { updateState({ motor: e.target.value, manualModelId: null, manualSpeed: null }); });
+  el('fltPipes').addEventListener('change', function (e) { updateState({ pipes: e.target.value, manualModelId: null, manualSpeed: null }); });
+  el('fltChassis').addEventListener('change', function (e) { updateState({ chassis: e.target.value, manualModelId: null, manualSpeed: null }); });
+  el('fltRows').addEventListener('change', function (e) { updateState({ rows: e.target.value, manualModelId: null, manualSpeed: null }); });
+
+  el('speedCards').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pick-speed]');
+    if (!btn) return;
+    updateState({ manualModelId: btn.getAttribute('data-pick-model'), manualSpeed: btn.getAttribute('data-pick-speed') });
+  });
+  el('altList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-alt-model]');
+    if (!btn) return;
+    updateState({ manualModelId: btn.getAttribute('data-alt-model'), manualSpeed: btn.getAttribute('data-alt-speed') });
+  });
+  el('seriesTbody').addEventListener('click', function (e) {
+    var tr = e.target.closest('[data-pick-row]');
+    if (!tr) return;
+    updateState({ manualModelId: tr.getAttribute('data-pick-row') });
+  });
+  el('btnResetPick').addEventListener('click', function () {
+    updateState({ manualModelId: null, manualSpeed: null });
+  });
+
+  el('matrixRoomChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-mtr]');
+    if (!btn) return;
+    updateState({ matrixTr: +btn.getAttribute('data-mtr') });
+  });
+  el('matrixTbody').addEventListener('click', function (e) {
+    var tr = e.target.closest('[data-mtx-ewt]');
+    if (!tr) return;
+    var ewt = +tr.getAttribute('data-mtx-ewt');
+    var dt = +tr.getAttribute('data-mtx-dt');
+    el('inpTpod').value = ewt;
+    el('inpTobr').value = ewt - dt;
+    el('inpTxona').value = state.matrixTr;
+    updateState({ T_pod: ewt, T_obr: ewt - dt, T_xona: state.matrixTr });
+  });
+
+  el('btnAddRoom').addEventListener('click', function () {
+    state.rooms.push({ id: state.nextRoomId++, name: 'Xona ' + state.nextRoomId, type: 'living', lossW: 3000, ufhW: 0, lmax: '' });
+    render();
+  });
+  el('roomsTbody').addEventListener('input', function (e) {
+    var tr = e.target.closest('[data-room-idx]');
+    var rf = e.target.getAttribute('data-rf');
+    if (!tr || !rf) return;
+    var idx = +tr.getAttribute('data-room-idx');
+    if (rf === 'name') {
+      state.rooms[idx].name = e.target.value;
+      return;
+    }
+    if (rf === 'lossW') state.rooms[idx].lossW = Math.max(0, +e.target.value || 0);
+    else if (rf === 'ufhW') state.rooms[idx].ufhW = Math.max(0, +e.target.value || 0);
+    var c = formatRoomOutputCells(state.rooms[idx], computeRoomPick(state.rooms[idx]));
+    tr.children[4].textContent = fmtN(c.reqW);
+    tr.children[5].innerHTML = '<strong>' + escHtml(c.modTxt) + '</strong>';
+    tr.children[6].textContent = c.cntTxt;
+    tr.children[7].textContent = c.spTxt;
+    tr.children[8].textContent = c.qTxt;
+    tr.children[9].textContent = c.gTxt;
+    tr.children[10].textContent = c.dpTxt;
+    updateRoomsSummary();
+  });
+  el('roomsTbody').addEventListener('change', function (e) {
+    var tr = e.target.closest('[data-room-idx]');
+    var rf = e.target.getAttribute('data-rf');
+    if (!tr || !rf) return;
+    var idx = +tr.getAttribute('data-room-idx');
+    if (rf === 'type') {
+      state.rooms[idx].type = e.target.value;
+      renderRoomsTable();
+    }
+  });
+  el('roomsTbody').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del-room]');
+    if (!del) return;
+    var idx = +del.getAttribute('data-del-room');
+    state.rooms.splice(idx, 1);
+    renderRoomsTable();
+  });
+
+  // Init
+  render();
+})();
+</script>
+</body>
+</html>
