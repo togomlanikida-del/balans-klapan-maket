@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v5 (Yagona LMTD Solishtirish)</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v6 (Yagona LMTD Solishtirish)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -285,7 +285,7 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO · ZAVOD PASPORTI v5</span>
+      <span class="badge">HVAC PRO · ZAVOD PASPORTI v6</span>
       <span class="badge ok" id="lbl-total-meta">3 KORPUS · 2 BREND (5 OILA) · 144 MODEL</span>
       <div>
         <h1>MDV &amp; Midea Fankoyllar — Zavod Pasporti ↔ Haqiqiy Harorat Solishtirish Maketi</h1>
@@ -293,7 +293,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=2">📋 144 Model Zavod Pasport Tekshiruvi</a>
+      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=3">📋 144 Model Zavod Pasport Tekshiruvi</a>
       <a class="btn" id="btn-audit-pdf" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
       <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
     </div>
@@ -562,7 +562,7 @@
   </main>
 </div>
 
-<script src="lod400/fankoyl-mdv-midea-hisob.js"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=6"></script>
 <script>
 (function () {
   'use strict';
@@ -1030,8 +1030,14 @@
 
     var dTsuv = state.sup - state.ret;
     var tMean = (state.sup + state.ret) / 2;
-    el('lbl-lmtd-cur').textContent = res.pt.ok ? (res.pt.LMTD_joriy.toFixed(2) + '°C') : '0.00°C';
-    el('lbl-lmtd-nom').textContent = res.pt.LMTD_pasport.toFixed(2) + '°C';
+    var lmtdJoriyVal = typeof res.pt.LMTD_joriy === 'number'
+      ? res.pt.LMTD_joriy
+      : (res.pt.ok && typeof E.lmtd === 'function' ? E.lmtd(state.sup, state.ret, state.room) : 0);
+    var lmtdPasportVal = typeof res.pt.LMTD_pasport === 'number'
+      ? res.pt.LMTD_pasport
+      : (typeof E.lmtd === 'function' ? (m.pipes === 4 ? E.lmtd(65, 55, 20) : E.lmtd(45, 40, 20)) : (m.pipes === 4 ? 39.7908 : 22.4071));
+    el('lbl-lmtd-cur').textContent = res.pt.ok ? (lmtdJoriyVal.toFixed(2) + '°C') : '0.00°C';
+    el('lbl-lmtd-nom').textContent = lmtdPasportVal.toFixed(2) + '°C';
     el('lbl-sc').textContent = res.pt.K_coil.toFixed(3);
     var dtBadge = el('lbl-dt-badge');
     dtBadge.textContent = 'ΔT=' + dTsuv.toFixed(1) + '° · T_o\'rt=' + tMean.toFixed(1) + '°C';
@@ -1071,7 +1077,7 @@
     el('col1-total').textContent = fmtN(res.qPasport_total) + ' W';
     el('col1-unit').textContent = '1 dona L/M/H: ' + fmtN(pL) + ' / ' + fmtN(pM) + ' / ' + fmtN(pH) + ' W (' + (res.qPasport_total / 1000).toFixed(2) + ' kVt)';
 
-    el('col2-badge').textContent = 'LMTD ' + res.pt.LMTD_joriy.toFixed(2) + '° / ' + res.pt.LMTD_pasport.toFixed(2) + '°C';
+    el('col2-badge').textContent = 'LMTD ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '°C';
     el('col2-total').textContent = res.pt.K_coil.toFixed(3);
     el('col2-unit').textContent = '1 dona (' + res.speed + '): ' + fmtN(res.qReal_unit) + ' W (' + (res.qReal_unit / 1000).toFixed(2) + ' kVt)';
 
@@ -1090,7 +1096,7 @@
     }
 
     el('formula-bar').textContent =
-      'K = LMTD_joriy / LMTD_pasport = ' + res.pt.LMTD_joriy.toFixed(2) + '° / ' + res.pt.LMTD_pasport.toFixed(2) + '° = ' + res.pt.K_coil.toFixed(3) +
+      'K = LMTD_joriy / LMTD_pasport = ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '° = ' + res.pt.K_coil.toFixed(3) +
       ' · Q_haqiqiy = ' + fmtN(res.qPasport_unit) + ' × ' + res.count + ' × ' + res.pt.K_coil.toFixed(3) +
       ' = ' + fmtN(res.qReal_total) + ' W (' + (res.qReal_total / 1000).toFixed(2) + ' kVt) · Suv = ' + fmtN(res.totalG_Lh) +
       ' L/soat (' + res.totalG_m3h.toFixed(3) + ' m³/soat) · ΔP = ' + res.dP_kPa.toFixed(2) + ' kPa';
