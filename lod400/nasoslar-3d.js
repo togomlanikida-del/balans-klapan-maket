@@ -2888,25 +2888,25 @@
     };
 
     return {
-      grundfos_red_cast:  phys(0x96181e, 0.45, 0.16, 0.06, sandOpt, 0.65),
-      grundfos_red_motor: phys(0xa81822, 0.34, 0.22, 0.12, null, 0.70),
+      grundfos_red_cast:  phys(0x8c1118, 0.45, 0.16, 0.06, sandOpt, 0.65),
+      grundfos_red_motor: phys(0x9c141d, 0.34, 0.22, 0.12, null, 0.70),
       cast_black:         std(0x181b20, 0.44, 0.24, sandOpt, 0.55),
-      thread_dark:        std(0x22262d, 0.26, 0.74, null, 0.75),
+      thread_dark:        std(0x3a404a, 0.24, 0.84, null, 0.90),
       machined_steel:     std(0xc2cad3, 0.20, 0.86, null, 0.82),
       clamp_silver:       std(0xd6dce2, 0.18, 0.88, null, 0.85),
       stainless_bolt:     std(0xe2e7ee, 0.16, 0.88, null, 0.85),
       poly_black:         std(0x16181c, 0.54, 0.02, null, 0.24),
       poly_anthracite:    std(0x363b42, 0.44, 0.05, null, 0.30),
       poly_dark_grey:     std(0x292d34, 0.46, 0.04, null, 0.28),
-      poly_titan_grey:    std(0x6d737c, 0.38, 0.12, null, 0.42),
-      poly_light_grey:    std(0xb2b9c2, 0.35, 0.14, null, 0.50),
+      poly_titan_grey:    std(0x4d535c, 0.38, 0.12, null, 0.45),
+      poly_light_grey:    std(0x8f96a0, 0.36, 0.12, null, 0.48),
       knob_grey:          std(0xd2d8de, 0.30, 0.04, null, 0.45),
       chrome_ring:        std(0xd0d7df, 0.22, 0.84, null, 0.78),
       display_black:      phys(0x0f1216, 0.18, 0.04, 0.50, null, 0.24),
-      wilo_green_cast:    phys(0x1b6647, 0.45, 0.16, 0.06, sandOpt, 0.62),
-      wilo_green_motor:   phys(0x21704f, 0.33, 0.22, 0.12, null, 0.66),
-      wilo_green_button:  phys(0x1f8258, 0.34, 0.04, 0.10, null, 0.48),
-      wilo_thread_green:  std(0x185c40, 0.28, 0.58, null, 0.65),
+      wilo_green_cast:    phys(0x1e6b4a, 0.45, 0.16, 0.06, sandOpt, 0.62),
+      wilo_green_motor:   phys(0x257854, 0.33, 0.22, 0.12, null, 0.66),
+      wilo_green_button:  phys(0x1e8a5c, 0.34, 0.04, 0.10, null, 0.48),
+      wilo_thread_green:  std(0x22704e, 0.26, 0.55, null, 0.78),
       impeller_black:     std(0x1d2127, 0.38, 0.05, null, 0.45),
       rotor_stainless:    std(0xd4dae2, 0.16, 0.88, null, 0.82),
       ceramic_shaft:      std(0xeef1f5, 0.18, 0.02, null, 0.50),
@@ -2990,36 +2990,78 @@
     }
   }
 
+  const GRUNDFOS_SCREW_SVG_PATHS = [
+    'M166.531 97.613c.402.258 1.109.906 1.676 1.473.533.533 1.215 1.242 1.512 1.676l-5.945 5.947h-6.338l9.095-9.096z',
+    'M181.943 82.207v6.336l-9.521 9.522c-.5-.537-.975-1.025-1.496-1.535-5.389-5.303-10.918-8.414-12.395-6.962-1.146 1.129.531 4.639 3.662 8.47l-1.309 1.303c-2.4-2.873-4.248-5.796-5.213-8.259-.748-1.909-1.24-4.294-.008-5.527 1.105-1.105 3.342-.993 6.293.329 2.992 1.34 6.414 3.768 9.572 6.737l10.415-10.414z',
+    'M176.604 97.932c2.176 2.576 4.512 6.26 5.342 8.777h-3.516c-.768-1.975-2.664-4.855-4.189-6.418l2.363-2.359z'
+  ];
+  const GRUNDFOS_WORD_SVG_PATH =
+    'M60.079 97.703v5.287c.002 1.422-.332 2.021-1.07 2.631-1.146.947-3.369 1.348-5.926 1.348s-4.699-.4-5.846-1.348c-.736-.609-1.088-1.209-1.088-2.631v-5.287h4.778v4.963c0 1.721.759 2.26 2.201 2.26 1.445 0 2.195-.539 2.194-2.26v-4.963h4.757z' +
+    'M72.967 106.707l-6.771-4.564v4.564H63.37v-9.004h4.079l6.768 4.608v-4.608h2.81v9.004h-4.06z' +
+    'M85.342 99.746h2.184c2.166 0 3.396.547 3.396 2.459 0 1.785-1.23 2.457-3.396 2.457h-2.182l-.002-4.916zm-4.75-2.043v9.004h7.424c5.409 0 7.923-.965 7.923-4.523s-2.514-4.48-7.926-4.48h-7.421v-.001z' +
+    'M124.213 102.205c0 1.99-1.004 2.713-3.301 2.713-2.047 0-3.271-.723-3.271-2.713 0-2 1.225-2.709 3.27-2.709 2.091 0 3.302.709 3.302 2.709zm5.189-.06c0-2.898-2.59-4.709-8.451-4.709-5.934 0-8.494 1.793-8.494 4.721 0 3.246 2.561 4.816 8.494 4.816 5.861 0 8.451-1.578 8.451-4.828z' +
+    'M35.807 102.354l2.958 4.354h5.218l-3.037-3.902c.488-.055 2.45-.207 2.45-2.543 0-2.543-3.055-2.559-5.021-2.559h-8.861v9.004h4.717l.002-7.137h2.189c1.055 0 2.018.197 2.018 1.266.001 1.184-.419 1.517-2.633 1.517z' +
+    'M103.701 99.857h6.469l1.35-2.154H98.859v9.004h4.842v-2.617h5.26l1.351-2.147h-6.611v-2.086z' +
+    'M10.81 102.316c0 3.291 2.67 4.607 8.555 4.607 2.556 0 4.969-.164 6.907-.523v-4.178h-4.746v2.504a13.08 13.08 0 0 1-1.708.111c-3.308 0-3.939-1.207-3.939-2.572 0-1.311.756-2.629 4.276-2.629 1.931 0 3.11.111 4.851.408l1.345-2.141a54.107 54.107 0 0 0-6.959-.406c-5.861.001-8.582 1.542-8.582 4.819z' +
+    'M131.199 106.717c2.082.182 2.988.305 6.785.305 5.512 0 7.932-.793 7.932-3.004 0-1.963-2.666-2.432-5.152-2.801-2.053-.305-3.26-.297-3.26-1.131s2.123-.793 3.496-.793c.713 0 2.389.09 3.486.307l1.17-1.9c-.914-.102-3.375-.307-6.123-.307-4.947 0-7.961.707-7.961 2.668 0 2.078 2.637 2.367 5.207 2.754 2.076.312 3.191.295 3.191 1.109 0 .918-1.822.969-3.66.969-.779 0-2.4-.09-3.748-.396l-1.363 2.22z';
+  const WILO_WORD_SVG_PATHS = [
+    'm 346.69,391.693 c -1.267,-1.696 -3.619,-3.193 -7.459,-3.193 -3.84,0 -6.724,1.497 -8.648,3.193 -2.819,2.445 -3.99,5.389 -4.9,10.079 -0.922,4.738 -0.896,7.683 0.975,10.127 1.266,1.696 3.567,3.193 7.407,3.193 3.84,0 6.773,-1.497 8.7,-3.193 2.818,-2.444 3.988,-5.389 4.909,-10.127 0.911,-4.69 0.886,-7.634 -0.984,-10.079 z m -5.499,10.078 c -0.523,2.693 -1.119,4.988 -2.728,6.336 -0.894,0.748 -1.969,1.146 -3.265,1.146 -1.297,0 -2.167,-0.398 -2.77,-1.146 -1.085,-1.348 -0.788,-3.643 -0.265,-6.336 0.523,-2.695 1.109,-4.939 2.717,-6.287 0.895,-0.748 1.919,-1.147 3.215,-1.147 1.297,0 2.217,0.399 2.819,1.147 1.087,1.348 0.801,3.592 0.277,6.287 z m -23.024,5.189 5.38,-27.689 h -6.483 l -5.457,28.089 c -0.718,3.691 0.799,7.434 6.136,7.434 h 3.69 l 1.066,-5.488 h -2.494 c -1.646,-0.001 -2.139,-0.8 -1.838,-2.346 z m -25.006,-18.161 -6.491,16.064 -2.215,-16.064 h -5.069 l -8.407,16.064 -1.068,-16.064 h -6.69 l 2.737,25.994 h 5.668 l 8.605,-16.314 2.266,16.314 h 5.668 l 9.333,-20.511 2.017,-0.001 c 1.646,-0.007 2.142,0.789 1.849,2.336 l -3.494,18.192 h 6.482 l 3.57,-18.62 c 0.701,-3.695 -0.832,-7.43 -6.168,-7.406 l -8.593,0.016 z',
+    'm 306.179,386.583 c 2.172,0 3.934,-1.762 3.934,-3.935 0,-2.172 -1.762,-3.934 -3.934,-3.934 -2.171,0 -3.932,1.761 -3.932,3.934 0,2.173 1.761,3.935 3.932,3.935 z'
+  ];
+
   function drawGrundfosSpiral(ctx, cx, cy, r, col) {
+    // 1:1 official 1955 Grundfos Archimedes Screw SVG paths (cx=168.45, cy=94.46, w=26.99, h=24.50)
     ctx.save();
     ctx.translate(cx, cy);
+    const sc = (r * 2.0) / 27.0;
+    ctx.scale(sc, sc);
+    ctx.translate(-168.45, -94.46);
     ctx.fillStyle = col;
-    ctx.strokeStyle = col;
-    // Left crescent wing
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.92, Math.PI * 0.72, Math.PI * 1.48);
-    ctx.arc(-r * 0.18, 0, r * 0.52, Math.PI * 1.45, Math.PI * 0.76, true);
-    ctx.closePath();
-    ctx.fill();
-    // Right crescent wing
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.92, -Math.PI * 0.28, Math.PI * 0.48);
-    ctx.arc(r * 0.18, 0, r * 0.52, Math.PI * 0.45, -Math.PI * 0.24, true);
-    ctx.closePath();
-    ctx.fill();
-    // Diagonal cross bar + center dot
-    ctx.lineWidth = r * 0.22;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.46, r * 0.46);
-    ctx.lineTo(r * 0.46, -r * 0.46);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.42, -r * 0.42);
-    ctx.lineTo(-r * 0.15, -r * 0.15);
-    ctx.moveTo(r * 0.15, r * 0.15);
-    ctx.lineTo(r * 0.42, r * 0.42);
-    ctx.stroke();
+    if (typeof Path2D !== 'undefined') {
+      for (let i = 0; i < GRUNDFOS_SCREW_SVG_PATHS.length; i++) {
+        ctx.fill(new Path2D(GRUNDFOS_SCREW_SVG_PATHS[i]), 'evenodd');
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGrundfosWordmark(ctx, cx, cy, targetW, col) {
+    // 1:1 official Grundfos geometric wordmark (cx=78.365, cy=102.23, w=135.11, h=9.586)
+    ctx.save();
+    ctx.translate(cx, cy);
+    const sc = targetW / 135.11;
+    ctx.scale(sc, sc);
+    ctx.translate(-78.365, -102.23);
+    ctx.fillStyle = col;
+    if (typeof Path2D !== 'undefined') {
+      ctx.fill(new Path2D(GRUNDFOS_WORD_SVG_PATH), 'evenodd');
+    } else {
+      ctx.font = '900 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('GRUNDFOS', 78.365, 102.23);
+    }
+    ctx.restore();
+  }
+
+  function drawWiloWordmark(ctx, cx, cy, targetW, col) {
+    // 1:1 official Wikimedia WILO 2013 wordmark (cx=305.74, cy=396.90, w=85.04, h=36.38)
+    ctx.save();
+    ctx.translate(cx, cy);
+    const sc = targetW / 85.04;
+    ctx.scale(sc, sc);
+    ctx.translate(-305.74, -396.90);
+    ctx.fillStyle = col;
+    if (typeof Path2D !== 'undefined') {
+      for (let i = 0; i < WILO_WORD_SVG_PATHS.length; i++) {
+        ctx.fill(new Path2D(WILO_WORD_SVG_PATHS[i]), 'evenodd');
+      }
+    } else {
+      ctx.font = '900 32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('wilo', 305.74, 396.90);
+    }
     ctx.restore();
   }
 
@@ -3131,20 +3173,14 @@
     ctx.fillText('WILO SE', w * 0.78, h * 0.67);
     ctx.fillText('Dortmund Germany', w * 0.74, h * 0.706);
 
-    // Iconic bold lower-center/right 'wilo'
-    ctx.fillStyle = '#050709';
-    ctx.font = '900 76px -apple-system, Arial, sans-serif';
-    ctx.fillText('wilo', w * 0.56, h * 0.912);
+    // Iconic bold lower-center/right official 'wilo' vector wordmark
+    drawWiloWordmark(ctx, w * 0.58, h * 0.89, w * 0.19, '#050709');
   }
 
   function drawStarRsSideLogo(ctx, w, h) {
-    ctx.fillStyle = '#21704f';
+    ctx.fillStyle = '#257854';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '900 112px -apple-system, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('wilo', w * 0.50, h * 0.52);
+    drawWiloWordmark(ctx, w * 0.50, h * 0.50, w * 0.52, '#f8fafc');
   }
 
   function drawUpsNameplate(ctx, w, h, spec, modeVal) {
@@ -3152,12 +3188,9 @@
     ctx.fillStyle = '#181b20';
     ctx.fillRect(0, 0, w, h);
 
-    // Top white Grundfos logo + spiral
-    drawGrundfosSpiral(ctx, w * 0.50, h * 0.13, 44, '#f8fafc');
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '900 54px -apple-system, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('GRUNDFOS', w * 0.50, h * 0.245);
+    // Top 1:1 Archimedes screw + official GRUNDFOS vector wordmark
+    drawGrundfosSpiral(ctx, w * 0.50, h * 0.138, 42, '#f8fafc');
+    drawGrundfosWordmark(ctx, w * 0.50, h * 0.228, w * 0.39, '#f8fafc');
 
     const spd = clamp(Math.round(Number(modeVal) || 3), 1, 3);
     const tz = spec.tezlik || [{ p1: 25, hMax: 2.5 }, { p1: 35, hMax: 3.3 }, { p1: 45, hMax: 4.0 }];
@@ -3226,15 +3259,13 @@
     emCtx.fillStyle = '#000000';
     emCtx.fillRect(0, 0, w, h);
 
-    // Top Grundfos spiral + GRUNDFOS + ALPHA2
-    drawGrundfosSpiral(ctx, w * 0.50, h * 0.125, 38, '#f1f5f9');
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '900 46px -apple-system, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('GRUNDFOS', w * 0.50, h * 0.22);
+    // Top 1:1 Grundfos Archimedes screw + official GRUNDFOS wordmark + ALPHA2
+    drawGrundfosSpiral(ctx, w * 0.50, h * 0.132, 37, '#f8fafc');
+    drawGrundfosWordmark(ctx, w * 0.50, h * 0.210, w * 0.36, '#f8fafc');
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = 'bold 28px -apple-system, Arial, sans-serif';
-    ctx.fillText('ALPHA2', w * 0.50, h * 0.27);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 26px -apple-system, Arial, sans-serif';
+    ctx.fillText('ALPHA2', w * 0.50, h * 0.262);
 
     // Center 7-segment green LED (digits + ghost '88') + 'W' / 'm³/h'
     const pt = evalPumpPoint(spec, spec.qMax * 0.42, modeVal);
@@ -3289,9 +3320,7 @@
     drawControlModeIcon(ctx, w * 0.71, h * 0.565, 34, 'pp', '#3f4752', '#4b5563');
     drawControlModeIcon(ctx, w * 0.79, h * 0.565, 34, 'cp', '#3f4752', '#4b5563');
 
-    // Bottom 3 button glyphs aligned 1:1 with the 3D chrome rings:
-    // Left (0.310, 0.702), Mid (0.500, 0.727), Right (0.690, 0.702)
-    // Left: crisp vector sun-star + crescent moon icon
+    // Left (0.310, 0.702), Mid (0.500, 0.727), Right (0.690, 0.702) aligned 1:1 inside 3D alpha_rings (r=5.2mm)
     const lx = w * 0.310, ly = h * 0.702;
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath(); ctx.arc(lx - 10, ly - 2, 11, 0, Math.PI * 2); ctx.fill();
@@ -3317,22 +3346,23 @@
     ctx.fillText('m³/h', w * 0.690, h * 0.725);
   }
 
-  function drawMagna1CoverTex(ctx, w, h) {
-    // Deep matte-black asymmetric D-shaped front cover + vertical white GRUNDFOS wing on right (u=0.72..0.95)
+  function drawMagna1CoverTex(ctx, w, h, spec) {
+    // Deep matte-black teardrop D-cover + vertical white GRUNDFOS + 90°-rotated Archimedes screw on right wing
     ctx.fillStyle = '#0e1013';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.save();
-    ctx.translate(w * 0.80, h * 0.44);
-    ctx.rotate(Math.PI * 0.5);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '900 68px -apple-system, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('GRUNDFOS', 0, 0);
-    ctx.restore();
+    const f = (spec && spec.factory) ? spec.factory : { B1: 84, B2: 164, L5: 166 };
+    const physW = (f.B1 || 84) + (f.B2 || 164);
+    const physH = f.L5 || 166;
+    const xScale = physH / Math.max(1, physW); // Compensate planar front_y UV aspect ratio for true 1:1 isotropy!
 
-    drawGrundfosSpiral(ctx, w * 0.80, h * 0.81, 46, '#f8fafc');
+    ctx.save();
+    ctx.translate(w * 0.805, h * 0.50);
+    ctx.scale(xScale, 1.0);
+    ctx.rotate(Math.PI * 0.5); // Vertical lockup rotated 90° CW: GRUNDFOS at top -> Archimedes screw below!
+    drawGrundfosWordmark(ctx, -h * 0.085, 0, h * 0.52, '#f8fafc');
+    drawGrundfosSpiral(ctx, h * 0.275, 0, h * 0.070, '#f8fafc');
+    ctx.restore();
   }
 
   function drawMagna1DialTextures(ctx, emCtx, w, h, spec, modeVal) {
@@ -3404,37 +3434,32 @@
     emCtx.fillStyle = '#000000';
     emCtx.fillRect(0, 0, w, h);
 
-    // Top-right Wilo green brand mark
-    ctx.fillStyle = '#22a66e';
-    ctx.font = '900 54px -apple-system, Arial, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('wilo', w * 0.88, h * 0.155);
+    // Top-right official Wilo green vector brand mark
+    drawWiloWordmark(ctx, w * 0.79, h * 0.125, w * 0.20, '#22a66e');
 
-    // Top-left 7-segment green LED (hDisp m or W)
+    // Top-left 7-segment crisp light-green LED matching wilo_yonos_pico.png
     const hDisp = (spec.hMax * clamp(Number(modeVal) || 0.75, 0.25, 1.0)).toFixed(1);
-    drawSevenSegText(ctx, '8.8', w * 0.28, h * 0.35, 118, '#1b241f', '#171d1a');
-    drawSevenSegText(ctx, hDisp, w * 0.28, h * 0.35, 118, '#6ee747', null);
-    drawSevenSegText(emCtx, hDisp, w * 0.28, h * 0.35, 118, '#6ee747', null);
+    drawSevenSegText(ctx, '8.8', w * 0.29, h * 0.34, 122, '#1b241f', '#171d1a');
+    drawSevenSegText(ctx, hDisp, w * 0.29, h * 0.34, 122, '#a7f36e', null);
+    drawSevenSegText(emCtx, hDisp, w * 0.29, h * 0.34, 122, '#a7f36e', null);
 
-    ctx.fillStyle = '#6ee747';
+    ctx.fillStyle = '#a7f36e';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('m', w * 0.45, h * 0.335);
-    emCtx.fillStyle = '#6ee747';
+    ctx.fillText('m', w * 0.46, h * 0.325);
+    emCtx.fillStyle = '#a7f36e';
     emCtx.font = 'bold 28px sans-serif';
     emCtx.textAlign = 'left';
-    emCtx.fillText('m', w * 0.45, h * 0.335);
-    ctx.fillStyle = '#475569';
-    ctx.fillText('W', w * 0.45, h * 0.39);
+    emCtx.fillText('m', w * 0.46, h * 0.325);
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('W', w * 0.46, h * 0.38);
 
-    // Mid-left curve icons + black/white Air-Vent push button
+    // Mid-left curve icons + white collar circle around 3D Air-Vent button at (0.22*w, 0.72*h)
     drawControlModeIcon(ctx, w * 0.16, h * 0.56, 36, 'pp', '#e2e8f0', '#e2e8f0');
     drawControlModeIcon(ctx, w * 0.28, h * 0.56, 36, 'cp', '#e2e8f0', '#e2e8f0');
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(w * 0.22, h * 0.72, 46, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.arc(w * 0.22, h * 0.72, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(w * 0.22, h * 0.72, 42, 0, Math.PI * 2); ctx.stroke();
 
     // Scale arcs centered EXACTLY around 3D green knob at (0.667*w, 0.680*h)
     const kx = w * 0.667, ky = h * 0.680;
@@ -3464,11 +3489,8 @@
     emCtx.fillStyle = '#000000';
     emCtx.fillRect(0, 0, w, h);
 
-    // Top-left Wilo green wordmark
-    ctx.fillStyle = '#259e6a';
-    ctx.font = '900 62px -apple-system, Arial, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('wilo', w * 0.09, h * 0.23);
+    // Top-left official Wilo green vector wordmark
+    drawWiloWordmark(ctx, w * 0.19, h * 0.20, w * 0.22, '#22a878');
 
     // Top-center/right 7-segment green LED
     const hDisp = (spec.hMax * clamp(Number(modeVal) || 0.75, 0.25, 1.0)).toFixed(1);
@@ -3752,7 +3774,7 @@
         }
       }
       if (spec.seriya === 'MAGNA1' && meshRefs.control_box && meshRefs.control_box.geometry.attributes.uv) {
-        const boxTex = makeCanvasTexture(THREE, 1024, 1024, (ctx, w, h) => drawMagna1CoverTex(ctx, w, h));
+        const boxTex = makeCanvasTexture(THREE, 1024, 1024, (ctx, w, h) => drawMagna1CoverTex(ctx, w, h, spec));
         if (boxTex) {
           boxTex.anisotropy = 4;
           meshRefs.control_box.material = new THREE.MeshStandardMaterial({
