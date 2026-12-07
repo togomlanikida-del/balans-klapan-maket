@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v3 va Solishtirish Maketi</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v4 (1:1 Harorat Solishtirish)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -92,7 +92,6 @@
     .btn:active { transform: scale(0.98); }
     .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
     .btn.primary { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
-    .btn.good.on { background: var(--good-bg); border-color: var(--good); color: var(--good); }
     .btn.warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
 
     aside.side {
@@ -121,22 +120,16 @@
     }
     .chip-btn:hover { background: var(--btn-hover); }
     .chip-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
-    .chip-btn.warn-chip { border-color: var(--warn); }
 
-    .slider-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
-    .slider-row input[type=range] { flex: 1 1 auto; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
-    .num-inp, .sel-inp {
+    .num-inp {
       padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
       background: var(--btn-bg); color: var(--text); font-weight: 700; font-size: 12.5px;
-      min-width: 0; max-width: 100%;
+      min-width: 0; max-width: 100%; width: 100%; text-align: left;
     }
-    .num-inp { width: 78px; text-align: right; }
-    .slider-row .num-inp { width: 82px; flex: 0 0 82px; text-align: right; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; justify-content: space-between; }
     .fld label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fld .num-inp { width: 100%; text-align: left; }
 
     .dt-strip {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
@@ -167,18 +160,18 @@
 
     .series-wrap { max-height: 156px; overflow-y: auto; padding-right: 2px; }
 
-    /* 4 ta quvvat solishtirma ustuni */
-    .power-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    /* 3 ta asosiy solishtirma ustun */
+    .power-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .p-col {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
     }
     .p-col.primary { border-color: var(--accent); background: var(--accent-bg); }
     .p-col.ok-col { border-color: var(--good); background: var(--good-bg); }
     .p-col.bad-col { border-color: var(--bad); background: var(--bad-bg); }
     .p-col .p-head { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
     .p-col .p-sub { font-size: 11px; color: var(--muted); }
-    .p-col .p-big { font-size: 21px; font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; }
+    .p-col .p-big { font-size: 22px; font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; }
     .p-col .p-unit { font-size: 11.5px; font-weight: 700; }
 
     .formula-bar {
@@ -187,18 +180,18 @@
       font-size: 12px; font-weight: 700; color: var(--accent); word-break: break-word;
     }
 
-    .podbor-top {
+    .card-top {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
-    .podbor-title { font-size: 16px; font-weight: 900; line-height: 1.25; }
-    .podbor-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .model-title { font-size: 16px; font-weight: 900; line-height: 1.25; }
+    .model-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .manual-bar {
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    .ctrl-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
       background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
     }
-    .manual-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .manual-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ctrl-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
     .step-btn {
       width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border);
       background: var(--btn-bg); color: var(--text); font-weight: 900; cursor: pointer;
@@ -215,7 +208,6 @@
     }
     .sp-card:hover { border-color: var(--accent); }
     .sp-card.active { border-color: var(--good); background: var(--good-bg); }
-    .sp-card.over-db { border-style: dashed; opacity: 0.85; }
     .sp-card .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; }
     .sp-card .sp-q { font-size: 14.5px; font-weight: 900; margin: 4px 0 2px; }
     .sp-card .sp-meta { font-size: 11px; color: var(--muted); }
@@ -253,30 +245,28 @@
       width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px;
       background: var(--card-2); -webkit-overflow-scrolling: touch;
     }
-    table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
     table.cmp-tbl th, table.cmp-tbl td {
-      padding: 5px 3.5px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+      padding: 4px 2.5px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
     }
     table.cmp-tbl th {
-      font-size: 9px; text-transform: uppercase; letter-spacing: 0.2px;
+      font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.15px;
       color: var(--muted); background: var(--panel); position: sticky; top: 0;
     }
     @media (max-width: 1220px) {
-      table.cmp-tbl { min-width: 820px; }
+      table.cmp-tbl { min-width: 860px; }
     }
     table.cmp-tbl tbody tr { cursor: pointer; transition: background 0.12s; }
     table.cmp-tbl tbody tr:hover { background: var(--accent-bg); }
     table.cmp-tbl tbody tr.active-row { background: var(--accent-bg); outline: 1px solid var(--accent); }
     .num-cell { text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 700; }
 
-    @media (max-width: 1120px) {
-      .power-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
     @media (max-width: 980px) {
       .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
       aside.side { border-right: none; border-bottom: 1px solid var(--border); }
       .detail-grid { grid-template-columns: 1fr; }
       .speed-cards { grid-template-columns: 1fr; }
+      .power-cols { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
       header.topbar { padding: 8px 10px; }
@@ -295,11 +285,11 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO · ZAVOD PASPORTI v3</span>
+      <span class="badge">HVAC PRO · ZAVOD PASPORTI v4</span>
       <span class="badge ok" id="lbl-total-meta">3 KORPUS · 2 BREND (5 OILA) · 144 MODEL</span>
       <div>
-        <h1>MDV &amp; Midea Fankoyllar — Zavod Pasporti va Haqiqiy Quvvat Solishtirish Maketi</h1>
-        <p>100% Zavod pasporti (45/40°C va 65/55°C) · K_rejim (MDV 11.2 trilinear / LMTD) · Q_haqiqiy ↔ Q_pasport ↔ Q_kerak solishtirish</p>
+        <h1>MDV &amp; Midea Fankoyllar — Zavod Pasporti ↔ Haqiqiy Harorat Solishtirish Maketi</h1>
+        <p>100% Zavod pasporti (45/40°C va 65/55°C) ↔ Joriy harorat (K_rejim · MDV 11.2 trilinear / LMTD) · Nechiga nechiligi (L×H×D)</p>
       </div>
     </div>
     <div class="top-actions">
@@ -311,23 +301,7 @@
 
   <aside class="side">
     <div class="card">
-      <div class="sec-title"><span>1. Kerakli issiqlik quvvati Q_kerak</span><span id="lbl-q" class="badge">2200 W</span></div>
-      <div class="slider-row">
-        <input type="range" id="inp-q-range" min="200" max="15000" step="50" value="2200" oninput="setQ(this.value)">
-        <input type="number" id="inp-q" class="num-inp" min="50" max="50000" step="50" value="2200" oninput="setQ(this.value)">
-      </div>
-      <div class="chips" id="q-presets">
-        <button type="button" class="chip-btn" data-q="800" onclick="setQ(800)">800 W</button>
-        <button type="button" class="chip-btn" data-q="1500" onclick="setQ(1500)">1500 W</button>
-        <button type="button" class="chip-btn on" data-q="2200" onclick="setQ(2200)">2200 W</button>
-        <button type="button" class="chip-btn" data-q="3500" onclick="setQ(3500)">3500 W</button>
-        <button type="button" class="chip-btn" data-q="5000" onclick="setQ(5000)">5000 W</button>
-        <button type="button" class="chip-btn" data-q="8000" onclick="setQ(8000)">8000 W</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="sec-title"><span>2. Harorat rejimi (°C)</span><span id="lbl-dt-badge" class="badge ok">ΔT_suv = 10.0°C</span></div>
+      <div class="sec-title"><span>1. Harorat rejimi (°C)</span><span id="lbl-dt-badge" class="badge ok">ΔT_suv = 10.0°C</span></div>
       <div class="grid-3">
         <div class="fld">
           <label for="inp-sup">Podacha °C</label>
@@ -345,7 +319,7 @@
       <div class="chips" id="temp-presets">
         <button type="button" class="chip-btn" data-t="75/55/22" onclick="applyTempPreset(75,55,22)">75/55/22 (Qozon)</button>
         <button type="button" class="chip-btn" data-t="70/55/22" onclick="applyTempPreset(70,55,22)">70/55/22 (Qozon)</button>
-        <button type="button" class="chip-btn on" data-t="60/50/20" onclick="applyTempPreset(60,50,20)">60/50/20 (Standart fankoyl)</button>
+        <button type="button" class="chip-btn on" data-t="60/50/20" onclick="applyTempPreset(60,50,20)">60/50/20 (Standart)</button>
         <button type="button" class="chip-btn" data-t="55/45/22" onclick="applyTempPreset(55,45,22)">55/45/22 (Kondens. / T.Nasos)</button>
         <button type="button" class="chip-btn" data-t="45/40/20" onclick="applyTempPreset(45,40,20)">45/40/20 (2-quvur Pasport K=1.000)</button>
         <button type="button" class="chip-btn" data-t="65/55/20" onclick="applyTempPreset(65,55,20)">65/55/20 (4-quvur Pasport K=1.000)</button>
@@ -362,26 +336,43 @@
     </div>
 
     <div class="card">
-      <div class="sec-title"><span>3. Deraza, joy va shovqin cheklovi</span><button type="button" class="chip-btn" onclick="clearWindowLimits()">Cheklovsiz</button></div>
-      <div class="grid-3">
+      <div class="sec-title"><span>2. Tezlik va dona soni</span><span id="lbl-speed-count" class="badge">H · 1 dona</span></div>
+      <div class="chips" id="side-speed-chips">
+        <button type="button" class="chip-btn" data-sp="L" onclick="setSpeed('L')">L — Past (Jim)</button>
+        <button type="button" class="chip-btn" data-sp="M" onclick="setSpeed('M')">M — O'rta</button>
+        <button type="button" class="chip-btn on" data-sp="H" onclick="setSpeed('H')">H — Yuqori</button>
+      </div>
+      <div class="ctrl-group" style="justify-content:space-between; width:100%;">
+        <div class="ctrl-group">
+          <label>Soni:</label>
+          <button type="button" class="step-btn" onclick="stepCount(-1)">−</button>
+          <strong id="side-cnt" style="min-width:24px;text-align:center;">1</strong>
+          <button type="button" class="step-btn" onclick="stepCount(1)">+</button>
+        </div>
+        <div class="chips" id="side-count-chips">
+          <button type="button" class="chip-btn on" data-cnt="1" onclick="setCount(1)">1× dona</button>
+          <button type="button" class="chip-btn" data-cnt="2" onclick="setCount(2)">2× dona</button>
+          <button type="button" class="chip-btn" data-cnt="3" onclick="setCount(3)">3× dona</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>3. Chizma uchun deraza o'lchami (ixtiyoriy)</span><button type="button" class="chip-btn" onclick="clearWindowLimits()">Cheklovsiz</button></div>
+      <div class="grid-2">
         <div class="fld">
-          <label for="inp-maxw">Deraza eni maxL</label>
+          <label for="inp-maxw">Deraza eni (mm)</label>
           <input type="number" id="inp-maxw" class="num-inp" min="200" max="6000" step="50" value="1400" placeholder="Cheklovsiz" oninput="setLimits()">
         </div>
         <div class="fld">
-          <label for="inp-maxh">Ost maxH</label>
+          <label for="inp-maxh">Ost balandligi (mm)</label>
           <input type="number" id="inp-maxh" class="num-inp" min="150" max="3000" step="50" value="650" placeholder="Cheklovsiz" oninput="setLimits()">
-        </div>
-        <div class="fld">
-          <label for="inp-maxdb">Maks. dB(A)</label>
-          <input type="number" id="inp-maxdb" class="num-inp" min="15" max="65" step="1" value="38" placeholder="Cheklovsiz" oninput="setLimits()">
         </div>
       </div>
       <div class="chips" id="limit-presets">
-        <button type="button" class="chip-btn on" data-lim="1400/650/38" onclick="setLimitPreset(1400,650,38)">1400×650 · ≤38 dB (Mehmonxona)</button>
-        <button type="button" class="chip-btn" data-lim="1200/550/33" onclick="setLimitPreset(1200,550,33)">1200×550 · ≤33 dB (Yotoqxona)</button>
-        <button type="button" class="chip-btn" data-lim="//48" onclick="setLimitPreset('','',48)">Cheklovsiz · ≤48 dB (Ofis)</button>
-        <button type="button" class="chip-btn" data-lim="//" onclick="setLimitPreset('','','')">Cheklovsiz</button>
+        <button type="button" class="chip-btn on" data-lim="1400/650" onclick="setLimitPreset(1400,650)">1400×650 mm</button>
+        <button type="button" class="chip-btn" data-lim="1200/550" onclick="setLimitPreset(1200,550)">1200×550 mm</button>
+        <button type="button" class="chip-btn" data-lim="/" onclick="setLimitPreset('','')">Cheklovsiz</button>
       </div>
     </div>
   </aside>
@@ -416,48 +407,36 @@
       <div id="pipe4-hint" class="alert-box warn"></div>
     </section>
 
-    <!-- 2-KARTA: PASPORT <-> KERAKLI <-> HAQIQIY SOLISHTIRISH -->
+    <!-- 2-KARTA: ZAVOD PASPORTI <-> K_REJIM <-> HAQIQIY QUVVAT SOLISHTIRISH -->
     <section class="card">
-      <div class="podbor-top">
+      <div class="card-top">
         <div>
-          <div class="podbor-title" id="res-title">—</div>
-          <div class="podbor-sub" id="res-sub">—</div>
-          <div class="podbor-sub" id="res-source" style="color:var(--accent); font-weight:700; margin-top:3px;">—</div>
+          <div class="model-title" id="res-title">—</div>
+          <div class="model-sub" id="res-sub">—</div>
+          <div class="model-sub" id="res-source" style="color:var(--accent); font-weight:700; margin-top:3px;">—</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="res-badges"></div>
       </div>
 
-      <!-- AVTO VS QO'LDA BOSHQARUV -->
-      <div class="manual-bar">
-        <div class="manual-group">
-          <button type="button" class="btn on" id="btn-mode-auto" onclick="setCalcMode('auto')">⚡ Avto podbor</button>
-          <button type="button" class="btn" id="btn-mode-manual" onclick="setCalcMode('manual')">✋ Qo'lda tanlash</button>
-        </div>
-        <div class="manual-group" id="manual-controls"></div>
-      </div>
+      <!-- TEZLIK VA DONA BOSHQARUVI -->
+      <div class="ctrl-bar" id="manual-controls"></div>
 
-      <!-- 4 TA YIRIK SOLISHTIRMA USTUN -->
+      <!-- 3 TA YIRIK SOLISHTIRMA USTUN -->
       <div class="power-cols">
         <div class="p-col">
-          <div class="p-head">1. BIZGA KERAKLI (Q_KERAK)</div>
-          <div class="p-sub" id="col0-badge">—</div>
-          <div class="p-big" id="col0-total">—</div>
-          <div class="p-unit" id="col0-unit">—</div>
-        </div>
-        <div class="p-col">
-          <div class="p-head">2. ZAVOD PASPORT QUVVATI</div>
+          <div class="p-head">1. ZAVOD PASPORT QUVVATI</div>
           <div class="p-sub" id="col1-badge">—</div>
           <div class="p-big" id="col1-total">—</div>
           <div class="p-unit" id="col1-unit">—</div>
         </div>
         <div class="p-col primary">
-          <div class="p-head">3. REJIM KOEFFITSIYENTI (K)</div>
+          <div class="p-head">2. REJIM KOEFFITSIYENTI (K)</div>
           <div class="p-sub" id="col2-badge">—</div>
           <div class="p-big" id="col2-total">—</div>
           <div class="p-unit" id="col2-unit">—</div>
         </div>
         <div class="p-col ok-col" id="col3-card">
-          <div class="p-head">4. HAQIQIY BERISHI (JORIY °C DA)</div>
+          <div class="p-head">3. HAQIQIY BERISHI (JORIY °C DA)</div>
           <div class="p-sub" id="col3-badge">—</div>
           <div class="p-big" id="col3-total">—</div>
           <div class="p-unit" id="col3-diff">—</div>
@@ -468,7 +447,7 @@
       <div id="fit-warn" class="alert-box warn"></div>
 
       <!-- L / M / H 3 TA TEZLIK SOLISHTIRMA KARTOCHKASI -->
-      <div class="sec-title"><span>L / M / H tezliklar bo'yicha Pasport ↔ Haqiqiy solishtiruvi (bosib qo'lda tanlang)</span></div>
+      <div class="sec-title"><span>L / M / H tezliklar bo'yicha Pasport ↔ Haqiqiy solishtiruvi (bosib tanlang)</span></div>
       <div class="speed-cards" id="speed-cards"></div>
 
       <!-- 2D MASSHTABLI DERAZA SXEMASI + 6 TA FIZIK & GIDRAVLIK KARTA -->
@@ -526,10 +505,10 @@
 
     <!-- 3-KARTA: BARCHA BREND VA MODELLARNI YONMA-YON SOLISHTIRISH JADVALI -->
     <section class="card">
-      <div class="podbor-top">
+      <div class="card-top">
         <div>
           <div class="sec-title" style="font-size:12px;"><span>📊 Barcha brend va modellarni yonma-yon solishtirish (<span id="cmp-count">0</span> qator)</span></div>
-          <div style="font-size:11px; color:var(--muted);">Joriy Q_kerak, harorat rejimi, deraza va dB(A) cheklovlari bo'yicha pasport va haqiqiy quvvat solishtiruvi. Qatorni bossangiz tepada ochiladi.</div>
+          <div style="font-size:11px; color:var(--muted);">Tanlangan tezlik (H/M/L) va dona (N dona) bo'yicha zavod pasporti va joriy haroratdagi haqiqiy quvvat solishtiruvi. Qatorni bossangiz tepada ochiladi.</div>
         </div>
         <div class="chips">
           <button type="button" class="chip-btn on" id="btn-cmp-family" onclick="setCmpScope('family')">Joriy brend/seriya</button>
@@ -544,15 +523,14 @@
               <th>Brend &amp; Model</th>
               <th>Tizim</th>
               <th class="num-cell">L×H×D (mm)</th>
-              <th>Podbor</th>
-              <th class="num-cell">1 dona Pasp.</th>
-              <th class="num-cell">Jami Pasp.</th>
+              <th>Tezlik · dB</th>
+              <th>Pasport °C</th>
+              <th class="num-cell">Pasport (W)</th>
               <th class="num-cell">K_rejim</th>
               <th class="num-cell">Haqiqiy (W)</th>
-              <th class="num-cell">Farq / Zaxira</th>
+              <th class="num-cell">Pasportdan farqi</th>
               <th class="num-cell">Suv (L/soat) · ΔP</th>
-              <th class="num-cell">Sovitish</th>
-              <th class="num-cell">Vazn · Rezba</th>
+              <th class="num-cell">Sovitish · kg · Rezba</th>
             </tr>
           </thead>
           <tbody id="cmp-tbody"></tbody>
@@ -580,16 +558,13 @@
     tur: 'H2',            // 'H2' | 'H1' | 'H3'
     familyId: 'mdv_ac_2',
     modelId: 'MDKH2-250-R3',
-    qReq: 2200,
     sup: 60,
     ret: 50,
     room: 20,
+    speed: 'H',           // 'L' | 'M' | 'H'
+    count: 1,
     maxW: 1400,
     maxH: 650,
-    maxDb: 38,
-    calcMode: 'auto',     // 'auto' | 'manual'
-    manualSpeed: 'M',
-    manualCount: 1,
     cmpScope: 'family',   // 'family' | 'tur' | 'all'
     matrixTr: 20
   };
@@ -629,124 +604,56 @@
     });
   }
 
-  // Model uchun berilgan sharoitda (qReq, T_pod, T_obr, T_xona, maxW, maxH, maxDb) hisob-kitob
-  function evaluateModel(m, opts) {
-    var qReq = opts.qReq;
-    var sup = opts.sup;
-    var ret = opts.ret;
-    var room = opts.room;
-    var maxW = opts.maxW;
-    var maxH = opts.maxH;
-    var maxDb = opts.maxDb;
-
-    var spChosen = 'H', cnt = 1, ptChosen = null;
-    if (opts.manualSpeed) {
-      spChosen = opts.manualSpeed;
-      ptChosen = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: spChosen });
-      if (opts.manualCount != null) {
-        cnt = opts.manualCount;
-      } else {
-        cnt = ptChosen.Q_W > 0 ? Math.max(1, Math.ceil(qReq / ptChosen.Q_W)) : 1;
-      }
-    } else {
-      // Avto: dB chegarasida eng jim tezlik (L -> M -> H) va 1..12 dona
-      var spOrder = ['L', 'M', 'H'];
-      var foundSingle = null;
-      for (var s = 0; s < 3; s++) {
-        var sp = spOrder[s];
-        var spIdx = sp === 'L' ? 2 : (sp === 'M' ? 1 : 0);
-        if (maxDb != null && m.spl[spIdx] > maxDb) continue;
-        var pt = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: sp });
-        if (pt.Q_W >= qReq) {
-          foundSingle = { sp: sp, pt: pt, cnt: 1 };
-          break;
-        }
-      }
-      if (foundSingle) {
-        spChosen = foundSingle.sp;
-        ptChosen = foundSingle.pt;
-        cnt = 1;
-      } else {
-        // 1 dona dB ichida yetmasa: avval N=2..12 dona dB ichida tekshir
-        var foundMulti = null;
-        for (var n = 2; n <= 12 && !foundMulti; n++) {
-          for (var s2 = 0; s2 < 3; s2++) {
-            var sp2 = spOrder[s2];
-            var idx2 = sp2 === 'L' ? 2 : (sp2 === 'M' ? 1 : 0);
-            if (maxDb != null && m.spl[idx2] > maxDb) continue;
-            var pt2 = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: sp2 });
-            if (pt2.Q_W * n >= qReq) {
-              foundMulti = { sp: sp2, pt: pt2, cnt: n };
-              break;
-            }
-          }
-        }
-        if (foundMulti) {
-          spChosen = foundMulti.sp;
-          ptChosen = foundMulti.pt;
-          cnt = foundMulti.cnt;
-        } else {
-          // dB chegara hammasidan past bo'lsa, eng jim yoki eng kuchli tezlikda ko'rsat
-          var bestSp = (maxDb != null) ? 'L' : 'H';
-          if (maxDb != null) {
-            for (var s3 = 2; s3 >= 0; s3--) {
-              var sp3 = ['H', 'M', 'L'][s3];
-              if (m.spl[s3] <= maxDb) bestSp = sp3;
-            }
-          }
-          spChosen = bestSp;
-          ptChosen = E.calcFankoylPoint(m, { T_pod: sup, T_obr: ret, T_xona: room, speed: spChosen });
-          cnt = ptChosen.Q_W > 0 ? Math.max(1, Math.ceil(qReq / ptChosen.Q_W)) : 1;
-        }
-      }
+  function pickSameSizeModel(list, curModel) {
+    if (!list.length) return null;
+    if (!curModel) return list[0];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].size === curModel.size && list[i].rows === curModel.rows) return list[i];
     }
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].size === curModel.size) return list[j];
+    }
+    return list[0];
+  }
 
-    var qPasport_unit = ptChosen.Q_nom_W;
+  function evaluateModel(m, opts) {
+    var pt = E.calcFankoylPoint(m, {
+      T_pod: opts.sup,
+      T_obr: opts.ret,
+      T_xona: opts.room,
+      speed: opts.speed
+    });
+    var cnt = opts.count;
+    var qPasport_unit = pt.Q_nom_W;
     var qPasport_total = qPasport_unit * cnt;
-    var qReal_unit = ptChosen.Q_W;
+    var qReal_unit = pt.Q_W;
     var qReal_total = qReal_unit * cnt;
-    var diffW = qReal_total - qReq;
-    var diffPct = qReq > 0 ? +((diffW / qReq) * 100).toFixed(1) : 0;
+    var diffFromPasport = qReal_total - qPasport_total;
+    var diffPct = qPasport_total > 0 ? +((diffFromPasport / qPasport_total) * 100).toFixed(1) : 0;
 
-    var fitsW = (maxW == null) || (m.L <= maxW);
-    var fitsH = (maxH == null) || (m.H <= maxH);
-    var fitsDb = (maxDb == null) || (ptChosen.spl <= maxDb);
-    var fitsAll = fitsW && fitsH && fitsDb;
+    var fitsW = (opts.maxW == null) || (m.L <= opts.maxW);
+    var fitsH = (opts.maxH == null) || (m.H <= opts.maxH);
+    var fitsAll = fitsW && fitsH;
 
     return {
       model: m,
-      speed: spChosen,
+      speed: opts.speed,
       count: cnt,
-      pt: ptChosen,
+      pt: pt,
       qPasport_unit: qPasport_unit,
       qPasport_total: qPasport_total,
       qReal_unit: qReal_unit,
       qReal_total: qReal_total,
-      diffW: diffW,
+      diffFromPasport: diffFromPasport,
       diffPct: diffPct,
-      totalG_Lh: ptChosen.G_Lh * cnt,
-      totalG_m3h: +(ptChosen.G_m3h * cnt).toFixed(3),
-      dP_kPa: ptChosen.dP_kPa,
+      totalG_Lh: pt.G_Lh * cnt,
+      totalG_m3h: +(pt.G_m3h * cnt).toFixed(3),
+      dP_kPa: pt.dP_kPa,
       fitsW: fitsW,
       fitsH: fitsH,
-      fitsDb: fitsDb,
       fitsAll: fitsAll,
       totalWidthMm: m.L * cnt
     };
-  }
-
-  function autoPickInGroup(list, opts) {
-    // 1) Sig'adigan (L, H, dB) va 1 donada qoplaydigan eng ixcham + jim model
-    var evals = list.map(function (m) { return evaluateModel(m, opts); });
-    var rank = function (e) {
-      var penalty = 0;
-      if (!e.fitsAll) penalty += 1e7;
-      if (e.diffW < 0) penalty += 1e6;
-      // Kam son (1 dona afzal), kichik o'lcham, jimroq dB, minimal zaxira
-      return penalty + e.count * 10000 + e.model.size * 5 + e.pt.spl * 2 + Math.max(0, e.diffW) * 0.01;
-    };
-    evals.sort(function (a, b) { return rank(a) - rank(b); });
-    return evals[0];
   }
 
   window.toggleTheme = function () {
@@ -756,24 +663,10 @@
     el('btn-theme').textContent = next === 'light' ? '🌙 Tungi tema' : "☀️ Yorug' tema";
   };
 
-  window.setQ = function (val) {
-    var v = Math.max(50, Math.min(50000, Math.round(Number(val) || 2200)));
-    state.qReq = v;
-    el('inp-q').value = v;
-    el('inp-q-range').value = Math.min(15000, v);
-    el('lbl-q').textContent = v + ' W';
-    document.querySelectorAll('#q-presets .chip-btn').forEach(function (c) {
-      c.classList.toggle('on', Number(c.getAttribute('data-q')) === v);
-    });
-    if (state.calcMode === 'auto') autoUpdateActiveModel();
-    render();
-  };
-
   window.setTemp = function () {
     state.sup = Number(el('inp-sup').value);
     state.ret = Number(el('inp-ret').value);
     state.room = Number(el('inp-room').value);
-    if (state.calcMode === 'auto') autoUpdateActiveModel();
     render();
   };
 
@@ -782,66 +675,67 @@
     el('inp-ret').value = r;
     el('inp-room').value = rm;
     state.sup = s; state.ret = r; state.room = rm;
-    if (state.calcMode === 'auto') autoUpdateActiveModel();
     render();
   };
 
   window.applyRoom = function (rm) {
     el('inp-room').value = rm;
     state.room = rm;
-    if (state.calcMode === 'auto') autoUpdateActiveModel();
     render();
   };
 
   window.setLimits = function () {
     var mw = el('inp-maxw').value.trim();
     var mh = el('inp-maxh').value.trim();
-    var md = el('inp-maxdb').value.trim();
     state.maxW = mw === '' ? null : Math.max(200, Number(mw) || 0);
     state.maxH = mh === '' ? null : Math.max(150, Number(mh) || 0);
-    state.maxDb = md === '' ? null : Math.max(15, Number(md) || 38);
-    if (state.calcMode === 'auto') autoUpdateActiveModel();
     render();
   };
 
   window.clearWindowLimits = function () {
     el('inp-maxw').value = '';
     el('inp-maxh').value = '';
-    el('inp-maxdb').value = '';
-    state.maxW = null; state.maxH = null; state.maxDb = null;
-    if (state.calcMode === 'auto') autoUpdateActiveModel();
+    state.maxW = null; state.maxH = null;
     render();
   };
 
-  window.setLimitPreset = function (w, h, db) {
+  window.setLimitPreset = function (w, h) {
     el('inp-maxw').value = w;
     el('inp-maxh').value = h;
-    el('inp-maxdb').value = db;
     window.setLimits();
   };
 
-  function autoUpdateActiveModel() {
-    var list = modelsFor(state.tur, state.familyId);
-    if (list.length) {
-      var best = autoPickInGroup(list, {
-        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
-      });
-      state.modelId = best.model.id;
-    }
-  }
+  // Yagona boshqaruvchi funksiyalar (Single Source of Truth)
+  window.setSpeed = function (sp) {
+    if (sp !== 'L' && sp !== 'M' && sp !== 'H') return;
+    state.speed = sp;
+    render();
+  };
+
+  window.setCount = function (n) {
+    state.count = Math.max(1, Math.min(20, Math.round(Number(n) || 1)));
+    render();
+  };
+
+  window.stepCount = function (delta) {
+    window.setCount(state.count + delta);
+  };
 
   window.setTur = function (tur) {
+    var cur = E.MODEL_BY_ID[state.modelId];
     state.tur = tur;
-    state.calcMode = 'auto';
-    autoUpdateActiveModel();
+    var list = modelsFor(tur, state.familyId);
+    var picked = pickSameSizeModel(list, cur);
+    if (picked) state.modelId = picked.id;
     render();
   };
 
   window.selectFamily = function (fid) {
+    var cur = E.MODEL_BY_ID[state.modelId];
     state.familyId = fid;
-    state.calcMode = 'auto';
-    autoUpdateActiveModel();
+    var list = modelsFor(state.tur, fid);
+    var picked = pickSameSizeModel(list, cur);
+    if (picked) state.modelId = picked.id;
     render();
   };
 
@@ -851,58 +745,7 @@
     state.tur = m.chassis;
     state.familyId = familyIdOfModel(m);
     state.modelId = m.id;
-    if (optSpeed) {
-      state.calcMode = 'manual';
-      state.manualSpeed = optSpeed;
-      var ev = evaluateModel(m, {
-        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb, manualSpeed: optSpeed
-      });
-      state.manualCount = ev.count;
-    } else if (state.calcMode === 'manual') {
-      var ev2 = evaluateModel(m, {
-        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
-      });
-      state.manualSpeed = ev2.speed;
-      state.manualCount = ev2.count;
-    }
-    render();
-  };
-
-  window.setCalcMode = function (mode) {
-    state.calcMode = mode;
-    if (mode === 'auto') {
-      autoUpdateActiveModel();
-    } else {
-      var m = E.MODEL_BY_ID[state.modelId];
-      var ev = evaluateModel(m, {
-        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
-      });
-      state.manualSpeed = ev.speed;
-      state.manualCount = ev.count;
-    }
-    render();
-  };
-
-  window.setManualSpeed = function (sp) {
-    var m = E.MODEL_BY_ID[state.modelId];
-    if (state.calcMode !== 'manual') {
-      var ev = evaluateModel(m, {
-        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb, manualSpeed: sp
-      });
-      state.manualCount = ev.count;
-    }
-    state.calcMode = 'manual';
-    state.manualSpeed = sp;
-    render();
-  };
-
-  window.stepManualCount = function (delta) {
-    if (state.calcMode !== 'manual') window.setCalcMode('manual');
-    state.manualCount = Math.max(1, Math.min(20, (state.manualCount || 1) + delta));
+    if (optSpeed) state.speed = optSpeed;
     render();
   };
 
@@ -919,22 +762,27 @@
     render();
   };
 
-  function renderManualControls(res) {
-    var box = el('manual-controls');
-    el('btn-mode-auto').classList.toggle('on', state.calcMode === 'auto');
-    el('btn-mode-manual').classList.toggle('on', state.calcMode === 'manual');
-    var sp = res.speed;
-    var cnt = res.count;
+  function renderSpeedAndCountControls() {
+    el('lbl-speed-count').textContent = state.speed + ' · ' + state.count + ' dona';
+    el('side-cnt').textContent = state.count;
+    document.querySelectorAll('#side-speed-chips [data-sp]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-sp') === state.speed);
+    });
+    document.querySelectorAll('#side-count-chips [data-cnt]').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-cnt')) === state.count);
+    });
+
     var spBtns = ['L', 'M', 'H'].map(function (code) {
-      var lbl = code === 'L' ? 'L Past' : (code === 'M' ? 'M O\'rta' : 'H Yuqori');
-      return '<button type="button" class="chip-btn' + (code === sp ? ' on' : '') + '" onclick="setManualSpeed(\'' + code + '\')">' + lbl + '</button>';
+      var lbl = code === 'L' ? 'L Past' : (code === 'M' ? "M O'rta" : 'H Yuqori');
+      return '<button type="button" class="chip-btn' + (code === state.speed ? ' on' : '') + '" onclick="setSpeed(\'' + code + '\')">' + lbl + '</button>';
     }).join('');
-    box.innerHTML =
-      '<label>Tezlik:</label>' + spBtns +
-      '<label style="margin-left:6px;">Dona:</label>' +
-      '<button type="button" class="step-btn" onclick="stepManualCount(-1)">−</button>' +
-      '<strong id="man-cnt" style="min-width:24px;text-align:center;">' + cnt + '</strong>' +
-      '<button type="button" class="step-btn" onclick="stepManualCount(1)">+</button>';
+    el('manual-controls').innerHTML =
+      '<div class="ctrl-group"><label>Tezlik:</label>' + spBtns + '</div>' +
+      '<div class="ctrl-group"><label>Dona:</label>' +
+      '<button type="button" class="step-btn" onclick="stepCount(-1)">−</button>' +
+      '<strong id="man-cnt" style="min-width:24px;text-align:center;">' + state.count + '</strong>' +
+      '<button type="button" class="step-btn" onclick="stepCount(1)">+</button>' +
+      '</div>';
   }
 
   function renderSvg(res) {
@@ -969,7 +817,7 @@
 
     if (state.maxH) {
       parts.push('<line x1="35" y1="' + winBotY.toFixed(1) + '" x2="' + (W - 35) + '" y2="' + winBotY.toFixed(1) + '" stroke="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" stroke-width="1.5" stroke-dasharray="5,4"/>');
-      parts.push('<text x="' + (W - 35) + '" y="' + (winBotY - 6).toFixed(1) + '" text-anchor="end" fill="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" font-size="10.5" font-weight="700">Ost cheklovi maxH=' + state.maxH + ' mm</text>');
+      parts.push('<text x="' + (W - 35) + '" y="' + (winBotY - 6).toFixed(1) + '" text-anchor="end" fill="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" font-size="10.5" font-weight="700">Deraza osti H=' + state.maxH + ' mm</text>');
     }
     if (state.maxW) {
       var wx1 = cx - winWpx / 2;
@@ -991,7 +839,6 @@
       var dash = m.chassis === 'H3' ? ' stroke-dasharray="6,3"' : '';
       parts.push('<rect x="' + curX.toFixed(1) + '" y="' + radTopY.toFixed(1) + '" width="' + uPx.toFixed(1) + '" height="' + radHpx.toFixed(1) + '" rx="4" fill="' + fill + '" stroke="' + col + '" stroke-width="2"' + dash + '/>');
 
-      // Yuqori havo panjarasi va ventilyatorlar
       parts.push('<rect x="' + (curX + 6).toFixed(1) + '" y="' + (radTopY + 5).toFixed(1) + '" width="' + Math.max(8, uPx - 12).toFixed(1) + '" height="' + Math.max(4, radHpx * 0.14).toFixed(1) + '" rx="2" fill="' + col + '" fill-opacity="0.32"/>');
       var fans = m.size <= 150 ? 1 : (m.size <= 500 ? 2 : 3);
       var fRad = Math.min(13, Math.max(5, radHpx * 0.16));
@@ -1001,10 +848,8 @@
         parts.push('<circle cx="' + fcx.toFixed(1) + '" cy="' + fcy.toFixed(1) + '" r="' + fRad.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-opacity="0.65" stroke-width="1.4"/>');
       }
 
-      // Podacha qizil, Obratka ko'k
       parts.push('<circle cx="' + (curX + uPx - 4).toFixed(1) + '" cy="' + (radTopY + 12).toFixed(1) + '" r="3.5" fill="#ef4444"/>');
       parts.push('<circle cx="' + (curX + uPx - 4).toFixed(1) + '" cy="' + (radBotY - 12).toFixed(1) + '" r="3.5" fill="#3b82f6"/>');
-
       parts.push('<text x="' + (curX + uPx / 2).toFixed(1) + '" y="' + (floorY - 2).toFixed(1) + '" text-anchor="middle" fill="' + col + '" font-size="10.5" font-weight="800">' + m.L + ' mm</text>');
       curX += uPx + gapPx;
     }
@@ -1035,7 +880,7 @@
     var eb = E.checkEnergyBalance(m);
     var pRows = [
       ['Sovitish — Umumiy (7/12°C @ 27/19°C)', 'kVt', m.cool_tot[0].toFixed(2), m.cool_tot[1].toFixed(2), m.cool_tot[2].toFixed(2)],
-      ['Sovitish — Sezgir (Sensible)', 'kVt', m.cool_sens ? m.cool_sens[0].toFixed(2) : 'Pasportda yo\'q', m.cool_sens ? m.cool_sens[1].toFixed(2) : '—', m.cool_sens ? m.cool_sens[2].toFixed(2) : '—'],
+      ['Sovitish — Sezgir (Sensible)', 'kVt', m.cool_sens ? m.cool_sens[0].toFixed(2) : "Pasportda yo'q", m.cool_sens ? m.cool_sens[1].toFixed(2) : '—', m.cool_sens ? m.cool_sens[2].toFixed(2) : '—'],
       ['Sovitish — Suv sarfi / WPD', 'L/soat · kPa', m.cool_wf[0] + ' · ' + m.cool_wpd[0], m.cool_wf[1] + ' · ' + m.cool_wpd[1], m.cool_wf[2] + ' · ' + m.cool_wpd[2]],
       ['Isitish — Pasport (' + m.nom_heat_cond + ')', 'kVt', m.heat_cap[0].toFixed(2), m.heat_cap[1].toFixed(2), m.heat_cap[2].toFixed(2)],
       ['Isitish — Suv sarfi / WPD', 'L/soat · kPa', m.heat_wf[0] + ' · ' + m.heat_wpd[0], m.heat_wf[1] + ' · ' + m.heat_wpd[1], m.heat_wf[2] + ' · ' + m.heat_wpd[2]],
@@ -1084,12 +929,11 @@
       b.classList.toggle('on', b.getAttribute('data-tur') === tur);
     });
 
-    // Sync active preset chips
     var curT = state.sup + '/' + state.ret + '/' + state.room;
     document.querySelectorAll('#temp-presets [data-t]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-t') === curT);
     });
-    var curLim = (state.maxW || '') + '/' + (state.maxH || '') + '/' + (state.maxDb || '');
+    var curLim = (state.maxW || '') + '/' + (state.maxH || '');
     document.querySelectorAll('#limit-presets [data-lim]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-lim') === curLim);
     });
@@ -1098,14 +942,10 @@
     var list = modelsFor(tur, state.familyId);
     var m = E.MODEL_BY_ID[state.modelId];
     if (!m || m.chassis !== tur || familyIdOfModel(m) !== state.familyId) {
-      m = autoPickInGroup(list, {
-        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
-      }).model;
-      state.modelId = m.id;
+      m = pickSameSizeModel(list, m);
+      if (m) state.modelId = m.id;
     }
 
-    // Brend/Tizim chiplari (5 ta oila)
     el('brand-chips').innerHTML = BRAND_FAMILIES.map(function (f) {
       return '<button type="button" class="chip-btn' + (f.id === fam.id ? ' on' : '') + '" onclick="selectFamily(\'' + f.id + '\')">' + esc(f.label) + '</button>';
     }).join('');
@@ -1114,13 +954,11 @@
     el('brand-note').textContent = fam.note;
     el('lbl-series-count').textContent = list.length;
 
-    // Model & o'lcham chiplari (nechiga nechiligi!)
     el('series-chips').innerHTML = list.map(function (x) {
       var lbl = x.size + ' R' + x.rows + ' · ' + x.L + '×' + x.H + '×' + x.D;
       return '<button type="button" class="chip-btn' + (x.id === m.id ? ' on' : '') + '" onclick="selectModel(\'' + esc(x.id) + '\')">' + esc(lbl) + '</button>';
     }).join('');
 
-    // 4-quvurli modelda 65/55°C o'tish eslatmasi
     var p4Hint = el('pipe4-hint');
     if (m.pipes === 4 && (state.sup !== 65 || state.ret !== 55)) {
       p4Hint.className = 'alert-box warn show';
@@ -1132,15 +970,12 @@
       p4Hint.innerHTML = '';
     }
 
-    // Tanlangan model hisobi
     var res = evaluateModel(m, {
-      qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-      maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb,
-      manualSpeed: state.calcMode === 'manual' ? state.manualSpeed : null,
-      manualCount: state.calcMode === 'manual' ? state.manualCount : null
+      sup: state.sup, ret: state.ret, room: state.room,
+      speed: state.speed, count: state.count,
+      maxW: state.maxW, maxH: state.maxH
     });
 
-    // Harorat paneli yangilash
     var dTsuv = state.sup - state.ret;
     var tMean = (state.sup + state.ret) / 2;
     el('lbl-tmean').textContent = tMean.toFixed(1) + '°C';
@@ -1158,7 +993,6 @@
       dtWarn.classList.remove('show');
     }
 
-    // 2-Karta sarlavha & nishonlar
     el('res-title').textContent =
       m.brand + ' · ' + m.id + ' — ' + res.count + ' dona · Tezlik ' + res.speed + ' · ' + m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
     el('res-sub').textContent =
@@ -1170,71 +1004,70 @@
 
     var badges = [];
     if (m.pipes === 4) badges.push('<span class="badge warn">4-quvur · 65/55°C</span>');
-    badges.push('<span class="badge ' + (res.fitsDb ? 'ok' : 'bad') + '">' + res.pt.spl + ' dB(A)' + (state.maxDb != null ? (' / ≤' + state.maxDb) : '') + '</span>');
-    badges.push('<span class="badge ' + ((res.fitsW && res.fitsH) ? 'ok' : 'bad') + '">' + ((res.fitsW && res.fitsH) ? 'Joyga sig\'adi ✓' : 'O\'lchamdan oshdi!') + '</span>');
-    if (res.count > 1) badges.push('<span class="badge warn">' + res.count + '× dona bo\'lindi</span>');
+    badges.push('<span class="badge ok">' + res.pt.spl + ' dB(A)</span>');
+    if (state.maxW != null || state.maxH != null) {
+      badges.push('<span class="badge ' + (res.fitsAll ? 'ok' : 'warn') + '">' + (res.fitsAll ? 'Deraza joyiga sig\'adi ✓' : 'Deraza o\'lchamidan katta') + '</span>');
+    }
+    if (res.count > 1) badges.push('<span class="badge">' + res.count + '× dona</span>');
     el('res-badges').innerHTML = badges.join('');
 
-    renderManualControls(res);
+    renderSpeedAndCountControls();
 
-    // 4 TA YIRIK SOLISHTIRMA USTUN
-    el('col0-badge').textContent = 'Joy: ' + (state.maxW || '∞') + '×' + (state.maxH || '∞') + ' mm · ≤' + (state.maxDb || '∞') + ' dB';
-    el('col0-total').textContent = fmtN(state.qReq) + ' W';
-    el('col0-unit').textContent = (state.qReq / 1000).toFixed(2) + ' kVt kerak';
-
+    // 3 TA YIRIK SOLISHTIRMA USTUN
     var pL = Math.round(m.heat_cap[2] * 1000), pM = Math.round(m.heat_cap[1] * 1000), pH = Math.round(m.heat_cap[0] * 1000);
-    el('col1-badge').textContent = m.nom_heat_cond + ' (' + res.count + ' × ' + res.qPasport_unit + ' W)';
+    el('col1-badge').textContent = m.nom_heat_cond + ' (' + res.count + ' × ' + fmtN(res.qPasport_unit) + ' W)';
     el('col1-total').textContent = fmtN(res.qPasport_total) + ' W';
-    el('col1-unit').textContent = '1 dona L/M/H: ' + pL + ' / ' + pM + ' / ' + pH + ' W';
+    el('col1-unit').textContent = '1 dona L/M/H: ' + fmtN(pL) + ' / ' + fmtN(pM) + ' / ' + fmtN(pH) + ' W (' + (res.qPasport_total / 1000).toFixed(2) + ' kVt)';
 
     el('col2-badge').textContent = 'Joriy ' + state.sup + '/' + state.ret + '°C @ ' + state.room + '°C';
     el('col2-total').textContent = res.pt.K_coil.toFixed(3);
-    el('col2-unit').textContent = '1 dona (' + res.speed + '): ' + fmtN(res.qReal_unit) + ' W';
+    el('col2-unit').textContent = '1 dona (' + res.speed + '): ' + fmtN(res.qReal_unit) + ' W (' + (res.qReal_unit / 1000).toFixed(2) + ' kVt)';
 
     var col3 = el('col3-card');
     col3.classList.remove('ok-col', 'bad-col');
-    col3.classList.add(res.diffW >= 0 && res.pt.ok ? 'ok-col' : 'bad-col');
-    el('col3-badge').textContent = res.count + ' dona · Tezlik ' + res.speed + ' (' + res.pt.spl + ' dB)';
+    col3.classList.add(res.pt.ok ? 'ok-col' : 'bad-col');
+    el('col3-badge').textContent = res.count + ' dona · Tezlik ' + res.speed + ' · ' + res.pt.spl + ' dB(A)';
     el('col3-total').textContent = fmtN(res.qReal_total) + ' W';
-    var sign = res.diffW >= 0 ? '+' : '';
-    el('col3-diff').textContent = res.diffW >= 0
-      ? ('Q_kerak ga: +' + fmtN(res.diffW) + ' W (+' + res.diffPct + '%)')
-      : ('Q_kerak ga: ' + fmtN(res.diffW) + ' W yetmaydi!');
+    if (!res.pt.ok) {
+      el('col3-diff').textContent = 'Ishchi harorat noto\'g\'ri (Q = 0 W)';
+    } else if (res.diffFromPasport === 0) {
+      el('col3-diff').textContent = 'Pasport shartiga 1:1 mos (0 W farq · ' + (res.qReal_total / 1000).toFixed(2) + ' kVt)';
+    } else {
+      var dSign = res.diffFromPasport > 0 ? '+' : '';
+      el('col3-diff').textContent = 'Pasportdan farqi: ' + dSign + fmtN(res.diffFromPasport) + ' W (' + dSign + res.diffPct + '%)';
+    }
 
     el('formula-bar').textContent =
-      'Q_haqiqiy = Q_pasport × N × K = ' + res.qPasport_unit + ' × ' + res.count + ' × ' + res.pt.K_coil.toFixed(3) +
+      'Q_haqiqiy = Q_pasport × N × K = ' + fmtN(res.qPasport_unit) + ' × ' + res.count + ' × ' + res.pt.K_coil.toFixed(3) +
       ' = ' + fmtN(res.qReal_total) + ' W (' + (res.qReal_total / 1000).toFixed(2) + ' kVt) · Suv = ' + fmtN(res.totalG_Lh) +
       ' L/soat (' + res.totalG_m3h.toFixed(3) + ' m³/soat) · ΔP = ' + res.dP_kPa.toFixed(2) + ' kPa';
 
-    // Cheklov ogohlantirishlari
     var fitMsgs = [];
-    if (!res.fitsW) fitMsgs.push('Uzunlik L=' + m.L + ' mm > Deraza eni maxL=' + state.maxW + ' mm.');
-    if (!res.fitsH) fitMsgs.push('Balandlik H=' + m.H + ' mm > Deraza osti maxH=' + state.maxH + ' mm.');
-    if (!res.fitsDb) fitMsgs.push('Shovqin ' + res.pt.spl + ' dB(A) > Maks. dB=' + state.maxDb + ' dB(A).');
+    if (!res.fitsW) fitMsgs.push('Chizma ma\'lumoti: Uzunlik L=' + m.L + ' mm > Deraza eni=' + state.maxW + ' mm.');
+    if (!res.fitsH) fitMsgs.push('Chizma ma\'lumoti: Balandlik H=' + m.H + ' mm > Deraza osti=' + state.maxH + ' mm.');
     var fitWarn = el('fit-warn');
     if (fitMsgs.length) {
-      fitWarn.textContent = '⚠️ ' + fitMsgs.join(' ');
+      fitWarn.textContent = '📐 ' + fitMsgs.join(' ');
       fitWarn.classList.add('show');
     } else {
       fitWarn.classList.remove('show');
     }
 
-    // L / M / H 3 ta tezlik solishtirma kartasi
     el('speed-cards').innerHTML = ['L', 'M', 'H'].map(function (code) {
       var spt = E.calcFankoylPoint(m, { T_pod: state.sup, T_obr: state.ret, T_xona: state.room, speed: code });
       var active = code === res.speed ? ' active' : '';
-      var overDb = (state.maxDb != null && spt.spl > state.maxDb) ? ' over-db' : '';
-      var spTitle = code === 'L' ? 'L — Past (Jim)' : (code === 'M' ? 'M — O\'rta' : 'H — Yuqori');
-      return '<button type="button" class="sp-card' + active + overDb + '" onclick="setManualSpeed(\'' + code + '\')">' +
-        '<div class="sp-top"><span>' + spTitle + '</span><span class="badge ' + (state.maxDb == null || spt.spl <= state.maxDb ? 'ok' : 'warn') + '">' + spt.spl + ' dB(A)</span></div>' +
-        '<div class="sp-q">Pasport: ' + fmtN(spt.Q_nom_W) + ' W ↔ Haqiqiy: <span style="color:var(--accent)">' + fmtN(spt.Q_W) + ' W</span></div>' +
+      var spTitle = code === 'L' ? 'L — Past (Jim)' : (code === 'M' ? "M — O'rta" : 'H — Yuqori');
+      var diffSp = spt.Q_W - spt.Q_nom_W;
+      var spSign = diffSp > 0 ? '+' : '';
+      return '<button type="button" class="sp-card' + active + '" onclick="setSpeed(\'' + code + '\')">' +
+        '<div class="sp-top"><span>' + spTitle + '</span><span class="badge ok">' + spt.spl + ' dB(A)</span></div>' +
+        '<div class="sp-q">Pasport: ' + fmtN(spt.Q_nom_W) + ' W ↔ Haqiqiy: <span style="color:var(--accent)">' + fmtN(spt.Q_W) + ' W</span> (' + spSign + fmtN(diffSp) + ' W)</div>' +
         '<div class="sp-meta">Suv: ' + fmtN(spt.G_Lh) + ' L/soat · ΔP: ' + spt.dP_kPa.toFixed(1) + ' kPa · Havo: ' + spt.airflow + ' m³/soat · ' + spt.power_w + ' Vt</div>' +
       '</button>';
     }).join('');
 
-    // 2D Masshtabli SVG + 6 ta Fizik & Gidravlik karta
     renderSvg(res);
-    var sensTxt = m.cool_sens ? ('Sezgir: ' + Math.round(m.cool_sens[res.pt.spIdx] * 1000) + ' W') : 'Sezgir: pasportda yo\'q';
+    var sensTxt = m.cool_sens ? ('Sezgir: ' + Math.round(m.cool_sens[res.pt.spIdx] * 1000) + ' W') : "Sezgir: pasportda yo'q";
     var specs = [
       { k: 'Nechiga nechi (L × H × D mm)', v: m.L + ' × ' + m.H + ' × ' + m.D + ' mm', n: (res.count > 1 ? ('Jami ' + res.count + ' dona = ' + res.totalWidthMm + ' mm') : '1 dona gabariti') + (m.chassis === 'H3' ? (' · Flanets L=' + m.L_flange + ' mm') : '') },
       { k: 'Suv sarfi (1 dona / Jami)', v: fmtN(res.pt.G_Lh) + ' / ' + fmtN(res.totalG_Lh) + ' L/soat', n: res.totalG_m3h.toFixed(3) + ' m³/soat · ' + (res.totalG_Lh / 60).toFixed(1) + ' L/min' },
@@ -1257,8 +1090,9 @@
 
     var cmpEvals = cmpList.map(function (cm) {
       return evaluateModel(cm, {
-        qReq: state.qReq, sup: state.sup, ret: state.ret, room: state.room,
-        maxW: state.maxW, maxH: state.maxH, maxDb: state.maxDb
+        sup: state.sup, ret: state.ret, room: state.room,
+        speed: state.speed, count: state.count,
+        maxW: state.maxW, maxH: state.maxH
       });
     });
 
@@ -1266,28 +1100,26 @@
     el('cmp-tbody').innerHTML = cmpEvals.map(function (r) {
       var cm = r.model;
       var active = cm.id === m.id ? ' class="active-row"' : '';
-      var zSign = r.diffW >= 0 ? '+' : '';
-      var zCol = r.diffW >= 0 && r.pt.ok ? 'var(--good)' : 'var(--bad)';
-      var fitMark = r.fitsAll ? '' : ' ⚠️';
+      var fSign = r.diffFromPasport > 0 ? '+' : '';
+      var fCol = !r.pt.ok ? 'var(--bad)' : (r.diffFromPasport >= 0 ? 'var(--good)' : 'var(--warn)');
+      var fTxt = !r.pt.ok ? 'Q=0' : (r.diffFromPasport === 0 ? '0 W (1:1)' : (fSign + fmtN(r.diffFromPasport) + ' W (' + fSign + r.diffPct + '%)'));
+      var pCondShort = cm.pipes === 4 ? '65/55°C' : '45/40°C';
       return '<tr' + active + ' onclick="selectModel(\'' + esc(cm.id) + '\')">' +
-        '<td><strong>' + esc(cm.brand) + '</strong> ' + esc(cm.id) + fitMark + '</td>' +
+        '<td><strong>' + esc(cm.brand) + '</strong> ' + esc(cm.id) + '</td>' +
         '<td>' + cm.motor + '·' + cm.pipes + 'q·R' + cm.rows + '</td>' +
         '<td class="num-cell">' + cm.L + '×' + cm.H + '×' + cm.D + '</td>' +
         '<td>' + r.count + '×·' + r.speed + '·' + r.pt.spl + 'dB</td>' +
-        '<td class="num-cell">' + fmtN(r.qPasport_unit) + ' W</td>' +
+        '<td>' + pCondShort + '</td>' +
         '<td class="num-cell">' + fmtN(r.qPasport_total) + ' W</td>' +
         '<td class="num-cell">' + r.pt.K_coil.toFixed(3) + '</td>' +
         '<td class="num-cell" style="color:var(--accent)">' + fmtN(r.qReal_total) + ' W</td>' +
-        '<td class="num-cell" style="color:' + zCol + '">' + zSign + fmtN(r.diffW) + ' (' + zSign + r.diffPct + '%)</td>' +
-        '<td class="num-cell">' + fmtN(r.totalG_Lh) + ' · ' + r.dP_kPa.toFixed(1) + '</td>' +
-        '<td class="num-cell">' + fmtN(Math.round(cm.cool_tot[r.pt.spIdx] * 1000 * r.count)) + ' W</td>' +
-        '<td class="num-cell">' + (cm.weight * r.count).toFixed(1) + 'kg·' + esc(cm.conn) + '</td>' +
+        '<td class="num-cell" style="color:' + fCol + '">' + fTxt + '</td>' +
+        '<td class="num-cell">' + fmtN(r.totalG_Lh) + ' · ' + r.dP_kPa.toFixed(1) + ' kPa</td>' +
+        '<td class="num-cell">' + fmtN(Math.round(cm.cool_tot[r.pt.spIdx] * 1000 * r.count)) + 'W·' + (cm.weight * r.count).toFixed(1) + 'kg·' + esc(cm.conn) + '</td>' +
       '</tr>';
     }).join('');
   }
 
-  // Boshlang'ich avto-podbor va chizish
-  autoUpdateActiveModel();
   render();
 })();
 </script>
