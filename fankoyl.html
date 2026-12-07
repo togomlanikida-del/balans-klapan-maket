@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Pasport Hisobi va Tanlash Maketi</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Pasport Hisobi va Tanlash Maketi v2</title>
   <style>
     :root {
       color-scheme: dark;
@@ -85,7 +85,7 @@
       appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
       padding: 6px 10px; min-height: 34px; border-radius: 8px; font-size: 12px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      transition: border-color 0.14s, background 0.14s, transform 0.08s; white-space: nowrap; max-width: 100%;
+      text-decoration: none; transition: border-color 0.14s, background 0.14s, transform 0.08s; white-space: nowrap; max-width: 100%;
     }
     .btn:hover { background: var(--btn-hover); }
     .btn:active { transform: scale(0.98); }
@@ -93,6 +93,7 @@
     .btn.good { border-color: var(--good); color: var(--good); }
     .btn.good.on { background: var(--good-bg); }
     .btn.bad { border-color: var(--bad); color: var(--bad); }
+    .btn.warn { border-color: var(--warn); color: var(--warn); background: var(--warn-bg); }
 
     aside.side {
       background: var(--panel); border-right: 1px solid var(--border);
@@ -131,6 +132,7 @@
     .num-inp { width: 84px; text-align: right; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
     .fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; justify-content: space-between; }
     .fld label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fld .num-inp, .fld .sel-inp, .fld .txt-inp { width: 100%; text-align: left; }
@@ -147,10 +149,10 @@
     .alert-box {
       padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
       border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad);
-      display: none; word-break: break-word;
+      display: none; word-break: break-word; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
     .alert-box.warn { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
-    .alert-box.show { display: block; }
+    .alert-box.show { display: flex; }
 
     .podbor-top {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -227,10 +229,6 @@
     .room-num { width: 64px; text-align: right; }
     .room-name { width: 96px; }
 
-    @media (max-width: 1200px) {
-      table.cmp-tbl { min-width: 720px; }
-    }
-
     .alt-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .alt-btn {
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
@@ -241,9 +239,13 @@
     .alt-btn .am { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .alt-btn .as { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
+    @media (max-width: 1200px) {
+      table.cmp-tbl { min-width: 720px; }
+    }
     @media (max-width: 1080px) {
       .power-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .alt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
@@ -259,11 +261,13 @@
       .speed-cards { grid-template-columns: 1fr; }
       .spec-grid { grid-template-columns: 1fr; }
       .alt-list { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
       .p-col .p-big { font-size: 17px; }
     }
     @media (max-width: 380px) {
       .power-cols { grid-template-columns: 1fr; }
       .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-4 { grid-template-columns: 1fr; }
       .num-inp { width: 68px; }
     }
   </style>
@@ -275,11 +279,12 @@
       <span class="badge">HVAC PRO</span>
       <div>
         <h1>MDV &amp; Midea Fankoyllar — Pasport Hisobi va Teplopoterya Podbori</h1>
-        <p>144 ta zavod modeli (MDKH1/2/3 &amp; MKH1/2/3 AC/DC, 2/4-quvur) · 24 ta MDV Section 11.2 trilinear matritsa · Gidravlika</p>
+        <p>144 ta zavod modeli (MDKH1/2/3 &amp; MKH1/2/3 AC/DC, 2/4-quvur) · MDV Section 11.2 trilinear matritsa · K_coil · Gidravlika</p>
       </div>
     </div>
     <div class="top-actions">
       <span class="badge ok" id="dbBadge">144 model · 0 xato</span>
+      <a class="btn" href="fankoyl_pasport_tekshiruv.html?v=1" target="_blank" rel="noopener">📋 144 Model Pasport Jadvali</a>
       <button type="button" class="btn" id="btnTheme">☀️ Yorug' tema</button>
     </div>
   </header>
@@ -321,7 +326,7 @@
       <div class="grid-3">
         <div class="fld">
           <label for="inpTpod">T_pod (°C)</label>
-          <input type="number" class="num-inp" id="inpTpod" min="3" max="85" step="1" value="50">
+          <input type="number" class="num-inp" id="inpTpod" min="3" max="85" step="1" value="45">
         </div>
         <div class="fld">
           <label for="inpTobr">T_obr (°C)</label>
@@ -333,9 +338,9 @@
         </div>
       </div>
       <div class="dt-strip">
-        <div class="dt-cell"><span>ΔT_suv</span><strong id="lblDtSuv">10.0 °C</strong></div>
-        <div class="dt-cell"><span>T_suv o'rta</span><strong id="lblTmean">45.0 °C</strong></div>
-        <div class="dt-cell"><span>LMTD</span><strong id="lblLmtd">24.66 °C</strong></div>
+        <div class="dt-cell"><span>ΔT_suv</span><strong id="lblDtSuv">5.0 °C</strong></div>
+        <div class="dt-cell"><span>T_suv o'rta</span><strong id="lblTmean">42.5 °C</strong></div>
+        <div class="dt-cell"><span>LMTD</span><strong id="lblLmtd">22.41 °C</strong></div>
       </div>
       <div class="alert-box" id="tempAlert"></div>
     </div>
@@ -364,7 +369,7 @@
     </div>
 
     <div class="card">
-      <div class="sec-title"><span>4. Model filtrlari</span></div>
+      <div class="sec-title"><span>4. Podbor filtrlari</span></div>
       <div class="fld">
         <label>Brend</label>
         <div class="chips" id="fltBrand">
@@ -414,6 +419,40 @@
   </aside>
 
   <main class="workspace">
+    <!-- Bevosita Model Tanlagich (Brend -> Seriya -> Model -> Tezlik) -->
+    <section class="card" id="directPickerCard">
+      <div class="sec-title">
+        <span>Bevosita model tanlagich (144 ta modeldan 1:1 pasport tekshiruvi)</span>
+        <button type="button" class="chip-btn" id="btnResetPick" style="display:none">↺ Avto teplopoterya podboriga qaytish</button>
+      </div>
+      <div class="grid-4">
+        <div class="fld">
+          <label for="dirBrand">Brend</label>
+          <select class="sel-inp" id="dirBrand">
+            <option value="MDV">MDV (36)</option>
+            <option value="Midea">Midea (108)</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="dirSeries">Seriya</label>
+          <select class="sel-inp" id="dirSeries"></select>
+        </div>
+        <div class="fld">
+          <label for="dirModel">Model</label>
+          <select class="sel-inp" id="dirModel"></select>
+        </div>
+        <div class="fld">
+          <label for="dirSpeed">Tezlik</label>
+          <select class="sel-inp" id="dirSpeed">
+            <option value="H">H — Yuqori</option>
+            <option value="M">M — O'rta</option>
+            <option value="L">L — Past (Jim)</option>
+          </select>
+        </div>
+      </div>
+      <div class="alert-box warn" id="pipe4HintBox"></div>
+    </section>
+
     <!-- 1. Bitta xona chuqur hisob va podbor -->
     <section class="card" id="pickSection">
       <div class="podbor-top">
@@ -429,7 +468,6 @@
 
       <div class="sec-title">
         <span>L / M / H Tezliklar Taqqoslovi (Bosib qo'lda almashtiring)</span>
-        <button type="button" class="chip-btn" id="btnResetPick" style="display:none">↺ Avto tanlovga qaytish</button>
       </div>
       <div class="speed-cards" id="speedCards"></div>
 
@@ -443,6 +481,30 @@
 
       <div class="sec-title"><span>Eng yaqin muqobil modellar (bosib tekshiring)</span></div>
       <div class="alt-list" id="altList"></div>
+    </section>
+
+    <!-- Zavod Pasport Kartasi (1:1 PDF jadvali bilan solishtirish) -->
+    <section class="card" id="passportCard">
+      <div class="sec-title">
+        <span id="passCardTitle">Zavod Pasport Kartasi (PDF 1:1 solishtirish)</span>
+        <span class="badge" id="passPdfBadge"></span>
+      </div>
+      <div class="alert-box warn" id="passPdfNote"></div>
+      <div class="tbl-wrap">
+        <table class="cmp-tbl" id="passCardTbl">
+          <thead>
+            <tr>
+              <th>Ko'rsatkich (Zavod pasporti)</th>
+              <th>Birlik</th>
+              <th class="num-cell">H (Yuqori)</th>
+              <th class="num-cell">M (O'rta)</th>
+              <th class="num-cell">L (Past)</th>
+            </tr>
+          </thead>
+          <tbody id="passCardTbody"></tbody>
+        </table>
+      </div>
+      <div class="formula-bar" id="passMetaBar"></div>
     </section>
 
     <!-- 2. Ko'p xonali loyiha jadvali -->
@@ -505,10 +567,10 @@
       </div>
     </section>
 
-    <!-- 4. MDV Section 11.2 EWT x dT x T_xona zavod matritsasi -->
+    <!-- 4. Tanlangan modelning EWT x dT x T_xona matritsasi -->
     <section class="card">
       <div class="sec-title">
-        <span id="matrixTitle">Zavod pasport matritsasi (MDV Section 11.2: EWT × ΔT_suv @ T_xona)</span>
+        <span id="matrixTitle">Tanlangan modelning EWT × ΔT_suv @ T_xona matritsasi</span>
         <div class="chips" id="matrixRoomChips"></div>
       </div>
       <div class="tbl-wrap">
@@ -517,11 +579,11 @@
             <tr>
               <th>EWT T_pod (°C)</th>
               <th>ΔT_suv (°C)</th>
-              <th class="num-cell">TH (kVt)</th>
+              <th class="num-cell">Q_haqiqiy (kVt)</th>
               <th class="num-cell">WF (m³/soat)</th>
               <th class="num-cell">WF (L/soat)</th>
-              <th class="num-cell">WPD (kPa)</th>
-              <th class="num-cell">Energiya balansi ΔT</th>
+              <th class="num-cell">ΔP / WPD (kPa)</th>
+              <th class="num-cell">K_coil / ΔT</th>
             </tr>
           </thead>
           <tbody id="matrixTbody"></tbody>
@@ -537,13 +599,13 @@
   'use strict';
   var E = window.FankoylEngine;
 
-  // Yagona markaziy holat (Single Source of Truth)
+  // Boshlang'ich holat: 45/40°C @ 20°C rasmiy pasport rejimi (Q_haqiqiy = Q_pasport 1:1)
   var state = {
     theme: 'dark',
     Qneeded_W: 3200,
     UFH_W: 0,
     L_max: '',
-    T_pod: 50,
+    T_pod: 45,
     T_obr: 40,
     T_xona: 20,
     roomType: 'living',
@@ -580,7 +642,15 @@
     });
   }
 
-  // Yagona holat yangilovchi funksiya (Single Source of Truth)
+  function seriesKeyOf(m) {
+    return m.series + '|' + m.motor + '|' + m.pipes + '|R' + m.rows;
+  }
+  function seriesLabelOf(m) {
+    var ch = m.chassis === 'H1' ? 'Korpusli (yon/orqa)' : (m.chassis === 'H2' ? 'Korpusli (pastdan)' : 'Korpussiz 12 Pa');
+    return m.series + ' · ' + m.motor + ' · ' + m.pipes + '-quv · R' + m.rows + ' (' + ch + ')';
+  }
+
+  // Yagona markaziy holat yangilovchi (Single Source of Truth)
   function updateState(patch) {
     for (var k in patch) {
       if (Object.prototype.hasOwnProperty.call(patch, k)) {
@@ -595,7 +665,6 @@
   }
 
   function renderPresetButtons() {
-    // Temp presets
     var tHtml = '';
     for (var i = 0; i < E.TEMP_PRESETS.length; i++) {
       var tp = E.TEMP_PRESETS[i];
@@ -604,7 +673,6 @@
     }
     el('tempPresetChips').innerHTML = tHtml;
 
-    // Room presets
     var rHtml = '';
     for (var j = 0; j < E.ROOM_PRESETS.length; j++) {
       var rp = E.ROOM_PRESETS[j];
@@ -613,7 +681,6 @@
     }
     el('roomPresetChips').innerHTML = rHtml;
 
-    // Matrix room temp chips
     var mHtml = '';
     for (var k = 0; k < E.TRS.length; k++) {
       var tr = E.TRS[k];
@@ -621,6 +688,54 @@
       mHtml += '<button type="button" class="chip-btn' + mon + '" data-mtr="' + tr + '">T_xona = ' + tr + '°C</button>';
     }
     el('matrixRoomChips').innerHTML = mHtml;
+  }
+
+  function syncDirectPicker(activeModel, activeSpeed) {
+    el('dirBrand').value = activeModel.brand;
+
+    // Build series options for activeModel.brand
+    var serMap = {};
+    var serList = [];
+    for (var i = 0; i < E.FANKOYL_MODELS.length; i++) {
+      var m = E.FANKOYL_MODELS[i];
+      if (m.brand !== activeModel.brand) continue;
+      var sk = seriesKeyOf(m);
+      if (!serMap[sk]) {
+        serMap[sk] = true;
+        serList.push({ key: sk, label: seriesLabelOf(m) });
+      }
+    }
+    var activeSk = seriesKeyOf(activeModel);
+    el('dirSeries').innerHTML = serList.map(function (s) {
+      return '<option value="' + escHtml(s.key) + '"' + (s.key === activeSk ? ' selected' : '') + '>' + escHtml(s.label) + '</option>';
+    }).join('');
+
+    // Build model options in activeSk
+    var mods = E.FANKOYL_MODELS.filter(function (m) {
+      return m.brand === activeModel.brand && seriesKeyOf(m) === activeSk;
+    }).sort(function (a, b) { return a.size - b.size; });
+
+    el('dirModel').innerHTML = mods.map(function (m) {
+      return '<option value="' + escHtml(m.id) + '"' + (m.id === activeModel.id ? ' selected' : '') + '>' + escHtml(m.id) + ' (' + m.heat_cap[0] + ' kVt)</option>';
+    }).join('');
+    el('dirSpeed').value = activeSpeed;
+
+    // 4-pipe temperature hint
+    var hintEl = el('pipe4HintBox');
+    if (activeModel.pipes === 4 && (state.T_pod !== 65 || state.T_obr !== 55)) {
+      hintEl.className = 'alert-box warn show';
+      hintEl.innerHTML =
+        '<span>4-quvurli model (<strong>' + escHtml(activeModel.id) + '</strong>) zavod pasporti <strong>65/55°C @ 20°C</strong> da berilgan (hozir ' + state.T_pod + '/' + state.T_obr + '°C).</span>' +
+        '<button type="button" class="btn warn" id="btnSwitch6555" style="min-height:28px;padding:3px 9px;">65/55°C pasport rejimiga o\'tish</button>';
+    } else if (activeModel.pipes === 2 && state.T_pod === 65 && state.T_obr === 55) {
+      hintEl.className = 'alert-box warn show';
+      hintEl.innerHTML =
+        '<span>2-quvurli model (<strong>' + escHtml(activeModel.id) + '</strong>) zavod pasporti <strong>45/40°C @ 20°C</strong> da berilgan (hozir 65/55°C).</span>' +
+        '<button type="button" class="btn warn" id="btnSwitch4540" style="min-height:28px;padding:3px 9px;">45/40°C pasport rejimiga o\'tish</button>';
+    } else {
+      hintEl.className = 'alert-box';
+      hintEl.innerHTML = '';
+    }
   }
 
   function drawFankoylSvg(m, pt, count) {
@@ -646,15 +761,53 @@
       '<circle cx="265" cy="102" r="18" fill="rgba(56,189,248,0.15)" stroke="' + boxColor + '" stroke-width="1.6"/>' +
       '<text x="200" y="106" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">' + escHtml(m.id) + '</text>' +
       countBadge +
-      '<!-- Supply/Return pipes -->' +
       '<path d="M330 76 L372 76" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>' +
       '<text x="376" y="79" fill="#ef4444" font-size="10.5" font-weight="800">' + pt.T_pod + '°C</text>' +
       '<path d="M330 108 L372 108" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>' +
       '<text x="376" y="111" fill="#38bdf8" font-size="10.5" font-weight="800">' + pt.T_obr + '°C</text>' +
-      '<!-- Dimension lines -->' +
       '<line x1="70" y1="154" x2="330" y2="154" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr)"/>' +
       '<text x="200" y="170" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">L = ' + L + ' mm · D = ' + D + ' mm · H = ' + H + ' mm</text>' +
       '<text x="200" y="188" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">' + chName + ' · ' + m.pipes + '-quvur · ' + m.rows + '-qator · ' + m.conn + '</text>';
+  }
+
+  function renderPassportCard(m) {
+    var pdfName = m.brand === 'MDV' ? 'MDV 115-bet PDF' : 'Midea DM25-03.01.15 (32-bet PDF)';
+    el('passCardTitle').textContent = 'Zavod Pasport Kartasi — ' + m.id + ' (1:1 PDF jadvali)';
+    el('passPdfBadge').textContent = pdfName + ' · ' + m.page + '-bet';
+
+    var noteEl = el('passPdfNote');
+    if (m.pdfNote) {
+      noteEl.className = 'alert-box warn show';
+      noteEl.textContent = 'PDF bosma/OCR tuzatish izohi: ' + m.pdfNote;
+    } else {
+      noteEl.className = 'alert-box';
+      noteEl.textContent = '';
+    }
+
+    var eb = E.checkEnergyBalance(m);
+    var rows = [
+      ['Sovitish — Umumiy quvvat (7/12°C @ 27/19°C)', 'kVt', m.cool_tot[0].toFixed(2), m.cool_tot[1].toFixed(2), m.cool_tot[2].toFixed(2)],
+      ['Sovitish — Sezgir quvvat (Sensible)', 'kVt', m.cool_sens ? m.cool_sens[0].toFixed(2) : 'Pasportda yo\'q', m.cool_sens ? m.cool_sens[1].toFixed(2) : '—', m.cool_sens ? m.cool_sens[2].toFixed(2) : '—'],
+      ['Sovitish — Suv sarfi', 'L/soat (m³/soat)', m.cool_wf[0] + ' (' + (m.cool_wf[0]/1000).toFixed(3) + ')', m.cool_wf[1] + ' (' + (m.cool_wf[1]/1000).toFixed(3) + ')', m.cool_wf[2] + ' (' + (m.cool_wf[2]/1000).toFixed(3) + ')'],
+      ['Sovitish — Gidravlik qarshilik (WPD)', 'kPa', m.cool_wpd[0].toFixed(2), m.cool_wpd[1].toFixed(2), m.cool_wpd[2].toFixed(2)],
+      ['Isitish — Pasport quvvati (' + m.nom_heat_cond + ')', 'kVt', m.heat_cap[0].toFixed(2), m.heat_cap[1].toFixed(2), m.heat_cap[2].toFixed(2)],
+      ['Isitish — Suv sarfi', 'L/soat (m³/soat)', m.heat_wf[0] + ' (' + (m.heat_wf[0]/1000).toFixed(3) + ')', m.heat_wf[1] + ' (' + (m.heat_wf[1]/1000).toFixed(3) + ')', m.heat_wf[2] + ' (' + (m.heat_wf[2]/1000).toFixed(3) + ')'],
+      ['Isitish — Gidravlik qarshilik (WPD)', 'kPa', m.heat_wpd[0].toFixed(2), m.heat_wpd[1].toFixed(2), m.heat_wpd[2].toFixed(2)],
+      ['Havo sarfi', 'm³/soat', m.airflow[0], m.airflow[1], m.airflow[2]],
+      ['Shovqin — Tovush bosimi (SPL)', 'dB(A)', m.spl[0], m.spl[1], m.spl[2]],
+      ['Shovqin — Tovush quvvati (SWL)', 'dB(A)', m.swl ? m.swl[0] : '—', m.swl ? m.swl[1] : '—', m.swl ? m.swl[2] : '—'],
+      ['Elektr quvvati', 'Vt', m.power_w[0], m.power_w[1], m.power_w[2]],
+      ['Ishchi tok', 'A', m.current_a[0], m.current_a[1] != null ? m.current_a[1] : '—', m.current_a[2] != null ? m.current_a[2] : '—']
+    ];
+
+    el('passCardTbody').innerHTML = rows.map(function (r) {
+      return '<tr><td><strong>' + escHtml(r[0]) + '</strong></td><td>' + escHtml(r[1]) + '</td><td class="num-cell">' + escHtml(r[2]) + '</td><td class="num-cell">' + escHtml(r[3]) + '</td><td class="num-cell">' + escHtml(r[4]) + '</td></tr>';
+    }).join('');
+
+    el('passMetaBar').textContent =
+      'O\'lcham: L=' + m.L + ' × H=' + m.H + ' × D=' + m.D + ' mm' + (m.chassis === 'H3' ? ' (flanets L=' + m.L_flange + ' mm)' : '') +
+      ' · Vazn: ' + m.weight + ' kg · Ulanish: ' + m.conn + ' · Drenaj: ' + m.drain + ' · ESP: ' + m.esp + ' Pa' +
+      ' · Balans ΔT (H/M/L): sovitish ' + eb.coolDt.join('/') + '°C, isitish ' + eb.heatDt.join('/') + '°C';
   }
 
   function renderPickSection(pickRes) {
@@ -662,7 +815,7 @@
 
     if (state.manualModelId && E.MODEL_BY_ID[state.manualModelId]) {
       m = E.MODEL_BY_ID[state.manualModelId];
-      sp = state.manualSpeed || (state.speed === 'avto' ? 'L' : state.speed);
+      sp = state.manualSpeed || (state.speed === 'avto' ? 'H' : state.speed);
       pt = E.calcFankoylPoint(m, { T_pod: state.T_pod, T_obr: state.T_obr, T_xona: state.T_xona, speed: sp });
       var qReq = Math.max(0, state.Qneeded_W - state.UFH_W);
       count = qReq > 0 && pt.Q_W > 0 ? Math.max(1, Math.ceil(qReq / pt.Q_W)) : 1;
@@ -679,7 +832,6 @@
       totalG_Lh = pickRes.best.totalG_Lh;
       reservePct = pickRes.best.reservePct;
     } else {
-      // Fallback: first matching filtered model just to inspect
       var fallback = E.FANKOYL_MODELS.filter(function (x) {
         if (state.brand !== 'all' && x.brand !== state.brand) return false;
         if (state.motor !== 'all' && x.motor !== state.motor) return false;
@@ -698,6 +850,7 @@
     }
 
     el('btnResetPick').style.display = isManual ? 'inline-flex' : 'none';
+    syncDirectPicker(m, sp);
 
     if (pickRes.zeroNeed && !isManual) {
       el('pickTitle').textContent = '0 dona fankoyl — Issiq pol xona yukini qoplaydi';
@@ -710,12 +863,11 @@
       el('pickTitle').textContent = prefix + m.id + ' (' + m.brand + ' · ' + m.motor + ' · ' + m.pipes + '-quvur)';
       el('pickSub').textContent =
         'Tezlik: ' + sp + ' (' + pt.spl + ' dB(A)) · O\'lcham: ' + m.L + '×' + m.H + '×' + m.D + ' mm · ' +
-        (isManual ? 'Qo\'lda tanlangan' : (count > 1 ? 'Avto bo\'lingan (' + count + ' dona)' : 'Avto optimal tanlov'));
+        (isManual ? 'Qo\'lda tanlangan (1:1 tekshiruv)' : (count > 1 ? 'Avto bo\'lingan (' + count + ' dona)' : 'Avto optimal tanlov'));
     }
 
-    // Badges
     var badges = [
-      '<span class="badge">' + m.brand + '</span>',
+      '<span class="badge">' + m.brand + ' (p.' + m.page + ')</span>',
       '<span class="badge">' + m.motor + '</span>',
       '<span class="badge">' + m.pipes + '-quvur · R' + m.rows + '</span>',
       '<span class="badge ' + (pt.spl <= state.dbCeiling ? 'ok' : 'warn') + '">' + pt.spl + ' dB(A) / ≤' + state.dbCeiling + '</span>'
@@ -723,7 +875,6 @@
     if (count > 1) badges.push('<span class="badge warn">' + count + ' dona</span>');
     el('pickBadges').innerHTML = badges.join('');
 
-    // 4 Power Columns
     var qReqW = Math.max(0, state.Qneeded_W - state.UFH_W);
     var resClass = reservePct >= 0 ? 'ok-col' : 'bad-col';
     el('powerCols').innerHTML =
@@ -740,7 +891,7 @@
       '<div class="p-col primary">' +
         '<div class="p-head">Haqiqiy quvvat (Q_haqiqiy)</div>' +
         '<div class="p-big">' + fmtN(totalQ_W) + ' <span class="p-unit">Vt</span></div>' +
-        '<div class="p-sub">' + (totalQ_W / 1000).toFixed(2) + ' kVt · ' + state.T_pod + '/' + state.T_obr + '°C @ ' + state.T_xona + '°C</div>' +
+        '<div class="p-sub">' + (totalQ_W / 1000).toFixed(2) + ' kVt · ' + state.T_pod + '/' + state.T_obr + '°C @ ' + state.T_xona + '°C (K=' + pt.K_coil.toFixed(3) + ')</div>' +
       '</div>' +
       '<div class="p-col ' + resClass + '">' +
         '<div class="p-head">Zaxira va Gidravlika</div>' +
@@ -750,11 +901,10 @@
 
     var eb = E.checkEnergyBalance(m);
     el('formulaBar').textContent =
-      'G = Q / (1.163 × ΔT) = ' + (totalQ_W / 1000).toFixed(2) + ' / (1.163 × ' + pt.dT_suv.toFixed(1) + ') = ' +
-      (totalG_Lh / 1000).toFixed(3) + ' m³/soat (' + fmtN(totalG_Lh) + ' L/soat) | ΔP = ' + pt.dP_kPa.toFixed(2) + ' kPa (' + pt.dP_m.toFixed(2) + ' m s.u.)' +
-      ' | Pasport balans: ' + (eb.ok ? 'TASDIQLANDI' : 'TEKSHIRING');
+      'Q_haqiqiy = ' + (totalQ_W / 1000).toFixed(2) + ' kVt (K_coil=' + pt.K_coil.toFixed(4) + ') | ' +
+      'G = Q / (1.163 × ' + pt.dT_suv.toFixed(1) + ') = ' + (totalG_Lh / 1000).toFixed(3) + ' m³/soat (' + fmtN(totalG_Lh) + ' L/soat) | ' +
+      'ΔP = ' + pt.dP_kPa.toFixed(2) + ' kPa (' + pt.dP_m.toFixed(2) + ' m s.u.) | Pasport balans: ' + (eb.ok ? 'TASDIQLANDI' : 'TEKSHIRING');
 
-    // L/M/H speed comparison cards
     var spOrder = ['L', 'M', 'H'];
     var spNames = { L: 'L — Past (Jim)', M: 'M — O\'rta', H: 'H — Yuqori' };
     var spHtml = '';
@@ -772,19 +922,18 @@
     }
     el('speedCards').innerHTML = spHtml;
 
-    // SVG & Spec Grid
     el('svgDimLabel').textContent = m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
     drawFankoylSvg(m, pt, count);
 
+    var sensStr = m.cool_sens ? ('Sezgir: ' + m.cool_sens[pt.spIdx].toFixed(2) + ' kVt') : 'Sezgir: pasportda yo\'q';
     el('specGrid').innerHTML =
       '<div class="spec-item"><div class="sk">Suv sarfi (1 dona / Jami)</div><div class="sv">' + fmtN(pt.G_Lh) + ' / ' + fmtN(totalG_Lh) + ' L/soat</div><div class="sn">' + (totalG_Lh / 1000).toFixed(3) + ' m³/soat · ' + (totalG_Lh / 60).toFixed(1) + ' L/min</div></div>' +
       '<div class="spec-item"><div class="sk">Gidravlik qarshilik ΔP</div><div class="sv">' + pt.dP_kPa.toFixed(2) + ' kPa (' + pt.dP_m.toFixed(2) + ' m s.u.)</div><div class="sn">Pasport WPD (' + sp + '): ' + m.heat_wpd[pt.spIdx] + ' kPa</div></div>' +
-      '<div class="spec-item"><div class="sk">Yozgi sovitish (7/12°C @ 27/19°C)</div><div class="sv">' + m.cool_tot[pt.spIdx].toFixed(2) + ' kVt (Sezgir: ' + m.cool_sens[pt.spIdx].toFixed(2) + ')</div><div class="sn">Suv: ' + fmtN(m.cool_wf[pt.spIdx]) + ' L/soat · ΔP: ' + m.cool_wpd[pt.spIdx] + ' kPa</div></div>' +
+      '<div class="spec-item"><div class="sk">Yozgi sovitish (7/12°C @ 27/19°C)</div><div class="sv">' + m.cool_tot[pt.spIdx].toFixed(2) + ' kVt (' + sensStr + ')</div><div class="sn">Suv: ' + fmtN(m.cool_wf[pt.spIdx]) + ' L/soat · ΔP: ' + m.cool_wpd[pt.spIdx] + ' kPa</div></div>' +
       '<div class="spec-item"><div class="sk">Havo sarfi &amp; Shovqin</div><div class="sv">' + m.airflow[pt.spIdx] + ' m³/soat · ' + pt.spl + ' dB(A)</div><div class="sn">ESP: ' + m.esp + ' Pa · Elektr: ' + m.power_w[pt.spIdx] + ' Vt</div></div>' +
       '<div class="spec-item"><div class="sk">Ulanishlar &amp; Drenaj</div><div class="sv">' + m.conn + ' · Drenaj ' + m.drain + '</div><div class="sn">Maks. ishchi bosim: 1.6 MPa (16 bar)</div></div>' +
       '<div class="spec-item"><div class="sk">O\'lchamlar L×H×D &amp; Vazn</div><div class="sv">' + m.L + '×' + m.H + '×' + m.D + ' mm</div><div class="sn">Vazn: ' + m.weight + ' kg · ' + (m.chassis === 'H3' ? 'Flanets L=' + m.L_flange + ' mm' : 'Korpusli') + '</div></div>';
 
-    // Alternatives
     var alts = pickRes.alternatives || [];
     var altHtml = '';
     for (var a = 0; a < alts.length; a++) {
@@ -798,6 +947,7 @@
     }
     el('altList').innerHTML = altHtml || '<div class="podbor-sub">Muqobil variantlar mavjud emas</div>';
 
+    renderPassportCard(m);
     return { model: m, pt: pt };
   }
 
@@ -930,37 +1080,42 @@
     el('seriesTbody').innerHTML = html;
   }
 
-  function renderMatrixTable(activeModel) {
+  function renderMatrixTable(activeModel, activeSpeed) {
     var tkey = E.getTableKey(activeModel);
-    var tbl = E.MDV_HEAT_TABLES[tkey];
-    var trIdx = E.TRS.indexOf(state.matrixTr);
-    if (trIdx < 0) trIdx = 2;
-
-    var mNote = activeModel.pipes === 4 ? ' (4-quvurli F-R4 nominal 65/55°C; jadval 2-quvurli MDV 11.2 etaloni)' : '';
-    el('matrixTitle').textContent = 'Zavod pasport matritsasi: ' + tkey + ' (T_xona = ' + state.matrixTr + '°C, Tezlik H)' + mNote;
-    var html = '';
+    var trVal = state.matrixTr;
     var dtCur = state.T_pod - state.T_obr;
 
-    for (var ei = 0; ei < E.EWTS.length; ei++) {
-      var ewt = E.EWTS[ei];
-      for (var di = 0; di < E.DTS.length; di++) {
-        var dt = E.DTS[di];
-        var cell = tbl[String(ewt)][String(dt)][trIdx];
-        var isMatch = (ewt === state.T_pod && dt === dtCur && state.matrixTr === state.T_xona);
+    if (activeModel.brand === 'MDV') {
+      el('matrixTitle').textContent = 'MDV Asl Section 11.2 Matritsasi: ' + activeModel.id + ' (' + tkey + ', T_xona = ' + trVal + '°C, Tezlik ' + activeSpeed + ')';
+    } else if (activeModel.pipes === 2) {
+      el('matrixTitle').textContent = activeModel.id + ' Haqiqiy Matritsa (Pasport 45/40°C × K_coil [' + tkey + '], T_xona = ' + trVal + '°C, Tezlik ' + activeSpeed + ')';
+    } else {
+      el('matrixTitle').textContent = activeModel.id + ' 4-Quvurli Matritsa (Pasport 65/55°C LMTD, T_xona = ' + trVal + '°C, Tezlik ' + activeSpeed + ' · tayanch: ' + tkey + ')';
+    }
+
+    var ewtsToShow = activeModel.pipes === 4 ? [45, 50, 55, 60, 65, 70] : E.EWTS;
+    var dtsToShow = [5, 6, 8, 10, 15, 20];
+    var html = '';
+
+    for (var ei = 0; ei < ewtsToShow.length; ei++) {
+      var ewt = ewtsToShow[ei];
+      for (var di = 0; di < dtsToShow.length; di++) {
+        var dt = dtsToShow[di];
+        var isMatch = (ewt === state.T_pod && dt === dtCur && trVal === state.T_xona);
         var cls = isMatch ? ' class="active-row"' : '';
-        if (!cell) {
+        if (ewt - dt <= trVal) {
           html += '<tr' + cls + '><td>' + ewt + '°C</td><td>' + dt + '°C</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell">T_obr ≤ T_xona</td></tr>';
         } else {
-          var dtCalc = cell[1] > 0 ? (cell[0] / (cell[1] * 1.163)).toFixed(2) : '—';
+          var pt = E.calcFankoylPoint(activeModel, { T_pod: ewt, T_obr: ewt - dt, T_xona: trVal, speed: activeSpeed });
           html +=
             '<tr' + cls + ' data-mtx-ewt="' + ewt + '" data-mtx-dt="' + dt + '">' +
               '<td><strong>' + ewt + '°C</strong></td>' +
               '<td>' + dt + '°C</td>' +
-              '<td class="num-cell" style="color:var(--accent)">' + cell[0].toFixed(2) + '</td>' +
-              '<td class="num-cell">' + cell[1].toFixed(2) + '</td>' +
-              '<td class="num-cell">' + fmtN(cell[1] * 1000) + '</td>' +
-              '<td class="num-cell">' + cell[2].toFixed(2) + '</td>' +
-              '<td class="num-cell">' + dtCalc + '°C</td>' +
+              '<td class="num-cell" style="color:var(--accent)">' + pt.Q_kW.toFixed(2) + '</td>' +
+              '<td class="num-cell">' + pt.G_m3h.toFixed(3) + '</td>' +
+              '<td class="num-cell">' + fmtN(pt.G_Lh) + '</td>' +
+              '<td class="num-cell">' + pt.dP_kPa.toFixed(2) + '</td>' +
+              '<td class="num-cell">K=' + pt.K_coil.toFixed(3) + ' · ' + dt + '°C</td>' +
             '</tr>';
         }
       }
@@ -1012,7 +1167,7 @@
     var active = renderPickSection(pickRes);
     renderRoomsTable();
     renderSeriesTable(active.model, active.pt.speed);
-    renderMatrixTable(active.model);
+    renderMatrixTable(active.model, active.pt.speed);
   }
 
   // Event bindings
@@ -1087,6 +1242,34 @@
   el('fltPipes').addEventListener('change', function (e) { updateState({ pipes: e.target.value, manualModelId: null, manualSpeed: null }); });
   el('fltChassis').addEventListener('change', function (e) { updateState({ chassis: e.target.value, manualModelId: null, manualSpeed: null }); });
   el('fltRows').addEventListener('change', function (e) { updateState({ rows: e.target.value, manualModelId: null, manualSpeed: null }); });
+
+  // Direct Model Picker handlers
+  el('dirBrand').addEventListener('change', function (e) {
+    var br = e.target.value;
+    var first = E.FANKOYL_MODELS.find(function (m) { return m.brand === br; });
+    if (first) updateState({ manualModelId: first.id, manualSpeed: el('dirSpeed').value || 'H' });
+  });
+  el('dirSeries').addEventListener('change', function (e) {
+    var br = el('dirBrand').value;
+    var sk = e.target.value;
+    var first = E.FANKOYL_MODELS.find(function (m) { return m.brand === br && seriesKeyOf(m) === sk; });
+    if (first) updateState({ manualModelId: first.id, manualSpeed: el('dirSpeed').value || 'H' });
+  });
+  el('dirModel').addEventListener('change', function (e) {
+    updateState({ manualModelId: e.target.value, manualSpeed: el('dirSpeed').value || 'H' });
+  });
+  el('dirSpeed').addEventListener('change', function (e) {
+    updateState({ manualModelId: el('dirModel').value, manualSpeed: e.target.value });
+  });
+  el('pipe4HintBox').addEventListener('click', function (e) {
+    if (e.target.id === 'btnSwitch6555') {
+      el('inpTpod').value = 65; el('inpTobr').value = 55; el('inpTxona').value = 20;
+      updateState({ T_pod: 65, T_obr: 55, T_xona: 20 });
+    } else if (e.target.id === 'btnSwitch4540') {
+      el('inpTpod').value = 45; el('inpTobr').value = 40; el('inpTxona').value = 20;
+      updateState({ T_pod: 45, T_obr: 40, T_xona: 20 });
+    }
+  });
 
   el('speedCards').addEventListener('click', function (e) {
     var btn = e.target.closest('[data-pick-speed]');
@@ -1166,7 +1349,6 @@
     renderRoomsTable();
   });
 
-  // Init
   render();
 })();
 </script>

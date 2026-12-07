@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — MDV &amp; Midea 144 Ta Fankoyl Zavod Pasport Tekshiruvi</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: #0f172a;
+      --card: #1e293b;
+      --card-2: #0f172a;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.15);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.10);
+      --good: #15803d;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #b45309;
+      --warn-bg: rgba(217, 119, 6, 0.13);
+      --btn-bg: #ffffff;
+      --btn-hover: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; min-height: 100%; overflow-x: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px; line-height: 1.4;
+    }
+    header.topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .badge {
+      font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent); white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .badge.fix { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    h1 { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 6px 10px; min-height: 32px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn.primary { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    main.wrap { padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 11px; max-width: 100%; }
+    .stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    }
+    .stat-card .sk { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .stat-card .sv { font-size: 19px; font-weight: 900; margin-top: 2px; }
+    .stat-card .sn { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .search-inp {
+      padding: 6px 9px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 12px; min-width: 210px; max-width: 100%;
+    }
+
+    .tbl-wrap {
+      width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+    }
+    table.audit-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    table.audit-tbl th, table.audit-tbl td {
+      padding: 5px 5px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+    }
+    table.audit-tbl th {
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
+      color: var(--muted); background: var(--panel); position: sticky; top: 0; z-index: 5;
+    }
+    table.audit-tbl tbody tr:hover { background: var(--accent-bg); }
+    table.audit-tbl tbody tr.fixed-row { background: rgba(245, 158, 11, 0.08); }
+    .num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+    .note-cell { max-width: 240px; font-size: 10px; color: var(--warn); }
+
+    @media (max-width: 1000px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      header.topbar { padding: 9px 10px; }
+      main.wrap { padding: 9px 10px; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 7mm; }
+      html, body { background: #ffffff !important; color: #0f172a !important; font-size: 8.5px !important; }
+      header.topbar { position: static; background: #ffffff !important; border-bottom: 1px solid #cbd5e1; padding: 4px 0 8px; }
+      .actions, .toolbar { display: none !important; }
+      .stat-card, .tbl-wrap { background: #ffffff !important; border-color: #cbd5e1 !important; }
+      table.audit-tbl { font-size: 7.5px !important; }
+      table.audit-tbl th { background: #f1f5f9 !important; color: #0f172a !important; position: static; }
+      table.audit-tbl tr { page-break-inside: avoid; }
+      .note-cell { color: #92400e !important; max-width: 170px; }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-box">
+    <span class="badge">HVAC PRO</span>
+    <div>
+      <h1>MDV &amp; Midea — 144 Ta Fankoyl Zavod Pasport Tekshiruvi (1:1 PDF Audit)</h1>
+      <div class="sub">MDV 115-bet (5–13, 92–115 betlar) + Midea DM25-03.01.15 (19–29 betlar) · Energiya balansi Q = WF × 1.163 × ΔT · WPD<sup>1.85</sup> · Monotonlik</div>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="fankoyl.html?v=2">← Fankoyl Hisob Maketi</a>
+    <a class="btn" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 PDF Yuklab olish</a>
+    <button type="button" class="btn" id="btnPrint">🖨 Chop etish</button>
+    <button type="button" class="btn" id="btnTheme">☀️ Yorug' tema</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats-grid" id="statsGrid"></section>
+
+  <section class="toolbar">
+    <div class="chips" id="fltChips">
+      <button type="button" class="chip-btn on" data-f="all">Barchasi (144)</button>
+      <button type="button" class="chip-btn" data-f="MDV">MDV (36)</button>
+      <button type="button" class="chip-btn" data-f="MideaDC">Midea DC (54)</button>
+      <button type="button" class="chip-btn" data-f="MideaAC">Midea AC (54)</button>
+      <button type="button" class="chip-btn" data-f="p2">2-quvur (108)</button>
+      <button type="button" class="chip-btn" data-f="p4">4-quvur (36)</button>
+      <button type="button" class="chip-btn" data-f="fixed">PDF tuzatilganlar</button>
+    </div>
+    <input type="search" class="search-inp" id="searchInp" placeholder="Model qidirish (masalan MKH3-V500)...">
+  </section>
+
+  <div class="tbl-wrap">
+    <table class="audit-tbl">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Model</th>
+          <th>Brend / Motor / Tizim</th>
+          <th>PDF</th>
+          <th>Sovitish H/M/L (kVt)</th>
+          <th>Sov. Suv L/s · WPD kPa</th>
+          <th>Isitish H/M/L (kVt)</th>
+          <th>Isit. Suv L/s · WPD kPa</th>
+          <th>Balans ΔT</th>
+          <th>Havo (m³/soat)</th>
+          <th>Shovqin SPL/SWL</th>
+          <th>Elektr Vt / A</th>
+          <th>O'lcham L×H×D · Vazn</th>
+          <th>Ulanish · ESP</th>
+          <th>PDF Audit Izohi</th>
+        </tr>
+      </thead>
+      <tbody id="auditTbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="lod400/fankoyl-mdv-midea-hisob.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.FankoylEngine;
+  var curFilter = 'all';
+  var searchText = '';
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function renderStats() {
+    var ms = E.FANKOYL_MODELS;
+    var mdvN = ms.filter(function (m) { return m.brand === 'MDV'; }).length;
+    var midDc = ms.filter(function (m) { return m.brand === 'Midea' && m.motor === 'DC'; }).length;
+    var midAc = ms.filter(function (m) { return m.brand === 'Midea' && m.motor === 'AC'; }).length;
+    var ebOk = ms.filter(function (m) { return E.checkEnergyBalance(m).ok; }).length;
+    var fixedN = ms.filter(function (m) { return !!m.pdfNote; }).length;
+
+    document.getElementById('statsGrid').innerHTML =
+      '<div class="stat-card"><div class="sk">Jami modellar</div><div class="sv">' + ms.length + ' ta</div><div class="sn">MDV ' + mdvN + ' + Midea ' + (midDc + midAc) + '</div></div>' +
+      '<div class="stat-card"><div class="sk">Tizim va Motor</div><div class="sv">2q: 108 · 4q: 36</div><div class="sn">DC Inverter: ' + midDc + ' · AC: ' + (mdvN + midAc) + '</div></div>' +
+      '<div class="stat-card"><div class="sk">Section 11.2 Jadvallari</div><div class="sv">24 jadval</div><div class="sn">3 528 nuqta · 0.00 kW farq</div></div>' +
+      '<div class="stat-card"><div class="sk">Energiya Balansi</div><div class="sv" style="color:var(--good)">' + ebOk + ' / ' + ms.length + '</div><div class="sn">Q = WF × 1.163 × ΔT toza</div></div>' +
+      '<div class="stat-card"><div class="sk">Midea PDF Tuzatilgan</div><div class="sv" style="color:var(--warn)">' + fixedN + ' ta</div><div class="sn">DTP / OCR / 3↔5 xatolari toza</div></div>';
+  }
+
+  function renderRows() {
+    var q = searchText.trim().toLowerCase();
+    var list = E.FANKOYL_MODELS.filter(function (m) {
+      if (curFilter === 'MDV' && m.brand !== 'MDV') return false;
+      if (curFilter === 'MideaDC' && !(m.brand === 'Midea' && m.motor === 'DC')) return false;
+      if (curFilter === 'MideaAC' && !(m.brand === 'Midea' && m.motor === 'AC')) return false;
+      if (curFilter === 'p2' && m.pipes !== 2) return false;
+      if (curFilter === 'p4' && m.pipes !== 4) return false;
+      if (curFilter === 'fixed' && !m.pdfNote) return false;
+      if (q && m.id.toLowerCase().indexOf(q) === -1 && !(m.pdfNote && m.pdfNote.toLowerCase().indexOf(q) !== -1)) return false;
+      return true;
+    });
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var eb = E.checkEnergyBalance(m);
+      var cls = m.pdfNote ? ' class="fixed-row"' : '';
+      var sensTxt = m.cool_sens ? ('<br><span style="color:var(--muted)">Sez: ' + m.cool_sens.join('/') + '</span>') : '';
+      var swlTxt = m.swl ? ('<br><span style="color:var(--muted)">SWL ' + m.swl.join('/') + '</span>') : '';
+      var curTxt = m.current_a.join('/');
+      var noteHtml = m.pdfNote ? ('<span class="badge fix">Tuzatildi</span> ' + esc(m.pdfNote)) : '<span class="badge ok">1:1 Asl</span>';
+
+      html +=
+        '<tr' + cls + '>' +
+          '<td class="num">' + (i + 1) + '</td>' +
+          '<td><strong>' + esc(m.id) + '</strong></td>' +
+          '<td>' + m.brand + ' · ' + m.motor + '<br><span style="color:var(--muted)">' + m.pipes + '-quvur · R' + m.rows + '</span></td>' +
+          '<td class="num">' + m.page + '-bet</td>' +
+          '<td class="num">' + m.cool_tot.map(function(x){return x.toFixed(2);}).join('/') + sensTxt + '</td>' +
+          '<td class="num">' + m.cool_wf.join('/') + '<br><span style="color:var(--muted)">' + m.cool_wpd.join('/') + ' kPa</span></td>' +
+          '<td class="num">' + m.heat_cap.map(function(x){return x.toFixed(2);}).join('/') + '<br><span style="color:var(--muted)">' + m.nom_heat_cond + '</span></td>' +
+          '<td class="num">' + m.heat_wf.join('/') + '<br><span style="color:var(--muted)">' + m.heat_wpd.join('/') + ' kPa</span></td>' +
+          '<td class="num">C: ' + eb.coolDt.join('/') + '°<br>H: ' + eb.heatDt.join('/') + '°</td>' +
+          '<td class="num">' + m.airflow.join('/') + '</td>' +
+          '<td class="num">' + m.spl.join('/') + ' dB' + swlTxt + '</td>' +
+          '<td class="num">' + m.power_w.join('/') + ' Vt<br><span style="color:var(--muted)">' + curTxt + ' A</span></td>' +
+          '<td class="num">' + m.L + '×' + m.H + '×' + m.D + '<br><span style="color:var(--muted)">' + m.weight + ' kg</span></td>' +
+          '<td>' + esc(m.conn) + '<br><span style="color:var(--muted)">ESP ' + m.esp + ' Pa</span></td>' +
+          '<td class="note-cell">' + noteHtml + '</td>' +
+        '</tr>';
+    }
+    document.getElementById('auditTbody').innerHTML = html;
+  }
+
+  document.getElementById('fltChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-f]');
+    if (!btn) return;
+    curFilter = btn.getAttribute('data-f');
+    document.querySelectorAll('#fltChips .chip-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
+    renderRows();
+  });
+  document.getElementById('searchInp').addEventListener('input', function (e) {
+    searchText = e.target.value;
+    renderRows();
+  });
+  document.getElementById('btnPrint').addEventListener('click', function () { window.print(); });
+  document.getElementById('btnTheme').addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme');
+    var nxt = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nxt);
+    this.textContent = nxt === 'dark' ? '☀️ Yorug\' tema' : '🌙 To\'q tema';
+  });
+
+  renderStats();
+  renderRows();
+})();
+</script>
+</body>
+</html>
