@@ -98,18 +98,18 @@
     .tbl-wrap {
       width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card);
     }
-    table.audit-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    table.audit-tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
     table.audit-tbl th, table.audit-tbl td {
-      padding: 5px 5px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+      padding: 4px 3px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
     }
     table.audit-tbl th {
-      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
+      font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15px;
       color: var(--muted); background: var(--panel); position: sticky; top: 0; z-index: 5;
     }
     table.audit-tbl tbody tr:hover { background: var(--accent-bg); }
     table.audit-tbl tbody tr.fixed-row { background: rgba(245, 158, 11, 0.08); }
-    .num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
-    .note-cell { max-width: 240px; font-size: 10px; color: var(--warn); }
+    .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .note-cell { max-width: 165px; font-size: 9px; color: var(--warn); word-break: break-word; }
 
     @media (max-width: 1000px) {
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -120,15 +120,36 @@
       main.wrap { padding: 9px 10px; }
     }
     @media print {
-      @page { size: A4 landscape; margin: 7mm; }
-      html, body { background: #ffffff !important; color: #0f172a !important; font-size: 8.5px !important; }
-      header.topbar { position: static; background: #ffffff !important; border-bottom: 1px solid #cbd5e1; padding: 4px 0 8px; }
+      @page { size: A4 landscape; margin: 6mm; }
+      html, body { background: #ffffff !important; color: #0f172a !important; font-size: 7.5px !important; width: 100% !important; }
+      header.topbar { position: static; background: #ffffff !important; border-bottom: 1px solid #cbd5e1; padding: 3px 0 6px; }
       .actions, .toolbar { display: none !important; }
-      .stat-card, .tbl-wrap { background: #ffffff !important; border-color: #cbd5e1 !important; }
-      table.audit-tbl { font-size: 7.5px !important; }
-      table.audit-tbl th { background: #f1f5f9 !important; color: #0f172a !important; position: static; }
+      main.wrap { padding: 6px 0 !important; gap: 6px !important; }
+      .stat-card { padding: 5px 7px !important; }
+      .stat-card .sv { font-size: 13px !important; }
+      .stat-card, .tbl-wrap { background: #ffffff !important; border-color: #cbd5e1 !important; overflow: visible !important; }
+      table.audit-tbl { width: 100% !important; table-layout: fixed !important; font-size: 6.3px !important; line-height: 1.25 !important; }
+      table.audit-tbl th, table.audit-tbl td { padding: 2.5px 2px !important; overflow-wrap: anywhere; word-break: break-word; }
+      table.audit-tbl th { font-size: 6px !important; background: #f1f5f9 !important; color: #0f172a !important; position: static; }
+      table.audit-tbl th:nth-child(1) { width: 2.4%; }
+      table.audit-tbl th:nth-child(2) { width: 7.4%; }
+      table.audit-tbl th:nth-child(3) { width: 6.5%; }
+      table.audit-tbl th:nth-child(4) { width: 3.6%; }
+      table.audit-tbl th:nth-child(5) { width: 7.2%; }
+      table.audit-tbl th:nth-child(6) { width: 7.0%; }
+      table.audit-tbl th:nth-child(7) { width: 7.6%; }
+      table.audit-tbl th:nth-child(8) { width: 7.0%; }
+      table.audit-tbl th:nth-child(9) { width: 7.2%; }
+      table.audit-tbl th:nth-child(10) { width: 5.8%; }
+      table.audit-tbl th:nth-child(11) { width: 5.6%; }
+      table.audit-tbl th:nth-child(12) { width: 5.8%; }
+      table.audit-tbl th:nth-child(13) { width: 6.4%; }
+      table.audit-tbl th:nth-child(14) { width: 5.5%; }
+      table.audit-tbl th:nth-child(15) { width: 15.0%; }
       table.audit-tbl tr { page-break-inside: avoid; }
-      .note-cell { color: #92400e !important; max-width: 170px; }
+      .num { white-space: normal !important; }
+      .badge { font-size: 5.8px !important; padding: 1px 3px !important; }
+      .note-cell { color: #92400e !important; max-width: none !important; font-size: 6px !important; }
     }
   </style>
 </head>
@@ -171,17 +192,17 @@
         <tr>
           <th>№</th>
           <th>Model</th>
-          <th>Brend / Motor / Tizim</th>
+          <th>Brend / Tizim</th>
           <th>PDF</th>
           <th>Sovitish H/M/L (kVt)</th>
-          <th>Sov. Suv L/s · WPD kPa</th>
+          <th>Sov. Suv L/soat · WPD</th>
           <th>Isitish H/M/L (kVt)</th>
-          <th>Isit. Suv L/s · WPD kPa</th>
+          <th>Isit. Suv L/soat · WPD</th>
           <th>Balans ΔT</th>
           <th>Havo (m³/soat)</th>
           <th>Shovqin SPL/SWL</th>
           <th>Elektr Vt / A</th>
-          <th>O'lcham L×H×D · Vazn</th>
+          <th>O'lcham · Vazn</th>
           <th>Ulanish · ESP</th>
           <th>PDF Audit Izohi</th>
         </tr>
