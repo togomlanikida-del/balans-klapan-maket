@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVAC PRO — 7 Brend + HERZ Radiator Kranlari Log-Log Nomogrammalar Atlasi (60 ta DN)</title>
+<style>
+:root{
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --bg:#F1F4F9;
+  --surface:#FFFFFF;
+  --surface-alt:#F6F8FC;
+  --border:#CBD5E6;
+  --border-strong:#9EB0CC;
+  --text:#0F1B33;
+  --text-muted:#4E5E7A;
+  --primary:#16306F;
+  --primary-soft:#E8EDF8;
+  --danger:#C9351F;
+  --danger-soft:#FDECE8;
+  --supply:#C9351F;
+  --return:#1F5FA8;
+  --success:#0E7A57;
+  --grid-minor:#E6ECF5;
+  --grid-major:#BDC9DF;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:var(--font);background:var(--bg);color:var(--text);}
+table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+
+.toolbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);
+  padding:12px 16px;box-shadow:0 2px 8px rgba(22,48,111,.08);}
+.toolbar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.tb-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.badge{background:var(--primary);color:#fff;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:4px;}
+.tb-title{font-size:16px;font-weight:700;margin:0;}
+.tb-sub{font-size:12px;color:var(--text-muted);}
+.tb-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.tb-controls select,.tb-controls input{min-height:36px;padding:6px 10px;border:1px solid var(--border-strong);
+  border-radius:6px;background:var(--surface);color:var(--text);font-size:13px;font-family:var(--font);}
+.btn{min-height:36px;padding:7px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);
+  color:var(--text);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);}
+.btn.pri{background:var(--primary);color:#fff;border-color:var(--primary);}
+.btn.pri:hover{opacity:.92;color:#fff;}
+
+.toc-box{max-width:1120px;margin:14px auto 0;padding:0 14px;}
+.toc-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;}
+.toc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;}
+@media (max-width:900px){.toc-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:520px){.toc-grid{grid-template-columns:minmax(0,1fr);}}
+.toc-item{display:block;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-alt);
+  text-decoration:none;color:var(--text);font-size:12px;}
+.toc-item:hover{border-color:var(--primary);background:var(--primary-soft);}
+.toc-item b{color:var(--primary);display:block;font-size:12.5px;}
+
+.pages{max-width:1120px;margin:14px auto 32px;padding:0 14px;display:flex;flex-direction:column;gap:16px;}
+.atlas-page{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;
+  box-shadow:0 2px 8px rgba(22,48,111,.06);page-break-inside:avoid;break-inside:avoid;}
+
+.pg-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid var(--primary);
+  padding-bottom:8px;margin-bottom:10px;flex-wrap:wrap;}
+.pg-brand{font-size:11.5px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.3px;}
+.pg-title{font-size:16.5px;font-weight:700;margin:2px 0 0 0;}
+.pg-num{font-size:12px;font-weight:700;background:var(--primary-soft);color:var(--primary);
+  padding:4px 9px;border-radius:999px;border:1px solid #B4C3E2;white-space:nowrap;}
+
+.meta-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;}
+@media (max-width:720px){.meta-strip{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.ms-cell{background:var(--surface-alt);border:1px solid var(--border);border-radius:4px;padding:5px 8px;font-size:11px;}
+.ms-k{color:var(--text-muted);font-weight:600;font-size:10px;}
+.ms-v{font-weight:700;margin-top:1px;word-break:break-word;}
+
+.nomo-box{border:1px solid var(--border);border-radius:6px;background:#FFFFFF;padding:6px 8px;margin-bottom:10px;}
+.nomo-box svg{width:100%;height:auto;display:block;}
+
+.tbl-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:6px;}
+.ntbl{width:100%;border-collapse:collapse;font-size:10.5px;background:#fff;}
+.ntbl.compact{font-size:9.6px;}
+.ntbl th,.ntbl td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:3.5px 6px;text-align:right;white-space:nowrap;}
+.ntbl.compact th,.ntbl.compact td{padding:2.4px 5px;}
+.ntbl th:last-child,.ntbl td:last-child{border-right:none;}
+.ntbl th{background:#E9EEF7;color:var(--text);font-weight:700;text-align:center;}
+.ntbl td:first-child,.ntbl th:first-child{text-align:left;font-weight:700;color:var(--primary);}
+.ntbl tbody tr:nth-child(even) td{background:#F7F9FD;}
+.ntbl tr.kvs-row td{background:#EEF3FB !important;font-weight:700;}
+.pg-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:10.5px;color:var(--text-muted);}
+
+@page{size:A4 portrait;margin:10mm;}
+@media print{
+  body{background:#fff;}
+  .no-print{display:none !important;}
+  .pages{max-width:none;margin:0;padding:0;gap:0;}
+  .atlas-page{border:none;border-radius:0;box-shadow:none;padding:0;margin:0;page-break-after:always;break-after:page;}
+  .atlas-page:last-child{page-break-after:auto;break-after:auto;}
+  .nomo-box svg{max-height:112mm;}
+  .tbl-wrap{overflow:visible;}
+}
+</style>
+</head>
+<body>
+<header class="toolbar no-print">
+  <div class="toolbar-in">
+    <div class="tb-left">
+      <span class="badge">HVAC PRO</span>
+      <div>
+        <h1 class="tb-title">7 Brend + HERZ Radiator Kranlari — Log-Log Nomogrammalar Atlasi</h1>
+        <div class="tb-sub" id="atlasCountInfo">Yuklanmoqda...</div>
+      </div>
+    </div>
+    <div class="tb-controls">
+      <select id="filBrand" aria-label="Brend bo'yicha filtr">
+        <option value="all">Barcha brendlar (8 ta)</option>
+      </select>
+      <input id="filSearch" type="search" placeholder="Seriya, artikul, DN qidirish...">
+      <a class="btn" id="btnBackMaket" href="radiator_kranlar_maket.html">← Interaktiv maket</a>
+      <a class="btn" href="7_Brend_Radiator_Kranlar_Nomogrammalar_Atlasi.pdf" download>📄 PDF yuklab olish</a>
+      <button type="button" class="btn pri" id="btnPrint">🖨️ A4 chop etish / PDF</button>
+    </div>
+  </div>
+</header>
+
+<section class="toc-box no-print" id="tocBox"></section>
+<main class="pages" id="atlasRoot"></main>
+
+<script src="lod400/radiator-kranlar-hisob.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = window.HVAC_RAD_KRANLAR;
+  if (!API) {
+    document.getElementById('atlasRoot').innerHTML = '<div class="atlas-page"><b>Xato:</b> lod400/radiator-kranlar-hisob.js yuklanmadi.</div>';
+    return;
+  }
+
+  if (typeof location !== 'undefined' && /\.github\.io$/i.test(location.hostname)) {
+    var backBtn = document.getElementById('btnBackMaket');
+    if (backBtn) backBtn.href = 'radiator_kranlar.html?v=2';
+  }
+
+  var DP_COLS = [2, 5, 10, 15, 20, 25, 30];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function buildAtlasItems() {
+    var items = [];
+    API.SERIES.forEach(function (s) {
+      var b = API.BRAND_MAP[s.brand];
+      Object.keys(s.dns).forEach(function (dn) {
+        items.push({ brand: b, series: s, dn: dn, data: s.dns[dn] });
+      });
+    });
+    return items;
+  }
+
+  // Log-Log Nomogramma SVG chizish:
+  // X o'qi: Suv sarfi G [10 .. 3000 kg/soat] (log10)
+  // Y o'qi: Bosim farqi dP [1 .. 100 kPa] (log10)
+  function renderLogLogSvg(item) {
+    var S = item.series, D = item.data;
+    var W = 820, H = 424;
+    var padL = 60, padR = 64, padT = 48, padB = 46;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+
+    var G_MIN = 10, G_MAX = 3000;
+    var DP_MIN = 1, DP_MAX = 100;
+    var lG0 = Math.log10(G_MIN), lG1 = Math.log10(G_MAX);
+    var lP0 = Math.log10(DP_MIN), lP1 = Math.log10(DP_MAX);
+
+    function xOfG(g) {
+      var lg = Math.log10(Math.max(G_MIN, Math.min(G_MAX, g)));
+      return padL + ((lg - lG0) / (lG1 - lG0)) * plotW;
+    }
+    function yOfDp(dp) {
+      var lp = Math.log10(Math.max(DP_MIN, Math.min(DP_MAX, dp)));
+      return padT + plotH - ((lp - lP0) / (lP1 - lP0)) * plotH;
+    }
+
+    var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(S.name + ' ' + item.dn) + ' log-log nomogramma">'];
+    svg.push('<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="#FFFFFF" stroke="#9EB0CC" stroke-width="1.2"/>');
+
+    // Logarifmik X to'r (10..3000)
+    [10, 100, 1000].forEach(function (dec) {
+      for (var m = 1; m <= 9; m++) {
+        var val = dec * m;
+        if (val < G_MIN || val > G_MAX) continue;
+        var x = xOfG(val);
+        var isMajor = (m === 1 || m === 2 || m === 3 || m === 5);
+        svg.push('<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="' + (isMajor ? 'var(--grid-major)' : 'var(--grid-minor)') + '" stroke-width="' + (isMajor ? '0.9' : '0.6') + '"/>');
+      }
+    });
+    var xMaxEnd = xOfG(3000);
+    svg.push('<line x1="' + xMaxEnd.toFixed(1) + '" y1="' + padT + '" x2="' + xMaxEnd.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--grid-major)" stroke-width="0.9"/>');
+
+    // Logarifmik Y to'r (1..100 kPa)
+    [1, 10].forEach(function (dec) {
+      for (var m = 1; m <= 9; m++) {
+        var val = dec * m;
+        if (val < DP_MIN || val > DP_MAX) continue;
+        var y = yOfDp(val);
+        var isMajor = (m === 1 || m === 2 || m === 3 || m === 5);
+        svg.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + y.toFixed(1) + '" stroke="' + (isMajor ? 'var(--grid-major)' : 'var(--grid-minor)') + '" stroke-width="' + (isMajor ? '0.9' : '0.6') + '"/>');
+      }
+    });
+
+    // X o'qi belgilari (pastda G kg/soat, tepada Q kVt @ dT=10K)
+    [10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000].forEach(function (g) {
+      var x = xOfG(g);
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 16) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A3A57">' + g + '</text>');
+      var qKw10 = g * API.MAG_C * 10 / 3600;
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (padT - 10) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="#8A3424">' + (qKw10 >= 10 ? qKw10.toFixed(1) : qKw10.toFixed(2)) + '</text>');
+    });
+    svg.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1B33">Suv sarfi G (kg/soat) — logarifmik shkala</text>');
+    svg.push('<text x="' + (padL + plotW / 2) + '" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#8A3424">Issiqlik yuklamasi Q (kVt) @ ΔT = 10 K (ΔT = 20 K da ×2)</text>');
+
+    // Y o'qi belgilari (chapda kPa, o'ngda mbar)
+    [1, 2, 3, 5, 10, 15, 20, 30, 50, 100].forEach(function (dp) {
+      var y = yOfDp(dp);
+      svg.push('<text x="' + (padL - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="#2A3A57">' + dp + '</text>');
+      svg.push('<text x="' + (padL + plotW + 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="start" font-size="10" fill="#4E5E7A">' + (dp * 10) + '</text>');
+    });
+    svg.push('<text x="15" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1B33" transform="rotate(-90 15 ' + (padT + plotH / 2) + ')">Bosim farqi ΔP (kPa)</text>');
+    svg.push('<text x="' + (W - 14) + '" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#4E5E7A" transform="rotate(90 ' + (W - 14) + ' ' + (padT + plotH / 2) + ')">Bosim farqi ΔP (mbar)</text>');
+
+    // Yorliqlar ustma-ust tushmasligini nazorat qilish
+    var placedLabels = [];
+
+    // Shovqin chegarasi chizig'i (yorlig'i o'ng bo'sh chetda va placedLabels da qayd etiladi)
+    var dpNoise = S.dpMaxNoise || 20;
+    if (dpNoise <= DP_MAX) {
+      var yLim = yOfDp(dpNoise);
+      var noiseTxt = 'Shovqin chegarasi ΔP_max = ' + dpNoise + ' kPa';
+      var nw = noiseTxt.length * 6.2 + 12;
+      var nx = padL + plotW - nw - 6;
+      svg.push('<line x1="' + padL + '" y1="' + yLim.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + yLim.toFixed(1) + '" stroke="#C9351F" stroke-width="1.6" stroke-dasharray="6 4"/>');
+      svg.push('<rect x="' + nx.toFixed(1) + '" y="' + (yLim - 17).toFixed(1) + '" width="' + nw.toFixed(1) + '" height="15" rx="3" fill="#FFFFFF" stroke="#C9351F" stroke-width="0.6" opacity="0.95"/>');
+      svg.push('<text x="' + (nx + 6).toFixed(1) + '" y="' + (yLim - 6).toFixed(1) + '" font-size="10" font-weight="700" fill="#C9351F">' + noiseTxt + '</text>');
+      placedLabels.push({ x: nx + nw / 2, y: yLim - 9.5, w: nw });
+    } else {
+      var highTxt = 'Ishchi chegara ΔP_max = ' + dpNoise + ' kPa (>100 kPa)';
+      var hw = highTxt.length * 6.0 + 12;
+      svg.push('<rect x="' + (padL + 6) + '" y="' + (padT + 5) + '" width="' + hw.toFixed(1) + '" height="15" rx="3" fill="#FFFFFF" opacity="0.93"/>');
+      svg.push('<text x="' + (padL + 10) + '" y="' + (padT + 16) + '" font-size="10" font-weight="700" fill="#0E7A57">Ishchi chegara ΔP_max = ' + dpNoise + ' kPa (&gt;100 kPa)</text>');
+      placedLabels.push({ x: padL + 6 + hw / 2, y: padT + 12.5, w: hw });
+    }
+    function placeLabel(x, y, text, color, bold) {
+      var w = Math.max(24, text.length * 6.4 + 8);
+      var h = 14;
+      var cx = Math.max(padL + w / 2 + 2, Math.min(padL + plotW - w / 2 - 2, x));
+      var cy = Math.max(padT + h / 2 + 2, Math.min(padT + plotH - h / 2 - 2, y));
+      for (var tries = 0; tries < 10; tries++) {
+        var hit = placedLabels.some(function (p) {
+          return Math.abs(p.x - cx) < (p.w + w) * 0.48 && Math.abs(p.y - cy) < 14;
+        });
+        if (!hit) break;
+        cy += (tries % 2 === 0 ? 15 : -15) * (1 + Math.floor(tries / 2) * 0.4);
+        cy = Math.max(padT + 10, Math.min(padT + plotH - 10, cy));
+      }
+      placedLabels.push({ x: cx, y: cy, w: w });
+      svg.push('<rect x="' + (cx - w / 2).toFixed(1) + '" y="' + (cy - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="3" fill="#FFFFFF" stroke="' + color + '" stroke-width="0.6" opacity="0.95"/>');
+      svg.push('<text x="' + cx.toFixed(1) + '" y="' + (cy + 3.5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="' + (bold ? '700' : '600') + '" fill="' + color + '">' + esc(text) + '</text>');
+    }
+
+    function drawKvLine(kv, label, color, dashed, bold, labelDpRatio) {
+      // Log-log da to'g'ri chiziq: G = 100 * kv * sqrt(dp)
+      var gAt1 = 100 * kv * Math.sqrt(DP_MIN);
+      var gAt100 = 100 * kv * Math.sqrt(DP_MAX);
+      var dpStart = DP_MIN, dpEnd = DP_MAX;
+      if (gAt1 < G_MIN) dpStart = Math.pow(G_MIN / (100 * kv), 2);
+      if (gAt100 > G_MAX) dpEnd = Math.pow(G_MAX / (100 * kv), 2);
+      if (dpStart >= dpEnd || dpEnd <= DP_MIN || dpStart >= DP_MAX) return;
+      dpStart = Math.max(DP_MIN, dpStart);
+      dpEnd = Math.min(DP_MAX, dpEnd);
+
+      var gStart = 100 * kv * Math.sqrt(dpStart);
+      var gEnd = 100 * kv * Math.sqrt(dpEnd);
+      var x1 = xOfG(gStart), y1 = yOfDp(dpStart);
+      var x2 = xOfG(gEnd), y2 = yOfDp(dpEnd);
+
+      svg.push('<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + color + '" stroke-width="' + (bold ? '2.1' : '1.4') + '"' + (dashed ? ' stroke-dasharray="5 3"' : '') + '/>');
+
+      // Yorliq joyi: chiziqning yuqoriroq qismida (yoki labelDpRatio bo'yicha)
+      var t = labelDpRatio != null ? labelDpRatio : 0.78;
+      var lx = x1 + (x2 - x1) * t;
+      var ly = y1 + (y2 - y1) * t;
+      placeLabel(lx, ly, label, color, bold);
+    }
+
+    if (S.mode === 'afc' && D.afcSteps) {
+      // AFC: Dinamik vertikal oqim chiziqlari (dpMin .. min(100, dpNoise))
+      var wp70 = API.waterProps(70);
+      var dpTop = Math.min(DP_MAX, dpNoise);
+      var minDpZone = D.afcSteps[0][2] || 10;
+      var gFirst = D.afcSteps[0][0] * wp70.rho / 1000;
+      var gLast = D.afcSteps[D.afcSteps.length - 1][0] * wp70.rho / 1000;
+      svg.push('<rect x="' + (xOfG(gFirst) - 6).toFixed(1) + '" y="' + yOfDp(dpTop).toFixed(1) + '" width="' + Math.max(20, xOfG(gLast) - xOfG(gFirst) + 12).toFixed(1) + '" height="' + (yOfDp(minDpZone) - yOfDp(dpTop)).toFixed(1) + '" fill="#1F5FA8" opacity="0.06"/>');
+
+      D.afcSteps.forEach(function (st, idx) {
+        var lh = st[0], pos = st[1], dpMin = st[2] || 10;
+        var gKgh = lh * wp70.rho / 1000;
+        var x = xOfG(gKgh);
+        var yBot = yOfDp(dpMin);
+        var yTop = yOfDp(dpTop);
+        svg.push('<line x1="' + x.toFixed(1) + '" y1="' + yBot.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + yTop.toFixed(1) + '" stroke="#16306F" stroke-width="1.8"/>');
+        svg.push('<circle cx="' + x.toFixed(1) + '" cy="' + yBot.toFixed(1) + '" r="2.6" fill="#0E7A57"/>');
+        // Pog'onali yorliq balandligi — 15 ta chiziq ustma-ust tushmasin
+        var tier = idx % 4;
+        var ly = yTop + 14 + tier * 20;
+        placeLabel(x, ly, pos + ':' + lh, '#16306F', true);
+      });
+      svg.push('<text x="' + (padL + 10) + '" y="' + (padT + plotH - 8) + '" font-size="10" font-weight="600" fill="#0E7A57">Yashil nuqta = minimal ishchi ΔP_min (10–15 kPa); AFC oqim l/soat @ 70°C</text>');
+    } else if (S.mode === 'fixed_kv_return_bal') {
+      if (D.kvFixedXp1K) drawKvLine(D.kvFixedXp1K, 'Xp=1K (' + D.kvFixedXp1K + ')', '#6D3FC4', true, false, 0.72);
+      if (D.kvFixedXp2K) drawKvLine(D.kvFixedXp2K, 'Xp=2K (' + D.kvFixedXp2K + ')', '#16306F', false, true, 0.80);
+      if (D.kvs) drawKvLine(D.kvs, 'Kvs=' + D.kvs, '#0E7A57', true, true, 0.62);
+      svg.push('<text x="' + (padL + 10) + '" y="' + (padT + plotH - 8) + '" font-size="10" font-weight="600" fill="#4E5E7A">Podacha fixed-Kv — gidravlik balanslash juft obratka krani orqali</text>');
+    } else {
+      var list = D.g || [];
+      var palette = ['#1F5FA8', '#16306F'];
+      list.forEach(function (pair, idx) {
+        var kv = pair[0], pos = pair[1];
+        var lbl = (S.settingUnit === 'aylanish') ? (pos + 'ayl') : String(pos);
+        var ratio = 0.56 + ((idx % 4) * 0.085);
+        drawKvLine(kv, lbl, palette[idx % 2], false, idx === list.length - 1, ratio);
+      });
+      if (D.kvs && list.length && D.kvs > list[list.length - 1][0] + 1e-4) {
+        drawKvLine(D.kvs, 'Kvs=' + D.kvs, '#0E7A57', true, true, 0.44);
+      }
+      if (D.gStraight && D.gStraight.length) {
+        var maxSt = D.gStraight[D.gStraight.length - 1][0];
+        drawKvLine(maxSt, 'To‘g‘ri max=' + maxSt, '#8A5A00', true, false, 0.36);
+      }
+    }
+
+    svg.push('</svg>');
+    return svg.join('');
+  }
+
+  function renderTable(item) {
+    var S = item.series, D = item.data;
+    var rows = [];
+    if (S.mode === 'afc' && D.afcSteps) {
+      var wp70 = API.waterProps(70);
+      var html = '<div class="tbl-wrap"><table class="ntbl' + (D.afcSteps.length > 10 ? ' compact' : '') + '"><thead><tr><th>Sozlama</th><th>Oqim (l/soat)</th><th>G (kg/s @ 70°C)</th><th>ΔP_min (kPa)</th><th>ΔP_max (kPa)</th><th>Q @ ΔT=10K (Vt)</th><th>Q @ ΔT=20K (Vt)</th></tr></thead><tbody>';
+      D.afcSteps.forEach(function (st) {
+        var lh = st[0], pos = st[1], dpMin = st[2] || 10;
+        var gKgh = lh * wp70.rho / 1000;
+        var q10 = Math.round(gKgh * API.MAG_C * 10 / 3.6);
+        var q20 = Math.round(gKgh * API.MAG_C * 20 / 3.6);
+        html += '<tr><td>' + pos + '</td><td>' + lh + '</td><td>' + gKgh.toFixed(1) + '</td><td>' + dpMin + '</td><td>' + S.dpMaxNoise + '</td><td>' + q10 + '</td><td>' + q20 + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      return html;
+    }
+
+    if (S.mode === 'fixed_kv_return_bal') {
+      if (D.kvFixedXp1K) rows.push({ lbl: 'Xp = 1K', kv: D.kvFixedXp1K });
+      if (D.kvFixedXp2K) rows.push({ lbl: 'Xp = 2K', kv: D.kvFixedXp2K });
+      if (D.kvs) rows.push({ lbl: 'Kvs (to‘liq ochiq)', kv: D.kvs, isKvs: true });
+    } else {
+      (D.g || []).forEach(function (pair) {
+        rows.push({ lbl: pair[1] + (S.settingUnit === 'aylanish' ? ' ayl.' : ''), kv: pair[0] });
+      });
+      if (D.kvs && (!D.g || !D.g.length || D.kvs > D.g[D.g.length - 1][0] + 1e-4)) {
+        rows.push({ lbl: 'Kvs (to‘liq ochiq)', kv: D.kvs, isKvs: true });
+      }
+      if (D.gStraight && D.gStraight.length) {
+        rows.push({ lbl: 'To‘g‘ri max (pos ' + D.gStraight[D.gStraight.length - 1][1] + ')', kv: D.gStraight[D.gStraight.length - 1][0], isKvs: true });
+      }
+    }
+
+    var compactCls = rows.length > 12 ? ' compact' : '';
+    var tHtml = '<div class="tbl-wrap"><table class="ntbl' + compactCls + '"><thead><tr><th>Sozlama</th><th>Kv (m³/s)</th>';
+    DP_COLS.forEach(function (dp) { tHtml += '<th>' + dp + ' kPa</th>'; });
+    tHtml += '<th>Q @10kPa ΔT10 (Vt)</th><th>Q @10kPa ΔT20 (Vt)</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      tHtml += '<tr' + (r.isKvs ? ' class="kvs-row"' : '') + '><td>' + esc(r.lbl) + '</td><td>' + r.kv + '</td>';
+      DP_COLS.forEach(function (dp) {
+        var g = 100 * r.kv * Math.sqrt(dp);
+        tHtml += '<td>' + (g >= 100 ? g.toFixed(0) : g.toFixed(1)) + '</td>';
+      });
+      var g10 = 100 * r.kv * Math.sqrt(10);
+      var q10 = Math.round(g10 * API.MAG_C * 10 / 3.6);
+      var q20 = Math.round(g10 * API.MAG_C * 20 / 3.6);
+      tHtml += '<td>' + q10 + '</td><td>' + q20 + '</td></tr>';
+    });
+    tHtml += '</tbody></table></div>';
+    return tHtml;
+  }
+
+  var ALL_ITEMS = buildAtlasItems();
+
+  function renderAtlas() {
+    var brandFil = document.getElementById('filBrand').value;
+    var q = (document.getElementById('filSearch').value || '').trim().toLowerCase();
+    var filtered = ALL_ITEMS.filter(function (it) {
+      if (brandFil !== 'all' && it.brand.id !== brandFil) return false;
+      if (!q) return true;
+      var hay = (it.brand.name + ' ' + it.series.name + ' ' + it.dn + ' ' + Object.values(it.series.shapes || {}).join(' ')).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+
+    document.getElementById('atlasCountInfo').textContent = 'Jami ' + ALL_ITEMS.length + ' ta nomogramma (' + API.SERIES.length + ' seriya × DN10/15/20) · Ko‘rsatilmoqda: ' + filtered.length + ' ta';
+
+    var tocHtml = '<div class="toc-card"><b>Mundarija (' + filtered.length + ' ta nomogramma sahifasi)</b><div class="toc-grid">';
+    filtered.forEach(function (it, idx) {
+      var anchor = 'nom-' + it.series.id + '-' + it.dn;
+      tocHtml += '<a class="toc-item" href="#' + anchor + '"><b>#' + (idx + 1) + ' · ' + esc(it.brand.shortName) + '</b>' + esc(it.series.name) + ' (' + it.dn + ')</a>';
+    });
+    tocHtml += '</div></div>';
+    document.getElementById('tocBox').innerHTML = tocHtml;
+
+    var rootHtml = '';
+    filtered.forEach(function (it, idx) {
+      var S = it.series, B = it.brand, D = it.data;
+      var anchor = 'nom-' + S.id + '-' + it.dn;
+      var articles = Object.values(S.shapes || {}).join(' · ');
+      rootHtml += '<section class="atlas-page" id="' + anchor + '">';
+      rootHtml += '<div class="pg-hdr"><div><div class="pg-brand">' + esc(B.name) + ' (' + esc(B.country) + ') · ' + esc(S.categoryLabel) + '</div><h2 class="pg-title">' + esc(S.name) + ' — ' + esc(it.dn) + (it.dn === 'DN10' ? ' (3/8")' : it.dn === 'DN15' ? ' (1/2")' : ' (3/4")') + '</h2></div><span class="pg-num">#' + (idx + 1) + ' / ' + filtered.length + '</span></div>';
+      rootHtml += '<div class="meta-strip">';
+      rootHtml += '<div class="ms-cell"><div class="ms-k">Artikullar</div><div class="ms-v">' + esc(articles) + '</div></div>';
+      rootHtml += '<div class="ms-cell"><div class="ms-k">Termogolovka rezbasi</div><div class="ms-v">' + esc(S.headThread) + '</div></div>';
+      rootHtml += '<div class="ms-cell"><div class="ms-k">Sozlash kaliti</div><div class="ms-v">' + esc(S.wrench) + '</div></div>';
+      rootHtml += '<div class="ms-cell"><div class="ms-k">PN / Tmax / Shovqin</div><div class="ms-v">PN' + S.pn + ' · ' + S.tMax + '°C · ΔP≤' + S.dpMaxNoise + ' kPa</div></div>';
+      rootHtml += '</div>';
+      rootHtml += '<div class="nomo-box">' + renderLogLogSvg(it) + '</div>';
+      rootHtml += renderTable(it);
+      rootHtml += '<div class="pg-foot"><span>Manba: <b>' + esc(S.sourceDoc) + '</b></span><span>' + esc(D.xpNote || '') + ' · Formula: G = 100·Kv·√ΔP (kg/soat)</span></div>';
+      rootHtml += '</section>';
+    });
+    document.getElementById('atlasRoot').innerHTML = rootHtml;
+  }
+
+  var selBrand = document.getElementById('filBrand');
+  API.BRANDS.forEach(function (b) {
+    var opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.shortName + ' (' + b.country + ')';
+    selBrand.appendChild(opt);
+  });
+  selBrand.onchange = renderAtlas;
+  document.getElementById('filSearch').oninput = renderAtlas;
+  document.getElementById('btnPrint').onclick = function () { window.print(); };
+
+  renderAtlas();
+})();
+</script>
+</body>
+</html>
