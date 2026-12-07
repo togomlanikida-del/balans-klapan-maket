@@ -509,7 +509,7 @@
       },
       dns: {
         DN10: {
-          kvs: 0.76, ab: 1.0, xpNote: 'VD2101N (1..6, Xp=2K: 0.09..0.57, Xp=1K max=0.30)',
+          kvs: 0.76, ab: 1.0, xpNote: 'VD2101N (1..6, Xp=2K: 0.09..0.57, Xp=1K max=0.32 @5 / pos.6=0.30)',
           g: [[0.09,1],[0.19,2],[0.28,3],[0.36,4],[0.49,5],[0.57,6]],
           gXp1K: [[0.09,1],[0.17,2],[0.25,3],[0.27,4],[0.32,5],[0.30,6]]
         },
@@ -1353,6 +1353,15 @@
      2. GIDRAVLIK HISOB FUNKSIYALARI (`index.html:27354 valveSet` bilan 100% mos)
      ======================================================================== */
 
+  function maxKvEntry(g) {
+    if (!g || !g.length) return null;
+    var best = g[0];
+    for (var i = 1; i < g.length; i++) {
+      if (g[i][0] > best[0]) best = g[i];
+    }
+    return best;
+  }
+
   // `index.html:27354` bilan aynan mos `valveSet`:
   // req = kgh / (100 * Math.sqrt(dpKpa))
   function valveSet(V, kgh, dpKpa) {
@@ -1364,15 +1373,16 @@
         return { h: V.g[i][1], req: req, kvPicked: V.g[i][0], idx: i };
       }
     }
-    return { h: V.g[V.g.length - 1][1], req: req, kvPicked: V.g[V.g.length - 1][0], open: true };
+    var best = maxKvEntry(V.g);
+    return { h: best[1], req: req, kvPicked: best[0], open: true };
   }
 
   // Chiziqli interpolyatsiya qilingan aniq N sozlama (stepless pozitsiyali kranlar uchun)
   function interpSetting(g, req) {
     if (!g || !g.length || !(req > 0)) return null;
     if (req <= g[0][0]) return g[0][1];
-    var last = g[g.length - 1];
-    if (req >= last[0]) return last[1];
+    var best = maxKvEntry(g);
+    if (req >= best[0]) return best[1];
     for (var i = 0; i < g.length - 1; i++) {
       var a = g[i], b = g[i + 1];
       if (req >= a[0] && req <= b[0]) {
@@ -1380,7 +1390,7 @@
         return +(a[1] + f * (b[1] - a[1])).toFixed(2);
       }
     }
-    return last[1];
+    return best[1];
   }
 
   // Seriya bo'yicha to'liq kran hisobi
@@ -1598,7 +1608,7 @@
     }
 
     if (vs.open) {
-      var lastG = gTable[gTable.length - 1];
+      var lastG = maxKvEntry(gTable) || gTable[gTable.length - 1];
       var gMax = lastG[0] * 100 * Math.sqrt(dp);
       var kamPct = (1 - gMax / flow.gKgH) * 100;
       res.status = 'open';
