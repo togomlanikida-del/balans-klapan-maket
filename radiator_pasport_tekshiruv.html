@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — 13 Brend · 113 Seriya Zavod Pasport Tekshiruv Hisoboti</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: #0f172a;
+      --card: #1e293b;
+      --card-2: #0f172a;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.15);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.10);
+      --good: #15803d;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #b45309;
+      --warn-bg: rgba(217, 119, 6, 0.13);
+      --btn-bg: #ffffff;
+      --btn-hover: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100%; overflow-x: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12.5px; line-height: 1.45;
+    }
+    header.topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent); white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .badge.fix { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    h1 { font-size: 15.5px; font-weight: 800; line-height: 1.25; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+      padding: 6px 11px; min-height: 34px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn.primary { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    main.wrap { padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 12px; max-width: 100%; }
+    .stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .stat-card .sk { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .stat-card .sv { font-size: 20px; font-weight: 900; margin-top: 2px; }
+    .stat-card .sn { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .search-inp {
+      padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 12px; min-width: 220px; max-width: 100%;
+    }
+
+    .tbl-wrap {
+      width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+    }
+    table.audit-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    table.audit-tbl th, table.audit-tbl td {
+      padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+    }
+    table.audit-tbl th {
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px;
+      color: var(--muted); background: var(--panel); position: sticky; top: 0; z-index: 5;
+    }
+    table.audit-tbl tbody tr:hover { background: var(--accent-bg); }
+    table.audit-tbl tbody tr.fixed-row { background: rgba(245, 158, 11, 0.08); }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .num .subnote { white-space: normal; max-width: 210px; margin-left: auto; }
+    .st-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
+      border: 1px solid var(--good); background: var(--good-bg); color: var(--good); white-space: normal;
+      min-width: 108px;
+    }
+    .st-pill.fix {
+      border-color: var(--warn); background: var(--warn-bg); color: var(--warn);
+    }
+    .src-cell { max-width: 210px; overflow-wrap: anywhere; color: var(--muted); font-size: 10.5px; }
+    .dim-cell { white-space: normal; font-variant-numeric: tabular-nums; max-width: 175px; }
+    .subnote { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 9mm; }
+      html, body { background: #fff !important; color: #0f172a !important; font-size: 9.5px; }
+      header.topbar { position: static; background: #fff; border-bottom: 2px solid #0f172a; padding: 4px 0 8px; }
+      .actions, .toolbar { display: none !important; }
+      .stats-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+      .stat-card { border: 1px solid #cbd5e1; padding: 6px 8px; background: #f8fafc !important; color: #0f172a !important; }
+      .tbl-wrap { overflow: visible; border: 1px solid #cbd5e1; background: #fff !important; }
+      table.audit-tbl { font-size: 8.5px; }
+      table.audit-tbl th { position: static; background: #e2e8f0 !important; color: #0f172a !important; }
+      table.audit-tbl td { color: #0f172a !important; padding: 4px 5px; }
+      table.audit-tbl tr { break-inside: avoid; }
+      .st-pill { color: #166534 !important; border-color: #16a34a !important; background: #dcfce7 !important; }
+      .st-pill.fix { color: #92400e !important; border-color: #d97706 !important; background: #fef3c7 !important; }
+      .src-cell, .subnote, .stat-card .sk, .stat-card .sn { color: #334155 !important; }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-box">
+    <span class="badge">HVAC PRO · ZAVOD PASPORT AUDIT v4</span>
+    <span class="badge ok" id="hdr-count">13 BREND · 113 SERIYA</span>
+    <div>
+      <h1>13 Brend · 113 Seriya Radiatorlar — Rasmiy Zavod Pasportlari Tekshiruv Jadvali</h1>
+      <div class="sub">Har bir seriya: Q_pasport, ΔT_pasport, n_pasport, H×D×W (mm), V (L), Massa (kg) va PN (bar) zavod PDF/API hujjatlari bilan 1:1 solishtirilgan</div>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="radiator.html?v=4">← Hisob Maketi (v4)</a>
+    <a class="btn" href="13_Brend_Radiatorlar_Zavod_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
+    <button type="button" class="btn" onclick="window.print()">🖨️ Chop etish</button>
+    <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="sk">Jami brendlar</div>
+      <div class="sv" id="st-brands">13</div>
+      <div class="sn">Panel 3 · Seksiya 4 · Vertikal 6</div>
+    </div>
+    <div class="stat-card">
+      <div class="sk">Tekshirilgan seriya</div>
+      <div class="sv" id="st-total">113</div>
+      <div class="sn">Barcha 1..113 modellar</div>
+    </div>
+    <div class="stat-card">
+      <div class="sk">1:1 Tasdiqlandi</div>
+      <div class="sv" style="color:var(--good)" id="st-ok">101</div>
+      <div class="sn">Zavod PDF/API bilan to'liq mos</div>
+    </div>
+    <div class="stat-card">
+      <div class="sk">v4 Auditda tuzatildi</div>
+      <div class="sv" style="color:var(--warn)" id="st-fix">12</div>
+      <div class="sn">SR Lux API (9) + Royal Alum (3)</div>
+    </div>
+    <div class="stat-card">
+      <div class="sk">Yagona Hisob Qoidasi</div>
+      <div class="sv" style="font-size:14px; color:var(--accent)">Q_p × N × (ΔT/ΔT_p)^n</div>
+      <div class="sn">Faqat rasmiy zavod pasporti · To'g'ridan-to'g'ri formula</div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="chips" id="filter-chips">
+      <button type="button" class="chip-btn on" data-f="all" onclick="setFilter('all')">Barchasi (113)</button>
+      <button type="button" class="chip-btn" data-f="panel" onclick="setFilter('panel')">Панель</button>
+      <button type="button" class="chip-btn" data-f="seksiya" onclick="setFilter('seksiya')">Секция</button>
+      <button type="button" class="chip-btn" data-f="vertikal" onclick="setFilter('vertikal')">Вертикал</button>
+      <button type="button" class="chip-btn" data-f="fixed" onclick="setFilter('fixed')">🔧 Tuzatilganlar (12)</button>
+    </div>
+    <input type="search" id="inp-search" class="search-inp" placeholder="Brend, seriya yoki manba qidirish..." oninput="renderTable()">
+  </section>
+
+  <section class="tbl-wrap">
+    <table class="audit-tbl">
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Brend</th>
+          <th>Seriya / Turi</th>
+          <th>Rasmiy zavod hujjati / PDF manbasi</th>
+          <th class="num">ΔT_pasport</th>
+          <th class="num">Q_pasport</th>
+          <th class="num">n_pasport</th>
+          <th>O'lcham H × D × W (mm)</th>
+          <th class="num">Suv (L) · Massa (kg) · PN</th>
+          <th>Holati</th>
+        </tr>
+      </thead>
+      <tbody id="audit-tbody"></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="lod400/radiator-hisob.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.HvacRadiatorHisob;
+  var filterMode = 'all';
+
+  // v4 1:1 pasport tekshiruvi bo'yicha aniq tuzatilgan 12 ta seriya (eski -> yangi)
+  var V4_FIXES = {
+    rt_biliner_al500: '🔧 Tuzatildi (v4: massa 1.40→1.31 kg/sek, suv 0.38→0.37 L/sek)',
+    rt_rev_al500:     '🔧 Tuzatildi (v4: massa 1.35→1.30 kg/sek, suv 0.38→0.37 L/sek)',
+    rt_indigo_al500:  '🔧 Tuzatildi (v4: massa 1.50→1.35 kg/sek, suv 0.42→0.37 L/sek)',
+    srlux_gz2:        '🔧 Tuzatildi (v4: massa 2.90→3.09 kg/sek API G2T_1800-10G)',
+    srlux_gz3:        '🔧 Tuzatildi (v4: massa 4.20→4.35 kg/sek API G3T_1800-10G)',
+    srlux_jd3015:     '🔧 Tuzatildi (v4: massa 2.60→3.43 kg/sek API JD3015_1800-10AD)',
+    srlux_jd3030:     '🔧 Tuzatildi (v4: W_sec 45→43 mm + 3 mm baza, massa 3.10→3.21 kg/sek)',
+    srlux_jd5025:     '🔧 Tuzatildi (v4: massa 3.40→4.47 kg/sek API JD5025-1800-10AD)',
+    srlux_jd6812:     '🔧 Tuzatildi (v4: D 65→61 mm, +3 mm baza, massa 3.60→5.71 kg/sek)',
+    srlux_jdgl6:      '🔧 Tuzatildi (v4: +15 mm baza, massa 3.50→3.08 kg/sek API JDGL6)',
+    srlux_jdc22_600:  '🔧 Tuzatildi (v4: massa 46.0→51.7 kg API JDC22-1800-600B)',
+    srlux_jdc22_400:  '🔧 Tuzatildi (v4: massa 31.0→36.0 kg API JDC22-1800-400B)'
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  window.toggleTheme = function () {
+    var html = document.documentElement;
+    var next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    document.getElementById('btn-theme').textContent = next === 'light' ? '🌙 Tungi tema' : "☀️ Yorug' tema";
+  };
+
+  window.setFilter = function (f) {
+    filterMode = f;
+    document.querySelectorAll('#filter-chips .chip-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-f') === f);
+    });
+    renderTable();
+  };
+
+  var rows = [];
+  var seq = 0;
+  E.BRENDLAR.forEach(function (b) {
+    b.seriyalar.forEach(function (s) {
+      seq++;
+      var dtStr, qStr, nStr, dimStr, vmStr, unitTag;
+      if (s.mode === 'panel') {
+        var hs = s.heights.slice().sort(function (x, y) { return x - y; });
+        var defV = s.variants[String(s.defaultH || 500)];
+        dtStr = defV.qNativeDt + '°C';
+        var qParts = hs.map(function (h) { return 'H' + h + ':' + s.variants[String(h)].qNative_m; });
+        qStr = '<strong>' + defV.qNative_m + ' Vt/m</strong> (H' + (s.defaultH || 500) + ')<div class="subnote">' + qParts.join(' · ') + '</div>';
+        var nParts = hs.map(function (h) { return s.variants[String(h)].n; });
+        var allSameN = nParts.every(function (v) { return v === nParts[0]; });
+        nStr = allSameN ? String(nParts[0]) : (defV.n + '<div class="subnote">' + nParts.join('/') + '</div>');
+        dimStr = 'H=' + hs.join('/') + ' × D=' + s.D_mm + ' × L=' + s.lengths[0] + '..' + s.lengths[s.lengths.length - 1];
+        vmStr = defV.water_l_m + ' L/m · ' + defV.mass_kg_m + ' kg/m · ' + s.pWork + ' bar';
+        unitTag = 'Panel (1 m)';
+      } else if (s.mode === 'section') {
+        dtStr = s.nativeDt + '°C';
+        qStr = '<strong>' + s.qNative + ' Vt/sek</strong>';
+        nStr = String(s.n);
+        var wText = s.widthBaseMm ? (s.W_sec_mm + '×N+' + s.widthBaseMm) : String(s.W_sec_mm);
+        dimStr = s.H_mm + ' (Hc=' + s.H_c_mm + ') × ' + s.D_mm + ' × ' + wText;
+        vmStr = s.water_l_sec + ' L/sek · ' + s.mass_kg + ' kg · ' + s.pWork + ' bar';
+        unitTag = '1 seksiya';
+      } else {
+        dtStr = s.nativeDt + '°C';
+        qStr = '<strong>' + s.qNative + ' Vt/blok</strong>';
+        nStr = String(s.n);
+        dimStr = s.H_mm + ' (Hc=' + s.H_c_mm + ') × ' + s.D_mm + ' × ' + s.W_total_mm;
+        vmStr = s.water_l + ' L · ' + s.mass_kg + ' kg · ' + s.pWork + ' bar';
+        unitTag = 'Yaxlit blok';
+      }
+
+      var fixMsg = V4_FIXES[s.id] || null;
+      rows.push({
+        idx: seq,
+        tur: b.tur,
+        brand: b.brend,
+        brandId: b.id,
+        seriesId: s.id,
+        seriesNom: s.nom,
+        material: s.material,
+        unitTag: unitTag,
+        source: b.manbaQisqa,
+        dtStr: dtStr,
+        qStr: qStr,
+        nStr: nStr,
+        dimStr: dimStr,
+        vmStr: vmStr,
+        fixed: !!fixMsg,
+        statusText: fixMsg || '✓ 1:1 Tasdiqlandi'
+      });
+    });
+  });
+
+  var fixedCnt = rows.filter(function (r) { return r.fixed; }).length;
+  document.getElementById('hdr-count').textContent = E.BRENDLAR.length + ' BREND · ' + rows.length + ' SERIYA';
+  document.getElementById('st-brands').textContent = E.BRENDLAR.length;
+  document.getElementById('st-total').textContent = rows.length;
+  document.getElementById('st-ok').textContent = rows.length - fixedCnt;
+  document.getElementById('st-fix').textContent = fixedCnt;
+
+  window.renderTable = function () {
+    var q = (document.getElementById('inp-search').value || '').trim().toLowerCase();
+    var vis = rows.filter(function (r) {
+      if (filterMode === 'fixed' && !r.fixed) return false;
+      if ((filterMode === 'panel' || filterMode === 'seksiya' || filterMode === 'vertikal') && r.tur !== filterMode) return false;
+      if (q) {
+        var hay = (r.brand + ' ' + r.seriesNom + ' ' + r.source + ' ' + r.material + ' ' + r.statusText).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    document.getElementById('audit-tbody').innerHTML = vis.map(function (r) {
+      return '<tr' + (r.fixed ? ' class="fixed-row"' : '') + '>' +
+        '<td class="num">' + r.idx + '</td>' +
+        '<td><strong>' + esc(r.brand) + '</strong><div class="subnote">' + esc(r.tur) + '</div></td>' +
+        '<td><strong>' + esc(r.seriesNom) + '</strong><div class="subnote">' + esc(r.material) + ' · ' + esc(r.unitTag) + '</div></td>' +
+        '<td class="src-cell">' + esc(r.source) + '</td>' +
+        '<td class="num"><strong>' + esc(r.dtStr) + '</strong></td>' +
+        '<td class="num">' + r.qStr + '</td>' +
+        '<td class="num">' + r.nStr + '</td>' +
+        '<td class="dim-cell">' + esc(r.dimStr) + '</td>' +
+        '<td class="num">' + esc(r.vmStr) + '</td>' +
+        '<td><span class="st-pill' + (r.fixed ? ' fix' : '') + '">' + esc(r.statusText) + '</span></td>' +
+      '</tr>';
+    }).join('');
+  };
+
+  renderTable();
+})();
+</script>
+</body>
+</html>

@@ -85,6 +85,7 @@
       appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
       padding: 6px 10px; min-height: 34px; border-radius: 8px; font-size: 12px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none;
       transition: border-color 0.14s, background 0.14s, transform 0.08s; white-space: nowrap;
     }
     .btn:hover { background: var(--btn-hover); }
@@ -260,14 +261,16 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO · ZAVOD PASPORTI v3</span>
+      <span class="badge">HVAC PRO · ZAVOD PASPORTI v4</span>
       <span class="badge ok" id="lbl-total-meta">3 TUR · 13 BREND · 113 SERIYA</span>
       <div>
-        <h1>13 Brend Radiatorlar — Zavod Pasporti v3 va Aniq Hisob Maketi</h1>
+        <h1>13 Brend Radiatorlar — Zavod Pasporti v4 va Aniq Hisob Maketi</h1>
         <p>100% Zavod pasporti (ΔT_pasport) · K_ΔT = (ΔT / ΔT_pasport)^n_pasport · ΔT=(T_pod+T_obr)/2 − T_xona</p>
       </div>
     </div>
     <div class="top-actions">
+      <a class="btn primary" id="btn-audit-page" href="radiator_pasport_tekshiruv.html?v=1">📋 113 Seriya Zavod Pasport Tekshiruvi</a>
+      <a class="btn" id="btn-audit-pdf" href="13_Brend_Radiatorlar_Zavod_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
       <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
     </div>
   </header>
