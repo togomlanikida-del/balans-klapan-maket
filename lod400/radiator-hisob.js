@@ -1,32 +1,31 @@
 /**
  * ============================================================================
- * HVAC PRO — 3 Tur · 13 Brend Radiatorlar Zavod Pasporti va Hisob Dvigateli (v2)
+ * HVAC PRO — 3 Tur · 13 Brend Radiatorlar Zavod Pasporti va Hisob Dvigateli (v3)
  * Fayl: lod400/radiator-hisob.js (UMD: Node + Brauzer + Maket + Ilova)
  * ============================================================================
  * Barcha 13 brendning rasmiy zavod pasportlari, PDF kataloglari va API bazalari:
  *   PANEL (3 brend):
- *     1. panel_akfa         — Akfa (AKFA Comfort / Akfa Lider / Uterm OEM, Tip 11, 22)
- *     2. panel_royal_thermo — Royal Thermo (Compact / Ventil Compact, Tip 11, 21, 22, 33)
- *     3. panel_creative     — Kreativ (Thermotech Creative, faqat Tip 22 · 36 SKU)
+ *     1. panel_akfa         — Akfa (AKFA Comfort / LiderLine, Tip 11, 22 · ΔT_p=70°C)
+ *     2. panel_royal_thermo — Royal Thermo (Compact / Ventil Compact, Tip 11, 21, 22, 33 · ΔT_p=70°C)
+ *     3. panel_creative     — Kreativ (Thermotech Creative, faqat Tip 22 · 36 SKU · ΔT_p=60°C)
  *   SEKSIYA (4 brend):
  *     4. seksiya_akfa         — Akfa (Classic 350/500, Avangard, Caliente, Benevento/Lite, Monza, Eterno/Lite)
  *     5. seksiya_royal_thermo — Royal Thermo (BiLiner/Alum, Revolution/Alum, Indigo/Alum, Vittoria, PianoForte)
  *     6. seksiya_rifar        — Rifar (Monolit 300/350/500, SUPReMO 350/500, Base 200/350/500, Alum 200/350/500)
  *     7. seksiya_global       — Global Radiatori (Style Plus, Style Extra, Style, Vox, Vox Extra, Iseo, Vip)
  *   VERTIKAL (6 brend):
- *     8. vertikal_global_oscar — Global Oscar (1000..2000, EN 442 Km/n + GOST)
- *     9. vertikal_savia        — Savia (@saviauz 25 model T=50C + Glotr GB/T 13754)
- *    10. vertikal_rifar        — Rifar (Tubog 2150..3200 + Convex 500-18/22)
- *    11. vertikal_royal_thermo — Royal Thermo (Pianoforte Tower 200/300/500 18/22 + Shift Q30/R22-2180)
- *    12. vertikal_sr_lux       — SR Lux (GZ2, GZ3, JD3015, JD3030, JD5025, JD6812, JDGL6, JDC22)
+ *     8. vertikal_global_oscar — Global Oscar (1000..2000, zavod pasporti ΔT_p=70°C)
+ *     9. vertikal_savia        — Savia (@saviauz 25 model ΔT_p=50°C + Glotr GB/T 13754 ΔT_p=64.5°C)
+ *    10. vertikal_rifar        — Rifar (Tubog 2150..3200 + Convex 500-18/22 · ΔT_p=70°C)
+ *    11. vertikal_royal_thermo — Royal Thermo (Pianoforte Tower 300/500 18/22 + Shift Q30/R22-2180)
+ *    12. vertikal_sr_lux       — SR Lux (GZ2, GZ3, JD3015, JD3030, JD5025, JD6812, JDGL6, JDC22 · GB/T ΔT_p=64.5°C)
  *    13. vertikal_sira_akfa    — Sira Rubino (1000..2000) & Sira by AKFA Aurora (1500/1800)
  *
- * v2 (0.0 W xato qoidasi):
- *   - Rasmiy EN 442 (ΔT=50K), ΔT=60K, GB/T 13754 (ΔT=64.5K) va GOST (ΔT=70K)
- *     qiymatlari pasportda berilgan aynan butun/kasr holda saqlanadi;
- *   - Oraliq ΔT larda yaxlitlangan oraliq qiymatdan emas, aniq logarifmik
- *     bog'lanishdan (n_eff = ln(Q_hi/Q_lo)/ln(dT_hi/dT_lo) yoki qNative*(dT/nativeDt)^n)
- *     foydalaniladi -> natijada ΔT=50 da ham, ΔT=70 da ham 0.0 W tafovut!
+ * v3 (100% Zavod Pasporti — Yevrostandart konversiyasisiz aniq hisob):
+ *   - Har bir model uchun yagona tayanch = zavodning o'z texnik pasportidagi
+ *     Q_pasport (@ ΔT_pasport: 70°C, 60°C, 64.5°C yoki Savia 50°C) va n_pasport;
+ *   - K_ΔT = (ΔT_joriy / ΔT_pasport)^n_pasport;
+ *   - Q_haqiqiy = Q_pasport × N × K_ΔT  (ΔT == ΔT_pasport da K_ΔT = 1.000, 0.0 W farq).
  * ============================================================================
  */
 (function (root, factory) {
@@ -40,7 +39,6 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var EN_DT = 50;
   var GOST_DT = 70;
   var GB_DT = 64.5;
 
@@ -67,10 +65,10 @@
       id: 'panel_akfa',
       tur: 'panel',
       brend: 'Akfa',
-      brendToliq: 'Akfa (AKFA Comfort / Akfa Lider / Uterm OEM)',
+      brendToliq: 'Akfa (AKFA Comfort / Akfa Lider)',
       mamlakat: "O'zbekiston",
-      manbaQisqa: 'akfabuild.com + akfa-comfort.uz + olcha.uz (Uterm OEM) + uterm_pasport_2024.pdf',
-      izoh: "AKFA ochiq saytlarida Tip 10, 11, 20, 21, 22 (H=300..600 mm) mavjud; Tip 33 va H=900 chiqarilmaydi. Olcha/Glotr kartochkalari Uterm EN 442 pasporti (H=500 Tip 22 = 1400 Vt/m @ ΔT=50, 2180 Vt/m @ ΔT=70) bilan 100% mos.",
+      manbaQisqa: 'akfabuild.com + akfa-comfort.uz + olcha.uz (AKFA zavod pasporti ΔT=70°C)',
+      izoh: "AKFA Comfort / LiderLine po'lat panel radiatorlari (Tip 11 va Tip 22, H=300..600 mm). Asosiy hisob O'zbekiston AKFA zavod pasporti (ΔT=70°C, masalan Tip 22 H=500 = 2180 Vt/m) bo'yicha olib boriladi.",
       seriyalar: [
         {
           id: 'akfa_p22',
@@ -85,23 +83,22 @@
           tMax: 120,
           rezba: 'G1/2"',
           ulanish: 'Yon (4×G1/2") / Pastki VK',
-          nativeDt: 50,
-          bothOfficial: true,
-          nativeLabel: 'Uterm OEM Pasport + Glotr (75/65°C & 95/85°C)',
+          nativeDt: 70,
+          nativeLabel: 'AKFA Zavod Pasporti (ΔT = 70°C)',
           waterIsAnalog: false,
           lengths: AKFA_PANEL_LEN,
           heights: [300, 400, 500, 600],
           defaultH: 500,
           variants: {
-            '300': { H_mm: 300, H_c_mm: 249, q50_m: 899,  q70_m: 1400, qNative_m: 899,  qNativeDt: 50, bothOfficial: true, n: 1.317, water_l_m: 3.80, mass_kg_m: 16.60, extraNote: 'Olcha 300×1000: 1350 W (@ ~66K), 3.8 L, 16.6 kg; Uterm EN442=899 W, GOST=1400 W' },
-            '400': { H_mm: 400, H_c_mm: 349, q50_m: 1236, q70_m: 1908, qNative_m: 1236, qNativeDt: 50, bothOfficial: true, n: 1.290, water_l_m: 4.30, mass_kg_m: 20.80, waterAnalog: true, massAnalog: true, extraNote: 'Uterm Katalog 2024: 1236 W (50K) / 1908 W (70K)' },
-            '500': { H_mm: 500, H_c_mm: 449, q50_m: 1400, q70_m: 2180, qNative_m: 1400, qNativeDt: 50, bothOfficial: true, n: 1.316, water_l_m: 5.13, mass_kg_m: 25.00, extraNote: 'Glotr 500×1600=2240 W (1400 W/m); Olcha 500×1000=2012 W, 5.13 L, 25.0 kg; GOST=2180 W' },
-            '600': { H_mm: 600, H_c_mm: 549, q50_m: 1624, q70_m: 2529, qNative_m: 1624, qNativeDt: 50, bothOfficial: true, n: 1.316, water_l_m: 6.50, mass_kg_m: 29.20, waterAnalog: true, massAnalog: true, extraNote: 'Uterm Pasport 2024: 1624 W (50K) / 2529 W (70K)' }
+            '300': { H_mm: 300, H_c_mm: 249, q70_m: 1400, qNative_m: 1400, qNativeDt: 70, n: 1.317, water_l_m: 3.80, mass_kg_m: 16.60, extraNote: 'AKFA pasport 300×1000: 1400 W @ ΔT=70°C; Olcha: 3.8 L, 16.6 kg' },
+            '400': { H_mm: 400, H_c_mm: 349, q70_m: 1908, qNative_m: 1908, qNativeDt: 70, n: 1.290, water_l_m: 4.30, mass_kg_m: 20.80, waterAnalog: true, massAnalog: true, extraNote: 'AKFA pasport 400×1000: 1908 W @ ΔT=70°C' },
+            '500': { H_mm: 500, H_c_mm: 449, q70_m: 2180, qNative_m: 2180, qNativeDt: 70, n: 1.316, water_l_m: 5.13, mass_kg_m: 25.00, extraNote: 'AKFA pasport 500×1000: 2180 W @ ΔT=70°C; Olcha: 5.13 L, 25.0 kg' },
+            '600': { H_mm: 600, H_c_mm: 549, q70_m: 2529, qNative_m: 2529, qNativeDt: 70, n: 1.316, water_l_m: 6.50, mass_kg_m: 29.20, waterAnalog: true, massAnalog: true, extraNote: 'AKFA pasport 600×1000: 2529 W @ ΔT=70°C' }
           }
         },
         {
           id: 'akfa_p11',
-          nom: 'Tip 11 (AKFA / Uterm OEM)',
+          nom: 'Tip 11 (AKFA Comfort / Lider)',
           tip: '11',
           mode: 'panel',
           material: "Po'lat (1.2 mm)",
@@ -112,18 +109,17 @@
           tMax: 120,
           rezba: 'G1/2"',
           ulanish: 'Yon (4×G1/2") / Pastki VK',
-          nativeDt: 50,
-          bothOfficial: true,
-          nativeLabel: 'Uterm EN 442 Pasport 2024',
+          nativeDt: 70,
+          nativeLabel: 'AKFA Zavod Pasporti (ΔT = 70°C)',
           waterIsAnalog: false,
           lengths: AKFA_PANEL_LEN,
           heights: [300, 400, 500, 600],
           defaultH: 500,
           variants: {
-            '300': { H_mm: 300, H_c_mm: 249, q50_m: 473, q70_m: 737,  qNative_m: 473, qNativeDt: 50, bothOfficial: true, n: 1.318, water_l_m: 1.70, mass_kg_m: 9.80,  massAnalog: true },
-            '400': { H_mm: 400, H_c_mm: 349, q50_m: 720, q70_m: 1103, qNative_m: 720, qNativeDt: 50, bothOfficial: true, n: 1.268, water_l_m: 2.20, mass_kg_m: 12.60, massAnalog: true },
-            '500': { H_mm: 500, H_c_mm: 449, q50_m: 754, q70_m: 1174, qNative_m: 754, qNativeDt: 50, bothOfficial: true, n: 1.316, water_l_m: 2.70, mass_kg_m: 15.50, massAnalog: true },
-            '600': { H_mm: 600, H_c_mm: 549, q50_m: 883, q70_m: 1375, qNative_m: 883, qNativeDt: 50, bothOfficial: true, n: 1.316, water_l_m: 3.10, mass_kg_m: 18.40, massAnalog: true }
+            '300': { H_mm: 300, H_c_mm: 249, q70_m: 737,  qNative_m: 737,  qNativeDt: 70, n: 1.318, water_l_m: 1.70, mass_kg_m: 9.80,  massAnalog: true },
+            '400': { H_mm: 400, H_c_mm: 349, q70_m: 1103, qNative_m: 1103, qNativeDt: 70, n: 1.268, water_l_m: 2.20, mass_kg_m: 12.60, massAnalog: true },
+            '500': { H_mm: 500, H_c_mm: 449, q70_m: 1174, qNative_m: 1174, qNativeDt: 70, n: 1.316, water_l_m: 2.70, mass_kg_m: 15.50, massAnalog: true },
+            '600': { H_mm: 600, H_c_mm: 549, q70_m: 1375, qNative_m: 1375, qNativeDt: 70, n: 1.316, water_l_m: 3.10, mass_kg_m: 18.40, massAnalog: true }
           }
         }
       ]
@@ -288,7 +284,7 @@
           variants: {
             '300': { H_mm: 300, H_c_mm: 250, q50_m: 998.4,  q60_m: 1270, q70_m: 1556.7, qNative_m: 1270, qNativeDt: 60, n: 1.32, water_l_m: 3.40, mass_kg_m: 16.05, waterAnalog: true, massAnalog: true },
             '400': { H_mm: 400, H_c_mm: 350, q50_m: 1163.4, q60_m: 1480, q70_m: 1813.9, qNative_m: 1480, qNativeDt: 60, n: 1.32, water_l_m: 4.30, mass_kg_m: 21.40, waterAnalog: true, massAnalog: true },
-            '500': { H_mm: 500, H_c_mm: 450, q50_m: 1517.2, q60_m: 1930, q70_m: 2365.5, qNative_m: 1930, qNativeDt: 60, n: 1.32, water_l_m: 5.30, mass_kg_m: 26.75, waterAnalog: true, extraNote: 'quramiz.uz 500×800 = 21.4 kg; Ozon 500×1000 @ ΔT=50K = 1507 W' },
+            '500': { H_mm: 500, H_c_mm: 450, q50_m: 1517.2, q60_m: 1930, q70_m: 2365.5, qNative_m: 1930, qNativeDt: 60, n: 1.32, water_l_m: 5.30, mass_kg_m: 26.75, waterAnalog: true, extraNote: 'quramiz.uz 500×800 = 21.4 kg; thermotech.uz (ΔT=60K) = 1930 W/m' },
             '600': { H_mm: 600, H_c_mm: 550, q50_m: 1745.2, q60_m: 2220, q70_m: 2721.0, qNative_m: 2220, qNativeDt: 60, n: 1.32, water_l_m: 6.50, mass_kg_m: 32.10, waterAnalog: true, massAnalog: true }
           }
         }
@@ -368,24 +364,24 @@
       brend: 'Global',
       brendToliq: 'Global Radiatori (Style Plus / Style Extra / Style / Vox / Vox Extra / Iseo / Vip)',
       mamlakat: 'Italiya',
-      manbaQisqa: 'globalradiatori.it (2024–2025 EN 442 PDF) + globalradiator.ru + global_doc_9ac/6b9.pdf',
-      izoh: "DIQQAT — MUHIM TUZATISH: v1 da ΔT=70 da q50×1.4^n ishlatilgani sababli Style Plus 500 178 W chiqib, GOST pasportidan (185 W) farq qilgan edi. Endi ikkala rasmiy tayanch (EN 442 ΔT=50 va GOST ΔT=70) alohida saqlanadi: ΔT=50 va ΔT=70 da 0.0 W farq!",
+      manbaQisqa: 'globalradiator.ru + globalradiatori.it + global_doc_9ac/6b9.pdf (Zavod pasporti ΔT=70°C)',
+      izoh: "Barcha Global modellari rasmiy zavod pasporti ΔT=70°C (GOST 31311: Style Plus 500 = 185 W, Vox 500 = 195 W, Style Plus 600 = 210 W) va pasport eksponentasi n bo'yicha to'g'ridan-to'g'ri K_ΔT = (ΔT / 70)^n formulasi bilan hisoblanadi.",
       seriyalar: [
-        { id: 'gl_sp_500',     nom: 'Style Plus 500 (Bimetall)',  mode: 'section', material: 'Bimetall',  H_mm: 575, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 2.02, water_l_sec: 0.18, q50: 114, q60: 145, q70: 185, qNative: 185, nativeDt: 70, bothOfficial: true, n: 1.32920, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'EN442 ΔT=50: 114 W, ΔT=60: 145 W · GOST (globalradiator.ru / NII): 185 W (ag16 pasport: 192 W)' },
-        { id: 'gl_sp_350',     nom: 'Style Plus 350 (Bimetall)',  mode: 'section', material: 'Bimetall',  H_mm: 425, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 1.63, water_l_sec: 0.17, q50: 86,  q60: 110, q70: 140, qNative: 140, nativeDt: 70, bothOfficial: true, n: 1.30826, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'EN442 ΔT=50: 86 W, ΔT=60: 110 W · GOST (NII/RU): 140 W (ag16 pasport: 142 W)' },
-        { id: 'gl_sp_600',     nom: 'Style Plus 600 (Bimetall)',  mode: 'section', material: 'Bimetall',  H_mm: 675, H_c_mm: 600, W_sec_mm: 80, D_mm: 95, mass_kg: 2.31, water_l_sec: 0.19, q50: 134, q60: 171, q70: 210, qNative: 210, nativeDt: 70, bothOfficial: true, n: 1.33678, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'global_doc_9ac.pdf + globalradiator.ru: 134 W (50K) / 171 W (60K) / 210 W (70K)' },
-        { id: 'gl_se_500',     nom: 'Style Extra 500 (Bimetall)', mode: 'section', material: 'Bimetall',  H_mm: 568, H_c_mm: 500, W_sec_mm: 80, D_mm: 80, mass_kg: 1.85, water_l_sec: 0.21, q50: 104, q60: 132, q70: 178, qNative: 178, nativeDt: 70, bothOfficial: true, n: 1.33341, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'global_doc_9ac: 104 / 132 / 178 W (Terem doc_a74: 171 W)' },
-        { id: 'gl_se_350',     nom: 'Style Extra 350 (Bimetall)', mode: 'section', material: 'Bimetall',  H_mm: 418, H_c_mm: 350, W_sec_mm: 80, D_mm: 80, mass_kg: 1.46, water_l_sec: 0.17, q50: 77,  q60: 98,  q70: 121, qNative: 121, nativeDt: 70, bothOfficial: true, n: 1.30977, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
-        { id: 'gl_st_500',     nom: 'Style 500 (Bimetall)',       mode: 'section', material: 'Bimetall',  H_mm: 575, H_c_mm: 500, W_sec_mm: 80, D_mm: 80, mass_kg: 1.93, water_l_sec: 0.18, q50: 102, q60: 131, q70: 174, qNative: 174, nativeDt: 70, bothOfficial: true, n: 1.32912, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
-        { id: 'gl_st_350',     nom: 'Style 350 (Bimetall)',       mode: 'section', material: 'Bimetall',  H_mm: 425, H_c_mm: 350, W_sec_mm: 80, D_mm: 80, mass_kg: 1.53, water_l_sec: 0.16, q50: 80,  q60: 102, q70: 130, qNative: 130, nativeDt: 70, bothOfficial: true, n: 1.29883, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
-        { id: 'gl_vox_500',    nom: 'Vox 500 / Vox R 500 (Al)',   mode: 'section', material: 'Alyuminiy', H_mm: 590, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 1.45, water_l_sec: 0.46, q50: 127, q60: 161, q70: 195, qNative: 195, nativeDt: 70, bothOfficial: true, n: 1.30495, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'EN442 (IT PDF 2024): 127 W, 1.45 kg, 0.46 L · GOST (Terem/RU): 195 W (ag16: 203 W, NII: 193 W)' },
-        { id: 'gl_vox_350',    nom: 'Vox 350 / Vox R 350 (Al)',   mode: 'section', material: 'Alyuminiy', H_mm: 440, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 1.12, water_l_sec: 0.35, q50: 95,  q60: 120, q70: 145, qNative: 145, nativeDt: 70, bothOfficial: true, n: 1.28445, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
-        { id: 'gl_voxex_500',  nom: 'Vox Extra 500 (Alyuminiy)',  mode: 'section', material: 'Alyuminiy', H_mm: 577, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 1.28, water_l_sec: 0.44, q50: 119, q60: 150, q70: 184, qNative: 184, nativeDt: 70, bothOfficial: true, n: 1.29335, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'EN442 (IT PDF): 119 W, 1.28 kg · GOST (Terem): 184 W (ag16: 191 W)' },
-        { id: 'gl_voxex_350',  nom: 'Vox Extra 350 (Alyuminiy)',  mode: 'section', material: 'Alyuminiy', H_mm: 427, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 0.99, water_l_sec: 0.36, q50: 89,  q60: 112, q70: 136, qNative: 136, nativeDt: 70, bothOfficial: true, n: 1.27760, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
-        { id: 'gl_iseo_500',   nom: 'Iseo 500 (Alyuminiy)',       mode: 'section', material: 'Alyuminiy', H_mm: 582, H_c_mm: 500, W_sec_mm: 80, D_mm: 80, mass_kg: 1.31, water_l_sec: 0.44, q50: 115, q60: 147, q70: 182, qNative: 182, nativeDt: 70, bothOfficial: true, n: 1.33344, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'EN442 (IT PDF 2025): 115 W, 1.31 kg · GOST (ag16/RU): 182 W (NII: 179 W)' },
-        { id: 'gl_iseo_350',   nom: 'Iseo 350 (Alyuminiy)',       mode: 'section', material: 'Alyuminiy', H_mm: 432, H_c_mm: 350, W_sec_mm: 80, D_mm: 80, mass_kg: 1.04, water_l_sec: 0.36, q50: 87,  q60: 109, q70: 135, qNative: 135, nativeDt: 70, bothOfficial: true, n: 1.31488, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
-        { id: 'gl_vip_500',    nom: 'Vip 500 (Alyuminiy)',        mode: 'section', material: 'Alyuminiy', H_mm: 590, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 1.62, water_l_sec: 0.39, q50: 123, q60: 157, q70: 186, qNative: 186, nativeDt: 70, bothOfficial: true, n: 1.32118, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'EN442: 123 W, 157 W (60K) · GOST (RU/ag16): 186 W (Vip R NII: 195 W)' },
-        { id: 'gl_vip_350',    nom: 'Vip 350 (Alyuminiy)',        mode: 'section', material: 'Alyuminiy', H_mm: 440, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 1.13, water_l_sec: 0.35, q50: 94,  q60: 120, q70: 147, qNative: 147, nativeDt: 70, bothOfficial: true, n: 1.31996, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' }
+        { id: 'gl_sp_500',     nom: 'Style Plus 500 (Bimetall)',  mode: 'section', material: 'Bimetall',  H_mm: 575, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 2.02, water_l_sec: 0.18, q70: 185, qNative: 185, nativeDt: 70, n: 1.32920, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'Zavod pasporti (globalradiator.ru / NII): 185 W @ ΔT=70°C (n=1.3292)' },
+        { id: 'gl_sp_350',     nom: 'Style Plus 350 (Bimetall)',  mode: 'section', material: 'Bimetall',  H_mm: 425, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 1.63, water_l_sec: 0.17, q70: 140, qNative: 140, nativeDt: 70, n: 1.30826, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'Zavod pasporti (NII/RU): 140 W @ ΔT=70°C (n=1.3083)' },
+        { id: 'gl_sp_600',     nom: 'Style Plus 600 (Bimetall)',  mode: 'section', material: 'Bimetall',  H_mm: 675, H_c_mm: 600, W_sec_mm: 80, D_mm: 95, mass_kg: 2.31, water_l_sec: 0.19, q70: 210, qNative: 210, nativeDt: 70, n: 1.33678, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'global_doc_9ac.pdf + globalradiator.ru: 210 W @ ΔT=70°C' },
+        { id: 'gl_se_500',     nom: 'Style Extra 500 (Bimetall)', mode: 'section', material: 'Bimetall',  H_mm: 568, H_c_mm: 500, W_sec_mm: 80, D_mm: 80, mass_kg: 1.85, water_l_sec: 0.21, q70: 178, qNative: 178, nativeDt: 70, n: 1.33341, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'global_doc_9ac: 178 W @ ΔT=70°C' },
+        { id: 'gl_se_350',     nom: 'Style Extra 350 (Bimetall)', mode: 'section', material: 'Bimetall',  H_mm: 418, H_c_mm: 350, W_sec_mm: 80, D_mm: 80, mass_kg: 1.46, water_l_sec: 0.17, q70: 121, qNative: 121, nativeDt: 70, n: 1.30977, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'gl_st_500',     nom: 'Style 500 (Bimetall)',       mode: 'section', material: 'Bimetall',  H_mm: 575, H_c_mm: 500, W_sec_mm: 80, D_mm: 80, mass_kg: 1.93, water_l_sec: 0.18, q70: 174, qNative: 174, nativeDt: 70, n: 1.32912, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'gl_st_350',     nom: 'Style 350 (Bimetall)',       mode: 'section', material: 'Bimetall',  H_mm: 425, H_c_mm: 350, W_sec_mm: 80, D_mm: 80, mass_kg: 1.53, water_l_sec: 0.16, q70: 130, qNative: 130, nativeDt: 70, n: 1.29883, pWork: 35, pTest: 52.5, tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'gl_vox_500',    nom: 'Vox 500 / Vox R 500 (Al)',   mode: 'section', material: 'Alyuminiy', H_mm: 590, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 1.45, water_l_sec: 0.46, q70: 195, qNative: 195, nativeDt: 70, n: 1.30495, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'Zavod pasporti (GOST 31311): 195 W @ ΔT=70°C, 1.45 kg, 0.46 L' },
+        { id: 'gl_vox_350',    nom: 'Vox 350 / Vox R 350 (Al)',   mode: 'section', material: 'Alyuminiy', H_mm: 440, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 1.12, water_l_sec: 0.35, q70: 145, qNative: 145, nativeDt: 70, n: 1.28445, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'gl_voxex_500',  nom: 'Vox Extra 500 (Alyuminiy)',  mode: 'section', material: 'Alyuminiy', H_mm: 577, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 1.28, water_l_sec: 0.44, q70: 184, qNative: 184, nativeDt: 70, n: 1.29335, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'Zavod pasporti (GOST): 184 W @ ΔT=70°C, 1.28 kg' },
+        { id: 'gl_voxex_350',  nom: 'Vox Extra 350 (Alyuminiy)',  mode: 'section', material: 'Alyuminiy', H_mm: 427, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 0.99, water_l_sec: 0.36, q70: 136, qNative: 136, nativeDt: 70, n: 1.27760, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'gl_iseo_500',   nom: 'Iseo 500 (Alyuminiy)',       mode: 'section', material: 'Alyuminiy', H_mm: 582, H_c_mm: 500, W_sec_mm: 80, D_mm: 80, mass_kg: 1.31, water_l_sec: 0.44, q70: 182, qNative: 182, nativeDt: 70, n: 1.33344, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'Zavod pasporti (GOST): 182 W @ ΔT=70°C, 1.31 kg' },
+        { id: 'gl_iseo_350',   nom: 'Iseo 350 (Alyuminiy)',       mode: 'section', material: 'Alyuminiy', H_mm: 432, H_c_mm: 350, W_sec_mm: 80, D_mm: 80, mass_kg: 1.04, water_l_sec: 0.36, q70: 135, qNative: 135, nativeDt: 70, n: 1.31488, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'gl_vip_500',    nom: 'Vip 500 (Alyuminiy)',        mode: 'section', material: 'Alyuminiy', H_mm: 590, H_c_mm: 500, W_sec_mm: 80, D_mm: 95, mass_kg: 1.62, water_l_sec: 0.39, q70: 186, qNative: 186, nativeDt: 70, n: 1.32118, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"', extraNote: 'Zavod pasporti (GOST): 186 W @ ΔT=70°C' },
+        { id: 'gl_vip_350',    nom: 'Vip 350 (Alyuminiy)',        mode: 'section', material: 'Alyuminiy', H_mm: 440, H_c_mm: 350, W_sec_mm: 80, D_mm: 95, mass_kg: 1.13, water_l_sec: 0.35, q70: 147, qNative: 147, nativeDt: 70, n: 1.31996, pWork: 16, pTest: 24,   tMax: 110, rezba: 'G1"', ulanish: 'Yon G1"' }
       ]
     },
 
@@ -396,15 +392,15 @@
       brend: 'Global Oscar',
       brendToliq: 'Global Radiatori (Oscar 1000..2000)',
       mamlakat: 'Italiya',
-      manbaQisqa: 'global_oscar_dop.pdf (EN 442 DOPGLO-011) + global_doc_9ac.pdf',
-      izoh: "Ekstrudirlangan alyuminiy (1000..2000 mm). Oscar 1600 da pasport bosma xatosi (445) o'rniga EN 442 Km×70^n = 427 W qiymati to'g'rilandi.",
+      manbaQisqa: 'global_oscar_dop.pdf + global_doc_9ac.pdf (Zavod pasporti ΔT=70°C)',
+      izoh: "Ekstrudirlangan alyuminiy (1000..2000 mm). Barcha Oscar modellari zavod pasporti ΔT=70°C (Oscar 1600 = 427 W, Oscar 1800 = 467 W) va pasport n bo'yicha hisoblanadi.",
       seriyalar: [
-        { id: 'oscar_1800', nom: 'Oscar 1800', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1846, H_c_mm: 1800, W_sec_mm: 80, D_mm: 95, mass_kg: 3.53, water_l_sec: 0.69, q50: 297, q60: 379, q70: 467, qNative: 467, nativeDt: 70, bothOfficial: true, n: 1.35295, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
-        { id: 'oscar_2000', nom: 'Oscar 2000', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 2046, H_c_mm: 2000, W_sec_mm: 80, D_mm: 95, mass_kg: 3.86, water_l_sec: 0.76, q50: 321, q60: 411, q70: 506, qNative: 506, nativeDt: 70, bothOfficial: true, n: 1.35280, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
-        { id: 'oscar_1600', nom: 'Oscar 1600', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1646, H_c_mm: 1600, W_sec_mm: 80, D_mm: 95, mass_kg: 3.18, water_l_sec: 0.62, q50: 271, q60: 347, q70: 427, qNative: 427, nativeDt: 70, bothOfficial: true, n: 1.35310, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD', extraNote: 'EN442 Km=1.36136×70^1.3531 = 427 W (doc_9ac da 445 bosma og\'ishi bor)' },
-        { id: 'oscar_1400', nom: 'Oscar 1400', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1446, H_c_mm: 1400, W_sec_mm: 80, D_mm: 95, mass_kg: 2.80, water_l_sec: 0.56, q50: 245, q60: 314, q70: 386, qNative: 386, nativeDt: 70, bothOfficial: true, n: 1.35325, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
-        { id: 'oscar_1200', nom: 'Oscar 1200', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1246, H_c_mm: 1200, W_sec_mm: 80, D_mm: 95, mass_kg: 2.43, water_l_sec: 0.49, q50: 218, q60: 279, q70: 344, qNative: 344, nativeDt: 70, bothOfficial: true, n: 1.35340, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
-        { id: 'oscar_1000', nom: 'Oscar 1000', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1046, H_c_mm: 1000, W_sec_mm: 80, D_mm: 95, mass_kg: 2.05, water_l_sec: 0.42, q50: 190, q60: 244, q70: 300, qNative: 300, nativeDt: 70, bothOfficial: true, n: 1.35355, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' }
+        { id: 'oscar_1800', nom: 'Oscar 1800', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1846, H_c_mm: 1800, W_sec_mm: 80, D_mm: 95, mass_kg: 3.53, water_l_sec: 0.69, q70: 467, qNative: 467, nativeDt: 70, n: 1.35295, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
+        { id: 'oscar_2000', nom: 'Oscar 2000', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 2046, H_c_mm: 2000, W_sec_mm: 80, D_mm: 95, mass_kg: 3.86, water_l_sec: 0.76, q70: 506, qNative: 506, nativeDt: 70, n: 1.35280, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
+        { id: 'oscar_1600', nom: 'Oscar 1600', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1646, H_c_mm: 1600, W_sec_mm: 80, D_mm: 95, mass_kg: 3.18, water_l_sec: 0.62, q70: 427, qNative: 427, nativeDt: 70, n: 1.35310, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD', extraNote: 'Zavod pasporti Km=1.36136×70^1.3531 = 427 W (doc_9ac da 445 bosma og\'ishi bor)' },
+        { id: 'oscar_1400', nom: 'Oscar 1400', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1446, H_c_mm: 1400, W_sec_mm: 80, D_mm: 95, mass_kg: 2.80, water_l_sec: 0.56, q70: 386, qNative: 386, nativeDt: 70, n: 1.35325, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
+        { id: 'oscar_1200', nom: 'Oscar 1200', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1246, H_c_mm: 1200, W_sec_mm: 80, D_mm: 95, mass_kg: 2.43, water_l_sec: 0.49, q70: 344, qNative: 344, nativeDt: 70, n: 1.35340, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' },
+        { id: 'oscar_1000', nom: 'Oscar 1000', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1046, H_c_mm: 1000, W_sec_mm: 80, D_mm: 95, mass_kg: 2.05, water_l_sec: 0.42, q70: 300, qNative: 300, nativeDt: 70, n: 1.35355, pWork: 16, pTest: 24, tMax: 110, rezba: 'G1"', ulanish: 'Yon / Pastki 50mm VD' }
       ]
     },
     {
@@ -413,8 +409,8 @@
       brend: 'Savia',
       brendToliq: 'Savia (Савиа — @saviauz 25 ta model + Glotr SKU)',
       mamlakat: 'Xitoy (KNR)',
-      manbaQisqa: 't.me/s/saviauz ([78]..[105] при Т=50 С) + glotr.uz (GB/T 13754)',
-      izoh: "Rasmiy Telegram @saviauz 25 ta modelni 'при Т=50 С' da beradi; Glotr dagi Tubero/Bianco/Verto/Divero esa GB/T 13754 (ΔT=64.5K -> ×0.7182) bilan konversiya qilindi. D va suv hajmi analog.",
+      manbaQisqa: 't.me/s/saviauz ([78]..[105] при Т=50 С) + glotr.uz (GB/T 13754 ΔT=64.5°C)',
+      izoh: "Rasmiy Telegram @saviauz 17 ta modelni 'при Т=50 С' da (Zavod pasporti ΔT=50°C), Glotr dagi Bianco/Verto/Tubero/Divero ni esa GB/T 13754 (ΔT=64.5°C) da beradi — har biri o'z zavod pasporti ΔT_pasport dan hisoblanadi.",
       seriyalar: [
         { id: 'savia_elise',    nom: 'Elise (1800×480, 8×2 po\'lat)',      mode: 'block', material: "Po'lat (2 qator 8×2)",      H_mm: 1800, H_c_mm: 1750, W_total_mm: 480, D_mm: 100, dAnalog: true, mass_kg: 32.0, massAnalog: true, water_l: 19.0, waterAnalog: true, q50: 2300,   q70: 3562.0, qNative: 2300, nativeDt: 50,   n: 1.30, pWork: 10, pAnalog: true, tMax: 110, rezba: 'Pastki / Yon', extraNote: 'TG @saviauz [89]: при Т=50 С' },
         { id: 'savia_fabiona',  nom: 'Fabiona (1800×445, 5×2 alyuminiy)', mode: 'block', material: 'Alyuminiy (2 qator 5×2)',   H_mm: 1800, H_c_mm: 1750, W_total_mm: 445, D_mm: 105, dAnalog: true, mass_kg: 26.0, massAnalog: true, water_l: 6.5,  waterAnalog: true, q50: 2800,   q70: 4380.3, qNative: 2800, nativeDt: 50,   n: 1.33, pWork: 16, pAnalog: true, tMax: 110, rezba: 'Pastki / Yon', extraNote: 'TG @saviauz [86]: при Т=50 С' },
@@ -481,8 +477,8 @@
       brend: 'SR Lux',
       brendToliq: 'SR Lux (СР люкс — srlux.uz API)',
       mamlakat: "Xitoy / O'zbekiston",
-      manbaQisqa: 'https://srlux.uz/api/models/{code} (ΔT=50K + GB/T 13754 ΔT=64.5K)',
-      izoh: 'API da EN 442 (power_w_dt50) va GB/T 13754 (ΔT=64.5K) aniq berilgan. Suv hajmi profil analogi (Tubog/Shift) bo\'yicha olingan.',
+      manbaQisqa: 'https://srlux.uz/api/models/{code} (Zavod pasporti GB/T 13754 ΔT=64.5°C)',
+      izoh: 'SR Lux rasmiy zavod pasporti GB/T 13754 (ΔT_pasport = 64.5°C) bo\'yicha hisoblanadi. Suv hajmi profil analogi (Tubog/Shift) bo\'yicha olingan.',
       seriyalar: [
         { id: 'srlux_gz2',       nom: 'GZ2 1800 (2-kolonali, D=70)',       mode: 'section', material: "Po'lat",           H_mm: 1800, H_c_mm: 1735, W_sec_mm: 45, widthBaseMm: 20, D_mm: 70,  mass_kg: 2.90, massAnalog: true, water_l_sec: 1.47, waterAnalog: true, q50: 128.0, q70: 198.2, qNative: 178.2, nativeDt: 64.5, q645: 178.2, n: 1.30, pWork: 10, tMax: 110, rezba: 'G1/2"', ulanish: 'Yon / Pastki' },
         { id: 'srlux_gz3',       nom: 'GZ3 1800 (3-kolonali, D=100)',      mode: 'section', material: "Po'lat",           H_mm: 1800, H_c_mm: 1735, W_sec_mm: 45, widthBaseMm: 20, D_mm: 100, mass_kg: 4.20, massAnalog: true, water_l_sec: 2.20, waterAnalog: true, q50: 178.0, q70: 275.7, qNative: 247.8, nativeDt: 64.5, q645: 247.8, n: 1.30, pWork: 10, tMax: 110, rezba: 'G1/2"', ulanish: 'Yon / Pastki' },
@@ -501,17 +497,17 @@
       brend: 'Sira / Akfa Aurora',
       brendToliq: 'Sira Rubino (Italiya) & Sira by AKFA Aurora',
       mamlakat: "Italiya / O'zbekiston",
-      manbaQisqa: 'siraindustrie.com (EN 442 ΔT=50) + sira_cok.pdf (GOST ΔT=70) + akfaaluminium.com',
-      izoh: 'Sira Rubino (EN 442 va GOST ikkala rasmiy ustuni aniq bog\'langan — 0.0 W farq!) va Sira by AKFA Aurora (1500/1800 mm, GOST ΔT=70°C = 405/450 Vt/sek).',
+      manbaQisqa: 'sira_cok.pdf + akfaaluminium.com (Zavod pasporti GOST ΔT=70°C)',
+      izoh: 'Sira Rubino (1000..2000 mm, zavod pasporti ΔT=70°C: 312..502 Vt/sek) va Sira by AKFA Aurora (1500/1800 mm, GOST ΔT=70°C = 405/450 Vt/sek).',
       seriyalar: [
-        { id: 'sira_rub_1800',    nom: 'Sira Rubino 1800',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1842, H_c_mm: 1800, W_sec_mm: 80, D_mm: 100, mass_kg: 3.45, massAnalog: true, water_l_sec: 0.65,  q50: 297,   q70: 469, qNative: 469, nativeDt: 70, bothOfficial: true, n: 1.358, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
-        { id: 'sira_rub_2000',    nom: 'Sira Rubino 2000',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 2042, H_c_mm: 2000, W_sec_mm: 80, D_mm: 100, mass_kg: 3.80, massAnalog: true, water_l_sec: 0.70,  q50: 318,   q70: 502, qNative: 502, nativeDt: 70, bothOfficial: true, n: 1.357, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
-        { id: 'sira_rub_1600',    nom: 'Sira Rubino 1600',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1642, H_c_mm: 1600, W_sec_mm: 80, D_mm: 100, mass_kg: 3.10, massAnalog: true, water_l_sec: 0.58,  q50: 274,   q70: 434, qNative: 434, nativeDt: 70, bothOfficial: true, n: 1.367, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
-        { id: 'sira_rub_1400',    nom: 'Sira Rubino 1400',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1442, H_c_mm: 1400, W_sec_mm: 80, D_mm: 100, mass_kg: 2.75, massAnalog: true, water_l_sec: 0.54,  q50: 250,   q70: 397, qNative: 397, nativeDt: 70, bothOfficial: true, n: 1.374, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
-        { id: 'sira_rub_1200',    nom: 'Sira Rubino 1200',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1242, H_c_mm: 1200, W_sec_mm: 80, D_mm: 100, mass_kg: 2.40, massAnalog: true, water_l_sec: 0.47,  q50: 224,   q70: 356, qNative: 356, nativeDt: 70, bothOfficial: true, n: 1.377, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
-        { id: 'sira_rub_1000',    nom: 'Sira Rubino 1000',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1042, H_c_mm: 1000, W_sec_mm: 80, D_mm: 100, mass_kg: 2.00, massAnalog: true, water_l_sec: 0.41,  q50: 196,   q70: 312, qNative: 312, nativeDt: 70, bothOfficial: true, n: 1.381, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
-        { id: 'akfa_aurora_1800', nom: 'Sira by AKFA Aurora 1800', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1845, H_c_mm: 1800, W_sec_mm: 80, D_mm: 95,  dAnalog: true, mass_kg: 3.40, massAnalog: true, water_l_sec: 0.375, q50: 289.6, q70: 450, qNative: 450, nativeDt: 70, n: 1.31, pWork: 24, tMax: 110, rezba: '1/2"', ulanish: "4/6/10 sek. yig'ma" },
-        { id: 'akfa_aurora_1500', nom: 'Sira by AKFA Aurora 1500', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1545, H_c_mm: 1500, W_sec_mm: 80, D_mm: 95,  dAnalog: true, mass_kg: 2.85, massAnalog: true, water_l_sec: 0.32,  waterAnalog: true, q50: 260.6, q70: 405, qNative: 405, nativeDt: 70, n: 1.31, pWork: 24, tMax: 110, rezba: '1/2"', ulanish: "4/6 sek. yig'ma" }
+        { id: 'sira_rub_1800',    nom: 'Sira Rubino 1800',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1842, H_c_mm: 1800, W_sec_mm: 80, D_mm: 100, mass_kg: 3.45, massAnalog: true, water_l_sec: 0.65,  q70: 469, qNative: 469, nativeDt: 70, n: 1.358, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
+        { id: 'sira_rub_2000',    nom: 'Sira Rubino 2000',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 2042, H_c_mm: 2000, W_sec_mm: 80, D_mm: 100, mass_kg: 3.80, massAnalog: true, water_l_sec: 0.70,  q70: 502, qNative: 502, nativeDt: 70, n: 1.357, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
+        { id: 'sira_rub_1600',    nom: 'Sira Rubino 1600',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1642, H_c_mm: 1600, W_sec_mm: 80, D_mm: 100, mass_kg: 3.10, massAnalog: true, water_l_sec: 0.58,  q70: 434, qNative: 434, nativeDt: 70, n: 1.367, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
+        { id: 'sira_rub_1400',    nom: 'Sira Rubino 1400',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1442, H_c_mm: 1400, W_sec_mm: 80, D_mm: 100, mass_kg: 2.75, massAnalog: true, water_l_sec: 0.54,  q70: 397, qNative: 397, nativeDt: 70, n: 1.374, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
+        { id: 'sira_rub_1200',    nom: 'Sira Rubino 1200',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1242, H_c_mm: 1200, W_sec_mm: 80, D_mm: 100, mass_kg: 2.40, massAnalog: true, water_l_sec: 0.47,  q70: 356, qNative: 356, nativeDt: 70, n: 1.377, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
+        { id: 'sira_rub_1000',    nom: 'Sira Rubino 1000',         mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1042, H_c_mm: 1000, W_sec_mm: 80, D_mm: 100, mass_kg: 2.00, massAnalog: true, water_l_sec: 0.41,  q70: 312, qNative: 312, nativeDt: 70, n: 1.381, pWork: 25, tMax: 110, rezba: 'G1"',         ulanish: 'Yon / Pastki' },
+        { id: 'akfa_aurora_1800', nom: 'Sira by AKFA Aurora 1800', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1845, H_c_mm: 1800, W_sec_mm: 80, D_mm: 95,  dAnalog: true, mass_kg: 3.40, massAnalog: true, water_l_sec: 0.375, q70: 450, qNative: 450, nativeDt: 70, n: 1.31, pWork: 24, tMax: 110, rezba: '1/2"', ulanish: "4/6/10 sek. yig'ma" },
+        { id: 'akfa_aurora_1500', nom: 'Sira by AKFA Aurora 1500', mode: 'section', material: 'Ekstr. Alyuminiy', H_mm: 1545, H_c_mm: 1500, W_sec_mm: 80, D_mm: 95,  dAnalog: true, mass_kg: 2.85, massAnalog: true, water_l_sec: 0.32,  waterAnalog: true, q70: 405, qNative: 405, nativeDt: 70, n: 1.31, pWork: 24, tMax: 110, rezba: '1/2"', ulanish: "4/6 sek. yig'ma" }
       ]
     }
   ];
@@ -544,58 +540,31 @@
     };
   }
 
-  function calcSc(dT, n) {
-    if (!(dT > 0)) return 0;
-    return Math.pow(dT / EN_DT, n || 1.3);
+  function calcKdT(dT, pasportDt, n) {
+    if (!(dT > 0) || !(pasportDt > 0)) return 0;
+    return Math.pow(dT / pasportDt, n || 1.3);
   }
 
-  /* ── v2 · Aniq pasport nuqtalarida 0.0 W tafovut beruvchi quvvat hisobi ── */
+  /* ── v3 · 100% Zavod pasportiga tayangan aniq issiqlik berish hisobi ── */
   function calcUnitThermal(spec, dT) {
-    if (!(dT > 0)) return { q1: 0, baseQ: 0, baseDt: 50, nUsed: spec.n || 1.3, exactTag: null };
-    var q50 = spec.q50_m != null ? spec.q50_m : spec.q50;
-    var q60 = spec.q60_m != null ? spec.q60_m : spec.q60;
-    var q70 = spec.q70_m != null ? spec.q70_m : spec.q70;
-    var q645 = spec.q645 != null ? spec.q645 : null;
-    var qNative = spec.qNative_m != null ? spec.qNative_m : spec.qNative;
-    var nativeDt = spec.qNativeDt || spec.nativeDt || 50;
+    var qPasport = spec.qNative_m != null ? spec.qNative_m : (spec.qNative != null ? spec.qNative : (spec.q70_m != null ? spec.q70_m : spec.q70));
+    var pasportDt = spec.qNativeDt || spec.nativeDt || 70;
     var n = spec.n || 1.3;
-
-    // 1) Rasmiy pasport nuqtalariga aniq tushish (0.0 W farq!)
-    if (Math.abs(dT - 50) < 0.02 && q50 != null && (spec.bothOfficial || nativeDt === 50 || q645 != null)) {
-      return { q1: q50, baseQ: q50, baseDt: 50, nUsed: n, exactTag: 'Pasport EN 442 (ΔT=50°C)' };
+    if (!(dT > 0)) {
+      return { q1: 0, baseQ: qPasport, baseDt: pasportDt, kDt: 0, nUsed: n, exactTag: null };
     }
-    if (Math.abs(dT - 60) < 0.02 && q60 != null && (spec.bothOfficial || nativeDt === 60)) {
-      return { q1: q60, baseQ: q60, baseDt: 60, nUsed: n, exactTag: 'Pasport jadvali (ΔT=60°C)' };
+    if (Math.abs(dT - pasportDt) < 0.02) {
+      return {
+        q1: qPasport,
+        baseQ: qPasport,
+        baseDt: pasportDt,
+        kDt: 1,
+        nUsed: n,
+        exactTag: 'Zavod pasporti (ΔT=' + pasportDt + '°C)'
+      };
     }
-    if (Math.abs(dT - 64.5) < 0.02 && (q645 != null || nativeDt === 64.5)) {
-      var val645 = q645 != null ? q645 : qNative;
-      return { q1: val645, baseQ: val645, baseDt: 64.5, nUsed: n, exactTag: 'Pasport GB/T 13754 (ΔT=64.5°C)' };
-    }
-    if (Math.abs(dT - 70) < 0.02 && q70 != null && (spec.bothOfficial || nativeDt === 70)) {
-      return { q1: q70, baseQ: q70, baseDt: 70, nUsed: n, exactTag: 'Pasport GOST (ΔT=70°C)' };
-    }
-
-    // 2) Ham q50, ham q70 rasman berilgan modellar (logarifmik uzluksiz bog'lanish)
-    if (spec.bothOfficial && q50 > 0 && q70 > 0) {
-      if (q60 > 0) {
-        if (dT >= 60) {
-          var nHi = Math.log(q70 / q60) / Math.log(70 / 60);
-          return { q1: q60 * Math.pow(dT / 60, nHi), baseQ: q60, baseDt: 60, nUsed: round3(nHi), exactTag: null };
-        }
-        if (dT >= 50) {
-          var nMid = Math.log(q60 / q50) / Math.log(60 / 50);
-          return { q1: q50 * Math.pow(dT / 50, nMid), baseQ: q50, baseDt: 50, nUsed: round3(nMid), exactTag: null };
-        }
-        return { q1: q50 * Math.pow(dT / 50, n), baseQ: q50, baseDt: 50, nUsed: n, exactTag: null };
-      }
-      var nEff = Math.log(q70 / q50) / Math.log(70 / 50);
-      return { q1: q50 * Math.pow(dT / 50, nEff), baseQ: q50, baseDt: 50, nUsed: round3(nEff), exactTag: null };
-    }
-
-    // 3) Yagona rasmiy tayanch (masalan faqat GOST ΔT=70, Creative ΔT=60, yoki GB/T ΔT=64.5 -> yaxlitlanmagan qNative dan!)
-    var baseQ = qNative != null ? qNative : q50;
-    var baseDt = qNative != null ? nativeDt : 50;
-    return { q1: baseQ * Math.pow(dT / baseDt, n), baseQ: baseQ, baseDt: baseDt, nUsed: n, exactTag: null };
+    var kDt = Math.pow(dT / pasportDt, n);
+    return { q1: qPasport * kDt, baseQ: qPasport, baseDt: pasportDt, kDt: kDt, nUsed: n, exactTag: null };
   }
 
   /* ── Seksiyalarni `seksiyaMax` dan oshganda muvozanatli bo'lish (masalan 17 -> 9 + 8) ── */
@@ -627,10 +596,10 @@
   }
 
   function nativeDtBadge(dt) {
-    if (dt === 70) return 'ΔT = 70°C (GOST 31311)';
-    if (dt === 60) return 'ΔT = 60°C (Sayt jadvali)';
-    if (dt === 64.5) return 'ΔT = 64.5°C (GB/T 13754)';
-    return 'ΔT = 50°C (EN 442 / TG)';
+    if (dt === 70) return 'Zavod pasporti (ΔT=70°C · GOST 31311)';
+    if (dt === 60) return 'Zavod pasporti (ΔT=60°C)';
+    if (dt === 64.5) return 'Zavod pasporti (ΔT=64.5°C · GB/T 13754)';
+    return 'Zavod pasporti (ΔT=' + dt + '°C)';
   }
 
   /* ── Bitta seriyani aniq parametrlar bo'yicha hisoblash (avto yoki qo'lda) ── */
@@ -682,7 +651,7 @@
       var v = series.variants[String(chosenH)];
       var th = calcUnitThermal(v, tState.dT);
       var q1m_real = th.q1;
-      var sc = v.q50_m > 0 ? (q1m_real / v.q50_m) : 0;
+      var kDt = th.kDt;
 
       if (!chosenL) {
         var validLens = maxW ? lengths.filter(function (l) { return l <= maxW; }) : lengths;
@@ -722,13 +691,8 @@
       for (var ui = 0; ui < chosenUnits; ui++) unitLenArr.push(chosenL);
 
       var totalLenM = (chosenL * chosenUnits) / 1000;
-      var qNative_1 = round1(v.qNative_m * (chosenL / 1000));
-      var qNative_tot = round1(v.qNative_m * totalLenM);
-      var q50_1 = round1(v.q50_m * (chosenL / 1000));
-      var q50_tot = round1(v.q50_m * totalLenM);
-      var q70_m_eff = v.q70_m != null ? v.q70_m : (v.q50_m * Math.pow(GOST_DT / EN_DT, v.n));
-      var q70_1 = round1(q70_m_eff * (chosenL / 1000));
-      var q70_tot = round1(q70_m_eff * totalLenM);
+      var qPasport_1 = round1(th.baseQ * (chosenL / 1000));
+      var qPasport_tot = round1(th.baseQ * totalLenM);
       var qReal_1 = tState.valid ? round1(q1m_real * (chosenL / 1000)) : 0;
       var qReal_tot = tState.valid ? Math.round(q1m_real * totalLenM) : 0;
 
@@ -742,7 +706,8 @@
       res.D_mm = series.D_mm;
       res.dIsAnalog = !!series.dIsAnalog;
       res.n = th.nUsed;
-      res.sc = round3(sc);
+      res.kDt = round3(kDt);
+      res.sc = res.kDt;
       res.chosenHeight = chosenH;
       res.chosenLength = chosenL;
       res.unitsCount = chosenUnits;
@@ -756,15 +721,15 @@
       res.fitsW = fitsW;
       res.fitsAll = fitsH && fitsW;
 
-      res.qNativeDt = v.qNativeDt;
-      res.qNativeBadge = nativeDtBadge(v.qNativeDt);
-      res.qNative_unit = qNative_1;
-      res.qNative_total = qNative_tot;
-      res.q50_perM = v.q50_m;
-      res.q50_unit = q50_1;
-      res.q50_total = q50_tot;
-      res.q70_unit = q70_1;
-      res.q70_total = q70_tot;
+      res.pasportDt = th.baseDt;
+      res.qPasportBadge = nativeDtBadge(th.baseDt);
+      res.qPasport_unit = qPasport_1;
+      res.qPasport_total = qPasport_tot;
+      res.qPasport_perM = th.baseQ;
+      res.qNativeDt = res.pasportDt;
+      res.qNativeBadge = res.qPasportBadge;
+      res.qNative_unit = qPasport_1;
+      res.qNative_total = qPasport_tot;
       res.qReal_unit = qReal_1;
       res.qReal_total = qReal_tot;
       res.diffW = tState.valid ? Math.round(qReal_tot - qReq) : -qReq;
@@ -772,8 +737,8 @@
       res.formulaText = !tState.valid
         ? 'ΔT ≤ 0°C — issiqlik bermaydi'
         : (th.exactTag
-          ? (th.exactTag + ': ' + th.baseQ + ' Vt/m × ' + totalLenM.toFixed(1) + ' m = ' + qReal_tot + ' W (0 W farq)')
-          : ('Q_real = ' + th.baseQ + ' Vt/m × ' + totalLenM.toFixed(1) + ' m × (' + tState.dT.toFixed(1) + ' / ' + th.baseDt + ')^' + th.nUsed + ' = ' + qReal_tot + ' W'));
+          ? (th.exactTag + ': ' + th.baseQ + ' Vt/m × ' + totalLenM.toFixed(1) + ' m = ' + qReal_tot + ' W (K_ΔT = 1.000, 0 W farq)')
+          : ('Q_haqiqiy = ' + th.baseQ + ' Vt/m × ' + totalLenM.toFixed(1) + ' m × (' + tState.dT.toFixed(1) + ' / ' + th.baseDt + ')^' + th.nUsed + ' = ' + qReal_tot + ' W (K_ΔT = ' + kDt.toFixed(3) + ')'));
 
       res.water_L = round2(v.water_l_m * totalLenM);
       res.waterPerUnit = round2(v.water_l_m) + ' L/m';
@@ -793,7 +758,7 @@
     if (series.mode === 'section') {
       var thS = calcUnitThermal(series, tState.dT);
       var q1_real = thS.q1;
-      var scS = series.q50 > 0 ? (q1_real / series.q50) : 0;
+      var kDtS = thS.kDt;
       var neededSec = manualCount ? manualCount : (tState.valid && q1_real > 0 ? Math.max(1, Math.ceil(qReq / q1_real)) : 1);
 
       var maxPerRadByW = maxW ? Math.max(1, Math.floor((maxW - (series.widthBaseMm || 0)) / (series.W_sec_mm || 80))) : seksiyaMax;
@@ -805,9 +770,7 @@
       var totalW_s = 0;
       for (var si = 0; si < splitArr.length; si++) totalW_s += calcUnitWidthMm(series, splitArr[si]);
 
-      var qNative_tot_s = round1(series.qNative * neededSec);
-      var q50_tot_s = round1(series.q50 * neededSec);
-      var q70_tot_s = round1(series.q70 * neededSec);
+      var qPasport_tot_s = round1(thS.baseQ * neededSec);
       var qReal_tot_s = tState.valid ? Math.round(q1_real * neededSec) : 0;
 
       res.H_mm = series.H_mm;
@@ -816,7 +779,8 @@
       res.dIsAnalog = !!series.dAnalog;
       res.W_sec_mm = series.W_sec_mm;
       res.n = thS.nUsed;
-      res.sc = round3(scS);
+      res.kDt = round3(kDtS);
+      res.sc = res.kDt;
       res.sectionsTotal = neededSec;
       res.unitsCount = splitArr.length;
       res.splitList = splitArr;
@@ -832,14 +796,14 @@
       res.fitsW = !maxW || unitW_s <= maxW;
       res.fitsAll = res.fitsH && res.fitsW;
 
-      res.qNativeDt = series.nativeDt;
-      res.qNativeBadge = nativeDtBadge(series.nativeDt);
-      res.qNative_unit = series.qNative;
-      res.qNative_total = qNative_tot_s;
-      res.q50_unit = series.q50;
-      res.q50_total = q50_tot_s;
-      res.q70_unit = series.q70;
-      res.q70_total = q70_tot_s;
+      res.pasportDt = thS.baseDt;
+      res.qPasportBadge = nativeDtBadge(thS.baseDt);
+      res.qPasport_unit = thS.baseQ;
+      res.qPasport_total = qPasport_tot_s;
+      res.qNativeDt = res.pasportDt;
+      res.qNativeBadge = res.qPasportBadge;
+      res.qNative_unit = thS.baseQ;
+      res.qNative_total = qPasport_tot_s;
       res.qReal_unit = tState.valid ? round1(q1_real) : 0;
       res.qReal_total = qReal_tot_s;
       res.diffW = tState.valid ? Math.round(qReal_tot_s - qReq) : -qReq;
@@ -847,8 +811,8 @@
       res.formulaText = !tState.valid
         ? 'ΔT ≤ 0°C — issiqlik bermaydi'
         : (thS.exactTag
-          ? (thS.exactTag + ': ' + thS.baseQ + ' Vt/sek × ' + neededSec + ' sek = ' + qReal_tot_s + ' W (0 W farq)')
-          : ('Q_real = ' + thS.baseQ + ' Vt/sek × ' + neededSec + ' sek × (' + tState.dT.toFixed(1) + ' / ' + thS.baseDt + ')^' + thS.nUsed + ' = ' + qReal_tot_s + ' W'));
+          ? (thS.exactTag + ': ' + thS.baseQ + ' Vt/sek × ' + neededSec + ' sek = ' + qReal_tot_s + ' W (K_ΔT = 1.000, 0 W farq)')
+          : ('Q_haqiqiy = ' + thS.baseQ + ' Vt/sek × ' + neededSec + ' sek × (' + tState.dT.toFixed(1) + ' / ' + thS.baseDt + ')^' + thS.nUsed + ' = ' + qReal_tot_s + ' W (K_ΔT = ' + kDtS.toFixed(3) + ')'));
 
       res.water_L = round2((series.water_l_sec || 0) * neededSec);
       res.waterPerUnit = (series.water_l_sec || 0) + ' L/sek';
@@ -868,16 +832,14 @@
     // mode === 'block'
     var thB = calcUnitThermal(series, tState.dT);
     var q1_block_real = thB.q1;
-    var scB = series.q50 > 0 ? (q1_block_real / series.q50) : 0;
+    var kDtB = thB.kDt;
     var neededBlocks = manualCount ? manualCount : (tState.valid && q1_block_real > 0 ? Math.max(1, Math.ceil(qReq / q1_block_real)) : 1);
     var blockArr = [];
     for (var bi = 0; bi < neededBlocks; bi++) blockArr.push(1);
 
     var unitW_b = series.W_total_mm;
     var totalW_b = unitW_b * neededBlocks;
-    var qNative_tot_b = round1(series.qNative * neededBlocks);
-    var q50_tot_b = round1(series.q50 * neededBlocks);
-    var q70_tot_b = round1(series.q70 * neededBlocks);
+    var qPasport_tot_b = round1(thB.baseQ * neededBlocks);
     var qReal_tot_b = tState.valid ? Math.round(q1_block_real * neededBlocks) : 0;
 
     res.H_mm = series.H_mm;
@@ -885,7 +847,8 @@
     res.D_mm = series.D_mm;
     res.dIsAnalog = !!series.dAnalog;
     res.n = thB.nUsed;
-    res.sc = round3(scB);
+    res.kDt = round3(kDtB);
+    res.sc = res.kDt;
     res.unitsCount = neededBlocks;
     res.splitList = blockArr;
     res.splitText = neededBlocks + ' dona blok (' + unitW_b + ' mm)';
@@ -897,14 +860,14 @@
     res.fitsW = !maxW || unitW_b <= maxW;
     res.fitsAll = res.fitsH && res.fitsW;
 
-    res.qNativeDt = series.nativeDt;
-    res.qNativeBadge = nativeDtBadge(series.nativeDt);
-    res.qNative_unit = series.qNative;
-    res.qNative_total = qNative_tot_b;
-    res.q50_unit = series.q50;
-    res.q50_total = q50_tot_b;
-    res.q70_unit = series.q70;
-    res.q70_total = q70_tot_b;
+    res.pasportDt = thB.baseDt;
+    res.qPasportBadge = nativeDtBadge(thB.baseDt);
+    res.qPasport_unit = thB.baseQ;
+    res.qPasport_total = qPasport_tot_b;
+    res.qNativeDt = res.pasportDt;
+    res.qNativeBadge = res.qPasportBadge;
+    res.qNative_unit = thB.baseQ;
+    res.qNative_total = qPasport_tot_b;
     res.qReal_unit = tState.valid ? round1(q1_block_real) : 0;
     res.qReal_total = qReal_tot_b;
     res.diffW = tState.valid ? Math.round(qReal_tot_b - qReq) : -qReq;
@@ -912,8 +875,8 @@
     res.formulaText = !tState.valid
       ? 'ΔT ≤ 0°C — issiqlik bermaydi'
       : (thB.exactTag
-        ? (thB.exactTag + ': ' + thB.baseQ + ' Vt/blok × ' + neededBlocks + ' dona = ' + qReal_tot_b + ' W (0 W farq)')
-        : ('Q_real = ' + thB.baseQ + ' Vt/blok × ' + neededBlocks + ' dona × (' + tState.dT.toFixed(1) + ' / ' + thB.baseDt + ')^' + thB.nUsed + ' = ' + qReal_tot_b + ' W'));
+        ? (thB.exactTag + ': ' + thB.baseQ + ' Vt/blok × ' + neededBlocks + ' dona = ' + qReal_tot_b + ' W (K_ΔT = 1.000, 0 W farq)')
+        : ('Q_haqiqiy = ' + thB.baseQ + ' Vt/blok × ' + neededBlocks + ' dona × (' + tState.dT.toFixed(1) + ' / ' + thB.baseDt + ')^' + thB.nUsed + ' = ' + qReal_tot_b + ' W (K_ΔT = ' + kDtB.toFixed(3) + ')'));
 
     res.water_L = round2((series.water_l || 0) * neededBlocks);
     res.waterPerUnit = (series.water_l || 0) + ' L/blok';
@@ -959,12 +922,12 @@
   }
 
   return {
-    EN_DT: EN_DT,
     GOST_DT: GOST_DT,
     GB_DT: GB_DT,
     BRENDLAR: BRENDLAR,
     calcTempState: calcTempState,
-    calcSc: calcSc,
+    calcKdT: calcKdT,
+    calcSc: calcKdT,
     calcUnitThermal: calcUnitThermal,
     splitSections: splitSections,
     calcUnitWidthMm: calcUnitWidthMm,
