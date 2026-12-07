@@ -1178,47 +1178,107 @@ html, body {
     var sideLen = Math.max(15, sideTxt.length * sideFs * 0.50 + 2.5);
 
     var horizCab = opts && opts.horizCab;
-    var sideX = (W >= 54) ? (r1[0] - (horizCab ? 15.5 : 12.5)) : cx;
-    var sideArrow = { x1: sideX, y1: r0[1] + 1, x2: sideX, y2: r1[1] - 1 };
+    var isTall = H > W * 1.35;
     var sideAvoid = handleBoxes.concat(showDel ? [delBox] : []);
-    var sideBox = null, sideY = cy;
-    var sMinY = r0[1] + 4 + sideLen / 2, sMaxY = r1[1] - 4 - sideLen / 2;
-    var sFracs = [0.50, 0.28, 0.72, 0.18, 0.82];
-    if (H >= 24 && sMaxY >= sMinY - 1) {
-      var sLo = Math.min(sMinY, cy), sHi = Math.max(sMaxY, cy);
-      for (var si = 0; si < sFracs.length; si++) {
-        var ty = r0[1] + H * sFracs[si];
-        ty = Math.max(sLo, Math.min(sHi, ty));
-        var candS = { x0: sideX - sideTh / 2, y0: ty - sideLen / 2, x1: sideX + sideTh / 2, y1: ty + sideLen / 2 };
-        if (!sideAvoid.some(function(ab) { return boxesHit(candS, ab); })) {
-          sideY = ty; sideBox = candS; break;
-        }
-      }
-      if (!sideBox) {
-        sideY = Math.max(sLo, Math.min(sHi, cy));
-        sideBox = { x0: sideX - sideTh / 2, y0: sideY - sideLen / 2, x1: sideX + sideTh / 2, y1: sideY + sideLen / 2 };
-      }
-    }
+    var sideX, sideArrow, sideBox = null, sideY = cy;
+    var topY, topArrow, topBox = null, topX = cx;
 
-    var topY = (H >= 48) ? (r0[1] + 11.5) : (r0[1] + Math.max(6.5, H * 0.24));
-    var topArrow = { x1: r0[0] + 1, y1: topY, x2: r1[0] - 1, y2: topY };
-    var topAvoid = sideAvoid.concat(sideBox ? [sideBox] : []);
-    var topBox = null, topX = cx;
-    var tMinX = r0[0] + 5 + topW / 2, tMaxX = r1[0] - 5 - topW / 2;
-    var tFracs = [0.50, 0.42, 0.28, 0.72, 0.18, 0.82];
-    if (W >= 28 && tMaxX >= tMinX - 1) {
-      var tLo = Math.min(tMinX, cx), tHi = Math.max(tMaxX, cx);
-      for (var ti = 0; ti < tFracs.length; ti++) {
-        var tx = r0[0] + W * tFracs[ti];
-        tx = Math.max(tLo, Math.min(tHi, tx));
-        var candT = { x0: tx - topW / 2, y0: topY - topTh / 2, x1: tx + topW / 2, y1: topY + topTh / 2 };
-        if (!topAvoid.some(function(ab) { return boxesHit(candT, ab); })) {
-          topX = tx; topBox = candT; break;
+    if (isTall) {
+      sideX = cx;
+      sideArrow = { x1: sideX, y1: r0[1] + 1, x2: sideX, y2: r1[1] - 1 };
+      var sMinY = r0[1] + 4 + sideLen / 2, sMaxY = r1[1] - 4 - sideLen / 2;
+      if (H >= 24 && sMaxY >= sMinY - 1) {
+        var sLo = Math.min(sMinY, cy), sHi = Math.max(sMaxY, cy);
+        var sCands = [
+          Math.max(sLo, Math.min(sHi, cy - delR - sideLen / 2 - 8)),
+          Math.max(sLo, Math.min(sHi, cy + delR + sideLen / 2 + 8)),
+          Math.max(sLo, Math.min(sHi, r0[1] + H * 0.30)),
+          Math.max(sLo, Math.min(sHi, r0[1] + H * 0.70)),
+          Math.max(sLo, Math.min(sHi, cy))
+        ];
+        for (var si = 0; si < sCands.length; si++) {
+          var candS = { x0: sideX - sideTh / 2, y0: sCands[si] - sideLen / 2, x1: sideX + sideTh / 2, y1: sCands[si] + sideLen / 2 };
+          if (!sideAvoid.some(function(ab) { return boxesHit(candS, ab); })) {
+            sideY = sCands[si]; sideBox = candS; break;
+          }
+        }
+        if (!sideBox) {
+          sideY = sCands[0];
+          sideBox = { x0: sideX - sideTh / 2, y0: sideY - sideLen / 2, x1: sideX + sideTh / 2, y1: sideY + sideLen / 2 };
         }
       }
-      if (!topBox) {
-        topX = Math.max(tLo, Math.min(tHi, cx));
-        topBox = { x0: topX - topW / 2, y0: topY - topTh / 2, x1: topX + topW / 2, y1: topY + topTh / 2 };
+
+      var maxBotPad = (opts && opts.isWall) ? 15.5 : 12.5;
+      topY = Math.min(r1[1] - maxBotPad, cy + delR + topTh / 2 + 12);
+      if (topY < r0[1] + 6) topY = (r0[1] + r1[1]) / 2;
+      topArrow = { x1: r0[0] + 1, y1: topY, x2: r1[0] - 1, y2: topY };
+      var topAvoidT = sideAvoid.concat(sideBox ? [sideBox] : []);
+      var tMinXT = r0[0] + 4 + topW / 2, tMaxXT = r1[0] - 4 - topW / 2;
+      if (W >= 28 && tMaxXT >= tMinXT - 1) {
+        var tLoT = Math.min(tMinXT, cx), tHiT = Math.max(tMaxXT, cx);
+        var tCandsT = [
+          cx,
+          Math.max(tLoT, Math.min(tHiT, cx - delR - topW / 2 - 8)),
+          Math.max(tLoT, Math.min(tHiT, cx + delR + topW / 2 + 8))
+        ];
+        for (var tiT = 0; tiT < tCandsT.length; tiT++) {
+          var txT = Math.max(tLoT, Math.min(tHiT, tCandsT[tiT]));
+          var candTT = { x0: txT - topW / 2, y0: topY - topTh / 2, x1: txT + topW / 2, y1: topY + topTh / 2 };
+          if (!topAvoidT.some(function(ab) { return boxesHit(candTT, ab); })) {
+            topX = txT; topBox = candTT; break;
+          }
+        }
+        if (!topBox) {
+          topX = cx;
+          topBox = { x0: topX - topW / 2, y0: topY - topTh / 2, x1: topX + topW / 2, y1: topY + topTh / 2 };
+        }
+      }
+    } else {
+      var rightPad = horizCab ? 15.5 : 12.5;
+      sideX = (W >= 54) ? Math.min(r1[0] - rightPad, cx + delR + sideTh / 2 + 12) : cx;
+      sideArrow = { x1: sideX, y1: r0[1] + 1, x2: sideX, y2: r1[1] - 1 };
+      var sMinYH = r0[1] + 4 + sideLen / 2, sMaxYH = r1[1] - 4 - sideLen / 2;
+      var sFracsH = [0.50, 0.28, 0.72, 0.18, 0.82];
+      if (H >= 24 && sMaxYH >= sMinYH - 1) {
+        var sLoH = Math.min(sMinYH, cy), sHiH = Math.max(sMaxYH, cy);
+        for (var siH = 0; siH < sFracsH.length; siH++) {
+          var tyH = Math.max(sLoH, Math.min(sHiH, r0[1] + H * sFracsH[siH]));
+          var candSH = { x0: sideX - sideTh / 2, y0: tyH - sideLen / 2, x1: sideX + sideTh / 2, y1: tyH + sideLen / 2 };
+          if (!sideAvoid.some(function(ab) { return boxesHit(candSH, ab); })) {
+            sideY = tyH; sideBox = candSH; break;
+          }
+        }
+        if (!sideBox) {
+          sideY = Math.max(sLoH, Math.min(sHiH, cy));
+          sideBox = { x0: sideX - sideTh / 2, y0: sideY - sideLen / 2, x1: sideX + sideTh / 2, y1: sideY + sideLen / 2 };
+        }
+      }
+
+      topY = (H >= 48) ? (r0[1] + 11.5) : (r0[1] + Math.max(6.5, H * 0.24));
+      topArrow = { x1: r0[0] + 1, y1: topY, x2: r1[0] - 1, y2: topY };
+      var topAvoidH = sideAvoid.concat(sideBox ? [sideBox] : []);
+      var tMinXH = r0[0] + 5 + topW / 2, tMaxXH = r1[0] - 5 - topW / 2;
+      if (W >= 28 && tMaxXH >= tMinXH - 1) {
+        var tLoH = Math.min(tMinXH, cx), tHiH = Math.max(tMaxXH, cx);
+        var tCandsH = [
+          cx,
+          Math.max(tLoH, Math.min(tHiH, cx - delR - topW / 2 - 8)),
+          Math.max(tLoH, Math.min(tHiH, cx - 8)),
+          Math.max(tLoH, Math.min(tHiH, r0[0] + W * 0.32)),
+          Math.max(tLoH, Math.min(tHiH, cx + delR + topW / 2 + 8)),
+          Math.max(tLoH, Math.min(tHiH, r0[0] + W * 0.68))
+        ];
+        for (var tiH = 0; tiH < tCandsH.length; tiH++) {
+          var txH = Math.max(tLoH, Math.min(tHiH, tCandsH[tiH]));
+          var candTH = { x0: txH - topW / 2, y0: topY - topTh / 2, x1: txH + topW / 2, y1: topY + topTh / 2 };
+          if (!topAvoidH.some(function(ab) { return boxesHit(candTH, ab); })) {
+            topX = txH; topBox = candTH; break;
+          }
+        }
+        if (!topBox) {
+          topX = Math.max(tLoH, Math.min(tHiH, cx));
+          topBox = { x0: topX - topW / 2, y0: topY - topTh / 2, x1: topX + topW / 2, y1: topY + topTh / 2 };
+        }
       }
     }
 
@@ -1456,7 +1516,7 @@ html, body {
         }
         var wCm = Math.round((sg.x1 - sg.x0) * 100);
         var hCm = Math.round((sg.y1 - sg.y0) * 100);
-        var cad = computeCadLayout(s0, s1, wCm, hCm, hBoxes, { showDel: sel, horizCab: hp.horiz });
+        var cad = computeCadLayout(s0, s1, wCm, hCm, hBoxes, { showDel: sel, horizCab: hp.horiz, isWall: true });
         drawFurnitureCad(ctx, cad, dark, sel, null);
       });
 
@@ -1991,7 +2051,7 @@ html, body {
       var wm = STATE.wallMebels.find(function(x) { return x.id === id; });
       if (wm) {
         var hp = getWallHandlesPx(wm), selW = STATE.selectedMebelId === wm.id;
-        return hp ? computeCadLayout(hp.r0, hp.r1, Math.round((hp.x1 - hp.x0) * 100), Math.round((hp.y1 - hp.y0) * 100), wallHandleBoxesOf(hp, selW), { showDel: selW, horizCab: hp.horiz }) : null;
+        return hp ? computeCadLayout(hp.r0, hp.r1, Math.round((hp.x1 - hp.x0) * 100), Math.round((hp.y1 - hp.y0) * 100), wallHandleBoxesOf(hp, selW), { showDel: selW, horizCab: hp.horiz, isWall: true }) : null;
       }
       return null;
     },
