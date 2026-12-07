@@ -114,6 +114,7 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
       </select>
       <input id="filSearch" type="search" placeholder="Seriya, artikul, DN qidirish...">
       <a class="btn" id="btnBackMaket" href="radiator_kranlar_maket.html">← Interaktiv maket</a>
+      <a class="btn" id="btnZavodVs" href="zavod_vs_hisob.html">📊 Zavod vs Hisob (A4 Albom)</a>
       <a class="btn" href="7_Brend_Radiator_Kranlar_Nomogrammalar_Atlasi.pdf" download>📄 PDF yuklab olish</a>
       <button type="button" class="btn pri" id="btnPrint">🖨️ A4 chop etish / PDF</button>
     </div>
@@ -136,6 +137,8 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
   if (typeof location !== 'undefined' && /\.github\.io$/i.test(location.hostname)) {
     var backBtn = document.getElementById('btnBackMaket');
     if (backBtn) backBtn.href = 'radiator_kranlar.html?v=2';
+    var zvBtn = document.getElementById('btnZavodVs');
+    if (zvBtn) zvBtn.href = 'zavod_vs_hisob.html?v=1';
   }
 
   var DP_COLS = [2, 5, 10, 15, 20, 25, 30];

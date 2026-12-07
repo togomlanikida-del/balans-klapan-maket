@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVAC PRO — Zavod Original Pasport vs Bizning Hisob (A4 Albom · 1:1 Solishtirma)</title>
+<style>
+:root{
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --bg:#EEF2F7;
+  --surface:#FFFFFF;
+  --surface-alt:#F6F8FC;
+  --border:#CBD5E6;
+  --border-strong:#9EB0CC;
+  --text:#0F1B33;
+  --text-muted:#4E5E7A;
+  --primary:#16306F;
+  --primary-soft:#E8EDF8;
+  --danger:#C9351F;
+  --success:#0E7A57;
+  --success-soft:#E7F6F0;
+  --success-border:#9EDAC3;
+  --grid-minor:#E6ECF5;
+  --grid-major:#BDC9DF;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:var(--font);background:var(--bg);color:var(--text);}
+table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+
+.toolbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);
+  padding:10px 14px;box-shadow:0 2px 8px rgba(22,48,111,.08);}
+.toolbar-in{max-width:1380px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.tb-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;}
+.badge{background:var(--primary);color:#fff;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:4px;white-space:nowrap;}
+.tb-title{font-size:15.5px;font-weight:700;margin:0;}
+.tb-sub{font-size:11.5px;color:var(--text-muted);}
+.tb-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.tb-controls select,.tb-controls input{min-height:36px;padding:6px 10px;border:1px solid var(--border-strong);
+  border-radius:6px;background:var(--surface);color:var(--text);font-size:13px;font-family:var(--font);max-width:100%;}
+.btn{min-height:36px;padding:7px 11px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);
+  color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.btn:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);}
+.btn.pri{background:var(--primary);color:#fff;border-color:var(--primary);}
+.btn.pri:hover{opacity:.92;color:#fff;}
+
+.toc-box{max-width:1380px;margin:12px auto 0;padding:0 12px;}
+.toc-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.toc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px;}
+@media (max-width:1020px){.toc-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:540px){.toc-grid{grid-template-columns:minmax(0,1fr);}}
+.toc-item{display:block;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-alt);
+  text-decoration:none;color:var(--text);font-size:11.5px;min-width:0;}
+.toc-item:hover{border-color:var(--primary);background:var(--primary-soft);}
+.toc-item b{color:var(--primary);display:block;font-size:12px;}
+
+.pages{max-width:1380px;margin:12px auto 28px;padding:0 12px;display:flex;flex-direction:column;gap:14px;}
+.vs-page{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;
+  box-shadow:0 2px 8px rgba(22,48,111,.06);page-break-inside:avoid;break-inside:avoid;}
+
+.pg-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid var(--primary);
+  padding-bottom:6px;margin-bottom:9px;flex-wrap:wrap;}
+.pg-brand{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.25px;}
+.pg-title{font-size:15.5px;font-weight:700;margin:2px 0 0 0;}
+.pg-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pill-ok{font-size:11px;font-weight:700;background:var(--success-soft);color:var(--success);
+  padding:3px 9px;border-radius:999px;border:1px solid var(--success-border);white-space:nowrap;}
+.pg-num{font-size:11px;font-weight:700;background:var(--primary-soft);color:var(--primary);
+  padding:3px 9px;border-radius:999px;border:1px solid #B4C3E2;white-space:nowrap;}
+
+.vs-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:11px;align-items:stretch;}
+@media (max-width:920px){.vs-grid{grid-template-columns:minmax(0,1fr);}}
+
+.col-panel{border:1px solid var(--border);border-radius:6px;background:var(--surface-alt);padding:8px 9px;display:flex;flex-direction:column;gap:7px;min-width:0;}
+.col-hdr{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;}
+.col-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.2px;padding:2px 7px;border-radius:4px;}
+.col-tag.zavod{background:#FDF1E8;color:#9A410B;border:1px solid #EDCBB0;}
+.col-tag.hisob{background:var(--primary-soft);color:var(--primary);border:1px solid #B8C7E8;}
+.col-sub{font-size:10.5px;color:var(--text-muted);font-weight:600;}
+
+.zavod-img-box{background:#FFFFFF;border:1px solid var(--border);border-radius:5px;padding:5px;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:180px;}
+.zavod-img-box img{max-width:100%;max-height:515px;width:auto;height:auto;object-fit:contain;display:block;}
+
+.pdf-src-box{background:#FFFFFF;border:1px solid var(--border);border-radius:5px;padding:6px 8px;font-size:10.5px;line-height:1.4;display:flex;flex-direction:column;gap:3px;}
+.pdf-src-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.pdf-link{color:var(--primary);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--primary);}
+.pdf-link:hover{text-decoration:underline;}
+
+.nomo-box{border:1px solid var(--border);border-radius:5px;background:#FFFFFF;padding:4px 6px;}
+.nomo-box svg{width:100%;height:auto;display:block;}
+
+.tbl-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:5px;background:#FFFFFF;}
+.ntbl{width:100%;border-collapse:collapse;font-size:9.6px;background:#fff;}
+.ntbl.compact{font-size:8.9px;}
+.ntbl.ultra{font-size:8.3px;}
+.ntbl th,.ntbl td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:2.5px 4.5px;text-align:right;white-space:nowrap;}
+.ntbl.compact th,.ntbl.compact td{padding:1.8px 4px;}
+.ntbl.ultra th,.ntbl.ultra td{padding:1.3px 3.5px;}
+.ntbl th:last-child,.ntbl td:last-child{border-right:none;}
+.ntbl th{background:#E9EEF7;color:var(--text);font-weight:700;text-align:center;}
+.ntbl td:first-child,.ntbl th:first-child{text-align:left;font-weight:700;color:var(--primary);}
+.ntbl tbody tr:nth-child(even) td{background:#F7F9FD;}
+.ntbl tr.kvs-row td{background:#EEF3FB !important;font-weight:700;}
+
+.match-box{background:var(--success-soft);border:1px solid var(--success-border);border-radius:5px;padding:6px 8px;font-size:10px;line-height:1.38;color:#0A553C;}
+.match-box b{color:#073E2B;}
+
+@media (max-width:420px){
+  .toolbar{padding:8px 10px;}
+  .tb-title{font-size:14px;}
+  .vs-page{padding:9px 10px;}
+  .pg-title{font-size:14px;}
+  .zavod-img-box{min-height:140px;}
+}
+
+@page{size:A4 landscape;margin:7mm;}
+@media print{
+  body{background:#fff;}
+  .no-print{display:none !important;}
+  .pages{max-width:none;margin:0;padding:0;gap:0;}
+  .vs-page{border:none;border-radius:0;box-shadow:none;padding:0;margin:0;height:194mm;max-height:194mm;overflow:hidden;page-break-after:always;break-after:page;}
+  .vs-page:last-child{page-break-after:auto;break-after:auto;}
+  .vs-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:7px;height:178mm;}
+  .col-panel{padding:5px 7px;gap:5px;}
+  .zavod-img-box{min-height:0;padding:3px;}
+  .zavod-img-box img{max-height:143mm;}
+  .nomo-box svg{max-height:66mm;}
+  .tbl-wrap{overflow:visible;}
+}
+</style>
+</head>
+<body>
+<header class="toolbar no-print">
+  <div class="toolbar-in">
+    <div class="tb-left">
+      <span class="badge">HVAC PRO</span>
+      <div>
+        <h1 class="tb-title">Zavod Original Pasport vs Bizning Hisob (A4 Albom · 1:1 Solishtirma)</h1>
+        <div class="tb-sub" id="vsCountInfo">Yuklanmoqda...</div>
+      </div>
+    </div>
+    <div class="tb-controls">
+      <select id="filBrand" aria-label="Brend bo'yicha filtr">
+        <option value="all">Barcha brendlar (8 ta)</option>
+      </select>
+      <input id="filSearch" type="search" placeholder="Seriya, artikul, DN qidirish...">
+      <a class="btn" id="btnBackMaket" href="radiator_kranlar_maket.html">← Interaktiv maket</a>
+      <a class="btn" id="btnAtlasHtml" href="radiator_kranlar_nomogrammalar.html">📊 Log-Log Atlas</a>
+      <a class="btn" href="Zavod_Original_vs_Bizning_Hisob_Nomogrammalar.pdf" download>📄 Albom PDF</a>
+      <button type="button" class="btn pri" id="btnPrint">🖨️ A4 Albom chop etish</button>
+    </div>
+  </div>
+</header>
+
+<section class="toc-box no-print" id="tocBox"></section>
+<main class="pages" id="vsRoot"></main>
+
+<script src="lod400/radiator-kranlar-hisob.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = window.HVAC_RAD_KRANLAR;
+  if (!API) {
+    document.getElementById('vsRoot').innerHTML = '<div class="vs-page"><b>Xato:</b> lod400/radiator-kranlar-hisob.js yuklanmadi.</div>';
+    return;
+  }
+
+  if (typeof location !== 'undefined' && /\.github\.io$/i.test(location.hostname)) {
+    var b1 = document.getElementById('btnBackMaket');
+    if (b1) b1.href = 'radiator_kranlar.html?v=2';
+    var b2 = document.getElementById('btnAtlasHtml');
+    if (b2) b2.href = 'nomogrammalar.html?v=1';
+  }
+
+  var DP_COLS = [2, 5, 10, 15, 20, 25, 30];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function resolveCropImg(seriesId, dn) {
+    if (seriesId === 'ivar_dd_ds') {
+      if (dn === 'DN10') return 'zavod_img/crop_ivar_dd_ds_dn10.png';
+      if (dn === 'DN20') return 'zavod_img/crop_ivar_dd_ds_dn20.png';
+    }
+    if (seriesId === 'dan_ran' && dn === 'DN20') {
+      return 'zavod_img/crop_dan_ran_dn20.png';
+    }
+    return 'zavod_img/crop_' + seriesId + '.png';
+  }
+
+  function resolvePdfPage(series, dn) {
+    var pg = series.sourcePage || 1;
+    if (series.id === 'ivar_vd_vs_n' && dn === 'DN10') pg = 4;
+    if (series.id === 'ivar_dd_ds') {
+      if (dn === 'DN10') pg = 3;
+      else if (dn === 'DN15') pg = 4;
+      else if (dn === 'DN20') pg = 5;
+    }
+    if (series.id === 'dan_ran' && dn === 'DN20') pg = 6;
+    return pg;
+  }
+
+  function buildItems() {
+    var items = [];
+    API.SERIES.forEach(function (s) {
+      var b = API.BRAND_MAP[s.brand];
+      Object.keys(s.dns).forEach(function (dn) {
+        items.push({ brand: b, series: s, dn: dn, data: s.dns[dn] });
+      });
+    });
+    return items;
+  }
+
+  function renderLogLogSvg(item) {
+    var S = item.series, D = item.data;
+    var W = 820, H = 356;
+    var padL = 56, padR = 58, padT = 38, padB = 38;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+
+    var G_MIN = 10, G_MAX = 3000;
+    var DP_MIN = 1, DP_MAX = 100;
+    var lG0 = Math.log10(G_MIN), lG1 = Math.log10(G_MAX);
+    var lP0 = Math.log10(DP_MIN), lP1 = Math.log10(DP_MAX);
+
+    function xOfG(g) {
+      var lg = Math.log10(Math.max(G_MIN, Math.min(G_MAX, g)));
+      return padL + ((lg - lG0) / (lG1 - lG0)) * plotW;
+    }
+    function yOfDp(dp) {
+      var lp = Math.log10(Math.max(DP_MIN, Math.min(DP_MAX, dp)));
+      return padT + plotH - ((lp - lP0) / (lP1 - lP0)) * plotH;
+    }
+
+    var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(S.name + ' ' + item.dn) + ' hisob nomogrammasi">'];
+    svg.push('<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="#FFFFFF" stroke="#9EB0CC" stroke-width="1.2"/>');
+
+    [10, 100, 1000].forEach(function (dec) {
+      for (var m = 1; m <= 9; m++) {
+        var val = dec * m;
+        if (val < G_MIN || val > G_MAX) continue;
+        var x = xOfG(val);
+        var isMajor = (m === 1 || m === 2 || m === 3 || m === 5);
+        svg.push('<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="' + (isMajor ? 'var(--grid-major)' : 'var(--grid-minor)') + '" stroke-width="' + (isMajor ? '0.9' : '0.6') + '"/>');
+      }
+    });
+    var xMaxEnd = xOfG(3000);
+    svg.push('<line x1="' + xMaxEnd.toFixed(1) + '" y1="' + padT + '" x2="' + xMaxEnd.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--grid-major)" stroke-width="0.9"/>');
+
+    [1, 10].forEach(function (dec) {
+      for (var m = 1; m <= 9; m++) {
+        var val = dec * m;
+        if (val < DP_MIN || val > DP_MAX) continue;
+        var y = yOfDp(val);
+        var isMajor = (m === 1 || m === 2 || m === 3 || m === 5);
+        svg.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + y.toFixed(1) + '" stroke="' + (isMajor ? 'var(--grid-major)' : 'var(--grid-minor)') + '" stroke-width="' + (isMajor ? '0.9' : '0.6') + '"/>');
+      }
+    });
+
+    [10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000].forEach(function (g) {
+      var x = xOfG(g);
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 14) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#2A3A57">' + g + '</text>');
+      var qKw10 = g * API.MAG_C * 10 / 3600;
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (padT - 8) + '" text-anchor="middle" font-size="9" font-weight="600" fill="#8A3424">' + (qKw10 >= 10 ? qKw10.toFixed(1) : qKw10.toFixed(2)) + '</text>');
+    });
+    svg.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1B33">Suv sarfi G (kg/soat) — logarifmik shkala</text>');
+    svg.push('<text x="' + (padL + plotW / 2) + '" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A3424">Issiqlik yuklamasi Q (kVt) @ ΔT = 10 K (ΔT = 20 K da ×2)</text>');
+
+    [1, 2, 3, 5, 10, 15, 20, 30, 50, 100].forEach(function (dp) {
+      var y = yOfDp(dp);
+      svg.push('<text x="' + (padL - 6) + '" y="' + (y + 3.2).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="600" fill="#2A3A57">' + dp + '</text>');
+      svg.push('<text x="' + (padL + plotW + 6) + '" y="' + (y + 3.2).toFixed(1) + '" text-anchor="start" font-size="9.5" fill="#4E5E7A">' + (dp * 10) + '</text>');
+    });
+    svg.push('<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1B33" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">Bosim farqi ΔP (kPa)</text>');
+    svg.push('<text x="' + (W - 13) + '" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4E5E7A" transform="rotate(90 ' + (W - 13) + ' ' + (padT + plotH / 2) + ')">ΔP (mbar)</text>');
+
+    var placedLabels = [];
+    var dpNoise = S.dpMaxNoise || 20;
+    if (dpNoise <= DP_MAX) {
+      var yLim = yOfDp(dpNoise);
+      var noiseTxt = 'Shovqin chegarasi ΔP_max = ' + dpNoise + ' kPa';
+      var nw = noiseTxt.length * 6.0 + 12;
+      var nx = padL + plotW - nw - 6;
+      svg.push('<line x1="' + padL + '" y1="' + yLim.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + yLim.toFixed(1) + '" stroke="#C9351F" stroke-width="1.6" stroke-dasharray="6 4"/>');
+      svg.push('<rect x="' + nx.toFixed(1) + '" y="' + (yLim - 16).toFixed(1) + '" width="' + nw.toFixed(1) + '" height="14" rx="3" fill="#FFFFFF" stroke="#C9351F" stroke-width="0.6" opacity="0.95"/>');
+      svg.push('<text x="' + (nx + 6).toFixed(1) + '" y="' + (yLim - 5.5).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#C9351F">' + noiseTxt + '</text>');
+      placedLabels.push({ x: nx + nw / 2, y: yLim - 9, w: nw });
+    } else {
+      var highTxt = 'Ishchi chegara ΔP_max = ' + dpNoise + ' kPa (>100 kPa)';
+      var hw = highTxt.length * 5.8 + 12;
+      svg.push('<rect x="' + (padL + 6) + '" y="' + (padT + 4) + '" width="' + hw.toFixed(1) + '" height="14" rx="3" fill="#FFFFFF" opacity="0.93"/>');
+      svg.push('<text x="' + (padL + 10) + '" y="' + (padT + 14) + '" font-size="9.5" font-weight="700" fill="#0E7A57">Ishchi chegara ΔP_max = ' + dpNoise + ' kPa (&gt;100 kPa)</text>');
+      placedLabels.push({ x: padL + 6 + hw / 2, y: padT + 11, w: hw });
+    }
+
+    function placeLabel(x, y, text, color, bold) {
+      var w = Math.max(22, text.length * 6.0 + 8);
+      var h = 13;
+      var cx = Math.max(padL + w / 2 + 2, Math.min(padL + plotW - w / 2 - 2, x));
+      var cy = Math.max(padT + h / 2 + 2, Math.min(padT + plotH - h / 2 - 2, y));
+      for (var tries = 0; tries < 10; tries++) {
+        var hit = placedLabels.some(function (p) {
+          return Math.abs(p.x - cx) < (p.w + w) * 0.48 && Math.abs(p.y - cy) < 13.5;
+        });
+        if (!hit) break;
+        cy += (tries % 2 === 0 ? 14 : -14) * (1 + Math.floor(tries / 2) * 0.38);
+        cy = Math.max(padT + 9, Math.min(padT + plotH - 9, cy));
+      }
+      placedLabels.push({ x: cx, y: cy, w: w });
+      svg.push('<rect x="' + (cx - w / 2).toFixed(1) + '" y="' + (cy - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="3" fill="#FFFFFF" stroke="' + color + '" stroke-width="0.6" opacity="0.95"/>');
+      svg.push('<text x="' + cx.toFixed(1) + '" y="' + (cy + 3.2).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="' + (bold ? '700' : '600') + '" fill="' + color + '">' + esc(text) + '</text>');
+    }
+
+    function drawKvLine(kv, label, color, dashed, bold, labelDpRatio) {
+      var gAt1 = 100 * kv * Math.sqrt(DP_MIN);
+      var gAt100 = 100 * kv * Math.sqrt(DP_MAX);
+      var dpStart = DP_MIN, dpEnd = DP_MAX;
+      if (gAt1 < G_MIN) dpStart = Math.pow(G_MIN / (100 * kv), 2);
+      if (gAt100 > G_MAX) dpEnd = Math.pow(G_MAX / (100 * kv), 2);
+      if (dpStart >= dpEnd || dpEnd <= DP_MIN || dpStart >= DP_MAX) return;
+      dpStart = Math.max(DP_MIN, dpStart);
+      dpEnd = Math.min(DP_MAX, dpEnd);
+
+      var gStart = 100 * kv * Math.sqrt(dpStart);
+      var gEnd = 100 * kv * Math.sqrt(dpEnd);
+      var x1 = xOfG(gStart), y1 = yOfDp(dpStart);
+      var x2 = xOfG(gEnd), y2 = yOfDp(dpEnd);
+
+      svg.push('<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + color + '" stroke-width="' + (bold ? '2.0' : '1.3') + '"' + (dashed ? ' stroke-dasharray="5 3"' : '') + '/>');
+      var t = labelDpRatio != null ? labelDpRatio : 0.78;
+      placeLabel(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, label, color, bold);
+    }
+
+    if (S.mode === 'afc' && D.afcSteps) {
+      var wp70 = API.waterProps(70);
+      var dpTop = Math.min(DP_MAX, dpNoise);
+      var minDpZone = D.afcSteps[0][2] || 10;
+      var gFirst = D.afcSteps[0][0] * wp70.rho / 1000;
+      var gLast = D.afcSteps[D.afcSteps.length - 1][0] * wp70.rho / 1000;
+      svg.push('<rect x="' + (xOfG(gFirst) - 6).toFixed(1) + '" y="' + yOfDp(dpTop).toFixed(1) + '" width="' + Math.max(20, xOfG(gLast) - xOfG(gFirst) + 12).toFixed(1) + '" height="' + (yOfDp(minDpZone) - yOfDp(dpTop)).toFixed(1) + '" fill="#1F5FA8" opacity="0.06"/>');
+      D.afcSteps.forEach(function (st, idx) {
+        var lh = st[0], pos = st[1], dpMin = st[2] || 10;
+        var gKgh = lh * wp70.rho / 1000;
+        var x = xOfG(gKgh);
+        var yBot = yOfDp(dpMin);
+        var yTop = yOfDp(dpTop);
+        svg.push('<line x1="' + x.toFixed(1) + '" y1="' + yBot.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + yTop.toFixed(1) + '" stroke="#16306F" stroke-width="1.7"/>');
+        svg.push('<circle cx="' + x.toFixed(1) + '" cy="' + yBot.toFixed(1) + '" r="2.5" fill="#0E7A57"/>');
+        var tier = idx % 4;
+        placeLabel(x, yTop + 13 + tier * 18, pos + ':' + lh, '#16306F', true);
+      });
+    } else if (S.mode === 'fixed_kv_return_bal') {
+      if (D.kvFixedXp1K) drawKvLine(D.kvFixedXp1K, 'Xp=1K (' + D.kvFixedXp1K + ')', '#6D3FC4', true, false, 0.72);
+      if (D.kvFixedXp2K) drawKvLine(D.kvFixedXp2K, 'Xp=2K (' + D.kvFixedXp2K + ')', '#16306F', false, true, 0.80);
+      if (D.kvs) drawKvLine(D.kvs, 'Kvs=' + D.kvs, '#0E7A57', true, true, 0.62);
+    } else {
+      var list = D.g || [];
+      var palette = ['#1F5FA8', '#16306F'];
+      list.forEach(function (pair, idx) {
+        var kv = pair[0], pos = pair[1];
+        var lbl = (S.settingUnit === 'aylanish') ? (pos + 'ayl') : String(pos);
+        var ratio = 0.54 + ((idx % 4) * 0.09);
+        drawKvLine(kv, lbl, palette[idx % 2], false, idx === list.length - 1, ratio);
+      });
+      if (D.kvs && list.length && D.kvs > list[list.length - 1][0] + 1e-4) {
+        drawKvLine(D.kvs, 'Kvs=' + D.kvs, '#0E7A57', true, true, 0.42);
+      }
+      if (D.gStraight && D.gStraight.length) {
+        var maxSt = D.gStraight[D.gStraight.length - 1][0];
+        drawKvLine(maxSt, 'To‘g‘ri max=' + maxSt, '#8A5A00', true, false, 0.34);
+      }
+    }
+    svg.push('</svg>');
+    return svg.join('');
+  }
+
+  function renderTable(item) {
+    var S = item.series, D = item.data;
+    if (S.mode === 'afc' && D.afcSteps) {
+      var wp70 = API.waterProps(70);
+      var cls = D.afcSteps.length > 12 ? ' ultra' : (D.afcSteps.length > 7 ? ' compact' : '');
+      var html = '<div class="tbl-wrap"><table class="ntbl' + cls + '"><thead><tr><th>Soz.</th><th>l/soat</th><th>G (kg/soat)</th><th>ΔPmin</th><th>ΔPmax</th><th>Q ΔT10</th><th>Q ΔT20</th></tr></thead><tbody>';
+      D.afcSteps.forEach(function (st) {
+        var lh = st[0], pos = st[1], dpMin = st[2] || 10;
+        var gKgh = lh * wp70.rho / 1000;
+        var q10 = Math.round(gKgh * API.MAG_C * 10 / 3.6);
+        var q20 = Math.round(gKgh * API.MAG_C * 20 / 3.6);
+        html += '<tr><td>' + pos + '</td><td>' + lh + '</td><td>' + gKgh.toFixed(1) + '</td><td>' + dpMin + ' kPa</td><td>' + S.dpMaxNoise + ' kPa</td><td>' + q10 + ' Vt</td><td>' + q20 + ' Vt</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      return { html: html, count: D.afcSteps.length };
+    }
+
+    var rows = [];
+    if (S.mode === 'fixed_kv_return_bal') {
+      if (D.kvFixedXp1K) rows.push({ lbl: 'Xp=1K', kv: D.kvFixedXp1K });
+      if (D.kvFixedXp2K) rows.push({ lbl: 'Xp=2K', kv: D.kvFixedXp2K });
+      if (D.kvs) rows.push({ lbl: 'Kvs', kv: D.kvs, isKvs: true });
+    } else {
+      (D.g || []).forEach(function (pair) {
+        rows.push({ lbl: pair[1] + (S.settingUnit === 'aylanish' ? ' ayl' : ''), kv: pair[0] });
+      });
+      if (D.kvs && (!D.g || !D.g.length || D.kvs > D.g[D.g.length - 1][0] + 1e-4)) {
+        rows.push({ lbl: 'Kvs', kv: D.kvs, isKvs: true });
+      }
+      if (D.gStraight && D.gStraight.length) {
+        rows.push({ lbl: 'To‘g‘ri (' + D.gStraight[D.gStraight.length - 1][1] + ')', kv: D.gStraight[D.gStraight.length - 1][0], isKvs: true });
+      }
+    }
+
+    var tCls = rows.length > 14 ? ' ultra' : (rows.length > 8 ? ' compact' : '');
+    var tHtml = '<div class="tbl-wrap"><table class="ntbl' + tCls + '"><thead><tr><th>Soz.</th><th>Kv (m³/soat)</th>';
+    DP_COLS.forEach(function (dp) { tHtml += '<th>' + dp + 'kPa</th>'; });
+    tHtml += '<th>Q10 Vt</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      tHtml += '<tr' + (r.isKvs ? ' class="kvs-row"' : '') + '><td>' + esc(r.lbl) + '</td><td>' + r.kv + '</td>';
+      DP_COLS.forEach(function (dp) {
+        var g = 100 * r.kv * Math.sqrt(dp);
+        tHtml += '<td>' + (g >= 100 ? g.toFixed(0) : g.toFixed(1)) + '</td>';
+      });
+      var g10 = 100 * r.kv * Math.sqrt(10);
+      var q10 = Math.round(g10 * API.MAG_C * 10 / 3.6);
+      tHtml += '<td>' + q10 + '</td></tr>';
+    });
+    tHtml += '</tbody></table></div>';
+    return { html: tHtml, count: rows.length };
+  }
+
+  function buildMatchSummary(item) {
+    var S = item.series, D = item.data;
+    if (S.mode === 'afc' && D.afcSteps) {
+      var minL = D.afcSteps[0][0], maxL = D.afcSteps[D.afcSteps.length - 1][0];
+      return '<b>1:1 Pasport mosligi:</b> AFC ' + D.afcSteps.length + ' ta bosqich (' + minL + '..' + maxL + ' l/soat), ΔP = ' + (D.afcSteps[0][2] || S.dpMin) + '..' + S.dpMaxNoise + ' kPa. Rezba: ' + esc(S.headThread) + ' · Kalit: ' + esc(S.wrench) + '.';
+    }
+    if (S.mode === 'fixed_kv_return_bal') {
+      return '<b>1:1 Pasport mosligi:</b> Fixed-Kv (' + (D.kvFixedXp1K ? 'Xp1K=' + D.kvFixedXp1K + ', ' : '') + 'Xp2K=' + D.kvFixedXp2K + ', Kvs=' + D.kvs + ' m³/soat). Formula: G = 100·Kv·√ΔP. Rezba: ' + esc(S.headThread) + '.';
+    }
+    var g = D.g || [];
+    var kvMin = g.length ? g[0][0] : D.kvs;
+    var kvMax = g.length ? g[g.length - 1][0] : D.kvs;
+    return '<b>1:1 Pasport mosligi:</b> ' + g.length + ' ta pozitsiya/aylanish (' + kvMin + '..' + kvMax + ' m³/soat, Kvs=' + D.kvs + '). G = 100·Kv·√ΔP · ΔP_max≤' + S.dpMaxNoise + ' kPa · Kalit: ' + esc(S.wrench) + '.';
+  }
+
+  var ALL_ITEMS = buildItems();
+
+  function renderAll() {
+    var brandFil = document.getElementById('filBrand').value;
+    var q = (document.getElementById('filSearch').value || '').trim().toLowerCase();
+    var filtered = ALL_ITEMS.filter(function (it) {
+      if (brandFil !== 'all' && it.brand.id !== brandFil) return false;
+      if (!q) return true;
+      var hay = (it.brand.name + ' ' + it.series.name + ' ' + it.dn + ' ' + (it.series.sourceDoc || '') + ' ' + Object.values(it.series.shapes || {}).join(' ')).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+
+    document.getElementById('vsCountInfo').textContent = 'Jami ' + ALL_ITEMS.length + ' ta sahifa (' + API.SERIES.length + ' seriya × DN) · Ko‘rsatilmoqda: ' + filtered.length + ' ta · Chapda asl zavod PDF, o‘ngda 1:1 hisob';
+
+    var tocHtml = '<div class="toc-card"><b>Mundarija — Zavod Original vs Bizning Hisob (' + filtered.length + ' ta sahifa)</b><div class="toc-grid">';
+    filtered.forEach(function (it, idx) {
+      var anchor = 'vs-' + it.series.id + '-' + it.dn;
+      tocHtml += '<a class="toc-item" href="#' + anchor + '"><b>#' + (idx + 1) + ' · ' + esc(it.brand.shortName) + '</b>' + esc(it.series.name) + ' (' + it.dn + ')</a>';
+    });
+    tocHtml += '</div></div>';
+    document.getElementById('tocBox').innerHTML = tocHtml;
+
+    var rootHtml = '';
+    filtered.forEach(function (it, idx) {
+      var S = it.series, B = it.brand, D = it.data;
+      var anchor = 'vs-' + S.id + '-' + it.dn;
+      var cropSrc = resolveCropImg(S.id, it.dn);
+      var pdfPath = S.sourcePdf || '';
+      var pdfPage = resolvePdfPage(S, it.dn);
+      var pdfFileName = pdfPath.split('/').pop() || 'datasheet.pdf';
+      var pdfHref = pdfPath ? (pdfPath + '#page=' + pdfPage) : '#';
+      var tblRes = renderTable(it);
+      var dnLabel = it.dn + (it.dn === 'DN10' ? ' (3/8")' : it.dn === 'DN15' ? ' (1/2")' : ' (3/4")');
+
+      rootHtml += '<section class="vs-page" id="' + anchor + '">';
+      rootHtml += '<div class="pg-hdr"><div><div class="pg-brand">' + esc(B.name) + ' (' + esc(B.country) + ') · ' + esc(S.categoryLabel) + '</div><h2 class="pg-title">' + esc(S.name) + ' — ' + esc(dnLabel) + '</h2></div><div class="pg-badges"><span class="pill-ok">✓ 1:1 Zavod pasporti bilan mos</span><span class="pg-num">#' + (idx + 1) + ' / ' + filtered.length + '</span></div></div>';
+
+      rootHtml += '<div class="vs-grid">';
+
+      // LEFT: Original factory PDF PNG
+      rootHtml += '<div class="col-panel">';
+      rootHtml += '<div class="col-hdr"><span class="col-tag zavod">Zavod asl pasport nomogrammasi</span><span class="col-sub">Asl PDF fayl: ' + esc(pdfFileName) + ' · ' + pdfPage + '-bet</span></div>';
+      rootHtml += '<div class="zavod-img-box"><img src="' + esc(cropSrc) + '" alt="' + esc(S.name + ' ' + it.dn) + ' zavod pasport nomogrammasi"></div>';
+      rootHtml += '<div class="pdf-src-box">';
+      rootHtml += '<div class="pdf-src-row"><span><b>Rasmiy hujjat:</b> ' + esc(S.sourceDoc) + '</span><a class="pdf-link" href="' + esc(pdfHref) + '" target="_blank" rel="noopener">📄 Asl PDF ni ochish (bet #' + pdfPage + ') ↗</a></div>';
+      rootHtml += '<div class="pdf-src-row"><span><b>Artikullar:</b> ' + esc(Object.values(S.shapes || {}).join(' · ')) + '</span><span>PN' + S.pn + ' · ' + S.tMax + '°C</span></div>';
+      rootHtml += '</div>';
+      rootHtml += '</div>';
+
+      // RIGHT: Our SVG nomogram + table + match summary
+      rootHtml += '<div class="col-panel">';
+      rootHtml += '<div class="col-hdr"><span class="col-tag hisob">Bizning HVAC PRO hisob natijasi</span><span class="col-sub">Log-Log SVG + G [kg/soat] @ ΔP (kPa)</span></div>';
+      rootHtml += '<div class="nomo-box">' + renderLogLogSvg(it) + '</div>';
+      rootHtml += tblRes.html;
+      rootHtml += '<div class="match-box">' + buildMatchSummary(it) + ' <span style="opacity:.85">(' + esc(D.xpNote || '') + ')</span></div>';
+      rootHtml += '</div>';
+
+      rootHtml += '</div>'; // .vs-grid
+      rootHtml += '</section>';
+    });
+
+    document.getElementById('vsRoot').innerHTML = rootHtml;
+  }
+
+  var selBrand = document.getElementById('filBrand');
+  API.BRANDS.forEach(function (b) {
+    var opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.shortName + ' (' + b.country + ')';
+    selBrand.appendChild(opt);
+  });
+  selBrand.onchange = renderAll;
+  document.getElementById('filSearch').oninput = renderAll;
+  document.getElementById('btnPrint').onclick = function () { window.print(); };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

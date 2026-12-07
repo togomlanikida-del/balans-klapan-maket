@@ -126,7 +126,7 @@
       shortName: 'RBM',
       headThread: 'M30×1.5',
       isBaseline: false,
-      note: 'Serie 2640 / 2822 / 2824 (CT2640, 1..6), Detentore Serie 10/30, 50 mm H-blok.'
+      note: 'Serie 2640 / 2822 / 2824 (CT2640, 1..6), Serie 3563/3564 AFC (CT3563), Detentore CT0215, 50 mm H-blok.'
     },
     {
       id: 'giacomini',
@@ -202,7 +202,9 @@
           g: [[0.02,0.5],[0.03,1],[0.04,1.5],[0.05,2],[0.07,2.5],[0.09,3],[0.12,3.5],[0.15,4],[0.175,4.5],[0.2,5],[0.225,5.5],[0.25,6],[0.285,6.5],[0.32,7],[0.36,7.5],[0.4,8],[0.475,8.5],[0.55,9]]
         }
       },
-      sourceDoc: 'HERZ TS-90-V Datasheet / HVAC PRO index.html:27348',
+      sourceDoc: 'HERZ TS-90-V Datasheet (Art. 7723 V - 7759 V, p.5)',
+      sourcePdf: 'zavod_pdf/herz_ts90v.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://www.herz.at'
     },
     {
@@ -231,7 +233,9 @@
           g: [[0.07,0.5],[0.14,1],[0.22,1.5],[0.3,2],[0.36,2.5],[0.42,3],[0.46,3.5],[0.5,4],[0.515,4.5],[0.53,5],[0.54,5.5],[0.55,6]]
         }
       },
-      sourceDoc: 'HERZ TS-98-V Datasheet / index.html:27349',
+      sourceDoc: 'HERZ TS-98-V Datasheet (Art. 7623 VD - 7723 VD, p.5)',
+      sourcePdf: 'zavod_pdf/herz_ts98v.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://www.herz.at'
     },
     {
@@ -257,7 +261,9 @@
           g: [[0.01,0.5],[0.019,1],[0.028,1.5],[0.042,2],[0.06,2.5],[0.09,3],[0.13,3.5],[0.17,4],[0.22,4.5],[0.26,5],[0.28,5.5],[0.3,6]]
         }
       },
-      sourceDoc: 'HERZ TS-FV Datasheet / index.html:27350',
+      sourceDoc: 'HERZ TS-FV Datasheet (Art. 7523 FV - 7528 FV, p.5)',
+      sourcePdf: 'zavod_pdf/herz_tsfv.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://www.herz.at'
     },
     {
@@ -282,7 +288,9 @@
           g: [[0.05,0.25],[0.12,0.5],[0.17,0.75],[0.23,1],[0.44,2],[0.6,3],[0.8,4],[1.0,5],[1.16,6],[1.26,7],[1.32,8],[1.38,9],[1.5,10]]
         }
       },
-      sourceDoc: 'HERZ RL-5 Datasheet / index.html:27353',
+      sourceDoc: 'HERZ RL-5 Datasheet (Art. 3923 - 3924, p.4-5)',
+      sourcePdf: 'zavod_pdf/herz_rl5.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://www.herz.at'
     },
 
@@ -328,7 +336,9 @@
           gNoHead: [[0.049,1],[0.102,2],[0.185,3],[0.313,4],[0.420,5],[0.565,6],[0.740,7],[0.860,8]]
         }
       },
-      sourceDoc: 'IMI Heimeier Technical Specifications V-exact_II_EN.pdf',
+      sourceDoc: 'IMI Heimeier V-exact II Technical Datasheet (p.5)',
+      sourcePdf: 'zavod_pdf/imi_vexact2.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://climatecontrol.imiplc.com/en/product/v-exact-ii'
     },
     {
@@ -381,7 +391,9 @@
           xpNote: 'AFC 10..150 l/soat, ΔP = 10..60 kPa (<30 dB(A))'
         }
       },
-      sourceDoc: 'IMI Heimeier Eclipse AFC Datasheet',
+      sourceDoc: 'IMI Heimeier Eclipse AFC Datasheet (p.5-6)',
+      sourcePdf: 'zavod_pdf/imi_eclipse.pdf',
+      sourcePage: 6,
       sourceUrl: 'https://www.imi-hydronic.com'
     },
     {
@@ -403,11 +415,14 @@
       shapes: { burchak: 'Calypso exact burchak', togri: 'Calypso exact to‘g‘ri' },
       dns: {
         DN15: {
-          kvs: 0.86, ab: 1.0, xpNote: 'Xp=2K Kv_max=0.544, Kvs=0.86',
-          g: [[0.035,1],[0.070,2],[0.120,3],[0.195,4],[0.275,5],[0.370,6],[0.465,7],[0.544,8]]
+          kvs: 0.86, ab: 1.0, xpNote: 'Xp=2.0K: 0.049..0.670 (Xp=1.0K max=0.343), Kvs=0.86',
+          g: [[0.049,1],[0.090,2],[0.150,3],[0.265,4],[0.330,5],[0.470,6],[0.590,7],[0.670,8]],
+          gXp1K: [[0.049,1],[0.082,2],[0.130,3],[0.215,4],[0.246,5],[0.303,6],[0.335,7],[0.343,8]]
         }
       },
-      sourceDoc: 'IMI Heimeier Calypso exact Technical Spec',
+      sourceDoc: 'IMI Heimeier Calypso exact Technical Spec (p.5)',
+      sourcePdf: 'zavod_pdf/imi_calypso.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://climatecontrol.imiplc.com'
     },
     {
@@ -419,31 +434,25 @@
       mode: 'kv',
       settingUnit: 'aylanish',
       headThread: '— (obratka)',
-      wrench: 'SW 5 mm shestigrannik',
+      wrench: 'SW 10 mm shestigrannik (0.25..6 aylanish)',
       pn: 10,
       tMax: 120,
       dpMin: 1,
       dpMaxNoise: 30,
       dpMaxCatalog: 100,
       shapes: {
-        burchak: 'Regutec burchakli (0311 / 0351) / Regulux drenajli',
-        togri: 'Regutec to‘g‘ri (0312 / 0352) / Regulux drenajli'
+        burchak: 'Regutec F burchakli (0381-25.000) / Regulux drenajli',
+        togri: 'Regutec to‘g‘ri / Regulux drenajli'
       },
       dns: {
-        DN10: {
-          kvs: 1.68, ab: 0.5, xpNote: 'Aylanishlar U (SW 5 mm)',
-          g: [[0.22,0.25],[0.37,0.5],[0.62,1],[0.92,1.5],[1.19,2],[1.36,2.5],[1.47,3],[1.58,3.5],[1.68,4]]
-        },
         DN15: {
-          kvs: 1.74, ab: 0.5, xpNote: 'Aylanishlar U (SW 5 mm)',
-          g: [[0.22,0.25],[0.37,0.5],[0.62,1],[0.92,1.5],[1.22,2],[1.43,2.5],[1.57,3],[1.68,3.5],[1.74,4]]
-        },
-        DN20: {
-          kvs: 1.93, ab: 0.5, xpNote: 'Aylanishlar U (SW 5 mm)',
-          g: [[0.22,0.25],[0.37,0.5],[0.62,1],[0.92,1.5],[1.27,2],[1.55,2.5],[1.72,3],[1.85,3.5],[1.93,4]]
+          kvs: 2.00, ab: 0.25, xpNote: '0381-25.480 (SW 10 mm): 0.25..6 aylanish, Kvs=2.00',
+          g: [[0.23,0.25],[0.45,0.5],[0.59,1],[0.78,1.5],[0.94,2],[1.15,2.5],[1.36,3],[1.53,3.5],[1.67,4],[1.78,4.5],[1.86,5],[1.94,5.5],[2.00,6]]
         }
       },
-      sourceDoc: 'IMI Heimeier Regutec / Regulux Datasheet',
+      sourceDoc: 'IMI Heimeier Regutec F 0381-25.480 Datasheet (p.2)',
+      sourcePdf: 'zavod_pdf/imi_regutec.pdf',
+      sourcePage: 2,
       sourceUrl: 'https://climatecontrol.imiplc.com/en/product/regutec-f'
     },
     {
@@ -466,11 +475,14 @@
       },
       dns: {
         DN15: {
-          kvs: 0.86, ab: 1.0, xpNote: 'V-exact II vstavkasi (1..8, Xp=2K); Multilux Eclipse AFC varianti ham mavjud',
-          g: [[0.049,1],[0.090,2],[0.150,3],[0.265,4],[0.330,5],[0.470,6],[0.590,7],[0.670,8]]
+          kvs: 0.67, ab: 1.0, xpNote: '2-quvurli tizim (1..8, Xp=2.0K): 0.049..0.600, Kvs=0.670',
+          g: [[0.049,1],[0.090,2],[0.150,3],[0.265,4],[0.330,5],[0.409,6],[0.560,7],[0.600,8]],
+          gXp1K: [[0.049,1],[0.082,2],[0.130,3],[0.215,4],[0.246,5],[0.303,6],[0.335,7],[0.343,8]]
         }
       },
-      sourceDoc: 'IMI Heimeier Multilux / Multilux 4-Set Datasheet',
+      sourceDoc: 'IMI Heimeier Multilux Technical Spec (p.5)',
+      sourcePdf: 'zavod_pdf/imi_multilux.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://climatecontrol.imiplc.com/en/product/multilux'
     },
 
@@ -497,19 +509,24 @@
       },
       dns: {
         DN10: {
-          kvs: 0.60, ab: 1.0, xpNote: 'N-seriya (1..6, F-seriya 0.045..0.32)',
-          g: [[0.10,1],[0.15,2],[0.23,3],[0.30,4],[0.45,5],[0.60,6]]
+          kvs: 0.76, ab: 1.0, xpNote: 'VD2101N (1..6, Xp=2K: 0.09..0.57, Xp=1K max=0.30)',
+          g: [[0.09,1],[0.19,2],[0.28,3],[0.36,4],[0.49,5],[0.57,6]],
+          gXp1K: [[0.09,1],[0.17,2],[0.25,3],[0.27,4],[0.32,5],[0.30,6]]
         },
         DN15: {
-          kvs: 0.60, ab: 1.0, xpNote: 'N-seriya (1..6, F-seriya 0.045..0.32)',
-          g: [[0.10,1],[0.15,2],[0.23,3],[0.30,4],[0.45,5],[0.60,6]]
+          kvs: 0.85, ab: 1.0, xpNote: 'VD2101N / VD2103N (1..6, Xp=2K: 0.09..0.57, Kvs=0.85)',
+          g: [[0.09,1],[0.19,2],[0.28,3],[0.36,4],[0.49,5],[0.57,6]],
+          gXp1K: [[0.09,1],[0.17,2],[0.25,3],[0.27,4],[0.32,5],[0.35,6]]
         },
         DN20: {
-          kvs: 0.60, ab: 1.0, xpNote: 'N-seriya (1..6)',
-          g: [[0.10,1],[0.15,2],[0.23,3],[0.30,4],[0.45,5],[0.60,6]]
+          kvs: 0.85, ab: 1.0, xpNote: 'VD2101N / VD2103N (1..6, Xp=2K: 0.09..0.57, Kvs=0.85)',
+          g: [[0.09,1],[0.19,2],[0.28,3],[0.36,4],[0.49,5],[0.57,6]],
+          gXp1K: [[0.09,1],[0.17,2],[0.25,3],[0.27,4],[0.32,5],[0.35,6]]
         }
       },
-      sourceDoc: 'IVAR VD 2101 / VS 2102 Series N Datasheet',
+      sourceDoc: 'IVAR VD 2101 N / VS 2102 N Datasheet (IVAR.VD_2101_N_TL_08/2020, p.4/6)',
+      sourcePdf: 'zavod_pdf/ivar_vd2101n.pdf',
+      sourcePage: 6,
       sourceUrl: 'https://www.ivar-group.com'
     },
     {
@@ -536,53 +553,57 @@
       dns: {
         DN15: {
           kvs: null,
-          afcSteps: [[12,1,10],[25,2,10],[45,3,10],[70,4,10],[95,5,10],[120,6,10]],
-          xpNote: '12..120 l/soat, 6 pozitsiya (zavod 6), ΔP = 10..60 kPa'
+          afcSteps: [[12,1,10],[35,2,10],[70,3,10],[85,4,10],[100,5,10],[110,6,10]],
+          xpNote: 'Qms: 12..110 l/soat (Qmax=120 l/soat), ΔP = 10..60 kPa'
         }
       },
-      sourceDoc: 'IVAR HARMONIA Datasheet',
+      sourceDoc: 'IVAR HARMONIA Technical Specification (p.2, p.4)',
+      sourcePdf: 'zavod_pdf/ivar_harmonia.pdf',
+      sourcePage: 4,
       sourceUrl: 'https://www.ivar-group.com'
     },
     {
       id: 'ivar_dd_ds',
       brand: 'ivar',
-      name: 'IVAR DD 301 / DS 302 (DD 305 / DS 306)',
+      name: 'IVAR DD 301 / DS 302 (DD 201 / DS 202)',
       role: 'return_lockshield',
       categoryLabel: 'Obratka (Lockshield)',
       mode: 'kv',
       settingUnit: 'aylanish',
       headThread: '— (obratka)',
-      wrench: 'SW 8 mm shestigrannik',
+      wrench: 'SW 8 mm shestigrannik (1¼..Max)',
       pn: 10,
       tMax: 120,
       dpMin: 1,
       dpMaxNoise: 30,
       dpMaxCatalog: 100,
       shapes: {
-        burchak: 'DS 302 (ichki) / DS 306 (Eurokonus)',
-        togri: 'DD 301 (ichki) / DD 305 (Eurokonus)'
+        burchak: 'DS 302 / DS 202 (ichki) · DS 306 (Eurokonus)',
+        togri: 'DD 301 / DD 201 (ichki) · DD 305 (Eurokonus)'
       },
       dns: {
         DN10: {
-          kvs: 1.20, ab: 0.5, xpNote: 'ST I_DD-DS3xx (Kvs=1.20)',
-          g: [[0.20,0.5],[0.42,1],[0.78,2],[1.05,3],[1.20,4]]
+          kvs: 1.20, ab: 1.25, xpNote: 'IVAR.DD_301_TL_09/2020 (1¼..Max, Kvs=1.20)',
+          g: [[0.12,1.25],[0.18,1.5],[0.27,1.75],[0.40,2],[0.55,2.5],[0.70,3],[0.85,3.5],[1.00,4],[1.20,4.5]]
         },
         DN15: {
-          kvs: 1.35, ab: 0.5, xpNote: 'ST I_DD-DS3xx (Kvs=1.35)',
-          g: [[0.24,0.5],[0.48,1],[0.88,2],[1.18,3],[1.35,4]]
+          kvs: 1.35, ab: 1.25, xpNote: 'IVAR.DD_301_TL_09/2020 (1¼..Max, Kvs=1.35)',
+          g: [[0.14,1.25],[0.20,1.5],[0.31,1.75],[0.43,2],[0.60,2.5],[0.79,3],[1.00,3.5],[1.20,4],[1.35,4.5]]
         },
         DN20: {
-          kvs: 1.80, ab: 0.5, xpNote: 'ST I_DD-DS3xx (Kvs=1.80)',
-          g: [[0.32,0.5],[0.65,1],[1.15,2],[1.55,3],[1.80,4]]
+          kvs: 1.80, ab: 1.25, xpNote: 'IVAR.DD_301_TL_09/2020 (1¼..Max, Kvs=1.80)',
+          g: [[0.15,1.25],[0.22,1.5],[0.36,1.75],[0.45,2],[0.65,2.5],[0.80,3],[1.20,3.5],[1.40,4],[1.80,4.5]]
         }
       },
-      sourceDoc: 'IVAR 01_05_DD-DS 3xx_broTec_EN_rev00.pdf',
+      sourceDoc: 'IVAR DD 301 / DD 201 Technical Sheet (TL_09/2020, p.3-5)',
+      sourcePdf: 'zavod_pdf/ivar_dd301.pdf',
+      sourcePage: 4,
       sourceUrl: 'https://www.ivar-group.com'
     },
     {
       id: 'ivar_optima_50',
       brand: 'ivar',
-      name: 'IVAR OPTIMA DV 103 / DV 104 (50 mm)',
+      name: 'IVAR OPTIMA DV 013 / DV 023 (va DS/DD 345)',
       role: 'hblock_50mm',
       categoryLabel: 'Pastki ulanish 50 mm H-blok',
       mode: 'kv',
@@ -590,20 +611,23 @@
       headThread: 'M30×1.5',
       wrench: '6-pozitsiyali vstavka (1..6)',
       pn: 10,
-      tMax: 100,
+      tMax: 120,
       dpMin: 2,
       dpMaxNoise: 20,
       dpMaxCatalog: 100,
       shapes: {
-        hblok: 'DV 103 (to‘g‘ri) / DV 104 (burchak), M24×1.5 Eurokonus'
+        hblok: 'DV 013 / DV 023 / DS 346 + DD 345 (50 mm, M24×19 / EK)'
       },
       dns: {
         DN15: {
-          kvs: 0.60, ab: 1.0, xpNote: '6 pozitsiya (Xp=2K: 0.09..0.60)',
-          g: [[0.09,1],[0.15,2],[0.23,3],[0.30,4],[0.45,5],[0.60,6]]
+          kvs: 0.85, ab: 1.0, xpNote: '6 pozitsiya (Xp=2K: 0.09..0.57, Kvs=0.85)',
+          g: [[0.09,1],[0.19,2],[0.28,3],[0.36,4],[0.49,5],[0.57,6]],
+          gXp1K: [[0.09,1],[0.17,2],[0.25,3],[0.27,4],[0.32,5],[0.35,6]]
         }
       },
-      sourceDoc: 'IVAR OPTIMA DV 103 / DV 104 Technical Sheet',
+      sourceDoc: 'IVAR OPTIMA DV 013/023 Technical Sheet (TL_08/2022, p.4-9)',
+      sourcePdf: 'zavod_pdf/ivar_optima.pdf',
+      sourcePage: 9,
       sourceUrl: 'https://www.ivar-group.com'
     },
 
@@ -645,13 +669,47 @@
           gNoHead: [[0.154,1],[0.276,2],[0.430,3],[0.615,4],[0.920,5],[1.500,6]]
         }
       },
-      sourceDoc: 'RBM Technical Sheet CT2640.0 (UNI EN 215)',
+      sourceDoc: 'RBM Technical Sheet CT2640.0_07 EN (p.10-12)',
+      sourcePdf: 'zavod_pdf/rbm_ct2640.pdf',
+      sourcePage: 12,
+      sourceUrl: 'https://rbm.eu'
+    },
+    {
+      id: 'rbm_3563_afc',
+      brand: 'rbm',
+      name: 'RBM Serie 3563 / 3564 (Dinamik AFC)',
+      role: 'supply_trv_afc',
+      categoryLabel: 'Podacha TRV (Dinamik AFC)',
+      mode: 'afc',
+      settingUnit: 'pozitsiya',
+      headThread: 'M30×1.5',
+      wrench: '6-pozitsiyali halqa (1..6)',
+      pn: 10,
+      tMax: 110,
+      dpMin: 10,
+      dpMaxNoise: 60,
+      dpMaxCatalog: 60,
+      pairReturnId: 'rbm_detentore',
+      shapes: {
+        burchak: 'RBM 3563 (burchakli dinamik)',
+        togri: 'RBM 3564 (to‘g‘ri dinamik)'
+      },
+      dns: {
+        DN15: {
+          kvs: null,
+          afcSteps: [[25,1,10],[35,2,10],[55,3,10],[80,4,10],[95,5,10],[120,6,10]],
+          xpNote: 'CT3563: termogolovka bilan 25..120 l/soat (qo‘lda 30..150 l/soat), ΔP = 10..60 kPa'
+        }
+      },
+      sourceDoc: 'RBM Scheda Tecnica CT3563.0-ITA_00 (p.4)',
+      sourcePdf: 'zavod_pdf/rbm_ct0031.pdf',
+      sourcePage: 4,
       sourceUrl: 'https://rbm.eu'
     },
     {
       id: 'rbm_detentore',
       brand: 'rbm',
-      name: 'RBM Detentore (Serie 10 / 30)',
+      name: 'RBM Detentore (CT0215 / Serie 10-30)',
       role: 'return_lockshield',
       categoryLabel: 'Obratka (Lockshield)',
       mode: 'kv',
@@ -669,15 +727,17 @@
       },
       dns: {
         DN10: {
-          kvs: 1.40, ab: 0.5, xpNote: 'Aylanishlar bo‘yicha (Kvs=1.40)',
-          g: [[0.21,1],[0.32,1.5],[0.43,2],[0.55,2.5],[0.81,3],[1.40,4]]
+          kvs: 1.81, ab: 0.5, xpNote: 'CT0215.0_01 (0.5..5 aylanish, Kvs=1.81)',
+          g: [[0.08,0.5],[0.21,1],[0.32,1.5],[0.43,2],[0.55,2.5],[0.81,3],[1.53,3.5],[1.81,5]]
         },
         DN15: {
-          kvs: 1.80, ab: 0.5, xpNote: 'Aylanishlar bo‘yicha (Kvs=1.80)',
-          g: [[0.21,1],[0.32,1.5],[0.43,2],[0.55,2.5],[0.81,3],[1.80,4]]
+          kvs: 1.81, ab: 0.5, xpNote: 'CT0215.0_01 (0.5..5 aylanish, Kvs=1.81)',
+          g: [[0.08,0.5],[0.21,1],[0.32,1.5],[0.43,2],[0.55,2.5],[0.81,3],[1.53,3.5],[1.81,5]]
         }
       },
-      sourceDoc: 'RBM Radiator Lockshields Technical Sheet CT0215',
+      sourceDoc: 'RBM Radiator Lockshields Technical Sheet CT0215.0_01 (p.4)',
+      sourcePdf: 'zavod_pdf/rbm_ct0215.pdf',
+      sourcePage: 4,
       sourceUrl: 'https://rbm.eu'
     },
     {
@@ -702,7 +762,9 @@
           g: [[0.125,1],[0.205,2],[0.270,3],[0.365,4],[0.490,5],[0.540,6]]
         }
       },
-      sourceDoc: 'RBM Monotubo / Interasse 50 mm Datasheet',
+      sourceDoc: 'RBM Technical Sheet CT2640.0_07 EN (p.12)',
+      sourcePdf: 'zavod_pdf/rbm_ct2640.pdf',
+      sourcePage: 12,
       sourceUrl: 'https://rbm.eu'
     },
 
@@ -737,7 +799,9 @@
           g: [[0.08,0.5],[0.15,1],[0.17,2],[0.20,3],[0.22,4],[0.26,5],[0.31,6],[0.35,7],[0.41,8]]
         }
       },
-      sourceDoc: 'Giacomini Technical Datasheet 0490EN (R401PTG-R402PTG)',
+      sourceDoc: 'Giacomini Technical Datasheet 0490EN (p.2)',
+      sourcePdf: 'zavod_pdf/gia_0490EN.pdf',
+      sourcePage: 2,
       sourceUrl: 'https://www.giacomini.com'
     },
     {
@@ -752,7 +816,7 @@
       wrench: 'R73PY010 maxsus kalit (1..6)',
       pn: 10,
       tMax: 110,
-      dpMin: 10,
+      dpMin: 25,
       dpMaxNoise: 150,
       dpMaxCatalog: 150,
       pairReturnId: 'gia_r16_r17',
@@ -763,11 +827,13 @@
       dns: {
         DN15: {
           kvs: null,
-          afcSteps: [[15,1,10],[50,2,10],[100,3,10],[125,4,10],[150,5,10],[200,6,10]],
-          xpNote: 'Termogolovka bilan: 15..200 l/soat (golovkasiz 25..250 l/soat), ΔP_max=150 kPa'
+          afcSteps: [[15,1,25],[50,2,25],[100,3,30],[125,4,30],[150,5,30],[200,6,30]],
+          xpNote: '0402EN (2K): 15..200 l/soat (golovkasiz 25..250), ΔP_min=25..30 kPa, max=150 kPa'
         }
       },
-      sourceDoc: 'Giacomini R401DB / R402DB Datasheet',
+      sourceDoc: 'Giacomini R401DB / R402DB Datasheet 0402EN (p.5)',
+      sourcePdf: 'zavod_pdf/gia_0402EN_1.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://www.giacomini.com'
     },
     {
@@ -787,14 +853,16 @@
       dpMaxCatalog: 100,
       pairReturnId: 'gia_r16_r17',
       shapes: {
-        burchak: 'R401TG (burchakli)',
-        togri: 'R402TG (to‘g‘ri)'
+        burchak: 'R401TG (R401X132 / R401X133)',
+        togri: 'R402TG (R402X132 / R402X133)'
       },
       dns: {
-        DN10: { kvs: 1.49, kvFixedXp2K: 0.47, kvFixedXp1K: 0.25, xpNote: 'Xp=1K: 0.25, Xp=2K: 0.47, Kvs=1.49 (R16TG bilan balans)' },
-        DN15: { kvs: 1.52, kvFixedXp2K: 0.54, kvFixedXp1K: 0.28, xpNote: 'Xp=1K: 0.28, Xp=2K: 0.54, Kvs=1.52 (R16TG bilan balans)' }
+        DN10: { kvs: 1.26, kvFixedXp2K: 0.51, kvFixedXp1K: 0.33, xpNote: '0157EN: ΔT=1K: 0.33, ΔT=2K: 0.51, T.A.: 1.26 (R16TG bilan balans)' },
+        DN15: { kvs: 1.26, kvFixedXp2K: 0.51, kvFixedXp1K: 0.33, xpNote: '0157EN: ΔT=1K: 0.33, ΔT=2K: 0.51, T.A.: 1.26 (R16TG bilan balans)' }
       },
-      sourceDoc: 'Giacomini TG Series Technical Datasheet',
+      sourceDoc: 'Giacomini 0157EN Giacotech Technical Spec (p.16-17)',
+      sourcePdf: 'zavod_pdf/gia_r401_instal.pdf',
+      sourcePage: 16,
       sourceUrl: 'https://www.giacomini.com'
     },
     {
@@ -807,26 +875,30 @@
       settingUnit: 'aylanish',
       headThread: '— (obratka)',
       wrench: 'SW 5 mm / SW 6 mm shestigrannik',
-      pn: 10,
+      pn: 16,
       tMax: 110,
       dpMin: 1,
       dpMaxNoise: 30,
       dpMaxCatalog: 100,
       shapes: {
-        burchak: 'R16X032 / R16X033 (R16TG) · R14X032/33 (R14TG)',
+        burchak: 'R16X032 / R16X033 (R16TG) · R14TG',
         togri: 'R17X032 / R17X033 (R17TG) · R15TG'
       },
       dns: {
         DN10: {
-          kvs: 1.34, ab: 0.5, xpNote: '1034EN: R16X032 (3/8")',
-          g: [[0.26,0.5],[0.45,1],[0.70,2],[0.94,3],[1.34,4]]
+          kvs: 1.34, kvsStraight: 0.96, ab: 0.5, xpNote: '1034EN: R16X032 (3/8", 0.5..F.O.=1.34; R17X032 max=0.96)',
+          g: [[0.26,0.5],[0.45,1],[0.70,2],[1.22,4],[1.34,5]],
+          gStraight: [[0.24,0.5],[0.37,1],[0.63,2],[0.81,3],[0.96,4]]
         },
         DN15: {
-          kvs: 2.50, ab: 0.5, xpNote: '1034EN: R16X033 (1/2", R17X033 max=1.55)',
-          g: [[0.35,0.5],[0.57,1],[0.70,2],[1.25,3],[2.50,4]]
+          kvs: 2.50, kvsStraight: 1.55, ab: 0.5, xpNote: '1034EN: R16X033 (1/2", 0.5..F.O.=2.50; R17X033 max=1.55)',
+          g: [[0.35,0.5],[0.57,1],[0.70,2],[1.56,4],[2.50,5]],
+          gStraight: [[0.37,0.5],[0.51,1],[0.67,2],[1.13,4],[1.55,5]]
         }
       },
-      sourceDoc: 'Giacomini Technical Datasheet 1034EN (R16TG-R17TG)',
+      sourceDoc: 'Giacomini Technical Datasheet 1034EN (p.2)',
+      sourcePdf: 'zavod_pdf/gia_1034EN.pdf',
+      sourcePage: 2,
       sourceUrl: 'https://www.giacomini.com'
     },
     {
@@ -838,22 +910,24 @@
       mode: 'kv',
       settingUnit: 'aylanish',
       headThread: 'Clip-Clap (yoki R387/R388 H-adapter M30×1.5)',
-      wrench: 'Shestigrannik (1..5 aylanish + V.O.)',
+      wrench: 'SW 8 mm shestigrannik (1..5 aylanish + V.O.)',
       pn: 10,
       tMax: 110,
       dpMin: 1,
       dpMaxNoise: 20,
       dpMaxCatalog: 100,
       shapes: {
-        hblok: 'R387 (to‘g‘ri, Kvs=0.78) / R388 (burchak, Kvs=1.58)'
+        hblok: 'R387 (burchak, Kvs=0.78) / R388 (to‘g‘ri, Kvs=1.58)'
       },
       dns: {
         DN15: {
-          kvs: 1.58, ab: 1.0, xpNote: 'R388 burchak (R387 to‘g‘ri: 0.48..0.78)',
+          kvs: 1.58, ab: 1.0, xpNote: 'R388 to‘g‘ri (0.65..1.58), R387 burchak (0.48..0.78), SW 8 mm',
           g: [[0.65,1],[0.89,2],[1.07,3],[1.23,4],[1.39,5],[1.58,6]]
         }
       },
-      sourceDoc: 'Giacomini R387 / R388 Technical Sheet',
+      sourceDoc: 'Giacomini R387 / R388 Technical Sheet (p.2)',
+      sourcePdf: 'zavod_pdf/gia_R387_R388.pdf',
+      sourcePage: 2,
       sourceUrl: 'https://www.giacomini.com'
     },
 
@@ -881,19 +955,22 @@
       },
       dns: {
         DN10: {
-          kvs: 0.65, ab: 1.0, xpNote: 'Xp=2K max=0.46, Xp=1K=0.24, Kvs=0.65',
+          kvs: 0.65, ab: 1.0, xpNote: 'Xp=2K max=0.46, Xp=1K=0.24, Kvs=0.65 (VD.53.N)',
           g: [[0.04,1],[0.08,2],[0.12,3],[0.19,4],[0.25,5],[0.33,6],[0.38,7],[0.46,8]]
         },
         DN15: {
-          kvs: 0.90, ab: 1.0, xpNote: 'Xp=2K: 0.04..0.54 (N=0.73), Xp=1K=0.28, Kvs=0.90',
-          g: [[0.04,1],[0.08,2],[0.12,3],[0.20,4],[0.30,5],[0.40,6],[0.51,7],[0.73,8]]
+          kvs: 1.00, ab: 1.0, xpNote: 'VDSXM302 (RA 2000): 0.04..0.75, RTW max=0.53, Kvs=1.00',
+          g: [[0.04,1],[0.09,2],[0.16,3],[0.24,4],[0.36,5],[0.43,6],[0.62,7],[0.75,8]]
         },
         DN20: {
-          kvs: 1.40, ab: 1.0, xpNote: 'Xp=2K max=0.72, Xp=1K=0.48, Kvs=1.40',
-          g: [[0.10,1],[0.15,2],[0.17,3],[0.26,4],[0.35,5],[0.46,6],[0.73,7],[1.04,8]]
+          kvs: 1.40, kvsStraight: 1.42, ab: 1.0, xpNote: 'VDSXM302 (RA 2000): burchak max=1.04 (Kvs=1.40), to‘g‘ri max=1.14 (Kvs=1.42)',
+          g: [[0.10,1],[0.15,2],[0.18,3],[0.26,4],[0.35,5],[0.46,6],[0.73,7],[1.04,8]],
+          gStraight: [[0.10,1],[0.15,2],[0.22,3],[0.37,4],[0.52,5],[0.68,6],[0.83,7],[1.14,8]]
         }
       },
-      sourceDoc: 'Danfoss RA-N Datasheet (VD.53.N)',
+      sourceDoc: 'Danfoss RA-N Datasheet VDSXM302 (p.2, p.3, p.6)',
+      sourcePdf: 'zavod_pdf/dan_ran.pdf',
+      sourcePage: 3,
       sourceUrl: 'https://www.danfoss.com'
     },
     {
@@ -907,7 +984,7 @@
       headThread: 'Danfoss RA Click',
       wrench: 'Qo‘lda o‘rnatiladigan halqa (1..7 + N)',
       pn: 10,
-      tMax: 120,
+      tMax: 95,
       dpMin: 10,
       dpMaxNoise: 60,
       dpMaxCatalog: 60,
@@ -920,48 +997,56 @@
       dns: {
         DN10: {
           kvs: null,
-          afcSteps: [[10,1,10],[15,2,10],[20,3,10],[35,4,10],[50,5,10],[80,6,10],[100,7,10],[135,8,15]],
-          xpNote: '10..135 l/soat (Aveo: 9..130 l/soat), ΔP = 10..60 kPa'
+          afcSteps: [[25,1,10],[30,2,10],[35,3,10],[45,4,10],[60,5,10],[80,6,10],[100,7,10],[135,8,10]],
+          xpNote: 'VDGWJ402 (living/TWA): 25..135 l/soat (RA 2000: 20..125 l/soat), ΔP = 10..60 kPa'
         },
         DN15: {
           kvs: null,
-          afcSteps: [[10,1,10],[15,2,10],[20,3,10],[35,4,10],[50,5,10],[80,6,10],[100,7,10],[135,8,15]],
-          xpNote: '10..135 l/soat (Aveo: 9..130 l/soat), ΔP = 10..60 kPa'
+          afcSteps: [[25,1,10],[30,2,10],[35,3,10],[45,4,10],[60,5,10],[80,6,10],[100,7,10],[135,8,10]],
+          xpNote: 'VDGWJ402 (living/TWA): 25..135 l/soat (RA 2000: 20..125 l/soat), ΔP = 10..60 kPa'
         }
       },
-      sourceDoc: 'Danfoss RA-DV Dynamic Valve Datasheet',
+      sourceDoc: 'Danfoss RA-DV Datasheet VDGWJ402 (p.3-4)',
+      sourcePdf: 'zavod_pdf/dan_radv.pdf',
+      sourcePage: 4,
       sourceUrl: 'https://www.danfoss.com'
     },
     {
       id: 'dan_rlvs',
       brand: 'danfoss',
-      name: 'Danfoss RLV-S',
+      name: 'Danfoss RLV (va RLV-S)',
       role: 'return_lockshield',
       categoryLabel: 'Obratka (Lockshield)',
       mode: 'kv',
       settingUnit: 'aylanish',
       headThread: '— (obratka)',
-      wrench: 'DN10: SW 6 mm · DN15/20: SW 8 mm shestigrannik',
+      wrench: 'SW 6 mm shestigrannik (0.25..4 aylanish + Kvs)',
       pn: 10,
       tMax: 120,
       dpMin: 1,
       dpMaxNoise: 30,
       dpMaxCatalog: 100,
       shapes: {
-        burchak: '003L0121 (DN10) / 003L0123 (DN15)',
-        togri: '003L0122 (DN10) / 003L0124 (DN15)'
+        burchak: '003L0141 (DN10) / 003L0143 (DN15) / 003L0145 (DN20)',
+        togri: '003L0142 (DN10) / 003L0144 (DN15) / 003L0146 (DN20)'
       },
       dns: {
         DN10: {
-          kvs: 1.50, ab: 0.25, xpNote: 'SW 6 mm aylanishlar (Kvs=1.50)',
-          g: [[0.15,0.25],[0.30,0.5],[0.45,0.75],[0.55,1],[0.75,1.5],[0.90,2],[1.00,2.5],[1.15,3],[1.25,3.5],[1.35,4]]
+          kvs: 1.80, ab: 0.25, xpNote: 'VDQBH202 (RLV 10, SW 6 mm): 0.15..1.80',
+          g: [[0.15,0.25],[0.35,0.5],[0.45,0.75],[0.60,1],[0.90,1.5],[1.20,2],[1.50,2.5],[1.60,3],[1.70,3.5],[1.80,4]]
         },
         DN15: {
-          kvs: 2.20, ab: 0.25, xpNote: 'SW 8 mm aylanishlar (Kvs=2.20)',
-          g: [[0.20,0.25],[0.40,0.5],[0.60,0.75],[0.80,1],[1.05,1.5],[1.25,2],[1.40,2.5],[1.55,3],[1.70,3.5],[1.80,4]]
+          kvs: 2.50, ab: 0.25, xpNote: 'VDQBH202 (RLV 15, SW 6 mm): 0.20..2.30 (Kvs=2.50)',
+          g: [[0.20,0.25],[0.40,0.5],[0.50,0.75],[0.65,1],[1.00,1.5],[1.30,2],[1.70,2.5],[1.90,3],[2.10,3.5],[2.30,4]]
+        },
+        DN20: {
+          kvs: 3.00, ab: 0.25, xpNote: 'VDQBH202 (RLV 20, SW 6 mm): 0.20..2.80 (Kvs=3.00)',
+          g: [[0.20,0.25],[0.40,0.5],[0.60,0.75],[0.80,1],[1.30,1.5],[1.80,2],[2.20,2.5],[2.40,3],[2.60,3.5],[2.80,4]]
         }
       },
-      sourceDoc: 'Danfoss RLV-S Lockshield Datasheet (003L)',
+      sourceDoc: 'Danfoss RLV Lockshield Datasheet VDQBH202 (p.1, p.3)',
+      sourcePdf: 'zavod_pdf/dan_rlv.pdf',
+      sourcePage: 3,
       sourceUrl: 'https://www.danfoss.com'
     },
     {
@@ -984,11 +1069,13 @@
       },
       dns: {
         DN15: {
-          kvs: 1.30, ab: 0.5, xpNote: 'Kvs=1.30 (balans radiator vstavkasida)',
+          kvs: 1.30, ab: 0.5, xpNote: 'VDQDP302: Kvs=1.30 m³/h (10 bar, 120°C)',
           g: [[0.35,0.5],[0.65,1],[0.95,1.5],[1.15,2],[1.30,3]]
         }
       },
-      sourceDoc: 'Danfoss RLV-KS H-piece Datasheet',
+      sourceDoc: 'Danfoss RLV-KS H-piece Datasheet VDQDP302 (p.1)',
+      sourcePdf: 'zavod_pdf/dan_rlv_ks.pdf',
+      sourcePage: 1,
       sourceUrl: 'https://www.danfoss.com'
     },
 
@@ -1015,23 +1102,27 @@
       },
       dns: {
         DN10: {
-          kvs: 1.20, kvsStraight: 1.49, ab: 1.0, xpNote: '3/8" burchak 0.097..1.20 (to‘g‘ri 0.10..1.49)',
-          g: [[0.097,1],[0.28,2],[0.56,3],[0.92,4],[1.10,5],[1.19,6],[1.20,7]],
-          gStraight: [[0.10,1],[0.28,2],[0.58,3],[0.93,4],[1.24,5],[1.45,6],[1.49,7]]
+          kvs: 1.49, kvsStraight: 1.20, ab: 1.0, xpNote: 'ST.07.09.00 (s-2K golovka bilan): burchak 0.11..0.45 (Kvs=1.49), to‘g‘ri 0.10..0.44 (Kvs=1.20)',
+          g: [[0.11,1],[0.23,2],[0.27,3],[0.33,4],[0.40,5],[0.44,6],[0.45,7]],
+          gStraight: [[0.10,1],[0.19,2],[0.26,3],[0.31,4],[0.38,5],[0.42,6],[0.44,7]],
+          gNoHead: [[0.10,1],[0.28,2],[0.58,3],[0.93,4],[1.24,5],[1.45,6],[1.49,7]]
         },
         DN15: {
-          kvs: 1.20, kvsStraight: 1.52, ab: 1.0, xpNote: '1/2" burchak 0.12..1.20 (to‘g‘ri 0.16..1.52)',
-          g: [[0.12,1],[0.32,2],[0.63,3],[0.92,4],[1.10,5],[1.18,6],[1.20,7]],
-          gStraight: [[0.16,1],[0.28,2],[0.56,3],[0.92,4],[1.27,5],[1.44,6],[1.52,7]]
+          kvs: 1.52, kvsStraight: 1.20, ab: 1.0, xpNote: 'ST.07.09.00 (s-2K golovka bilan): burchak 0.11..0.45 (Kvs=1.52), to‘g‘ri 0.10..0.44 (Kvs=1.20)',
+          g: [[0.11,1],[0.23,2],[0.27,3],[0.33,4],[0.40,5],[0.44,6],[0.45,7]],
+          gStraight: [[0.10,1],[0.19,2],[0.26,3],[0.31,4],[0.38,5],[0.42,6],[0.44,7]],
+          gNoHead: [[0.16,1],[0.28,2],[0.56,3],[0.92,4],[1.27,5],[1.44,6],[1.52,7]]
         }
       },
-      sourceDoc: 'FAR Rubinetterie Datasheet Art. 1618 / 1628 / 1638 / 1648',
+      sourceDoc: 'FAR Rubinetterie Datasheet ST.07.09.00 (Art. 1618/1628/1638/1648, p.3-4)',
+      sourcePdf: 'zavod_pdf/far_1618_kv.pdf',
+      sourcePage: 4,
       sourceUrl: 'https://www.far.eu'
     },
     {
       id: 'far_1617_1627',
       brand: 'far',
-      name: 'FAR Art. 1615 / 1617 / 1625 / 1627 (Standart)',
+      name: 'FAR Art. 1615 / 1617 / 1625 / 1631 (Standart)',
       role: 'supply_trv_fixed',
       categoryLabel: 'Podacha TRV (standart, obratkadan balans)',
       mode: 'fixed_kv_return_bal',
@@ -1039,25 +1130,27 @@
       headThread: 'M30×1.5',
       wrench: 'Obratka Art. 1410/1415 shestigrannik orqali',
       pn: 10,
-      tMax: 110,
+      tMax: 95,
       dpMin: 2,
       dpMaxNoise: 20,
       dpMaxCatalog: 100,
       pairReturnId: 'far_1410_1415',
       shapes: {
-        burchak: 'Art. 1617 / 1627 (o‘ng burchak)',
-        togri: 'Art. 1615 / 1625'
+        burchak: 'Art. 1615 / 1625 (o‘ng/salvaspazio)',
+        togri: 'Art. 1631 / 1641 (to‘g‘ri)'
       },
       dns: {
-        DN15: { kvs: 1.25, kvsStraight: 1.42, kvFixedXp2K: 0.65, xpNote: '1617/1627 Kvs=1.25; 1615/1625 Kvs=1.42' }
+        DN15: { kvs: 1.42, kvsStraight: 1.25, kvFixedXp2K: 0.55, xpNote: 'ST.07.17.00: 1615/1625 Kvs=1.42; 1631/1641 Kvs=1.25 (s-2K≈0.55)' }
       },
-      sourceDoc: 'FAR Rubinetterie Datasheet Art. 1615-1627',
+      sourceDoc: 'FAR Rubinetterie Datasheet ST.07.17.00 (p.4-5)',
+      sourcePdf: 'zavod_pdf/far_1615_fluid.pdf',
+      sourcePage: 5,
       sourceUrl: 'https://www.far.eu'
     },
     {
       id: 'far_1410_1415',
       brand: 'far',
-      name: 'FAR Art. 1410 / 1415',
+      name: 'FAR Art. 1410 / 1415 (va 1300 / 1400 / 1200)',
       role: 'return_lockshield',
       categoryLabel: 'Obratka (Lockshield)',
       mode: 'kv',
@@ -1065,31 +1158,33 @@
       headThread: '— (obratka)',
       wrench: 'SW 5 mm shestigrannik',
       pn: 10,
-      tMax: 110,
+      tMax: 95,
       dpMin: 1,
       dpMaxNoise: 30,
       dpMaxCatalog: 100,
       shapes: {
-        burchak: 'Art. 1360 / 1400 (burchakli)',
-        togri: 'Art. 1410 (po‘lat) / Art. 1415 (xrom)'
+        burchak: 'Art. 1100 / 1200 / 1215 (burchakli)',
+        togri: 'Art. 1300 / 1400 / 1415 (to‘g‘ri)'
       },
       dns: {
         DN10: {
-          kvs: 1.50, ab: 0.5, xpNote: '3/8" aylanishlar (1.5..TA)',
-          g: [[0.10,1.5],[0.20,2],[0.50,2.5],[0.74,3],[0.94,4],[1.10,5],[1.50,6]]
+          kvs: 1.52, ab: 2, xpNote: 'ST.07.17.00 (1300/1400 3/8"): 2..TA aylanish, Kvs=1.52',
+          g: [[0.75,2],[1.14,3],[1.41,4],[1.52,5]]
         },
         DN15: {
-          kvs: 2.31, ab: 0.5, xpNote: '1/2" aylanishlar (1.5..TA=2.31)',
-          g: [[0.16,1.5],[0.50,2],[0.58,2.5],[1.00,3],[1.70,4],[2.10,5],[2.31,6]]
+          kvs: 1.56, ab: 2, xpNote: 'ST.07.17.00 (1300/1400 1/2"): 0.70..1.56 (burchak 1100/1200: 0.87..2.65)',
+          g: [[0.70,2],[1.13,3],[1.46,4],[1.56,5]]
         }
       },
-      sourceDoc: 'FAR Rubinetterie Datasheet Art. 1410 / 1415',
+      sourceDoc: 'FAR Rubinetterie Datasheet ST.07.17.00 (p.6)',
+      sourcePdf: 'zavod_pdf/far_1615_fluid.pdf',
+      sourcePage: 6,
       sourceUrl: 'https://www.far.eu'
     },
     {
       id: 'far_1433_1434',
       brand: 'far',
-      name: 'FAR Art. 1420 / 1433 / 1434 (50 mm tugun)',
+      name: 'FAR Art. 1481..1488 / FL 0261..0268 (50 mm) · FV 1430 (35 mm)',
       role: 'hblock_50mm',
       categoryLabel: 'Pastki ulanish 50 mm H-blok',
       mode: 'kv',
@@ -1102,15 +1197,17 @@
       dpMaxNoise: 20,
       dpMaxCatalog: 100,
       shapes: {
-        hblok: 'Art. 1433 (chap) / Art. 1434 (o‘ng) / Art. 1420'
+        hblok: 'Art. 1481/1483 (50 mm EK) · FL 0261/0268 · FV 1430 (35 mm)'
       },
       dns: {
         DN15: {
-          kvs: 1.45, ab: 0.5, xpNote: 'Mono-bitubo 50 mm tugun (Kvs=1.45)',
-          g: [[0.20,1],[0.45,2],[0.80,3],[1.15,4],[1.45,5]]
+          kvs: 0.99, ab: 1, xpNote: 'FAR Catalog (FV 1430 / FT 1457): Kvs=0.99, Kv(2K)=0.38..0.48',
+          g: [[0.15,1],[0.28,2],[0.38,3],[0.68,4],[0.99,5]]
         }
       },
-      sourceDoc: 'FAR Art. 1420 / 1433 / 1434 Technical Sheet',
+      sourceDoc: 'FAR S07 Catalogue / FAR Catalog (p.15-16)',
+      sourcePdf: 'zavod_pdf/far_cok_rad.pdf',
+      sourcePage: 6,
       sourceUrl: 'https://www.far.eu'
     },
 
@@ -1145,7 +1242,9 @@
           xpNote: 'Xp=1K: 0.34, Xp=2K: 0.63, Kvs=1.32 (obratka 396/296 orqali balans)'
         }
       },
-      sourceDoc: 'ITAP Technical Datasheet Art. 894V/895V/896/897',
+      sourceDoc: 'ITAP Technical Datasheet Art. 894C/894V/895C (p.1)',
+      sourcePdf: 'zavod_pdf/itap_894_kln.pdf',
+      sourcePage: 1,
       sourceUrl: 'https://www.itap.it'
     },
     {
@@ -1169,10 +1268,13 @@
         togri: 'Art. 294 (ichki) / Art. 295 (tashqi konus)'
       },
       dns: {
-        DN10: { kvs: 1.72, ab: 1.0, xpNote: 'Qo‘l kran (Kvs=1.72)', g: [[0.38,1],[0.60,2],[0.92,3],[1.72,4]] },
-        DN15: { kvs: 2.15, ab: 1.0, xpNote: 'Qo‘l kran (Kvs=2.15)', g: [[0.42,1],[0.70,2],[1.10,3],[2.15,4]] }
+        DN10: { kvs: 2.13, ab: 1.0, xpNote: '394_3163_PERD_en.pdf (3/8" Max Kv=2.13)', g: [[0.38,1],[0.60,2],[0.92,3],[2.13,4]] },
+        DN15: { kvs: 2.51, ab: 1.0, xpNote: '394_3163_PERD_en.pdf (1/2" Max Kv=2.51)', g: [[0.42,1],[0.70,2],[1.10,3],[2.51,4]] },
+        DN20: { kvs: 2.94, ab: 1.0, xpNote: '394_3163_PERD_en.pdf (3/4" Max Kv=2.94)', g: [[0.60,1],[1.02,2],[1.54,3],[2.94,4]] }
       },
-      sourceDoc: 'ITAP Manual Valves Art. 294/295/394/395 Datasheet',
+      sourceDoc: 'ITAP Art. 394 Loss Diagram (394_3163_PERD_en.pdf)',
+      sourcePdf: 'zavod_pdf/itap_fikesz.pdf',
+      sourcePage: 1,
       sourceUrl: 'https://www.itap.it'
     },
     {
@@ -1208,32 +1310,36 @@
           g: [[0.60,1],[1.02,2],[1.54,3],[2.94,4]]
         }
       },
-      sourceDoc: 'ITAP Lockshields Art. 296/297/396/397 Datasheet',
+      sourceDoc: 'ITAP Catalogue 2021 (p.92/98, Art. 296/396)',
+      sourcePdf: 'zavod_pdf/itap_rad_cat.pdf',
+      sourcePage: 4,
       sourceUrl: 'https://www.itap.it'
     },
     {
       id: 'itap_hblock_894',
       brand: 'itap',
-      name: 'ITAP Art. 894 / 895 (50 mm tugun)',
+      name: 'ITAP Art. 305 / 315 (50 mm H-blok) · 894CPS/994CPS',
       role: 'hblock_50mm',
       categoryLabel: 'Pastki ulanish 50 mm H-blok',
       mode: 'kv',
-      settingUnit: 'aylanish',
+      settingUnit: 'pozitsiya',
       headThread: 'M30×1.5',
-      wrench: 'SW 6 mm shestigrannik',
+      wrench: 'Otvyortka / SW 6 mm (894CPS 1..6; 305/315 50 mm)',
       pn: 10,
       tMax: 110,
       dpMin: 1,
       dpMaxNoise: 20,
       dpMaxCatalog: 150,
-      shapes: { hblok: 'Art. 894 (to‘g‘ri 50 mm) / Art. 895 (burchak 50 mm)' },
+      shapes: { hblok: 'Art. 305 (to‘g‘ri 50 mm) / Art. 315 (burchak 50 mm) / 894CPS' },
       dns: {
         DN15: {
-          kvs: 1.32, ab: 1.0, xpNote: '50 mm interaxis (Kvs=1.32)',
-          g: [[0.34,1],[0.63,2],[0.95,3],[1.32,4]]
+          kvs: 1.32, ab: 1.0, xpNote: '894CPS preset (90..210 l/soat @ 10 kPa) · 305/315 50 mm',
+          g: [[0.28,1],[0.57,2],[0.66,3],[1.32,4]]
         }
       },
-      sourceDoc: 'ITAP Art. 894 / 895 Technical Sheet',
+      sourceDoc: 'ITAP Catalogue 2021 (p.94-95 894CPS, p.100 305/315)',
+      sourcePdf: 'zavod_pdf/itap_rad_cat.pdf',
+      sourcePage: 2,
       sourceUrl: 'https://www.itap.it'
     }
   ];

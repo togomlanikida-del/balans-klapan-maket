@@ -240,8 +240,9 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       </div>
     </div>
     <div class="hdr-actions">
-      <a class="btn pri" id="btnAtlasHtml" href="radiator_kranlar_nomogrammalar.html" style="text-decoration:none;">📥 Barcha Nomogrammalar Atlasi (HTML / PDF)</a>
-      <a class="btn" id="btnAtlasPdf" href="7_Brend_Radiator_Kranlar_Nomogrammalar_Atlasi.pdf" download style="text-decoration:none;">📄 PDF</a>
+      <a class="btn pri" id="btnZavodVs" href="zavod_vs_hisob.html" style="text-decoration:none;">📊 Zavod vs Hisob (A4 Albom)</a>
+      <a class="btn" id="btnAtlasHtml" href="radiator_kranlar_nomogrammalar.html" style="text-decoration:none;">📥 Log-Log Atlas</a>
+      <a class="btn" id="btnAtlasPdf" href="Zavod_Original_vs_Bizning_Hisob_Nomogrammalar.pdf" download style="text-decoration:none;">📄 PDF</a>
       <button type="button" class="btn" id="btnTheme" aria-label="Temani almashtirish">🌙 To‘q tema</button>
     </div>
   </header>
@@ -263,6 +264,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
   if (typeof location !== 'undefined' && /\.github\.io$/i.test(location.hostname)) {
     var ah = document.getElementById('btnAtlasHtml');
     if (ah) ah.href = 'nomogrammalar.html?v=1';
+    var zv = document.getElementById('btnZavodVs');
+    if (zv) zv.href = 'zavod_vs_hisob.html?v=1';
   }
   if (!API) {
     document.getElementById('appRoot').innerHTML = '<div class="card"><b>Xato:</b> lod400/radiator-kranlar-hisob.js yuklanmadi.</div>';
