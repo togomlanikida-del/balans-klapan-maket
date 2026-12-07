@@ -195,12 +195,34 @@
     return [qExt, wfExt, wpdExt];
   }
 
+  var LMTD_PASPORT_2P = lmtd(45, 40, 20);
+  var LMTD_PASPORT_4P = lmtd(65, 55, 20);
+
+  function calcMdvRawSection112(modelOrId, T_pod, dT_suv, T_xona) {
+    var m = typeof modelOrId === 'string' ? MODEL_BY_ID[modelOrId] : modelOrId;
+    if (!m) return null;
+    var tbl = MDV_HEAT_TABLES[getTableKey(m)];
+    if (!tbl) return null;
+    var tr = T_xona != null ? +T_xona : 20;
+    var dt = +dT_suv;
+    var tp = +T_pod;
+    if (!isFinite(tp) || !isFinite(dt) || !isFinite(tr) || dt <= 0 || tp <= tr || (tp - dt) <= tr) return null;
+    var raw = evalSection112(tbl, tp, dt, tr);
+    return {
+      tableKey: getTableKey(m),
+      Q_kW: +raw[0].toFixed(4),
+      Q_W: Math.round(raw[0] * 1000),
+      G_m3h: +raw[1].toFixed(4),
+      G_Lh: Math.round(raw[1] * 1000),
+      dP_kPa: +raw[2].toFixed(2)
+    };
+  }
+
   function getCoilCorrectionFactor(model, T_pod, dT_suv, T_xona) {
-    var tbl = MDV_HEAT_TABLES[getTableKey(model)];
-    if (!tbl) return 1.0;
-    var base = evalSection112(tbl, 45, 5, 20)[0];
-    var cur = evalSection112(tbl, T_pod, dT_suv, T_xona)[0];
-    return base > 0 ? cur / base : 0;
+    var pipes = model && model.pipes === 4 ? 4 : 2;
+    var lNom = pipes === 4 ? LMTD_PASPORT_4P : LMTD_PASPORT_2P;
+    var lCur = lmtd(T_pod, T_pod - dT_suv, T_xona);
+    return lNom > 0 && lCur > 0 ? (lCur / lNom) : 0;
   }
 
   function checkEnergyBalance(modelOrId) {
@@ -254,6 +276,7 @@
       warnings.push('Xona harorati ruxsat etilgan diapazondan (0–30°C) tashqarida!');
     }
 
+    var LMTD_pasport = m.pipes === 4 ? LMTD_PASPORT_4P : LMTD_PASPORT_2P;
     if (dT_suv <= 0 || T_pod <= T_xona || T_obr <= T_xona) {
       warnings.push('T_obr ≤ T_xona yoki T_pod ≤ T_obr — isitish quvvati Q = 0 Vt.');
       return {
@@ -263,63 +286,29 @@
         G_m3h: 0, G_Lh: 0, G_kg_h: 0, G_Lmin: 0,
         dP_kPa: 0, dP_m: 0, spl: m.spl[spIdx], power_w: m.power_w[spIdx], airflow: m.airflow[spIdx],
         cool_tot_kW: m.cool_tot[spIdx], cool_sens_kW: m.cool_sens ? m.cool_sens[spIdx] : null,
-        K_coil: 0, method: 'zero', warnings: warnings
+        LMTD_joriy: 0, LMTD_pasport: +LMTD_pasport.toFixed(4), K_coil: 0, method: 'zero', warnings: warnings
       };
     }
 
-    var k_sp = m.heat_cap[spIdx] / m.heat_cap[0];
     var isNom2p = (m.pipes === 2 && Math.abs(T_pod - 45) < 1e-6 && Math.abs(T_obr - 40) < 1e-6 && Math.abs(T_xona - 20) < 1e-6);
     var isNom4p = (m.pipes === 4 && Math.abs(T_pod - 65) < 1e-6 && Math.abs(T_obr - 55) < 1e-6 && Math.abs(T_xona - 20) < 1e-6);
 
-    var Q_kW, G_m3h, G_Lh, dP_kPa, K_coil = 1.0, method = '';
+    var LMTD_joriy = lmtd(T_pod, T_obr, T_xona);
+    var K_coil = (isNom2p || isNom4p) ? 1.0 : (LMTD_pasport > 0 ? (LMTD_joriy / LMTD_pasport) : 0);
+    var Q_kW = m.heat_cap[spIdx] * K_coil;
+    var G_m3h, G_Lh, dP_kPa, method;
 
     if (isNom2p || isNom4p) {
-      Q_kW = m.heat_cap[spIdx];
       G_Lh = m.heat_wf[spIdx];
       G_m3h = G_Lh / 1000.0;
       dP_kPa = m.heat_wpd[spIdx];
       method = isNom4p ? 'pasport_65_55' : 'pasport_45_40';
-    } else if (m.brand === 'MDV') {
-      // MDV 2-pipe: directly use Section 11.2 trilinear surface
-      var tblMdv = MDV_HEAT_TABLES[getTableKey(m)];
-      var rawMdv = evalSection112(tblMdv, T_pod, dT_suv, T_xona);
-      Q_kW = rawMdv[0] * k_sp;
-      var exactGrid = (
-        speed === 'H' &&
-        EWTS.indexOf(T_pod) !== -1 && DTS.indexOf(dT_suv) !== -1 && TRS.indexOf(T_xona) !== -1
-      );
-      if (exactGrid) {
-        G_m3h = rawMdv[1];
-        G_Lh = Math.round(G_m3h * 1000);
-        dP_kPa = rawMdv[2];
-        method = 'mdv_11_2_exact';
-      } else {
-        G_m3h = Q_kW / (1.163 * dT_suv);
-        G_Lh = G_m3h * 1000;
-        dP_kPa = rawMdv[1] > 0 ? rawMdv[2] * Math.pow(G_m3h / rawMdv[1], 1.85) : 0;
-        method = 'mdv_11_2_interp';
-      }
-      K_coil = m.heat_cap[spIdx] > 0 ? Q_kW / m.heat_cap[spIdx] : 1.0;
-    } else if (m.pipes === 2) {
-      // Midea 2-pipe: anchor to Midea own 45/40C passport and multiply by dimensionless K_coil from Section 11.2
-      K_coil = getCoilCorrectionFactor(m, T_pod, dT_suv, T_xona);
-      Q_kW = m.heat_cap[spIdx] * K_coil;
-      G_m3h = Q_kW / (1.163 * dT_suv);
-      G_Lh = G_m3h * 1000;
-      var wfNomSp2 = m.heat_wf[spIdx] / 1000.0;
-      dP_kPa = wfNomSp2 > 0 ? m.heat_wpd[spIdx] * Math.pow(G_m3h / wfNomSp2, 1.85) : 0;
-      method = 'midea_kcoil';
     } else {
-      // Midea 4-pipe dedicated heating coil (anchor 65/55°C @ 20°C, dT = 10°C)
-      var lNom = lmtd(65, 55, 20);
-      var lCur4 = lmtd(T_pod, T_obr, T_xona);
-      K_coil = lNom > 0 ? Math.pow(lCur4 / lNom, 1.08) : 0;
-      Q_kW = m.heat_cap[spIdx] * K_coil;
       G_m3h = Q_kW / (1.163 * dT_suv);
-      G_Lh = G_m3h * 1000;
-      var wfNomSp4 = m.heat_wf[spIdx] / 1000.0;
-      dP_kPa = wfNomSp4 > 0 ? m.heat_wpd[spIdx] * Math.pow(G_m3h / wfNomSp4, 1.85) : 0;
-      method = 'midea_4pipe_lmtd';
+      G_Lh = G_m3h * 1000.0;
+      var wfNomSp = m.heat_wf[spIdx] / 1000.0;
+      dP_kPa = wfNomSp > 0 ? m.heat_wpd[spIdx] * Math.pow(G_m3h / wfNomSp, 1.85) : 0;
+      method = m.pipes === 4 ? 'lmtd_4pipe_n1' : 'lmtd_2pipe_n1';
     }
 
     var Q_W = Math.round(Q_kW * 1000);
@@ -347,7 +336,9 @@
       airflow: m.airflow[spIdx],
       cool_tot_kW: m.cool_tot[spIdx],
       cool_sens_kW: m.cool_sens ? m.cool_sens[spIdx] : null,
-      K_coil: +K_coil.toFixed(4),
+      LMTD_joriy: +LMTD_joriy.toFixed(4),
+      LMTD_pasport: +LMTD_pasport.toFixed(4),
+      K_coil: +K_coil.toFixed(6),
       method: method,
       warnings: warnings
     };
@@ -490,10 +481,13 @@
     MDV_HEAT_TABLES: MDV_HEAT_TABLES,
     MODEL_BY_ID: MODEL_BY_ID,
     noiseLimitFor: noiseLimitFor,
+    LMTD_PASPORT_2P: LMTD_PASPORT_2P,
+    LMTD_PASPORT_4P: LMTD_PASPORT_4P,
     lmtd: lmtd,
     getTableKey: getTableKey,
     getMdvRefModel: getMdvRefModel,
     evalSection112: evalSection112,
+    calcMdvRawSection112: calcMdvRawSection112,
     getCoilCorrectionFactor: getCoilCorrectionFactor,
     checkEnergyBalance: checkEnergyBalance,
     calcFankoylPoint: calcFankoylPoint,
