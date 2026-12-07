@@ -445,13 +445,11 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return svg.join('');
   }
 
-  function renderSingle() {
+  function renderSingleOut() {
     var brandSeries = getSeriesForBrand(STATE.brandId);
     var S = API.SERIES_MAP[STATE.seriesId] || brandSeries[0];
     var dnKeys = Object.keys(S.dns);
-    var shapeKeys = Object.keys(S.shapes || {});
     var D = S.dns[STATE.dn] || S.dns[dnKeys[0]];
-
     var calc = API.calcValve({
       seriesId: S.id,
       dn: STATE.dn,
@@ -464,13 +462,43 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       useMagC: STATE.useMagC,
       xpMode: STATE.xpMode
     });
-
-    var shapeLabels = { burchak: 'Burchakli', togri: 'To‘g‘ri', osevoy: 'Osevoy (burchak-o‘qli)', hblok: '50 mm H-blok (pastki)' };
     var kpiStatusCls = !calc.ok || calc.status === 'small' || calc.noiseWarn ? 'danger' : (calc.status === 'open' || calc.status === 'low_dp' ? 'warning' : 'success');
     var guideCls = !calc.ok || calc.status === 'small' || calc.noiseWarn ? 'bad' : (calc.status === 'open' || calc.status === 'low_dp' ? 'warn' : '');
+    var html = '';
+    if (!calc.ok) {
+      html += '<div class="card"><div class="guide-box bad"><b>Xatolik:</b> ' + esc(calc.error) + '</div></div>';
+    } else {
+      html += '<section class="card"><h2 class="card-h">Gidravlik Hisob Natijasi ' + statusPill(calc) + '</h2>';
+      html += '<div class="kpi-grid">';
+      html += '<div class="kpi primary"><div class="kpi-lbl">Tavsiya sozlama</div><div class="kpi-val">' + esc(calc.settingLabel) + '</div><div class="kpi-sub">' + (calc.kvPicked ? 'Kv_tanl = ' + calc.kvPicked : (calc.afcFlowLh ? 'Dinamik cheklash' : '')) + '</div></div>';
+      html += '<div class="kpi"><div class="kpi-lbl">Suv sarfi G</div><div class="kpi-val">' + calc.flow.gKgH.toFixed(1) + ' kg/soat</div><div class="kpi-sub">' + calc.flow.gLh.toFixed(1) + ' l/soat · ΔT=' + calc.flow.dT.toFixed(0) + 'K</div></div>';
+      html += '<div class="kpi"><div class="kpi-lbl">Kerakli Kv_req</div><div class="kpi-val">' + calc.kvReq.toFixed(3) + '</div><div class="kpi-sub">' + (calc.kvs ? 'Kvs = ' + calc.kvs : 'AFC (10..' + calc.dpNoiseLimit + ' kPa)') + '</div></div>';
+      html += '<div class="kpi ' + kpiStatusCls + '"><div class="kpi-lbl">Avtoritet / Shovqin</div><div class="kpi-val">a = ' + calc.authority.toFixed(2) + '</div><div class="kpi-sub">' + (calc.noiseWarn ? 'ΔP > ' + calc.dpNoiseLimit + ' kPa!' : 'Chegara ≤ ' + calc.dpNoiseLimit + ' kPa') + '</div></div>';
+      html += '</div>';
+
+      html += '<div class="guide-box ' + guideCls + '"><b>Montajchi yo‘riqnomasi:</b> ' + esc(calc.guide) + '</div>';
+
+      html += '<div class="meta-list">';
+      html += '<div class="meta-item"><div class="meta-k">Zavod artikuli (' + esc(STATE.dn) + ')</div><div class="meta-v">' + esc(calc.articleText) + '</div></div>';
+      html += '<div class="meta-item"><div class="meta-k">Termogolovka rezbasi</div><div class="meta-v">' + esc(S.headThread) + '</div></div>';
+      html += '<div class="meta-item"><div class="meta-k">Sozlash kaliti / usuli</div><div class="meta-v">' + esc(S.wrench) + '</div></div>';
+      html += '<div class="meta-item"><div class="meta-k">PN / Tmax / Manba</div><div class="meta-v">PN' + S.pn + ' · ' + S.tMax + '°C · ' + esc(S.sourceDoc) + '</div></div>';
+      html += '</div></section>';
+
+      html += '<section class="card"><h2 class="card-h">Pasport Kv–ΔP–G Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(D.xpNote || '') + '</span></h2>';
+      html += '<div class="nomo-wrap">' + renderNomogramSvg(S, D, calc) + '</div></section>';
+    }
+    return html;
+  }
+
+  function renderSingle() {
+    var brandSeries = getSeriesForBrand(STATE.brandId);
+    var S = API.SERIES_MAP[STATE.seriesId] || brandSeries[0];
+    var dnKeys = Object.keys(S.dns);
+    var shapeKeys = Object.keys(S.shapes || {});
+    var shapeLabels = { burchak: 'Burchakli', togri: 'To‘g‘ri', osevoy: 'Osevoy (burchak-o‘qli)', hblok: '50 mm H-blok (pastki)' };
 
     var html = '<div class="grid-2">';
-    // Chap: Parametrlar
     html += '<section class="card"><h2 class="card-h">Kran va Radiator Parametrlari</h2><div class="form-grid">';
     html += '<div class="fg full"><label for="selBrand">Brend (7 brend + HERZ etalon)</label><select id="selBrand">';
     API.BRANDS.forEach(function (b) {
@@ -496,45 +524,20 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     });
     html += '</select></div>';
 
-    html += '<div class="fg full"><label for="inpQ">Radiator issiqlik quvvati Q</label><div class="inp-row"><input id="inpQ" type="number" min="50" step="50" value="' + esc(STATE.qValue) + '"><select id="selQUnit"><option value="W"' + (STATE.qUnit === 'W' ? ' selected' : '') + '>Vt</option><option value="kW"' + (STATE.qUnit === 'kW' ? ' selected' : '') + '>kVt</option></select></div></div>';
+    html += '<div class="fg full"><label for="inpQ">Radiator issiqlik quvvati Q</label><div class="inp-row"><input id="inpQ" type="number" min="0" step="50" value="' + esc(STATE.qValue) + '"><select id="selQUnit"><option value="W"' + (STATE.qUnit === 'W' ? ' selected' : '') + '>Vt</option><option value="kW"' + (STATE.qUnit === 'kW' ? ' selected' : '') + '>kVt</option></select></div></div>';
 
-    html += '<div class="fg"><label for="inpT1">Podacha T1 (°C)</label><input id="inpT1" type="number" min="30" max="115" step="1" value="' + esc(STATE.t1) + '"></div>';
-    html += '<div class="fg"><label for="inpT2">Obratka T2 (°C)</label><input id="inpT2" type="number" min="20" max="105" step="1" value="' + esc(STATE.t2) + '"></div>';
+    html += '<div class="fg"><label for="inpT1">Podacha T1 (°C)</label><input id="inpT1" type="number" min="10" max="115" step="1" value="' + esc(STATE.t1) + '"></div>';
+    html += '<div class="fg"><label for="inpT2">Obratka T2 (°C)</label><input id="inpT2" type="number" min="10" max="105" step="1" value="' + esc(STATE.t2) + '"></div>';
 
-    html += '<div class="fg"><label for="inpDp">Klapan bosim farqi ΔP (kPa)</label><input id="inpDp" type="number" min="0.5" max="150" step="0.5" value="' + esc(STATE.dpKpa) + '"></div>';
-    html += '<div class="fg"><label for="inpDpCir">Kontur bosimi ΔP_kontur (kPa)</label><input id="inpDpCir" type="number" min="1" max="200" step="1" value="' + esc(STATE.dpCircuitKpa) + '"></div>';
+    html += '<div class="fg"><label for="inpDp">Klapan bosim farqi ΔP (kPa)</label><input id="inpDp" type="number" min="0" max="150" step="0.5" value="' + esc(STATE.dpKpa) + '"></div>';
+    html += '<div class="fg"><label for="inpDpCir">Kontur bosimi ΔP_kontur (kPa)</label><input id="inpDpCir" type="number" min="0" max="200" step="1" value="' + esc(STATE.dpCircuitKpa) + '"></div>';
 
     html += '<div class="fg"><label>Proporsional zona (Xp)</label><div class="seg"><button type="button" data-xp="2K" class="' + (STATE.xpMode === '2K' ? 'on' : '') + '">Xp = 2K</button><button type="button" data-xp="1K" class="' + (STATE.xpMode === '1K' ? 'on' : '') + '">Xp = 1K</button></div></div>';
     html += '<div class="fg"><label>Issiqlik sig‘imi formulasi</label><div class="seg"><button type="button" data-magc="1" class="' + (STATE.useMagC ? 'on' : '') + '">MAG_C 4.1868</button><button type="button" data-magc="0" class="' + (!STATE.useMagC ? 'on' : '') + '">cp(T) & ρ(T)</button></div></div>';
 
     html += '</div></section>';
 
-    // O'ng: Natijalar + Nomogramma + Montajchi pasporti
-    html += '<div>';
-    if (!calc.ok) {
-      html += '<div class="card"><div class="guide-box bad"><b>Xatolik:</b> ' + esc(calc.error) + '</div></div>';
-    } else {
-      html += '<section class="card"><h2 class="card-h">Gidravlik Hisob Natijasi ' + statusPill(calc) + '</h2>';
-      html += '<div class="kpi-grid">';
-      html += '<div class="kpi primary"><div class="kpi-lbl">Tavsiya sozlama</div><div class="kpi-val">' + esc(calc.settingLabel) + '</div><div class="kpi-sub">' + (calc.kvPicked ? 'Kv_tanl = ' + calc.kvPicked : (calc.afcFlowLh ? 'Dinamik cheklash' : '')) + '</div></div>';
-      html += '<div class="kpi"><div class="kpi-lbl">Suv sarfi G</div><div class="kpi-val">' + calc.flow.gKgH.toFixed(1) + ' kg/soat</div><div class="kpi-sub">' + calc.flow.gLh.toFixed(1) + ' l/soat · ΔT=' + calc.flow.dT.toFixed(0) + 'K</div></div>';
-      html += '<div class="kpi"><div class="kpi-lbl">Kerakli Kv_req</div><div class="kpi-val">' + calc.kvReq.toFixed(3) + '</div><div class="kpi-sub">' + (calc.kvs ? 'Kvs = ' + calc.kvs : 'AFC (10..' + calc.dpNoiseLimit + ' kPa)') + '</div></div>';
-      html += '<div class="kpi ' + kpiStatusCls + '"><div class="kpi-lbl">Avtoritet / Shovqin</div><div class="kpi-val">a = ' + calc.authority.toFixed(2) + '</div><div class="kpi-sub">' + (calc.noiseWarn ? 'ΔP > ' + calc.dpNoiseLimit + ' kPa!' : 'Chegara ≤ ' + calc.dpNoiseLimit + ' kPa') + '</div></div>';
-      html += '</div>';
-
-      html += '<div class="guide-box ' + guideCls + '"><b>Montajchi yo‘riqnomasi:</b> ' + esc(calc.guide) + '</div>';
-
-      html += '<div class="meta-list">';
-      html += '<div class="meta-item"><div class="meta-k">Zavod artikuli (' + esc(STATE.dn) + ')</div><div class="meta-v">' + esc(calc.articleText) + '</div></div>';
-      html += '<div class="meta-item"><div class="meta-k">Termogolovka rezbasi</div><div class="meta-v">' + esc(S.headThread) + '</div></div>';
-      html += '<div class="meta-item"><div class="meta-k">Sozlash kaliti / usuli</div><div class="meta-v">' + esc(S.wrench) + '</div></div>';
-      html += '<div class="meta-item"><div class="meta-k">PN / Tmax / Manba</div><div class="meta-v">PN' + S.pn + ' · ' + S.tMax + '°C · ' + esc(S.sourceDoc) + '</div></div>';
-      html += '</div></section>';
-
-      html += '<section class="card"><h2 class="card-h">Pasport Kv–ΔP–G Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(D.xpNote || '') + '</span></h2>';
-      html += '<div class="nomo-wrap">' + renderNomogramSvg(S, D, calc) + '</div></section>';
-    }
-    html += '</div></div>';
+    html += '<div id="singleOut">' + renderSingleOut() + '</div></div>';
     return html;
   }
 
@@ -618,7 +621,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         t2: STATE.t2,
         dpKpa: STATE.dpKpa,
         dpCircuitKpa: STATE.dpCircuitKpa,
-        useMagC: STATE.useMagC
+        useMagC: STATE.useMagC,
+        xpMode: STATE.xpMode
       });
       html += '<tr>';
       html += '<td><b>' + esc(b.shortName) + '</b></td>';
@@ -674,7 +678,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     if ((el = document.getElementById('selSeries'))) el.onchange = function () { setState({ seriesId: this.value }); };
     if ((el = document.getElementById('selDn'))) el.onchange = function () { setState({ dn: this.value }); };
     if ((el = document.getElementById('selShape'))) el.onchange = function () { setState({ shape: this.value }); };
-    if ((el = document.getElementById('inpQ'))) el.onchange = function () { setState({ qValue: +this.value || 0 }); };
+    function parseNum(v) { return v === '' ? NaN : +v; }
+    if ((el = document.getElementById('inpQ'))) el.onchange = function () { STATE.qValue = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
     if ((el = document.getElementById('selQUnit'))) el.onchange = function () {
       var nw = this.value;
       if (nw !== STATE.qUnit) {
@@ -682,10 +687,10 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         setState({ qUnit: nw });
       }
     };
-    if ((el = document.getElementById('inpT1'))) el.onchange = function () { setState({ t1: +this.value || 75 }); };
-    if ((el = document.getElementById('inpT2'))) el.onchange = function () { setState({ t2: +this.value || 65 }); };
-    if ((el = document.getElementById('inpDp'))) el.onchange = function () { setState({ dpKpa: +this.value || 10 }); };
-    if ((el = document.getElementById('inpDpCir'))) el.onchange = function () { setState({ dpCircuitKpa: +this.value || 20 }); };
+    if ((el = document.getElementById('inpT1'))) el.onchange = function () { STATE.t1 = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
+    if ((el = document.getElementById('inpT2'))) el.onchange = function () { STATE.t2 = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
+    if ((el = document.getElementById('inpDp'))) el.onchange = function () { STATE.dpKpa = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
+    if ((el = document.getElementById('inpDpCir'))) el.onchange = function () { STATE.dpCircuitKpa = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
 
     document.querySelectorAll('[data-xp]').forEach(function (b) {
       b.onclick = function () { setState({ xpMode: this.getAttribute('data-xp') }); };
@@ -716,8 +721,9 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         var f = this.getAttribute('data-rad-field');
         var list = STATE.radiators.slice();
         list[i] = Object.assign({}, list[i]);
-        list[i][f] = f === 'name' ? this.value : (+this.value || 0);
-        setState({ radiators: list });
+        list[i][f] = f === 'name' ? this.value : parseNum(this.value);
+        STATE.radiators = list;
+        Promise.resolve().then(function () { setState({}); });
       };
     });
     document.querySelectorAll('[data-del-rad]').forEach(function (b) {
