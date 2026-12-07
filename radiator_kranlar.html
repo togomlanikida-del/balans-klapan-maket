@@ -584,7 +584,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     html += '<div class="kpi ' + ((res.summary.warnSmall + res.summary.warnOpen + res.summary.warnLowDp) ? 'warning' : 'success') + '"><div class="kpi-lbl">kichik / ochiq / ΔP past</div><div class="kpi-val">' + (res.summary.warnSmall + res.summary.warnOpen + res.summary.warnLowDp) + ' ta</div><div class="kpi-sub">I419 tekshiruvi</div></div>';
     html += '</div>';
 
-    html += '<section class="card"><h2 class="card-h">Radiatorlar Gidravlik Balanslash Jadvali</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>№</th><th>Xona / Radiator</th><th>Q (Vt)</th><th>ΔP (kPa)</th><th>G (kg/s)</th><th>Kv_req</th><th>Sozlama (N / ayl.)</th><th>Kv_tanl</th><th>Avtoritet a</th><th>Holat</th><th></th></tr></thead><tbody>';
+    html += '<section class="card"><h2 class="card-h">Radiatorlar Gidravlik Balanslash Jadvali</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>№</th><th>Xona / Radiator</th><th>Q (Vt)</th><th>ΔP (kPa)</th><th>G (kg/soat)</th><th>Kv_req</th><th>Sozlama (N / ayl.)</th><th>Kv_tanl</th><th>Avtoritet a</th><th>Holat</th><th></th></tr></thead><tbody>';
     res.rows.forEach(function (row, idx) {
       var c = row.calc;
       html += '<tr>';
