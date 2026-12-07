@@ -396,7 +396,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         svg.push('<text x="' + (xOf(S.dpMaxNoise || 60) + 4).toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="10" font-weight="' + (active ? '700' : '500') + '" fill="' + (active ? 'var(--primary)' : 'var(--text-muted)') + '">' + pos + ' (' + lh + ')</text>');
       });
     } else if (S.mode === 'fixed_kv_return_bal') {
-      var kvF = D.kvFixedXp2K || D.kvs;
+      var kvF = (STATE.xpMode === '1K' && D.kvFixedXp1K) ? D.kvFixedXp1K : (D.kvFixedXp2K || D.kvs);
       var ptsF = [];
       for (var d = 0; d <= dpMax; d += dpMax / 32) {
         ptsF.push(xOf(d).toFixed(1) + ',' + yOf(100 * kvF * Math.sqrt(d)).toFixed(1));
