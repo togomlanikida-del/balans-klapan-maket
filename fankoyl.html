@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v7 (Section 11.2 + UA Fizikasi)</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v8 (Yagona LMTD)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -285,15 +285,15 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO · ZAVOD PASPORTI v7</span>
+      <span class="badge">HVAC PRO · ZAVOD PASPORTI v8</span>
       <span class="badge ok" id="lbl-total-meta">3 KORPUS · 2 BREND (5 OILA) · 144 MODEL</span>
       <div>
         <h1>MDV &amp; Midea Fankoyllar — Zavod Pasporti ↔ Haqiqiy Harorat Solishtirish Maketi</h1>
-        <p>100% Zavod pasporti (45/40°C va 65/55°C) + MDV 92–115 bet K_11.2 / UA(G)·LMTD · Nechiga nechiligi (L×H×D)</p>
+        <p>100% Zavod pasporti (45/40°C LMTD=22.41°C va 65/55°C LMTD=39.79°C) ↔ Joriy harorat (LMTD, n=1.00) · Nechiga nechiligi (L×H×D)</p>
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=4">📋 144 Model Zavod Pasport Tekshiruvi</a>
+      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=5">📋 144 Model Zavod Pasport Tekshiruvi</a>
       <a class="btn" id="btn-audit-pdf" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
       <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
     </div>
@@ -330,49 +330,17 @@
       <div class="dt-strip">
         <div class="dt-cell"><span>LMTD_joriy</span><strong id="lbl-lmtd-cur">34.76°C</strong></div>
         <div class="dt-cell"><span>LMTD_pasport</span><strong id="lbl-lmtd-nom">22.41°C</strong></div>
-        <div class="dt-cell"><span>K_zavod (rejim)</span><strong id="lbl-sc">1.463</strong></div>
+        <div class="dt-cell"><span>K = LMTD / LMTD₀</span><strong id="lbl-sc">1.551</strong></div>
       </div>
       <div id="dt-warn" class="alert-box"></div>
     </div>
 
     <div class="card">
-      <div class="sec-title"><span>2. Tezlik va dona soni</span><span id="lbl-speed-count" class="badge">H · 1 dona</span></div>
+      <div class="sec-title"><span>2. Ventilyator tezligi (L / M / H)</span><span id="lbl-speed-count" class="badge">H · 34 dB(A)</span></div>
       <div class="chips" id="side-speed-chips">
-        <button type="button" class="chip-btn" data-sp="L" onclick="setSpeed('L')">L — Past (Jim)</button>
-        <button type="button" class="chip-btn" data-sp="M" onclick="setSpeed('M')">M — O'rta</button>
-        <button type="button" class="chip-btn on" data-sp="H" onclick="setSpeed('H')">H — Yuqori</button>
-      </div>
-      <div class="ctrl-group" style="justify-content:space-between; width:100%;">
-        <div class="ctrl-group">
-          <label>Soni:</label>
-          <button type="button" class="step-btn" onclick="stepCount(-1)">−</button>
-          <strong id="side-cnt" style="min-width:24px;text-align:center;">1</strong>
-          <button type="button" class="step-btn" onclick="stepCount(1)">+</button>
-        </div>
-        <div class="chips" id="side-count-chips">
-          <button type="button" class="chip-btn on" data-cnt="1" onclick="setCount(1)">1× dona</button>
-          <button type="button" class="chip-btn" data-cnt="2" onclick="setCount(2)">2× dona</button>
-          <button type="button" class="chip-btn" data-cnt="3" onclick="setCount(3)">3× dona</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="sec-title"><span>3. Chizma uchun deraza o'lchami (ixtiyoriy)</span><button type="button" class="chip-btn" onclick="clearWindowLimits()">Cheklovsiz</button></div>
-      <div class="grid-2">
-        <div class="fld">
-          <label for="inp-maxw">Deraza eni (mm)</label>
-          <input type="number" id="inp-maxw" class="num-inp" min="200" max="6000" step="50" value="1400" placeholder="Cheklovsiz" oninput="setLimits()">
-        </div>
-        <div class="fld">
-          <label for="inp-maxh">Ost balandligi (mm)</label>
-          <input type="number" id="inp-maxh" class="num-inp" min="150" max="3000" step="50" value="650" placeholder="Cheklovsiz" oninput="setLimits()">
-        </div>
-      </div>
-      <div class="chips" id="limit-presets">
-        <button type="button" class="chip-btn on" data-lim="1400/650" onclick="setLimitPreset(1400,650)">1400×650 mm</button>
-        <button type="button" class="chip-btn" data-lim="1200/550" onclick="setLimitPreset(1200,550)">1200×550 mm</button>
-        <button type="button" class="chip-btn" data-lim="/" onclick="setLimitPreset('','')">Cheklovsiz</button>
+        <button type="button" class="chip-btn" data-sp="L" onclick="setSpeed('L')">L — Past (18 dB)</button>
+        <button type="button" class="chip-btn" data-sp="M" onclick="setSpeed('M')">M — O'rta (24 dB)</button>
+        <button type="button" class="chip-btn on" data-sp="H" onclick="setSpeed('H')">H — Yuqori (34 dB)</button>
       </div>
     </div>
   </aside>
@@ -418,9 +386,6 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="res-badges"></div>
       </div>
 
-      <!-- TEZLIK VA DONA BOSHQARUVI -->
-      <div class="ctrl-bar" id="manual-controls"></div>
-
       <!-- 3 TA YIRIK SOLISHTIRMA USTUN -->
       <div class="power-cols">
         <div class="p-col">
@@ -444,26 +409,24 @@
       </div>
 
       <div class="formula-bar" id="formula-bar">—</div>
-      <div id="mdv-sec112-bar" class="alert-box warn" style="font-size:11.5px;"></div>
-      <div id="fit-warn" class="alert-box warn"></div>
 
       <!-- L / M / H 3 TA TEZLIK SOLISHTIRMA KARTOCHKASI -->
       <div class="sec-title"><span>L / M / H tezliklar bo'yicha Pasport ↔ Haqiqiy solishtiruvi (bosib tanlang)</span></div>
       <div class="speed-cards" id="speed-cards"></div>
 
-      <!-- 2D MASSHTABLI DERAZA SXEMASI + 6 TA FIZIK & GIDRAVLIK KARTA -->
+      <!-- 2D FANKOYL GABARIT CHIZMASI + 6 TA FIZIK & GIDRAVLIK KARTA -->
       <div class="detail-grid">
         <div class="svg-box">
-          <div class="sec-title"><span>2D Masshtabli Deraza / Devor Joylashuvi</span><span id="viz-dim-label">—</span></div>
-          <svg id="viz-svg" viewBox="0 0 560 235" preserveAspectRatio="xMidYMid meet" aria-label="Fankoyl 2D masshtabli sxema"></svg>
+          <div class="sec-title"><span>Fankoyl Gabarit Chizmasi (L × H × D mm)</span><span id="viz-dim-label">—</span></div>
+          <svg id="viz-svg" viewBox="0 0 560 235" preserveAspectRatio="xMidYMid meet" aria-label="Fankoyl 2D gabarit chizmasi"></svg>
         </div>
         <div class="spec-grid" id="spec-grid"></div>
       </div>
 
-      <!-- YIG'MA 1:1 PDF ZAVOD PASPORTI + SECTION 11.2 MATRITSA -->
+      <!-- YIG'MA 1:1 PDF ZAVOD PASPORTI + LMTD MATRITSA -->
       <details class="pass-details" id="pass-details">
         <summary>
-          <span id="pass-det-title">📑 1:1 Zavod Pasport Jadvali (H/M/L) va Section 11.2 Matritsani ko'rish</span>
+          <span id="pass-det-title">📑 1:1 Zavod Pasport Jadvali (H/M/L) va LMTD Matritsasi</span>
           <span class="badge" id="pass-det-badge">PDF —</span>
         </summary>
         <div id="pass-pdf-note" class="alert-box warn" style="margin-bottom:8px;"></div>
@@ -501,28 +464,6 @@
             <tbody id="mtx-tbody"></tbody>
           </table>
         </div>
-        <div id="mdv-raw-section" style="margin-top:12px; display:none;">
-          <div class="alert-box warn show" id="mdv-raw-note" style="margin-bottom:8px;">
-            ℹ️ <strong>MDV PDF 92–115 betlar (Section 11.2) ma'lumot jadvali:</strong> MDV katalogining 11.2-bo'limidagi ba'zi xom kataklar (masalan ΔT=15–20°C laminar zonasi) 5-bo'lim zavod pasportidan (45/40°C @ 20°C) farq qiladi. Shu sababli asosiy hisob barcha 144 modelda 100% izchil, 5-bo'lim pasportiga bog'langan yagona <strong>LMTD</strong> qonunida bajariladi; quyida faqat solishtirish va audit uchun Section 11.2 asl jadvali keltirilgan.
-          </div>
-          <div class="sec-title" style="margin-bottom:6px;"><span id="mdv-raw-title">MDV Section 11.2 Asl PDF Jadvali (H tezlik · audit ma'lumoti)</span></div>
-          <div class="tbl-wrap">
-            <table class="cmp-tbl" style="min-width:540px;">
-              <thead>
-                <tr>
-                  <th>EWT (°C)</th>
-                  <th>ΔT_suv (°C)</th>
-                  <th class="num-cell">PDF Sec 11.2 TH (kVt)</th>
-                  <th class="num-cell">Bog'langan LMTD (kVt)</th>
-                  <th class="num-cell">Tafovut (kVt)</th>
-                  <th class="num-cell">PDF WF (m³/soat)</th>
-                  <th class="num-cell">PDF WPD (kPa)</th>
-                </tr>
-              </thead>
-              <tbody id="mdv-raw-tbody"></tbody>
-            </table>
-          </div>
-        </div>
       </details>
     </section>
 
@@ -531,7 +472,7 @@
       <div class="card-top">
         <div>
           <div class="sec-title" style="font-size:12px;"><span>📊 Barcha brend va modellarni yonma-yon solishtirish (<span id="cmp-count">0</span> qator)</span></div>
-          <div style="font-size:11px; color:var(--muted);">Tanlangan tezlik (H/M/L) va dona (N dona) bo'yicha zavod pasporti va joriy haroratdagi haqiqiy quvvat solishtiruvi. Qatorni bossangiz tepada ochiladi.</div>
+          <div style="font-size:11px; color:var(--muted);">Tanlangan tezlik (L/M/H · dB(A)) bo'yicha zavod pasporti va joriy haroratdagi haqiqiy quvvat solishtiruvi. Qatorni bossangiz tepada ochiladi.</div>
         </div>
         <div class="chips">
           <button type="button" class="chip-btn on" id="btn-cmp-family" onclick="setCmpScope('family')">Joriy brend/seriya</button>
@@ -563,18 +504,18 @@
   </main>
 </div>
 
-<script src="lod400/fankoyl-mdv-midea-hisob.js?v=7"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=8"></script>
 <script>
 (function () {
   'use strict';
   var E = window.FankoylEngine;
 
   var BRAND_FAMILIES = [
-    { id: 'mdv_ac_2',   brand: 'MDV',   motor: 'AC', pipes: 2, label: 'MDV · AC 2-quvur (12)',   note: 'Rasmiy MDV 115-bet PDF: 5–13 bet (45/40°C pasport) + 92–115 bet Sec 11.2 (24 ta zavod jadvali, K_11.2 va UA(G)·LMTD davomi).' },
-    { id: 'midea_dc_2', brand: 'Midea', motor: 'DC', pipes: 2, label: 'Midea · DC 2-quvur (12)', note: 'Midea DM25-03.01.15 (19–21 betlar). DC Inverter, 2-quvurli (45/40°C pasport + zavod K_11.2 / UA(G)·LMTD).' },
-    { id: 'midea_ac_2', brand: 'Midea', motor: 'AC', pipes: 2, label: 'Midea · AC 2-quvur (12)', note: 'Midea DM25-03.01.15 (23–27 betlar). AC motor, 2-quvurli (45/40°C pasport, MDV AC bilan 1:1 shassi va 0 Vt farq).' },
-    { id: 'midea_dc_4', brand: 'Midea', motor: 'DC', pipes: 4, label: 'Midea · DC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (22–23 betlar). DC Inverter, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport + UA(G)·LMTD).' },
-    { id: 'midea_ac_4', brand: 'Midea', motor: 'AC', pipes: 4, label: 'Midea · AC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (27–29 betlar). AC motor, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport + UA(G)·LMTD).' }
+    { id: 'mdv_ac_2',   brand: 'MDV',   motor: 'AC', pipes: 2, label: 'MDV · AC 2-quvur (12)',   note: 'Rasmiy MDV 115-bet PDF (5–13 betlar, 45/40°C @ 20°C pasport) + yagona LMTD (n=1.00).' },
+    { id: 'midea_dc_2', brand: 'Midea', motor: 'DC', pipes: 2, label: 'Midea · DC 2-quvur (12)', note: 'Midea DM25-03.01.15 (19–21 betlar). DC Inverter, 2-quvurli (45/40°C @ 20°C pasport) + yagona LMTD (n=1.00).' },
+    { id: 'midea_ac_2', brand: 'Midea', motor: 'AC', pipes: 2, label: 'Midea · AC 2-quvur (12)', note: 'Midea DM25-03.01.15 (23–27 betlar). AC motor, 2-quvurli (45/40°C @ 20°C pasport, MDV AC bilan 1:1 shassi).' },
+    { id: 'midea_dc_4', brand: 'Midea', motor: 'DC', pipes: 4, label: 'Midea · DC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (22–23 betlar). DC Inverter, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport).' },
+    { id: 'midea_ac_4', brand: 'Midea', motor: 'AC', pipes: 4, label: 'Midea · AC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (27–29 betlar). AC motor, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport).' }
   ];
 
   var state = {
@@ -585,9 +526,6 @@
     ret: 50,
     room: 20,
     speed: 'H',           // 'L' | 'M' | 'H'
-    count: 1,
-    maxW: 1400,
-    maxH: 650,
     cmpScope: 'family',   // 'family' | 'tur' | 'all'
     matrixTr: 20
   };
@@ -646,36 +584,22 @@
       T_xona: opts.room,
       speed: opts.speed
     });
-    var cnt = opts.count;
-    var qPasport_unit = pt.Q_nom_W;
-    var qPasport_total = qPasport_unit * cnt;
-    var qReal_unit = pt.Q_W;
-    var qReal_total = qReal_unit * cnt;
-    var diffFromPasport = qReal_total - qPasport_total;
-    var diffPct = qPasport_total > 0 ? +((diffFromPasport / qPasport_total) * 100).toFixed(1) : 0;
-
-    var fitsW = (opts.maxW == null) || (m.L <= opts.maxW);
-    var fitsH = (opts.maxH == null) || (m.H <= opts.maxH);
-    var fitsAll = fitsW && fitsH;
+    var qPasport_W = pt.Q_nom_W;
+    var qReal_W = pt.Q_W;
+    var diffFromPasport = qReal_W - qPasport_W;
+    var diffPct = qPasport_W > 0 ? +((diffFromPasport / qPasport_W) * 100).toFixed(1) : 0;
 
     return {
       model: m,
       speed: opts.speed,
-      count: cnt,
       pt: pt,
-      qPasport_unit: qPasport_unit,
-      qPasport_total: qPasport_total,
-      qReal_unit: qReal_unit,
-      qReal_total: qReal_total,
+      qPasport_W: qPasport_W,
+      qReal_W: qReal_W,
       diffFromPasport: diffFromPasport,
       diffPct: diffPct,
-      totalG_Lh: pt.G_Lh * cnt,
-      totalG_m3h: +(pt.G_m3h * cnt).toFixed(3),
-      dP_kPa: pt.dP_kPa,
-      fitsW: fitsW,
-      fitsH: fitsH,
-      fitsAll: fitsAll,
-      totalWidthMm: m.L * cnt
+      totalG_Lh: pt.G_Lh,
+      totalG_m3h: pt.G_m3h,
+      dP_kPa: pt.dP_kPa
     };
   }
 
@@ -707,41 +631,11 @@
     render();
   };
 
-  window.setLimits = function () {
-    var mw = el('inp-maxw').value.trim();
-    var mh = el('inp-maxh').value.trim();
-    state.maxW = mw === '' ? null : Math.max(200, Number(mw) || 0);
-    state.maxH = mh === '' ? null : Math.max(150, Number(mh) || 0);
-    render();
-  };
-
-  window.clearWindowLimits = function () {
-    el('inp-maxw').value = '';
-    el('inp-maxh').value = '';
-    state.maxW = null; state.maxH = null;
-    render();
-  };
-
-  window.setLimitPreset = function (w, h) {
-    el('inp-maxw').value = w;
-    el('inp-maxh').value = h;
-    window.setLimits();
-  };
-
   // Yagona boshqaruvchi funksiyalar (Single Source of Truth)
   window.setSpeed = function (sp) {
     if (sp !== 'L' && sp !== 'M' && sp !== 'H') return;
     state.speed = sp;
     render();
-  };
-
-  window.setCount = function (n) {
-    state.count = Math.max(1, Math.min(20, Math.round(Number(n) || 1)));
-    render();
-  };
-
-  window.stepCount = function (delta) {
-    window.setCount(state.count + delta);
   };
 
   window.setTur = function (tur) {
@@ -785,104 +679,67 @@
     render();
   };
 
-  function renderSpeedAndCountControls() {
-    el('lbl-speed-count').textContent = state.speed + ' · ' + state.count + ' dona';
-    el('side-cnt').textContent = state.count;
+  function renderSpeedControls(m) {
+    var spIdx = state.speed === 'L' ? 2 : (state.speed === 'M' ? 1 : 0);
+    el('lbl-speed-count').textContent = state.speed + ' · ' + m.spl[spIdx] + ' dB(A)';
     document.querySelectorAll('#side-speed-chips [data-sp]').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-sp') === state.speed);
+      var code = b.getAttribute('data-sp');
+      var idx = code === 'L' ? 2 : (code === 'M' ? 1 : 0);
+      var base = code === 'L' ? 'L — Past' : (code === 'M' ? "M — O'rta" : 'H — Yuqori');
+      b.textContent = base + ' (' + m.spl[idx] + ' dB)';
+      b.classList.toggle('on', code === state.speed);
     });
-    document.querySelectorAll('#side-count-chips [data-cnt]').forEach(function (b) {
-      b.classList.toggle('on', Number(b.getAttribute('data-cnt')) === state.count);
-    });
-
-    var spBtns = ['L', 'M', 'H'].map(function (code) {
-      var lbl = code === 'L' ? 'L Past' : (code === 'M' ? "M O'rta" : 'H Yuqori');
-      return '<button type="button" class="chip-btn' + (code === state.speed ? ' on' : '') + '" onclick="setSpeed(\'' + code + '\')">' + lbl + '</button>';
-    }).join('');
-    el('manual-controls').innerHTML =
-      '<div class="ctrl-group"><label>Tezlik:</label>' + spBtns + '</div>' +
-      '<div class="ctrl-group"><label>Dona:</label>' +
-      '<button type="button" class="step-btn" onclick="stepCount(-1)">−</button>' +
-      '<strong id="man-cnt" style="min-width:24px;text-align:center;">' + state.count + '</strong>' +
-      '<button type="button" class="step-btn" onclick="stepCount(1)">+</button>' +
-      '</div>';
   }
 
   function renderSvg(res) {
     var m = res.model;
     var svg = el('viz-svg');
-    var W = 560, H = 235;
-    var winW = state.maxW || Math.max(res.totalWidthMm + 250, 1400);
-    var winH = state.maxH || 750;
-    var floorY = 205;
-    var wallTop = 20;
-
-    var totalNeedsW = Math.max(winW, res.totalWidthMm + (res.count > 1 ? 140 : 0), 1000);
-    var totalNeedsH = Math.max(winH, m.H + 160, 750);
-    var scaleX = (W - 95) / totalNeedsW;
-    var scaleY = (floorY - wallTop - 15) / totalNeedsH;
+    var W = 560, floorY = 200;
+    var scaleX = (W - 150) / Math.max(m.L + 220, 1100);
+    var scaleY = (floorY - 40) / Math.max(m.H + 140, 720);
     var sc = Math.min(scaleX, scaleY);
 
-    var radHpx = m.H * sc;
-    var floorGapMm = (res.fitsH && state.maxH) ? Math.min(90, Math.max(25, state.maxH - m.H - 18)) : 80;
-    var radFloorGapPx = Math.max(12, floorGapMm * sc);
+    var radHpx = Math.max(54, m.H * sc);
+    var radFloorGapPx = Math.max(14, 80 * sc);
     var radBotY = floorY - radFloorGapPx;
     var radTopY = radBotY - radHpx;
-
-    var sillH = (state.maxH || 750) + 40;
-    var winWpx = (state.maxW ? state.maxW : 0) * sc;
-    var winBotY = state.maxH ? (floorY - Math.max(sillH * sc, (res.fitsH ? radHpx + radFloorGapPx + 10 : state.maxH * sc))) : 0;
+    var uPx = Math.max(90, m.L * sc);
     var cx = W / 2;
+    var curX = cx - uPx / 2;
+
+    var col = '#38bdf8';
+    var fill = m.chassis === 'H3' ? 'rgba(148,163,184,0.18)' : 'rgba(56,189,248,0.20)';
+    var dash = m.chassis === 'H3' ? ' stroke-dasharray="6,3"' : '';
 
     var parts = [];
     parts.push('<line x1="20" y1="' + floorY + '" x2="' + (W - 20) + '" y2="' + floorY + '" stroke="#64748b" stroke-width="2"/>');
-    parts.push('<text x="26" y="' + (floorY + 14) + '" fill="#94a3b8" font-size="10" font-weight="700">Pol (0 mm)</text>');
+    parts.push('<text x="26" y="' + (floorY + 15) + '" fill="#94a3b8" font-size="10.5" font-weight="700">Pol (0 mm)</text>');
 
-    if (state.maxH) {
-      parts.push('<line x1="35" y1="' + winBotY.toFixed(1) + '" x2="' + (W - 35) + '" y2="' + winBotY.toFixed(1) + '" stroke="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" stroke-width="1.5" stroke-dasharray="5,4"/>');
-      parts.push('<text x="' + (W - 35) + '" y="' + (winBotY - 6).toFixed(1) + '" text-anchor="end" fill="' + (res.fitsH ? '#38bdf8' : '#ef4444') + '" font-size="10.5" font-weight="700">Deraza osti H=' + state.maxH + ' mm</text>');
-    }
-    if (state.maxW) {
-      var wx1 = cx - winWpx / 2;
-      var wy1 = state.maxH ? Math.max(12, winBotY - 62) : 18;
-      var wh = state.maxH ? Math.max(24, winBotY - wy1) : 56;
-      parts.push('<rect x="' + wx1.toFixed(1) + '" y="' + wy1.toFixed(1) + '" width="' + winWpx.toFixed(1) + '" height="' + wh.toFixed(1) + '" fill="rgba(56,189,248,0.08)" stroke="' + (res.fitsW ? '#38bdf8' : '#ef4444') + '" stroke-width="1.5"/>');
-      parts.push('<text x="' + cx + '" y="' + (wy1 + 15).toFixed(1) + '" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">Deraza eni = ' + state.maxW + ' mm</text>');
-    }
+    parts.push('<rect x="' + curX.toFixed(1) + '" y="' + radTopY.toFixed(1) + '" width="' + uPx.toFixed(1) + '" height="' + radHpx.toFixed(1) + '" rx="5" fill="' + fill + '" stroke="' + col + '" stroke-width="2.2"' + dash + '/>');
+    parts.push('<rect x="' + (curX + 8).toFixed(1) + '" y="' + (radTopY + 6).toFixed(1) + '" width="' + Math.max(12, uPx - 16).toFixed(1) + '" height="' + Math.max(5, radHpx * 0.14).toFixed(1) + '" rx="2" fill="' + col + '" fill-opacity="0.34"/>');
 
-    var nUnits = Math.min(res.count, 4);
-    var gapPx = nUnits > 1 ? 18 : 0;
-    var uPx = Math.max(24, m.L * sc);
-    var sumPx = uPx * nUnits + gapPx * (nUnits - 1);
-    var curX = cx - sumPx / 2;
-
-    for (var i = 0; i < nUnits; i++) {
-      var col = res.fitsAll ? '#38bdf8' : '#ef4444';
-      var fill = res.fitsAll ? (m.chassis === 'H3' ? 'rgba(148,163,184,0.18)' : 'rgba(56,189,248,0.22)') : 'rgba(239,68,68,0.22)';
-      var dash = m.chassis === 'H3' ? ' stroke-dasharray="6,3"' : '';
-      parts.push('<rect x="' + curX.toFixed(1) + '" y="' + radTopY.toFixed(1) + '" width="' + uPx.toFixed(1) + '" height="' + radHpx.toFixed(1) + '" rx="4" fill="' + fill + '" stroke="' + col + '" stroke-width="2"' + dash + '/>');
-
-      parts.push('<rect x="' + (curX + 6).toFixed(1) + '" y="' + (radTopY + 5).toFixed(1) + '" width="' + Math.max(8, uPx - 12).toFixed(1) + '" height="' + Math.max(4, radHpx * 0.14).toFixed(1) + '" rx="2" fill="' + col + '" fill-opacity="0.32"/>');
-      var fans = m.size <= 150 ? 1 : (m.size <= 500 ? 2 : 3);
-      var fRad = Math.min(13, Math.max(5, radHpx * 0.16));
-      for (var f = 0; f < fans; f++) {
-        var fcx = curX + (uPx * (f + 1)) / (fans + 1);
-        var fcy = radTopY + radHpx * 0.58;
-        parts.push('<circle cx="' + fcx.toFixed(1) + '" cy="' + fcy.toFixed(1) + '" r="' + fRad.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-opacity="0.65" stroke-width="1.4"/>');
-      }
-
-      parts.push('<circle cx="' + (curX + uPx - 4).toFixed(1) + '" cy="' + (radTopY + 12).toFixed(1) + '" r="3.5" fill="#ef4444"/>');
-      parts.push('<circle cx="' + (curX + uPx - 4).toFixed(1) + '" cy="' + (radBotY - 12).toFixed(1) + '" r="3.5" fill="#3b82f6"/>');
-      parts.push('<text x="' + (curX + uPx / 2).toFixed(1) + '" y="' + (floorY - 2).toFixed(1) + '" text-anchor="middle" fill="' + col + '" font-size="10.5" font-weight="800">' + m.L + ' mm</text>');
-      curX += uPx + gapPx;
+    var fans = m.size <= 150 ? 1 : (m.size <= 500 ? 2 : 3);
+    var fRad = Math.min(14, Math.max(6, radHpx * 0.17));
+    for (var f = 0; f < fans; f++) {
+      var fcx = curX + (uPx * (f + 1)) / (fans + 1);
+      var fcy = radTopY + radHpx * 0.58;
+      parts.push('<circle cx="' + fcx.toFixed(1) + '" cy="' + fcy.toFixed(1) + '" r="' + fRad.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-opacity="0.7" stroke-width="1.5"/>');
     }
 
-    var hx = Math.max(42, cx - sumPx / 2 - 20);
-    parts.push('<line x1="' + hx.toFixed(1) + '" y1="' + radTopY.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + radBotY.toFixed(1) + '" stroke="#f59e0b" stroke-width="1.5"/>');
-    parts.push('<text x="' + (hx - 5).toFixed(1) + '" y="' + ((radTopY + radBotY) / 2).toFixed(1) + '" text-anchor="end" fill="#f59e0b" font-size="10.5" font-weight="800">H=' + m.H + '</text>');
+    parts.push('<circle cx="' + (curX + uPx - 5).toFixed(1) + '" cy="' + (radTopY + 14).toFixed(1) + '" r="3.8" fill="#ef4444"/>');
+    parts.push('<circle cx="' + (curX + uPx - 5).toFixed(1) + '" cy="' + (radBotY - 14).toFixed(1) + '" r="3.8" fill="#3b82f6"/>');
+    parts.push('<text x="' + (curX + uPx + 10).toFixed(1) + '" y="' + (radTopY + 17).toFixed(1) + '" fill="#ef4444" font-size="10" font-weight="700">Podacha (' + m.conn + ')</text>');
+    parts.push('<text x="' + (curX + uPx + 10).toFixed(1) + '" y="' + (radBotY - 11).toFixed(1) + '" fill="#38bdf8" font-size="10" font-weight="700">Obratka</text>');
+
+    parts.push('<line x1="' + curX.toFixed(1) + '" y1="' + (radTopY - 14).toFixed(1) + '" x2="' + (curX + uPx).toFixed(1) + '" y2="' + (radTopY - 14).toFixed(1) + '" stroke="#38bdf8" stroke-width="1.5"/>');
+    parts.push('<text x="' + cx.toFixed(1) + '" y="' + (radTopY - 20).toFixed(1) + '" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">L = ' + m.L + ' mm · D = ' + m.D + ' mm</text>');
+
+    var hx = Math.max(46, curX - 22);
+    parts.push('<line x1="' + hx.toFixed(1) + '" y1="' + radTopY.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + radBotY.toFixed(1) + '" stroke="#f59e0b" stroke-width="1.6"/>');
+    parts.push('<text x="' + (hx - 6).toFixed(1) + '" y="' + ((radTopY + radBotY) / 2 + 4).toFixed(1) + '" text-anchor="end" fill="#f59e0b" font-size="11" font-weight="800">H=' + m.H + '</text>');
 
     svg.innerHTML = parts.join('');
-    el('viz-dim-label').textContent = m.L + ' × ' + m.H + ' × ' + m.D + ' mm' + (res.count > 1 ? (' (' + res.count + ' dona)') : '');
+    el('viz-dim-label').textContent = m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
   }
 
   function renderPassportAndMatrix(res) {
@@ -914,14 +771,14 @@
       return '<tr><td><strong>' + esc(r[0]) + '</strong></td><td>' + esc(r[1]) + '</td><td class="num-cell">' + esc(r[2]) + '</td><td class="num-cell">' + esc(r[3]) + '</td><td class="num-cell">' + esc(r[4]) + '</td></tr>';
     }).join('');
 
-    el('mtx-room-chips').innerHTML = E.TRS.map(function (tr) {
+    var uiTrs = [16, 18, 20, 22];
+    el('mtx-room-chips').innerHTML = uiTrs.map(function (tr) {
       return '<button type="button" class="chip-btn' + (tr === state.matrixTr ? ' on' : '') + '" onclick="setMatrixTr(' + tr + ')">T_xona = ' + tr + '°C</button>';
     }).join('');
-    var tkey = E.getTableKey(m);
-    el('mtx-title').textContent = 'Zavod Pasporti + K_11.2 / UA(G)·LMTD Matritsasi (' + m.id + ') · Tezlik ' + res.speed + ' @ T_xona=' + state.matrixTr + '°C';
+    el('mtx-title').textContent = 'LMTD (n=1.00) Rejimlar Matritsasi (' + m.id + ') · Tezlik ' + res.speed + ' @ T_xona=' + state.matrixTr + '°C';
 
-    var ewts = m.pipes === 4 ? [45, 50, 55, 60, 65, 70] : E.EWTS;
-    var dts = [5, 6, 8, 10, 15, 20];
+    var ewts = m.pipes === 4 ? [45, 50, 55, 60, 65, 70] : [40, 45, 50, 55, 60, 65, 70];
+    var dts = [5, 10, 15, 20];
     var dtCur = state.sup - state.ret;
     var mHtml = '';
     for (var ei = 0; ei < ewts.length; ei++) {
@@ -944,36 +801,6 @@
       }
     }
     el('mtx-tbody').innerHTML = mHtml;
-
-    var rawSec = el('mdv-raw-section');
-    if (m.brand === 'MDV' && typeof E.calcMdvRawSection112 === 'function') {
-      rawSec.style.display = '';
-      el('mdv-raw-title').textContent = 'MDV Section 11.2 Asl PDF Jadvali (' + tkey + ' · H tezlik @ T_xona=' + state.matrixTr + '°C)';
-      var rawHtml = '';
-      var rawTr = E.TRS.indexOf(state.matrixTr) !== -1 ? state.matrixTr : 20;
-      for (var rei = 0; rei < E.EWTS.length; rei++) {
-        var rewt = E.EWTS[rei];
-        for (var rdi = 0; rdi < E.DTS.length; rdi++) {
-          var rdt = E.DTS[rdi];
-          var rawPt = E.calcMdvRawSection112(m, rewt, rdt, rawTr);
-          var lmtdPt = E.calcFankoylPoint(m, { T_pod: rewt, T_obr: rewt - rdt, T_xona: rawTr, speed: 'H' });
-          if (!rawPt || !lmtdPt.ok) continue;
-          var diffKw = +(lmtdPt.Q_kW - rawPt.Q_kW).toFixed(2);
-          var dTxt = (diffKw > 0 ? '+' : '') + diffKw.toFixed(2);
-          rawHtml += '<tr>' +
-            '<td><strong>' + rewt + '°C</strong></td><td>' + rdt + '°C</td>' +
-            '<td class="num-cell">' + rawPt.Q_kW.toFixed(2) + '</td>' +
-            '<td class="num-cell" style="color:var(--accent)">' + lmtdPt.Q_kW.toFixed(2) + '</td>' +
-            '<td class="num-cell">' + dTxt + '</td>' +
-            '<td class="num-cell">' + rawPt.G_m3h.toFixed(3) + '</td>' +
-            '<td class="num-cell">' + rawPt.dP_kPa.toFixed(2) + '</td></tr>';
-        }
-      }
-      el('mdv-raw-tbody').innerHTML = rawHtml;
-    } else {
-      rawSec.style.display = 'none';
-      el('mdv-raw-tbody').innerHTML = '';
-    }
   }
 
   function render() {
@@ -985,10 +812,6 @@
     var curT = state.sup + '/' + state.ret + '/' + state.room;
     document.querySelectorAll('#temp-presets [data-t]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-t') === curT);
-    });
-    var curLim = (state.maxW || '') + '/' + (state.maxH || '');
-    document.querySelectorAll('#limit-presets [data-lim]').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-lim') === curLim);
     });
 
     var fam = getFamily(state.familyId);
@@ -1003,7 +826,7 @@
       return '<button type="button" class="chip-btn' + (f.id === fam.id ? ' on' : '') + '" onclick="selectFamily(\'' + f.id + '\')">' + esc(f.label) + '</button>';
     }).join('');
     el('lbl-brand-meta').textContent = fam.brand + ' · ' + fam.motor + ' · ' + fam.pipes + '-quvur';
-    el('lbl-brand-country').textContent = fam.brand === 'MDV' ? 'MDV Sec 5 + Sec 11.2 (92–115 bet)' : 'Midea Pasport + Zavod K_11.2 / UA(G)';
+    el('lbl-brand-country').textContent = fam.brand === 'MDV' ? 'MDV 115-bet PDF (5–13 betlar)' : 'Midea DM25-03.01.15 PDF';
     el('brand-note').textContent = fam.note;
     el('lbl-series-count').textContent = list.length;
 
@@ -1025,8 +848,7 @@
 
     var res = evaluateModel(m, {
       sup: state.sup, ret: state.ret, room: state.room,
-      speed: state.speed, count: state.count,
-      maxW: state.maxW, maxH: state.maxH
+      speed: state.speed
     });
 
     var dTsuv = state.sup - state.ret;
@@ -1053,7 +875,7 @@
     }
 
     el('res-title').textContent =
-      m.brand + ' · ' + m.id + ' — ' + res.count + ' dona · Tezlik ' + res.speed + ' · ' + m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
+      m.brand + ' · ' + m.id + ' — Tezlik ' + res.speed + ' · ' + m.L + ' × ' + m.H + ' × ' + m.D + ' mm';
     el('res-sub').textContent =
       m.motor + ' motor · ' + m.pipes + '-quvurli · ' + m.rows + '-qatorli · ' +
       (m.chassis === 'H3' ? 'Korpussiz yashirin (ESP 12 Pa)' : (m.chassis === 'H1' ? 'Korpusli (yon/orqa so\'rish)' : 'Korpusli (pastdan so\'rish)')) +
@@ -1064,81 +886,41 @@
     var badges = [];
     if (m.pipes === 4) badges.push('<span class="badge warn">4-quvur · 65/55°C</span>');
     badges.push('<span class="badge ok">' + res.pt.spl + ' dB(A)</span>');
-    if (state.maxW != null || state.maxH != null) {
-      badges.push('<span class="badge ' + (res.fitsAll ? 'ok' : 'warn') + '">' + (res.fitsAll ? 'Deraza joyiga sig\'adi ✓' : 'Deraza o\'lchamidan katta') + '</span>');
-    }
-    if (res.count > 1) badges.push('<span class="badge">' + res.count + '× dona</span>');
     el('res-badges').innerHTML = badges.join('');
 
-    renderSpeedAndCountControls();
+    renderSpeedControls(m);
 
     // 3 TA YIRIK SOLISHTIRMA USTUN
     var pL = Math.round(m.heat_cap[2] * 1000), pM = Math.round(m.heat_cap[1] * 1000), pH = Math.round(m.heat_cap[0] * 1000);
-    el('col1-badge').textContent = m.nom_heat_cond + ' (' + res.count + ' × ' + fmtN(res.qPasport_unit) + ' W)';
-    el('col1-total').textContent = fmtN(res.qPasport_total) + ' W';
-    el('col1-unit').textContent = '1 dona L/M/H: ' + fmtN(pL) + ' / ' + fmtN(pM) + ' / ' + fmtN(pH) + ' W (' + (res.qPasport_total / 1000).toFixed(2) + ' kVt)';
+    el('col1-badge').textContent = m.nom_heat_cond + ' (Tezlik ' + res.speed + ')';
+    el('col1-total').textContent = fmtN(res.qPasport_W) + ' W';
+    el('col1-unit').textContent = 'L/M/H: ' + fmtN(pL) + ' / ' + fmtN(pM) + ' / ' + fmtN(pH) + ' W (' + (res.qPasport_W / 1000).toFixed(2) + ' kVt)';
 
-    var methodLbl = res.pt.method === 'zavod_11_2_kcoil'
-      ? 'Zavod Sec 11.2 (K_11.2)'
-      : (res.pt.method === 'zavod_11_2_phys_ext'
-        ? 'Sec 11.2 + UA(G)·LMTD'
-        : (res.pt.method === 'ua_g_phys_4pipe' ? '4q UA(G)·LMTD' : 'Pasport 1:1'));
-    el('col2-badge').textContent = methodLbl + ' · LMTD ' + lmtdJoriyVal.toFixed(2) + '°C';
+    var isNom = (res.pt.method === 'pasport_45_40' || res.pt.method === 'pasport_65_55');
+    var methodLbl = isNom ? 'Pasport 1:1' : 'LMTD (n=1.00)';
+    el('col2-badge').textContent = 'LMTD ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '°C';
     el('col2-total').textContent = res.pt.K_coil.toFixed(3);
-    el('col2-unit').textContent = '1 dona (' + res.speed + '): ' + fmtN(res.qReal_unit) + ' W (' + (res.qReal_unit / 1000).toFixed(2) + ' kVt)';
+    el('col2-unit').textContent = methodLbl + ' · ' + fmtN(res.qReal_W) + ' W (' + (res.qReal_W / 1000).toFixed(2) + ' kVt)';
 
     var col3 = el('col3-card');
     col3.classList.remove('ok-col', 'bad-col');
     col3.classList.add(res.pt.ok ? 'ok-col' : 'bad-col');
-    el('col3-badge').textContent = res.count + ' dona · Tezlik ' + res.speed + ' · ' + res.pt.spl + ' dB(A)';
-    el('col3-total').textContent = fmtN(res.qReal_total) + ' W';
+    el('col3-badge').textContent = 'Tezlik ' + res.speed + ' · ' + res.pt.spl + ' dB(A)';
+    el('col3-total').textContent = fmtN(res.qReal_W) + ' W';
     if (!res.pt.ok) {
       el('col3-diff').textContent = 'Ishchi harorat noto\'g\'ri (Q = 0 W)';
     } else if (res.diffFromPasport === 0) {
-      el('col3-diff').textContent = 'Pasport shartiga 1:1 mos (0 W farq · ' + (res.qReal_total / 1000).toFixed(2) + ' kVt)';
+      el('col3-diff').textContent = 'Pasport shartiga 1:1 mos (0 W farq · ' + (res.qReal_W / 1000).toFixed(2) + ' kVt)';
     } else {
       var dSign = res.diffFromPasport > 0 ? '+' : '';
       el('col3-diff').textContent = 'Pasportdan farqi: ' + dSign + fmtN(res.diffFromPasport) + ' W (' + dSign + res.diffPct + '%)';
     }
 
     el('formula-bar').textContent =
-      'K_zavod (' + methodLbl + ') = ' + res.pt.K_coil.toFixed(3) + ' · LMTD = ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '°C' +
-      ' · Q_haqiqiy = ' + fmtN(res.qPasport_unit) + ' × ' + res.count + ' × ' + res.pt.K_coil.toFixed(3) +
-      ' = ' + fmtN(res.qReal_total) + ' W (' + (res.qReal_total / 1000).toFixed(2) + ' kVt) · Suv = ' + fmtN(res.totalG_Lh) +
+      'K = LMTD_joriy / LMTD_pasport = ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '° = ' + res.pt.K_coil.toFixed(3) +
+      ' · Q_haqiqiy = ' + fmtN(res.qPasport_W) + ' × ' + res.pt.K_coil.toFixed(3) +
+      ' = ' + fmtN(res.qReal_W) + ' W (' + (res.qReal_W / 1000).toFixed(2) + ' kVt) · Suv = ' + fmtN(res.totalG_Lh) +
       ' L/soat (' + res.totalG_m3h.toFixed(3) + ' m³/soat) · ΔP = ' + res.dP_kPa.toFixed(2) + ' kPa';
-
-    var mdvBar = el('mdv-sec112-bar');
-    if (m.brand === 'MDV' && res.pt.ok && typeof E.calcMdvRawSection112 === 'function') {
-      var raw112Pt = E.calcMdvRawSection112(m, state.sup, state.sup - state.ret, state.room);
-      var kSpMdv = m.heat_cap[0] > 0 ? (m.heat_cap[res.pt.spIdx] / m.heat_cap[0]) : 1;
-      if (raw112Pt && state.sup >= 40 && state.sup <= 60 && dTsuv >= 5 && dTsuv <= 20 && state.room >= 16 && state.room <= 22) {
-        var directW = Math.round(raw112Pt.Q_W * kSpMdv * res.count);
-        mdvBar.className = 'alert-box warn show';
-        mdvBar.innerHTML =
-          '<span>📘 <strong>MDV PDF 92–115 bet (Jadval 11.2 to\'g\'ridan-to\'g\'ri qiymati · ' + esc(raw112Pt.tableKey) + '):</strong> ' +
-          fmtN(directW) + ' W (' + (directW / 1000).toFixed(2) + ' kVt). ' +
-          '<em>MDV PDF 5-bo\'lim (45/40°C) va 11.2-bo\'lim (45/39°C) bazasi farq qilgani uchun asosiy hisob 5-bo\'lim pasportidan K_11.2 (' + res.pt.K_coil.toFixed(3) + ') bilan olinadi.</em></span>';
-      } else {
-        mdvBar.className = 'alert-box warn show';
-        mdvBar.innerHTML =
-          '<span>📘 <strong>MDV PDF 92–115 bet chegarasidan tashqari (' + state.sup + '/' + state.ret + '°C @ ' + state.room + '°C):</strong> ' +
-          'Jadval 11.2 chegarasiga (40–60°C) uzluksiz bog\'langan fizik <strong>UA(G, μ)·LMTD</strong> davomi qo\'llandi.</span>';
-      }
-    } else {
-      mdvBar.className = 'alert-box warn';
-      mdvBar.innerHTML = '';
-    }
-
-    var fitMsgs = [];
-    if (!res.fitsW) fitMsgs.push('Chizma ma\'lumoti: Uzunlik L=' + m.L + ' mm > Deraza eni=' + state.maxW + ' mm.');
-    if (!res.fitsH) fitMsgs.push('Chizma ma\'lumoti: Balandlik H=' + m.H + ' mm > Deraza osti=' + state.maxH + ' mm.');
-    var fitWarn = el('fit-warn');
-    if (fitMsgs.length) {
-      fitWarn.textContent = '📐 ' + fitMsgs.join(' ');
-      fitWarn.classList.add('show');
-    } else {
-      fitWarn.classList.remove('show');
-    }
 
     el('speed-cards').innerHTML = ['L', 'M', 'H'].map(function (code) {
       var spt = E.calcFankoylPoint(m, { T_pod: state.sup, T_obr: state.ret, T_xona: state.room, speed: code });
@@ -1156,8 +938,8 @@
     renderSvg(res);
     var sensTxt = m.cool_sens ? ('Sezgir: ' + Math.round(m.cool_sens[res.pt.spIdx] * 1000) + ' W') : "Sezgir: pasportda yo'q";
     var specs = [
-      { k: 'Nechiga nechi (L × H × D mm)', v: m.L + ' × ' + m.H + ' × ' + m.D + ' mm', n: (res.count > 1 ? ('Jami ' + res.count + ' dona = ' + res.totalWidthMm + ' mm') : '1 dona gabariti') + (m.chassis === 'H3' ? (' · Flanets L=' + m.L_flange + ' mm') : '') },
-      { k: 'Suv sarfi (1 dona / Jami)', v: fmtN(res.pt.G_Lh) + ' / ' + fmtN(res.totalG_Lh) + ' L/soat', n: res.totalG_m3h.toFixed(3) + ' m³/soat · ' + (res.totalG_Lh / 60).toFixed(1) + ' L/min' },
+      { k: 'Nechiga nechi (L × H × D mm)', v: m.L + ' × ' + m.H + ' × ' + m.D + ' mm', n: (m.chassis === 'H3' ? ('Flanets L=' + m.L_flange + ' mm · Yashirin') : (m.chassis === 'H1' ? 'Korpusli · Yon/orqa so\'rish' : 'Korpusli · Pastdan so\'rish')) },
+      { k: 'Suv sarfi', v: fmtN(res.pt.G_Lh) + ' L/soat', n: res.totalG_m3h.toFixed(3) + ' m³/soat · ' + (res.totalG_Lh / 60).toFixed(1) + ' L/min' },
       { k: 'Gidravlik qarshilik ΔP', v: res.dP_kPa.toFixed(2) + ' kPa (' + res.pt.dP_m.toFixed(2) + ' m s.u.)', n: 'Pasport WPD (' + res.speed + '): ' + m.heat_wpd[res.pt.spIdx] + ' kPa' },
       { k: 'Shovqin & Havo sarfi', v: res.pt.spl + ' dB(A) · ' + m.airflow[res.pt.spIdx] + ' m³/soat', n: 'Elektr: ' + m.power_w[res.pt.spIdx] + ' Vt · ESP: ' + m.esp + ' Pa' },
       { k: 'Yozgi sovitish (7/12°C @ 27/19°C)', v: fmtN(Math.round(m.cool_tot[res.pt.spIdx] * 1000)) + ' W (' + sensTxt + ')', n: 'Suv: ' + fmtN(m.cool_wf[res.pt.spIdx]) + ' L/soat · ΔP: ' + m.cool_wpd[res.pt.spIdx] + ' kPa' },
@@ -1178,8 +960,7 @@
     var cmpEvals = cmpList.map(function (cm) {
       return evaluateModel(cm, {
         sup: state.sup, ret: state.ret, room: state.room,
-        speed: state.speed, count: state.count,
-        maxW: state.maxW, maxH: state.maxH
+        speed: state.speed
       });
     });
 
@@ -1195,14 +976,14 @@
         '<td><strong>' + esc(cm.brand) + '</strong> ' + esc(cm.id) + '</td>' +
         '<td>' + cm.motor + '·' + cm.pipes + 'q·R' + cm.rows + '</td>' +
         '<td class="num-cell">' + cm.L + '×' + cm.H + '×' + cm.D + '</td>' +
-        '<td>' + r.count + '×·' + r.speed + '·' + r.pt.spl + 'dB</td>' +
+        '<td>' + r.speed + ' · ' + r.pt.spl + ' dB</td>' +
         '<td>' + pCondShort + '</td>' +
-        '<td class="num-cell">' + fmtN(r.qPasport_total) + ' W</td>' +
+        '<td class="num-cell">' + fmtN(r.qPasport_W) + ' W</td>' +
         '<td class="num-cell">' + r.pt.K_coil.toFixed(3) + '</td>' +
-        '<td class="num-cell" style="color:var(--accent)">' + fmtN(r.qReal_total) + ' W</td>' +
+        '<td class="num-cell" style="color:var(--accent)">' + fmtN(r.qReal_W) + ' W</td>' +
         '<td class="num-cell" style="color:' + fCol + '">' + fTxt + '</td>' +
         '<td class="num-cell">' + fmtN(r.totalG_Lh) + ' · ' + r.dP_kPa.toFixed(1) + ' kPa</td>' +
-        '<td class="num-cell">' + fmtN(Math.round(cm.cool_tot[r.pt.spIdx] * 1000 * r.count)) + 'W·' + (cm.weight * r.count).toFixed(1) + 'kg·' + esc(cm.conn) + '</td>' +
+        '<td class="num-cell">' + fmtN(Math.round(cm.cool_tot[r.pt.spIdx] * 1000)) + 'W·' + cm.weight.toFixed(1) + 'kg·' + esc(cm.conn) + '</td>' +
       '</tr>';
     }).join('');
   }
