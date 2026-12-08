@@ -153,10 +153,24 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
 .inp-row input{flex:1;min-width:0;}
 .inp-row select{width:78px;flex-shrink:0;}
 
-.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--r-sm);overflow:hidden;width:100%;}
-.seg button{flex:1;min-height:36px;padding:6px 8px;border:none;background:var(--surface-alt);
-  color:var(--text-muted);font-size:12.5px;font-weight:600;cursor:pointer;}
-.seg button.on{background:var(--primary);color:var(--primary-on);}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.chip-btn{min-height:30px;padding:4px 9px;border:1px solid var(--border-strong);border-radius:var(--r-pill);
+  background:var(--surface-alt);color:var(--text);font-size:11.5px;font-weight:600;cursor:pointer;
+  font-variant-numeric:tabular-nums;}
+.chip-btn:hover{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary);}
+.chip-btn.active{background:var(--primary);color:var(--primary-on);border-color:var(--primary);}
+
+.pair-box{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:var(--r);padding:10px;}
+@media (max-width:460px){.pair-box{grid-template-columns:minmax(0,1fr);}}
+.pair-box .fg{justify-content:space-between;}
+.pair-box .fg label{color:var(--primary);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.pair-box .fg input{min-height:44px;font-size:16px;font-weight:700;background:var(--surface);}
+
+.cmp-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;
+  background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:var(--r);padding:10px;}
+@media (max-width:600px){.cmp-bar{grid-template-columns:minmax(0,1fr);}}
+.cmp-bar .fg label{color:var(--primary);font-weight:700;}
 
 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
 @media (max-width:780px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
@@ -248,15 +262,15 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Maket rejimlari">
-    <button type="button" class="tab-btn active" data-mode="single" role="tab">1. Yakka Kran Tanlash va Nomogramma</button>
-    <button type="button" class="tab-btn" data-mode="branch" role="tab">2. Ko‘p Radiatorli Vetka Balanslash</button>
-    <button type="button" class="tab-btn" data-mode="compare" role="tab">3. 7 Brend + HERZ Solishtirma va Katalog</button>
+    <button type="button" class="tab-btn active" data-mode="single" role="tab">1. Yakka Kran Tekshirish (kPa va kg/soat)</button>
+    <button type="button" class="tab-btn" data-mode="branch" role="tab">2. Radiator Gidravlikasi Jadvali (kPa va kg/soat)</button>
+    <button type="button" class="tab-btn" data-mode="compare" role="tab">3. Barcha Brendlarni Solishtirish</button>
   </nav>
 
   <main id="appRoot"></main>
 </div>
 
-<script src="lod400/radiator-kranlar-hisob.js"></script>
+<script src="lod400/radiator-kranlar-hisob.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -272,22 +286,29 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return;
   }
 
+  var SINGLE_PRESETS = [
+    { dp: 13.76, g: 9.5,  label: '13.76 kPa · 9.5 kg/soat' },
+    { dp: 13.07, g: 58.9, label: '13.07 kPa · 58.9 kg/soat' },
+    { dp: 11.50, g: 16.8, label: '11.50 kPa · 16.8 kg/soat' },
+    { dp: 7.16,  g: 42.1, label: '7.16 kPa · 42.1 kg/soat' },
+    { dp: 6.39,  g: 46.0, label: '6.39 kPa · 46.0 kg/soat' }
+  ];
+
   var PRESET_BRANCHES = {
-    kottej4: [
-      { name: 'Mehmonxona (1-rad)', qWatt: 2200, dpKpa: 26.5 },
-      { name: 'Oshxona', qWatt: 1600, dpKpa: 18.4 },
-      { name: 'Yotoqxona 1', qWatt: 1400, dpKpa: 12.2 },
-      { name: 'Bolalar xonasi (oxirgi)', qWatt: 1200, dpKpa: 7.5 }
+    asosiy7: [
+      { name: '1-radiator', dpKpa: 13.76, gKgH: 9.5 },
+      { name: '2-radiator', dpKpa: 13.07, gKgH: 58.9 },
+      { name: '3-radiator', dpKpa: 11.50, gKgH: 16.8 },
+      { name: '4-radiator', dpKpa: 7.16,  gKgH: 42.1 },
+      { name: '5-radiator', dpKpa: 6.64,  gKgH: 16.8 },
+      { name: '6-radiator', dpKpa: 6.39,  gKgH: 46.0 },
+      { name: '7-radiator', dpKpa: 6.10,  gKgH: 16.8 }
     ],
-    uy8: [
-      { name: '1-qavat Zal (eng yaqin)', qWatt: 2400, dpKpa: 28.4 },
-      { name: '1-qavat Oshxona', qWatt: 1800, dpKpa: 23.1 },
-      { name: '1-qavat Kabinet', qWatt: 1200, dpKpa: 19.2 },
-      { name: '1-qavat Sanuzel', qWatt: 600, dpKpa: 16.5 },
-      { name: '2-qavat Yotoqxona', qWatt: 1600, dpKpa: 14.0 },
-      { name: '2-qavat Bolalar 1', qWatt: 1400, dpKpa: 11.4 },
-      { name: '2-qavat Bolalar 2', qWatt: 1300, dpKpa: 9.1 },
-      { name: '2-qavat Mansarda (oxirgi)', qWatt: 1500, dpKpa: 6.8 }
+    kottej4: [
+      { name: 'Mehmonxona (1-rad)', dpKpa: 26.5, gKgH: 189.2 },
+      { name: 'Oshxona', dpKpa: 18.4, gKgH: 137.6 },
+      { name: 'Yotoqxona 1', dpKpa: 12.2, gKgH: 120.4 },
+      { name: 'Bolalar xonasi (oxirgi)', dpKpa: 7.5, gKgH: 103.2 }
     ]
   };
 
@@ -299,16 +320,10 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     seriesId: 'imi_vexact2',
     dn: 'DN15',
     shape: 'burchak',
-    qValue: 1500,
-    qUnit: 'W',
-    t1: 75,
-    t2: 65,
-    dpKpa: 15,
-    dpCircuitKpa: 30,
-    xpMode: '2K',
-    useMagC: true,
-    branchPreset: 'uy8',
-    radiators: PRESET_BRANCHES.uy8.map(function (r) { return Object.assign({}, r); })
+    dpKpa: 7.16,
+    gKgH: 42.1,
+    branchPreset: 'asosiy7',
+    radiators: PRESET_BRANCHES.asosiy7.map(function (r) { return Object.assign({}, r); })
   };
 
   function getSeriesForBrand(brandId) {
@@ -343,11 +358,6 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function getQWatt() {
-    var v = +STATE.qValue || 0;
-    return STATE.qUnit === 'kW' ? v * 1000 : v;
-  }
-
   function statusPill(calc) {
     if (!calc || !calc.ok) return '<span class="pill bad">Xato</span>';
     if (calc.status === 'small') return '<span class="pill bad">kichik</span>';
@@ -370,7 +380,6 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     function yOf(g) { return padT + plotH - Math.max(0, Math.min(1, g / gMaxY)) * plotH; }
 
     var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Pasport Kv-DeltaP-G nomogrammasi">'];
-    // Grid
     for (var gx = 0; gx <= 5; gx++) {
       var dpx = (dpMax / 5) * gx;
       var xx = xOf(dpx);
@@ -383,10 +392,9 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       svg.push('<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + yy.toFixed(1) + '" stroke="var(--canvas-grid)" stroke-width="1"/>');
       svg.push('<text x="' + (padL - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--text-muted)">' + Math.round(gg) + '</text>');
     }
-    svg.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-muted)">Klapan bosim farqi ΔP (kPa)</text>');
-    svg.push('<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-muted)" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">Oqim sarfi G (kg/soat)</text>');
+    svg.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-muted)">Bosim ΔP (kPa)</text>');
+    svg.push('<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-muted)" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">Suv sarfi G (kg/soat)</text>');
 
-    // Shovqin chegarasi chizig'i
     var dpLim = S.dpMaxNoise || 20;
     if (dpLim <= dpMax) {
       var xLim = xOf(dpLim);
@@ -395,7 +403,6 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       svg.push('<text x="' + (xLim + 8).toFixed(1) + '" y="' + (padT + plotH - 10) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--danger)">Shovqin ' + dpLim + ' kPa</text>');
     }
 
-    // Egri chiziqlar
     if (S.mode === 'afc' && D.afcSteps) {
       D.afcSteps.forEach(function (st) {
         var lh = st[0], pos = st[1], minDp = st[2] || 10;
@@ -405,7 +412,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         svg.push('<text x="' + (xOf(S.dpMaxNoise || 60) + 4).toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="10" font-weight="' + (active ? '700' : '500') + '" fill="' + (active ? 'var(--primary)' : 'var(--text-muted)') + '">' + pos + ' (' + lh + ')</text>');
       });
     } else if (S.mode === 'fixed_kv_return_bal') {
-      var kvF = (STATE.xpMode === '1K' && D.kvFixedXp1K) ? D.kvFixedXp1K : (D.kvFixedXp2K || D.kvs);
+      var kvF = D.kvFixedXp2K || D.kvs;
       var ptsF = [];
       for (var d = 0; d <= dpMax; d += dpMax / 32) {
         ptsF.push(xOf(d).toFixed(1) + ',' + yOf(100 * kvF * Math.sqrt(d)).toFixed(1));
@@ -413,7 +420,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       svg.push('<polyline fill="none" stroke="var(--primary)" stroke-width="2.4" points="' + ptsF.join(' ') + '"/>');
       svg.push('<text x="' + (padL + plotW + 4) + '" y="' + (yOf(100 * kvF * Math.sqrt(dpMax)) + 4).toFixed(1) + '" font-size="10.5" font-weight="700" fill="var(--primary)">Kv=' + kvF + '</text>');
     } else {
-      var gList = (STATE.shape === 'togri' && D.gStraight) ? D.gStraight : (STATE.xpMode === '1K' && D.gXp1K ? D.gXp1K : D.g);
+      var gList = (STATE.shape === 'togri' && D.gStraight) ? D.gStraight : D.g;
       var step = gList.length > 10 ? 2 : 1;
       gList.forEach(function (pair, idx) {
         var kv = pair[0], pos = pair[1];
@@ -438,7 +445,6 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       });
     }
 
-    // Joriy ishchi nuqta
     if (calc.ok && calc.flow) {
       var px = xOf(calc.dpKpa);
       var py = yOf(calc.flow.gKgH);
@@ -447,7 +453,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       svg.push('<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="6" fill="var(--heat-line)" stroke="var(--surface)" stroke-width="2"/>');
       var lblAnchor = px > padL + plotW * 0.65 ? 'end' : 'start';
       var lblDx = lblAnchor === 'end' ? -10 : 10;
-      svg.push('<text x="' + (px + lblDx).toFixed(1) + '" y="' + Math.max(padT + 14, py - 8).toFixed(1) + '" text-anchor="' + lblAnchor + '" font-size="11.5" font-weight="700" fill="var(--heat)">' + calc.dpKpa.toFixed(1) + ' kPa · ' + calc.flow.gKgH.toFixed(1) + ' kg/soat</text>');
+      svg.push('<text x="' + (px + lblDx).toFixed(1) + '" y="' + Math.max(padT + 14, py - 8).toFixed(1) + '" text-anchor="' + lblAnchor + '" font-size="11.5" font-weight="700" fill="var(--heat)">' + calc.dpKpa.toFixed(2) + ' kPa · ' + calc.flow.gKgH.toFixed(1) + ' kg/soat</text>');
     }
 
     svg.push('</svg>');
@@ -463,13 +469,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       seriesId: S.id,
       dn: STATE.dn,
       shape: STATE.shape,
-      qWatt: getQWatt(),
-      t1: STATE.t1,
-      t2: STATE.t2,
       dpKpa: STATE.dpKpa,
-      dpCircuitKpa: STATE.dpCircuitKpa,
-      useMagC: STATE.useMagC,
-      xpMode: STATE.xpMode
+      gKgH: STATE.gKgH
     });
     var kpiStatusCls = !calc.ok || calc.status === 'small' || calc.noiseWarn ? 'danger' : (calc.status === 'open' || calc.status === 'low_dp' ? 'warning' : 'success');
     var guideCls = !calc.ok || calc.status === 'small' || calc.noiseWarn ? 'bad' : (calc.status === 'open' || calc.status === 'low_dp' ? 'warn' : '');
@@ -477,12 +478,12 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     if (!calc.ok) {
       html += '<div class="card"><div class="guide-box bad"><b>Xatolik:</b> ' + esc(calc.error) + '</div></div>';
     } else {
-      html += '<section class="card"><h2 class="card-h">Gidravlik Hisob Natijasi ' + statusPill(calc) + '</h2>';
+      html += '<section class="card"><h2 class="card-h">Hisob Natijasi ' + statusPill(calc) + '</h2>';
       html += '<div class="kpi-grid">';
-      html += '<div class="kpi primary"><div class="kpi-lbl">Tavsiya sozlama</div><div class="kpi-val">' + esc(calc.settingLabel) + '</div><div class="kpi-sub">' + (calc.kvPicked ? 'Kv_tanl = ' + calc.kvPicked : (calc.afcFlowLh ? 'Dinamik cheklash' : '')) + '</div></div>';
-      html += '<div class="kpi"><div class="kpi-lbl">Suv sarfi G</div><div class="kpi-val">' + calc.flow.gKgH.toFixed(1) + ' kg/soat</div><div class="kpi-sub">' + calc.flow.gLh.toFixed(1) + ' l/soat · ΔT=' + calc.flow.dT.toFixed(0) + 'K</div></div>';
-      html += '<div class="kpi"><div class="kpi-lbl">Kerakli Kv_req</div><div class="kpi-val">' + calc.kvReq.toFixed(3) + '</div><div class="kpi-sub">' + (calc.kvs ? 'Kvs = ' + calc.kvs : 'AFC (10..' + calc.dpNoiseLimit + ' kPa)') + '</div></div>';
-      html += '<div class="kpi ' + kpiStatusCls + '"><div class="kpi-lbl">Avtoritet / Shovqin</div><div class="kpi-val">a = ' + calc.authority.toFixed(2) + '</div><div class="kpi-sub">' + (calc.noiseWarn ? 'ΔP > ' + calc.dpNoiseLimit + ' kPa!' : 'Chegara ≤ ' + calc.dpNoiseLimit + ' kPa') + '</div></div>';
+      html += '<div class="kpi primary"><div class="kpi-lbl">Kran sozlamasi</div><div class="kpi-val">' + esc(calc.settingLabel) + '</div><div class="kpi-sub">' + (calc.kvPicked ? 'Tanlangan Kv = ' + calc.kvPicked : (calc.afcFlowLh ? 'Dinamik cheklash' : '')) + '</div></div>';
+      html += '<div class="kpi"><div class="kpi-lbl">Kiritilgan qiymat</div><div class="kpi-val">' + calc.dpKpa.toFixed(2) + ' kPa · ' + calc.flow.gKgH.toFixed(1) + ' kg/soat</div><div class="kpi-sub">~' + calc.flow.gLh.toFixed(1) + ' l/soat</div></div>';
+      html += '<div class="kpi"><div class="kpi-lbl">Kerakli Kv / Kran Kvs</div><div class="kpi-val">Kv = ' + calc.kvReq.toFixed(3) + '</div><div class="kpi-sub">' + (calc.kvs ? 'Kvs = ' + calc.kvs : 'AFC (10..' + calc.dpNoiseLimit + ' kPa)') + '</div></div>';
+      html += '<div class="kpi ' + kpiStatusCls + '"><div class="kpi-lbl">Shovqin nazorati</div><div class="kpi-val">' + (calc.noiseWarn ? '> ' + calc.dpNoiseLimit + ' kPa — Shovqin!' : '≤ ' + calc.dpNoiseLimit + ' kPa — Tinch ✓') + '</div><div class="kpi-sub">' + (calc.noiseWarn ? 'Bosimni pasaytiring' : 'Chegara ≤ ' + calc.dpNoiseLimit + ' kPa') + '</div></div>';
       html += '</div>';
 
       html += '<div class="guide-box ' + guideCls + '"><b>Montajchi yo‘riqnomasi:</b> ' + esc(calc.guide) + '</div>';
@@ -494,7 +495,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       html += '<div class="meta-item"><div class="meta-k">PN / Tmax / Manba</div><div class="meta-v">PN' + S.pn + ' · ' + S.tMax + '°C · ' + esc(S.sourceDoc) + '</div></div>';
       html += '</div></section>';
 
-      html += '<section class="card"><h2 class="card-h">Pasport Kv–ΔP–G Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(D.xpNote || '') + '</span></h2>';
+      html += '<section class="card"><h2 class="card-h">Pasport Kv–ΔP–G Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(STATE.dn) + ' · ' + esc(S.sourceDoc) + '</span></h2>';
       html += '<div class="nomo-wrap">' + renderNomogramSvg(S, D, calc) + '</div></section>';
     }
     return html;
@@ -508,7 +509,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var shapeLabels = { burchak: 'Burchakli', togri: 'To‘g‘ri', osevoy: 'Osevoy (burchak-o‘qli)', hblok: '50 mm H-blok (pastki)' };
 
     var html = '<div class="grid-2">';
-    html += '<section class="card"><h2 class="card-h">Kran va Radiator Parametrlari</h2><div class="form-grid">';
+    html += '<section class="card"><h2 class="card-h">Kran Tanlash (kPa va kg/soat)</h2><div class="form-grid">';
     html += '<div class="fg full"><label for="selBrand">Brend (7 brend + HERZ etalon)</label><select id="selBrand">';
     API.BRANDS.forEach(function (b) {
       html += '<option value="' + b.id + '"' + (b.id === STATE.brandId ? ' selected' : '') + '>' + esc(b.shortName) + ' (' + esc(b.country) + ')</option>';
@@ -533,21 +534,31 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     });
     html += '</select></div>';
 
-    html += '<div class="fg full"><label for="inpQ">Radiator issiqlik quvvati Q</label><div class="inp-row"><input id="inpQ" type="number" min="0" step="50" value="' + esc(STATE.qValue) + '"><select id="selQUnit"><option value="W"' + (STATE.qUnit === 'W' ? ' selected' : '') + '>Vt</option><option value="kW"' + (STATE.qUnit === 'kW' ? ' selected' : '') + '>kVt</option></select></div></div>';
+    html += '<div class="pair-box">';
+    html += '<div class="fg"><label for="inpDp">kPa (Bosim)</label><input id="inpDp" type="number" min="0" max="150" step="0.01" value="' + esc(Number.isFinite(STATE.dpKpa) ? STATE.dpKpa : '') + '"></div>';
+    html += '<div class="fg"><label for="inpG">kg/soat (Suv sarfi)</label><input id="inpG" type="number" min="0" step="0.1" value="' + esc(Number.isFinite(STATE.gKgH) ? STATE.gKgH : '') + '"></div>';
+    html += '</div>';
 
-    html += '<div class="fg"><label for="inpT1">Podacha T1 (°C)</label><input id="inpT1" type="number" min="10" max="115" step="1" value="' + esc(STATE.t1) + '"></div>';
-    html += '<div class="fg"><label for="inpT2">Obratka T2 (°C)</label><input id="inpT2" type="number" min="10" max="105" step="1" value="' + esc(STATE.t2) + '"></div>';
-
-    html += '<div class="fg"><label for="inpDp">Klapan bosim farqi ΔP (kPa)</label><input id="inpDp" type="number" min="0" max="150" step="0.5" value="' + esc(STATE.dpKpa) + '"></div>';
-    html += '<div class="fg"><label for="inpDpCir">Kontur bosimi ΔP_kontur (kPa)</label><input id="inpDpCir" type="number" min="0" max="200" step="1" value="' + esc(STATE.dpCircuitKpa) + '"></div>';
-
-    html += '<div class="fg"><label>Proporsional zona (Xp)</label><div class="seg"><button type="button" data-xp="2K" class="' + (STATE.xpMode === '2K' ? 'on' : '') + '">Xp = 2K</button><button type="button" data-xp="1K" class="' + (STATE.xpMode === '1K' ? 'on' : '') + '">Xp = 1K</button></div></div>';
-    html += '<div class="fg"><label>Issiqlik sig‘imi formulasi</label><div class="seg"><button type="button" data-magc="1" class="' + (STATE.useMagC ? 'on' : '') + '">MAG_C 4.1868</button><button type="button" data-magc="0" class="' + (!STATE.useMagC ? 'on' : '') + '">cp(T) & ρ(T)</button></div></div>';
+    html += '<div class="fg full"><label>Radiator Gidravlikasidan tez sinov namunalari</label><div class="chip-row" id="singleChips">';
+    SINGLE_PRESETS.forEach(function (p, i) {
+      var act = Math.abs((+STATE.dpKpa || 0) - p.dp) < 0.01 && Math.abs((+STATE.gKgH || 0) - p.g) < 0.05;
+      html += '<button type="button" class="chip-btn' + (act ? ' active' : '') + '" data-sample-idx="' + i + '">' + esc(p.label) + '</button>';
+    });
+    html += '</div></div>';
 
     html += '</div></section>';
 
     html += '<div id="singleOut">' + renderSingleOut() + '</div></div>';
     return html;
+  }
+
+  function renderBranchKpisHtml(S, res) {
+    return (
+      '<div class="kpi primary"><div class="kpi-lbl">Radiatorlar soni</div><div class="kpi-val">' + res.summary.count + ' ta</div><div class="kpi-sub">' + esc(S.name) + ' (' + esc(STATE.dn) + ')</div></div>' +
+      '<div class="kpi"><div class="kpi-lbl">Jami suv sarfi</div><div class="kpi-val">' + res.summary.sumGKgH + ' kg/soat</div><div class="kpi-sub">Radiator Gidravlikasi yig‘indisi</div></div>' +
+      '<div class="kpi ' + (res.summary.warnNoise ? 'danger' : 'success') + '"><div class="kpi-lbl">Shovqin (&gt;' + (S.dpMaxNoise || 20) + ' kPa)</div><div class="kpi-val">' + res.summary.warnNoise + ' ta</div><div class="kpi-sub">Eng katta = ' + res.summary.maxDpKpa + ' kPa</div></div>' +
+      '<div class="kpi ' + ((res.summary.warnSmall + res.summary.warnOpen + res.summary.warnLowDp) ? 'warning' : 'success') + '"><div class="kpi-lbl">kichik / ochiq / ΔP past</div><div class="kpi-val">' + (res.summary.warnSmall + res.summary.warnOpen + res.summary.warnLowDp) + ' ta</div><div class="kpi-sub">I419 tekshiruvi</div></div>'
+    );
   }
 
   function renderBranch() {
@@ -558,13 +569,10 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var res = API.calcBranch(STATE.radiators, {
       seriesId: S.id,
       dn: STATE.dn,
-      shape: STATE.shape,
-      t1: STATE.t1,
-      t2: STATE.t2,
-      useMagC: STATE.useMagC
+      shape: STATE.shape
     });
 
-    var html = '<section class="card"><h2 class="card-h">Vetka / Kollektor Sozlamalari <div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn" data-preset="kottej4">Namuna: 4-xonali kottej</button><button type="button" class="btn" data-preset="uy8">Namuna: 8-rad 2-qavat</button><button type="button" class="btn pri" id="btnAddRad">+ Radiator qo‘shish</button></div></h2>';
+    var html = '<section class="card"><h2 class="card-h">Radiator Gidravlikasi Jadvali (kPa va kg/soat) <div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn" data-preset="asosiy7">Namuna: 7 ta radiator</button><button type="button" class="btn" data-preset="kottej4">Namuna: 4 ta radiator</button><button type="button" class="btn pri" id="btnAddRad">+ Qator qo‘shish</button></div></h2>';
     html += '<div class="branch-grid">';
     html += '<div class="fg"><label for="brBrand">Brend</label><select id="brBrand">';
     API.BRANDS.forEach(function (b) { html += '<option value="' + b.id + '"' + (b.id === STATE.brandId ? ' selected' : '') + '>' + esc(b.shortName) + '</option>'; });
@@ -575,32 +583,28 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     html += '<div class="fg"><label for="brDn">DN</label><select id="brDn">';
     dnKeys.forEach(function (d) { html += '<option value="' + d + '"' + (d === STATE.dn ? ' selected' : '') + '>' + d + '</option>'; });
     html += '</select></div>';
+    var shapeLabelsBr = { burchak: 'Burchakli', togri: 'To‘g‘ri', osevoy: 'Osevoy (burchak-o‘qli)', hblok: '50 mm H-blok (pastki)' };
     html += '<div class="fg"><label for="brShape">Shakl</label><select id="brShape">';
-    shapeKeys.forEach(function (sh) { html += '<option value="' + sh + '"' + (sh === STATE.shape ? ' selected' : '') + '>' + esc(sh) + '</option>'; });
+    shapeKeys.forEach(function (sh) { html += '<option value="' + sh + '"' + (sh === STATE.shape ? ' selected' : '') + '>' + esc(shapeLabelsBr[sh] || sh) + '</option>'; });
     html += '</select></div>';
     html += '</div></section>';
 
-    html += '<div class="kpi-grid">';
-    html += '<div class="kpi primary"><div class="kpi-lbl">Radiatorlar soni</div><div class="kpi-val">' + res.summary.count + ' ta</div><div class="kpi-sub">' + esc(S.name) + '</div></div>';
-    html += '<div class="kpi"><div class="kpi-lbl">Jami Q / G</div><div class="kpi-val">' + res.summary.sumQKw + ' kVt</div><div class="kpi-sub">' + res.summary.sumGKgH + ' kg/soat (' + STATE.t1 + '/' + STATE.t2 + '°C)</div></div>';
-    html += '<div class="kpi ' + (res.summary.warnNoise ? 'danger' : 'success') + '"><div class="kpi-lbl">Shovqin (&gt;' + (S.dpMaxNoise || 20) + ' kPa)</div><div class="kpi-val">' + res.summary.warnNoise + ' ta</div><div class="kpi-sub">Max ΔP = ' + res.summary.maxDpKpa + ' kPa</div></div>';
-    html += '<div class="kpi ' + ((res.summary.warnSmall + res.summary.warnOpen + res.summary.warnLowDp) ? 'warning' : 'success') + '"><div class="kpi-lbl">kichik / ochiq / ΔP past</div><div class="kpi-val">' + (res.summary.warnSmall + res.summary.warnOpen + res.summary.warnLowDp) + ' ta</div><div class="kpi-sub">I419 tekshiruvi</div></div>';
-    html += '</div>';
+    html += '<div class="kpi-grid" id="branchKpis">' + renderBranchKpisHtml(S, res) + '</div>';
 
-    html += '<section class="card"><h2 class="card-h">Radiatorlar Gidravlik Balanslash Jadvali</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>№</th><th>Xona / Radiator</th><th>Q (Vt)</th><th>ΔP (kPa)</th><th>G (kg/soat)</th><th>Kv_req</th><th>Sozlama (N / ayl.)</th><th>Kv_tanl</th><th>Avtoritet a</th><th>Holat</th><th></th></tr></thead><tbody>';
+    html += '<section class="card"><h2 class="card-h">Har bir radiatorga kPa va kg/soat yozing</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>№</th><th>Radiator / Xona</th><th>kPa</th><th>kg/soat</th><th>Kerakli Kv</th><th>Kran sozlamasi (N / ayl.)</th><th>Tanlangan Kv</th><th>Holat</th><th>✕</th></tr></thead><tbody id="branchTbody">';
     res.rows.forEach(function (row, idx) {
       var c = row.calc;
-      html += '<tr>';
+      var dpVal = row.dpKpa != null && !Number.isNaN(row.dpKpa) ? row.dpKpa : '';
+      var gVal = row.gKgH != null && !Number.isNaN(row.gKgH) ? row.gKgH : '';
+      html += '<tr data-row-tr="' + idx + '">';
       html += '<td>' + row.index + '</td>';
       html += '<td><input class="txt" data-rad-idx="' + idx + '" data-rad-field="name" value="' + esc(row.name) + '"></td>';
-      html += '<td><input type="number" min="100" step="100" data-rad-idx="' + idx + '" data-rad-field="qWatt" value="' + esc(row.qWatt) + '"></td>';
-      html += '<td><input type="number" min="1" max="150" step="0.5" data-rad-idx="' + idx + '" data-rad-field="dpKpa" value="' + esc(row.dpKpa) + '"></td>';
-      html += '<td>' + (c.ok ? c.flow.gKgH.toFixed(1) : '—') + '</td>';
-      html += '<td>' + (c.ok ? c.kvReq.toFixed(3) : '—') + '</td>';
-      html += '<td><b style="color:var(--primary);">' + (c.ok ? esc(c.settingLabel) : '—') + '</b></td>';
-      html += '<td>' + (c.ok && c.kvPicked ? c.kvPicked : '—') + '</td>';
-      html += '<td>' + (c.ok ? c.authority.toFixed(2) : '—') + '</td>';
-      html += '<td style="text-align:center;">' + statusPill(c) + '</td>';
+      html += '<td><input type="number" min="0" max="150" step="0.01" data-rad-idx="' + idx + '" data-rad-field="dpKpa" value="' + esc(dpVal) + '"></td>';
+      html += '<td><input type="number" min="0" step="0.1" data-rad-idx="' + idx + '" data-rad-field="gKgH" value="' + esc(gVal) + '"></td>';
+      html += '<td class="c-kvreq">' + (c.ok ? c.kvReq.toFixed(3) : '—') + '</td>';
+      html += '<td class="c-set"><b style="color:var(--primary);">' + (c.ok ? esc(c.settingLabel) : '—') + '</b></td>';
+      html += '<td class="c-kvpick">' + (c.ok && c.kvPicked ? c.kvPicked : '—') + '</td>';
+      html += '<td class="c-stat" style="text-align:center;">' + statusPill(c) + '</td>';
       html += '<td style="text-align:center;"><button type="button" class="btn del" data-del-rad="' + idx + '" aria-label="O‘chirish">✕</button></td>';
       html += '</tr>';
     });
@@ -614,10 +618,13 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return html;
   }
 
-  function renderCompare() {
-    var qW = getQWatt();
-    var html = '<section class="card"><h2 class="card-h">7 Brend + HERZ Etalon Yonma-Yon Solishtirma <span style="font-size:12px;font-weight:500;color:var(--text-muted);">Q=' + qW + ' Vt · ' + STATE.t1 + '/' + STATE.t2 + '°C · ΔP=' + STATE.dpKpa + ' kPa · ' + STATE.dn + '</span></h2>';
-    html += '<div class="table-wrap"><table class="tbl"><thead><tr><th>Brend</th><th>Seriya</th><th>Turi</th><th>Sozlama</th><th>Kv_tanl</th><th>Kvs</th><th>ΔP_max shovqin</th><th>Rezba</th><th>Kalit</th><th>Holat</th></tr></thead><tbody>';
+  function renderCompareTableHtml() {
+    var dpOk = Number.isFinite(+STATE.dpKpa) && +STATE.dpKpa > 0;
+    var gOk = Number.isFinite(+STATE.gKgH) && +STATE.gKgH > 0;
+    var dpTxt = dpOk ? (+STATE.dpKpa).toFixed(2) : '—';
+    var gTxt = gOk ? (+STATE.gKgH).toFixed(1) : '—';
+    var html = '<h2 class="card-h">7 Brend + HERZ Barcha Seriyalar Natijasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + dpTxt + ' kPa · ' + gTxt + ' kg/soat · ' + esc(STATE.dn) + '</span></h2>';
+    html += '<div class="table-wrap"><table class="tbl"><thead><tr><th>Brend</th><th>Seriya</th><th>Turi</th><th>Kran sozlamasi</th><th>Tanlangan Kv</th><th>Kvs</th><th>Shovqin chegarasi</th><th>Rezba</th><th>Kalit</th><th>Holat</th></tr></thead><tbody>';
     API.SERIES.forEach(function (s) {
       var b = API.BRAND_MAP[s.brand];
       var dn = s.dns[STATE.dn] ? STATE.dn : Object.keys(s.dns)[0];
@@ -625,13 +632,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         seriesId: s.id,
         dn: dn,
         shape: Object.keys(s.shapes || {})[0],
-        qWatt: qW,
-        t1: STATE.t1,
-        t2: STATE.t2,
         dpKpa: STATE.dpKpa,
-        dpCircuitKpa: STATE.dpCircuitKpa,
-        useMagC: STATE.useMagC,
-        xpMode: STATE.xpMode
+        gKgH: STATE.gKgH
       });
       html += '<tr>';
       html += '<td><b>' + esc(b.shortName) + '</b></td>';
@@ -646,7 +648,20 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       html += '<td style="text-align:center;">' + statusPill(c) + '</td>';
       html += '</tr>';
     });
-    html += '</tbody></table></div></section>';
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  function renderCompare() {
+    var html = '<section class="card"><div class="cmp-bar">';
+    html += '<div class="fg"><label for="cmpDp">kPa (Bosim)</label><input id="cmpDp" type="number" min="0" max="150" step="0.01" value="' + esc(Number.isFinite(STATE.dpKpa) ? STATE.dpKpa : '') + '"></div>';
+    html += '<div class="fg"><label for="cmpG">kg/soat (Suv sarfi)</label><input id="cmpG" type="number" min="0" step="0.1" value="' + esc(Number.isFinite(STATE.gKgH) ? STATE.gKgH : '') + '"></div>';
+    html += '<div class="fg"><label for="cmpDn">Diametr (DN)</label><select id="cmpDn">';
+    ['DN10', 'DN15', 'DN20'].forEach(function (d) {
+      html += '<option value="' + d + '"' + (d === STATE.dn ? ' selected' : '') + '>' + d + (d === 'DN10' ? ' (3/8")' : d === 'DN15' ? ' (1/2")' : ' (3/4")') + '</option>';
+    });
+    html += '</select></div></div>';
+    html += '<div id="compareTableWrap">' + renderCompareTableHtml() + '</div></section>';
 
     html += '<div class="cat-grid">';
     API.BRANDS.forEach(function (b) {
@@ -668,10 +683,10 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
           html += '<span class="kv-chip"><b>Kvs:</b> ' + d.kvs + '</span>';
         } else if (d.afcSteps) {
           d.afcSteps.forEach(function (st) {
-            html += '<span class="kv-chip"><b>' + st[1] + ':</b> ' + st[0] + ' l/s</span>';
+            html += '<span class="kv-chip"><b>' + st[1] + ':</b> ' + st[0] + ' l/soat</span>';
           });
         } else if (d.kvFixedXp2K) {
-          html += '<span class="kv-chip"><b>Xp=2K:</b> ' + d.kvFixedXp2K + '</span><span class="kv-chip"><b>Kvs:</b> ' + d.kvs + '</span>';
+          html += '<span class="kv-chip"><b>Kv:</b> ' + d.kvFixedXp2K + '</span><span class="kv-chip"><b>Kvs:</b> ' + d.kvs + '</span>';
         }
         html += '</div></div>';
       });
@@ -681,58 +696,90 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return html;
   }
 
+  function updateSingleLive() {
+    var out = document.getElementById('singleOut');
+    if (out) out.innerHTML = renderSingleOut();
+    document.querySelectorAll('[data-sample-idx]').forEach(function (btn) {
+      var idx = +btn.getAttribute('data-sample-idx');
+      var p = SINGLE_PRESETS[idx];
+      var act = p && Math.abs((+STATE.dpKpa || 0) - p.dp) < 0.01 && Math.abs((+STATE.gKgH || 0) - p.g) < 0.05;
+      btn.classList.toggle('active', !!act);
+    });
+  }
+
+  function updateBranchLive() {
+    var brandSeries = getSeriesForBrand(STATE.brandId);
+    var S = API.SERIES_MAP[STATE.seriesId] || brandSeries[0];
+    var res = API.calcBranch(STATE.radiators, { seriesId: S.id, dn: STATE.dn, shape: STATE.shape });
+    var kpisEl = document.getElementById('branchKpis');
+    if (kpisEl) kpisEl.innerHTML = renderBranchKpisHtml(S, res);
+    res.rows.forEach(function (row, idx) {
+      var tr = document.querySelector('tr[data-row-tr="' + idx + '"]');
+      if (!tr) return;
+      var c = row.calc;
+      var cKvReq = tr.querySelector('.c-kvreq');
+      var cSet = tr.querySelector('.c-set');
+      var cKvPick = tr.querySelector('.c-kvpick');
+      var cStat = tr.querySelector('.c-stat');
+      if (cKvReq) cKvReq.textContent = c.ok ? c.kvReq.toFixed(3) : '—';
+      if (cSet) cSet.innerHTML = '<b style="color:var(--primary);">' + (c.ok ? esc(c.settingLabel) : '—') + '</b>';
+      if (cKvPick) cKvPick.textContent = (c.ok && c.kvPicked) ? c.kvPicked : '—';
+      if (cStat) cStat.innerHTML = statusPill(c);
+    });
+  }
+
   function bindEvents() {
     var el;
+    function parseNum(v) { return v === '' ? NaN : +v; }
+
+    // Tab 1: Yakka Kran
     if ((el = document.getElementById('selBrand'))) el.onchange = function () { setState({ brandId: this.value }); };
     if ((el = document.getElementById('selSeries'))) el.onchange = function () { setState({ seriesId: this.value }); };
     if ((el = document.getElementById('selDn'))) el.onchange = function () { setState({ dn: this.value }); };
     if ((el = document.getElementById('selShape'))) el.onchange = function () { setState({ shape: this.value }); };
-    function parseNum(v) { return v === '' ? NaN : +v; }
-    if ((el = document.getElementById('inpQ'))) el.onchange = function () { STATE.qValue = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
-    if ((el = document.getElementById('selQUnit'))) el.onchange = function () {
-      var nw = this.value;
-      if (nw !== STATE.qUnit) {
-        STATE.qValue = nw === 'kW' ? +(STATE.qValue / 1000).toFixed(2) : Math.round(STATE.qValue * 1000);
-        setState({ qUnit: nw });
-      }
-    };
-    if ((el = document.getElementById('inpT1'))) el.onchange = function () { STATE.t1 = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
-    if ((el = document.getElementById('inpT2'))) el.onchange = function () { STATE.t2 = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
-    if ((el = document.getElementById('inpDp'))) el.onchange = function () { STATE.dpKpa = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
-    if ((el = document.getElementById('inpDpCir'))) el.onchange = function () { STATE.dpCircuitKpa = parseNum(this.value); var out = document.getElementById('singleOut'); if (out) out.innerHTML = renderSingleOut(); else setState({}); };
 
-    document.querySelectorAll('[data-xp]').forEach(function (b) {
-      b.onclick = function () { setState({ xpMode: this.getAttribute('data-xp') }); };
-    });
-    document.querySelectorAll('[data-magc]').forEach(function (b) {
-      b.onclick = function () { setState({ useMagC: this.getAttribute('data-magc') === '1' }); };
+    if ((el = document.getElementById('inpDp'))) el.oninput = function () { STATE.dpKpa = parseNum(this.value); updateSingleLive(); };
+    if ((el = document.getElementById('inpG'))) el.oninput = function () { STATE.gKgH = parseNum(this.value); updateSingleLive(); };
+
+    document.querySelectorAll('[data-sample-idx]').forEach(function (btn) {
+      btn.onclick = function () {
+        var p = SINGLE_PRESETS[+this.getAttribute('data-sample-idx')];
+        if (!p) return;
+        STATE.dpKpa = p.dp;
+        STATE.gKgH = p.g;
+        var dEl = document.getElementById('inpDp');
+        var gEl = document.getElementById('inpG');
+        if (dEl) dEl.value = p.dp;
+        if (gEl) gEl.value = p.g;
+        updateSingleLive();
+      };
     });
 
-    // Branch
+    // Tab 2: Radiator Gidravlikasi Jadvali
     if ((el = document.getElementById('brBrand'))) el.onchange = function () { setState({ brandId: this.value }); };
     if ((el = document.getElementById('brSeries'))) el.onchange = function () { setState({ seriesId: this.value }); };
     if ((el = document.getElementById('brDn'))) el.onchange = function () { setState({ dn: this.value }); };
     if ((el = document.getElementById('brShape'))) el.onchange = function () { setState({ shape: this.value }); };
     if ((el = document.getElementById('btnAddRad'))) el.onclick = function () {
       var list = STATE.radiators.slice();
-      list.push({ name: 'Xona ' + (list.length + 1), qWatt: 1400, dpKpa: 12.0 });
+      list.push({ name: (list.length + 1) + '-radiator', dpKpa: 10.0, gKgH: 30.0 });
       setState({ radiators: list });
     };
     document.querySelectorAll('[data-preset]').forEach(function (b) {
       b.onclick = function () {
         var key = this.getAttribute('data-preset');
+        if (!PRESET_BRANCHES[key]) return;
         setState({ branchPreset: key, radiators: PRESET_BRANCHES[key].map(function (r) { return Object.assign({}, r); }) });
       };
     });
     document.querySelectorAll('[data-rad-idx]').forEach(function (inp) {
-      inp.onchange = function () {
+      inp.oninput = function () {
         var i = +this.getAttribute('data-rad-idx');
         var f = this.getAttribute('data-rad-field');
-        var list = STATE.radiators.slice();
-        list[i] = Object.assign({}, list[i]);
-        list[i][f] = f === 'name' ? this.value : parseNum(this.value);
-        STATE.radiators = list;
-        Promise.resolve().then(function () { setState({}); });
+        var row = STATE.radiators[i];
+        if (!row) return;
+        row[f] = f === 'name' ? this.value : parseNum(this.value);
+        updateBranchLive();
       };
     });
     document.querySelectorAll('[data-del-rad]').forEach(function (b) {
@@ -744,6 +791,19 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         setState({ radiators: list });
       };
     });
+
+    // Tab 3: Barcha Brendlarni Solishtirish
+    if ((el = document.getElementById('cmpDp'))) el.oninput = function () {
+      STATE.dpKpa = parseNum(this.value);
+      var w = document.getElementById('compareTableWrap');
+      if (w) w.innerHTML = renderCompareTableHtml();
+    };
+    if ((el = document.getElementById('cmpG'))) el.oninput = function () {
+      STATE.gKgH = parseNum(this.value);
+      var w = document.getElementById('compareTableWrap');
+      if (w) w.innerHTML = renderCompareTableHtml();
+    };
+    if ((el = document.getElementById('cmpDn'))) el.onchange = function () { setState({ dn: this.value }); };
   }
 
   function render() {
