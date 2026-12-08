@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea 144 Ta Fankoyl Zavod Pasport va LMTD Tekshiruvi (v3)</title>
+  <title>HVAC PRO — MDV &amp; Midea 144 Ta Fankoyl Zavod Pasport va Sec 11.2 / UA(G) Tekshiruvi (v4)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -158,14 +158,14 @@
 <body>
 <header class="topbar">
   <div class="brand-box">
-    <span class="badge">HVAC PRO · v3</span>
+    <span class="badge">HVAC PRO · v4</span>
     <div>
-      <h1>MDV &amp; Midea — 144 Ta Fankoyl Zavod Pasporti va Yagona LMTD Tekshiruvi (v3)</h1>
-      <div class="sub">MDV 115-bet (5–13, 92–115 betlar) + Midea DM25-03.01.15 (19–29 betlar) · Yagona LMTD (55/45·60/50·70/55·75/55) · Energiya balansi · MDV Sec 5 vs Sec 11.2</div>
+      <h1>MDV &amp; Midea — 144 Ta Fankoyl Zavod Pasporti va Sec 11.2 / UA(G)·LMTD Tekshiruvi (v4)</h1>
+      <div class="sub">MDV 115-bet (5–13, 92–115 betlar) + Midea DM25-03.01.15 (19–29 betlar) · K_11.2 + UA(G)·LMTD (55/45·60/50·70/55·75/55) · Energiya balansi · MDV Sec 5 vs Sec 11.2</div>
     </div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="fankoyl.html?v=6">← Fankoyl Hisob Maketi (v6)</a>
+    <a class="btn primary" href="fankoyl.html?v=7">← Fankoyl Hisob Maketi (v7)</a>
     <a class="btn" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 PDF Yuklab olish</a>
     <button type="button" class="btn" id="btnPrint">🖨 Chop etish</button>
     <button type="button" class="btn" id="btnTheme">☀️ Yorug' tema</button>
@@ -200,7 +200,7 @@
           <th>Sov. Suv L/soat · WPD</th>
           <th>Isitish H/M/L (kVt)</th>
           <th>Isit. Suv L/soat · WPD</th>
-          <th>LMTD Haqiqiy H (55/45·60/50·70/55·75/55)</th>
+          <th>Zavod K_11.2 + UA(G) H (55/45·60/50·70/55·75/55)</th>
           <th>Balans ΔT</th>
           <th>Havo (m³/soat)</th>
           <th>Shovqin SPL/SWL</th>
@@ -216,7 +216,7 @@
   </div>
 </main>
 
-<script src="lod400/fankoyl-mdv-midea-hisob.js?v=6"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=7"></script>
 <script>
 (function () {
   'use strict';
@@ -241,7 +241,7 @@
     document.getElementById('statsGrid').innerHTML =
       '<div class="stat-card"><div class="sk">Jami modellar</div><div class="sv">' + ms.length + ' ta</div><div class="sn">MDV ' + mdvN + ' + Midea ' + (midDc + midAc) + '</div></div>' +
       '<div class="stat-card"><div class="sk">Tizim va Motor</div><div class="sv">2q: 108 · 4q: 36</div><div class="sn">DC Inverter: ' + midDc + ' · AC: ' + (mdvN + midAc) + '</div></div>' +
-      '<div class="stat-card"><div class="sk">Yagona LMTD (n=1.00)</div><div class="sv">2q: 22.41° · 4q: 39.79°</div><div class="sn">144/144 model · 0 cliff · 0 inversiya</div></div>' +
+      '<div class="stat-card"><div class="sk">Zavod Sec 11.2 + UA(G)</div><div class="sv">24 jadval · 2 400 katak</div><div class="sn">144/144 pasport · K_11.2 + UA(G)·LMTD</div></div>' +
       '<div class="stat-card"><div class="sk">Energiya Balansi</div><div class="sv" style="color:var(--good)">' + ebOk + ' / ' + ms.length + '</div><div class="sn">Q = WF × 1.163 × ΔT toza</div></div>' +
       '<div class="stat-card"><div class="sk">Midea PDF Tuzatilgan</div><div class="sv" style="color:var(--warn)">' + fixedN + ' ta</div><div class="sn">DTP / OCR / 3↔5 xatolari toza</div></div>';
   }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v6 (Yagona LMTD Solishtirish)</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v7 (Section 11.2 + UA Fizikasi)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -285,15 +285,15 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO · ZAVOD PASPORTI v6</span>
+      <span class="badge">HVAC PRO · ZAVOD PASPORTI v7</span>
       <span class="badge ok" id="lbl-total-meta">3 KORPUS · 2 BREND (5 OILA) · 144 MODEL</span>
       <div>
         <h1>MDV &amp; Midea Fankoyllar — Zavod Pasporti ↔ Haqiqiy Harorat Solishtirish Maketi</h1>
-        <p>100% Zavod pasporti (45/40°C LMTD=22.41°C · 65/55°C LMTD=39.79°C) ↔ Joriy harorat (K = LMTD_joriy / LMTD_pasport) · Nechiga nechiligi (L×H×D)</p>
+        <p>100% Zavod pasporti (45/40°C va 65/55°C) + MDV 92–115 bet K_11.2 / UA(G)·LMTD · Nechiga nechiligi (L×H×D)</p>
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=3">📋 144 Model Zavod Pasport Tekshiruvi</a>
+      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=4">📋 144 Model Zavod Pasport Tekshiruvi</a>
       <a class="btn" id="btn-audit-pdf" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
       <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
     </div>
@@ -330,7 +330,7 @@
       <div class="dt-strip">
         <div class="dt-cell"><span>LMTD_joriy</span><strong id="lbl-lmtd-cur">34.76°C</strong></div>
         <div class="dt-cell"><span>LMTD_pasport</span><strong id="lbl-lmtd-nom">22.41°C</strong></div>
-        <div class="dt-cell"><span>K = LMTD / LMTD₀</span><strong id="lbl-sc">1.551</strong></div>
+        <div class="dt-cell"><span>K_zavod (rejim)</span><strong id="lbl-sc">1.463</strong></div>
       </div>
       <div id="dt-warn" class="alert-box"></div>
     </div>
@@ -444,6 +444,7 @@
       </div>
 
       <div class="formula-bar" id="formula-bar">—</div>
+      <div id="mdv-sec112-bar" class="alert-box warn" style="font-size:11.5px;"></div>
       <div id="fit-warn" class="alert-box warn"></div>
 
       <!-- L / M / H 3 TA TEZLIK SOLISHTIRMA KARTOCHKASI -->
@@ -562,18 +563,18 @@
   </main>
 </div>
 
-<script src="lod400/fankoyl-mdv-midea-hisob.js?v=6"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=7"></script>
 <script>
 (function () {
   'use strict';
   var E = window.FankoylEngine;
 
   var BRAND_FAMILIES = [
-    { id: 'mdv_ac_2',   brand: 'MDV',   motor: 'AC', pipes: 2, label: 'MDV · AC 2-quvur (12)',   note: 'Rasmiy MDV 115-bet PDF (5–13 betlar pasporti). AC motor, 2-quvurli (45/40°C @ 20°C, LMTD₀=22.41°C). 92–115 bet Sec 11.2 audit jadvali pastda ko\'rinadi.' },
-    { id: 'midea_dc_2', brand: 'Midea', motor: 'DC', pipes: 2, label: 'Midea · DC 2-quvur (12)', note: 'Midea DM25-03.01.15 (19–21 betlar). DC Inverter (jim va kam elektr sarfi), 2-quvurli (45/40°C @ 20°C, LMTD₀=22.41°C).' },
-    { id: 'midea_ac_2', brand: 'Midea', motor: 'AC', pipes: 2, label: 'Midea · AC 2-quvur (12)', note: 'Midea DM25-03.01.15 (23–27 betlar). AC motor, 2-quvurli (45/40°C @ 20°C, MDV bilan 1:1 shassi va yagona LMTD hisobi).' },
-    { id: 'midea_dc_4', brand: 'Midea', motor: 'DC', pipes: 4, label: 'Midea · DC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (22–23 betlar). DC Inverter, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C @ 20°C, LMTD₀=39.79°C).' },
-    { id: 'midea_ac_4', brand: 'Midea', motor: 'AC', pipes: 4, label: 'Midea · AC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (27–29 betlar). AC motor, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C @ 20°C, LMTD₀=39.79°C).' }
+    { id: 'mdv_ac_2',   brand: 'MDV',   motor: 'AC', pipes: 2, label: 'MDV · AC 2-quvur (12)',   note: 'Rasmiy MDV 115-bet PDF: 5–13 bet (45/40°C pasport) + 92–115 bet Sec 11.2 (24 ta zavod jadvali, K_11.2 va UA(G)·LMTD davomi).' },
+    { id: 'midea_dc_2', brand: 'Midea', motor: 'DC', pipes: 2, label: 'Midea · DC 2-quvur (12)', note: 'Midea DM25-03.01.15 (19–21 betlar). DC Inverter, 2-quvurli (45/40°C pasport + zavod K_11.2 / UA(G)·LMTD).' },
+    { id: 'midea_ac_2', brand: 'Midea', motor: 'AC', pipes: 2, label: 'Midea · AC 2-quvur (12)', note: 'Midea DM25-03.01.15 (23–27 betlar). AC motor, 2-quvurli (45/40°C pasport, MDV AC bilan 1:1 shassi va 0 Vt farq).' },
+    { id: 'midea_dc_4', brand: 'Midea', motor: 'DC', pipes: 4, label: 'Midea · DC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (22–23 betlar). DC Inverter, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport + UA(G)·LMTD).' },
+    { id: 'midea_ac_4', brand: 'Midea', motor: 'AC', pipes: 4, label: 'Midea · AC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (27–29 betlar). AC motor, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport + UA(G)·LMTD).' }
   ];
 
   var state = {
@@ -917,7 +918,7 @@
       return '<button type="button" class="chip-btn' + (tr === state.matrixTr ? ' on' : '') + '" onclick="setMatrixTr(' + tr + ')">T_xona = ' + tr + '°C</button>';
     }).join('');
     var tkey = E.getTableKey(m);
-    el('mtx-title').textContent = 'Yagona LMTD Haqiqiy Quvvat Matritsasi (' + m.id + ') · Tezlik ' + res.speed + ' @ T_xona=' + state.matrixTr + '°C';
+    el('mtx-title').textContent = 'Zavod Pasporti + K_11.2 / UA(G)·LMTD Matritsasi (' + m.id + ') · Tezlik ' + res.speed + ' @ T_xona=' + state.matrixTr + '°C';
 
     var ewts = m.pipes === 4 ? [45, 50, 55, 60, 65, 70] : E.EWTS;
     var dts = [5, 6, 8, 10, 15, 20];
@@ -1002,7 +1003,7 @@
       return '<button type="button" class="chip-btn' + (f.id === fam.id ? ' on' : '') + '" onclick="selectFamily(\'' + f.id + '\')">' + esc(f.label) + '</button>';
     }).join('');
     el('lbl-brand-meta').textContent = fam.brand + ' · ' + fam.motor + ' · ' + fam.pipes + '-quvur';
-    el('lbl-brand-country').textContent = fam.brand === 'MDV' ? 'MDV Pasport + Yagona LMTD' : 'Midea Pasport + Yagona LMTD';
+    el('lbl-brand-country').textContent = fam.brand === 'MDV' ? 'MDV Sec 5 + Sec 11.2 (92–115 bet)' : 'Midea Pasport + Zavod K_11.2 / UA(G)';
     el('brand-note').textContent = fam.note;
     el('lbl-series-count').textContent = list.length;
 
@@ -1077,7 +1078,12 @@
     el('col1-total').textContent = fmtN(res.qPasport_total) + ' W';
     el('col1-unit').textContent = '1 dona L/M/H: ' + fmtN(pL) + ' / ' + fmtN(pM) + ' / ' + fmtN(pH) + ' W (' + (res.qPasport_total / 1000).toFixed(2) + ' kVt)';
 
-    el('col2-badge').textContent = 'LMTD ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '°C';
+    var methodLbl = res.pt.method === 'zavod_11_2_kcoil'
+      ? 'Zavod Sec 11.2 (K_11.2)'
+      : (res.pt.method === 'zavod_11_2_phys_ext'
+        ? 'Sec 11.2 + UA(G)·LMTD'
+        : (res.pt.method === 'ua_g_phys_4pipe' ? '4q UA(G)·LMTD' : 'Pasport 1:1'));
+    el('col2-badge').textContent = methodLbl + ' · LMTD ' + lmtdJoriyVal.toFixed(2) + '°C';
     el('col2-total').textContent = res.pt.K_coil.toFixed(3);
     el('col2-unit').textContent = '1 dona (' + res.speed + '): ' + fmtN(res.qReal_unit) + ' W (' + (res.qReal_unit / 1000).toFixed(2) + ' kVt)';
 
@@ -1096,10 +1102,32 @@
     }
 
     el('formula-bar').textContent =
-      'K = LMTD_joriy / LMTD_pasport = ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '° = ' + res.pt.K_coil.toFixed(3) +
+      'K_zavod (' + methodLbl + ') = ' + res.pt.K_coil.toFixed(3) + ' · LMTD = ' + lmtdJoriyVal.toFixed(2) + '° / ' + lmtdPasportVal.toFixed(2) + '°C' +
       ' · Q_haqiqiy = ' + fmtN(res.qPasport_unit) + ' × ' + res.count + ' × ' + res.pt.K_coil.toFixed(3) +
       ' = ' + fmtN(res.qReal_total) + ' W (' + (res.qReal_total / 1000).toFixed(2) + ' kVt) · Suv = ' + fmtN(res.totalG_Lh) +
       ' L/soat (' + res.totalG_m3h.toFixed(3) + ' m³/soat) · ΔP = ' + res.dP_kPa.toFixed(2) + ' kPa';
+
+    var mdvBar = el('mdv-sec112-bar');
+    if (m.brand === 'MDV' && res.pt.ok && typeof E.calcMdvRawSection112 === 'function') {
+      var raw112Pt = E.calcMdvRawSection112(m, state.sup, state.sup - state.ret, state.room);
+      var kSpMdv = m.heat_cap[0] > 0 ? (m.heat_cap[res.pt.spIdx] / m.heat_cap[0]) : 1;
+      if (raw112Pt && state.sup >= 40 && state.sup <= 60 && dTsuv >= 5 && dTsuv <= 20 && state.room >= 16 && state.room <= 22) {
+        var directW = Math.round(raw112Pt.Q_W * kSpMdv * res.count);
+        mdvBar.className = 'alert-box warn show';
+        mdvBar.innerHTML =
+          '<span>📘 <strong>MDV PDF 92–115 bet (Jadval 11.2 to\'g\'ridan-to\'g\'ri qiymati · ' + esc(raw112Pt.tableKey) + '):</strong> ' +
+          fmtN(directW) + ' W (' + (directW / 1000).toFixed(2) + ' kVt). ' +
+          '<em>MDV PDF 5-bo\'lim (45/40°C) va 11.2-bo\'lim (45/39°C) bazasi farq qilgani uchun asosiy hisob 5-bo\'lim pasportidan K_11.2 (' + res.pt.K_coil.toFixed(3) + ') bilan olinadi.</em></span>';
+      } else {
+        mdvBar.className = 'alert-box warn show';
+        mdvBar.innerHTML =
+          '<span>📘 <strong>MDV PDF 92–115 bet chegarasidan tashqari (' + state.sup + '/' + state.ret + '°C @ ' + state.room + '°C):</strong> ' +
+          'Jadval 11.2 chegarasiga (40–60°C) uzluksiz bog\'langan fizik <strong>UA(G, μ)·LMTD</strong> davomi qo\'llandi.</span>';
+      }
+    } else {
+      mdvBar.className = 'alert-box warn';
+      mdvBar.innerHTML = '';
+    }
 
     var fitMsgs = [];
     if (!res.fitsW) fitMsgs.push('Chizma ma\'lumoti: Uzunlik L=' + m.L + ' mm > Deraza eni=' + state.maxW + ' mm.');

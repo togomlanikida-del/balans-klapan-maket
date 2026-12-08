@@ -198,6 +198,36 @@
   var LMTD_PASPORT_2P = lmtd(45, 40, 20);
   var LMTD_PASPORT_4P = lmtd(65, 55, 20);
 
+  function muWater(Tw) {
+    return 0.02414 * Math.pow(10, 247.8 / ((Tw + 273.15) - 140));
+  }
+
+  // Fizik issiqlik almashinuvchi modeli: UA(G, mu_w) * LMTD
+  // G kamayganda quvur ichi issiqlik o'tkazuvchanlik koeffitsiyenti va Reynolds soni pasayishini hisobga oladi
+  function solveCoilPhysLam(T_pod, dT_suv, T_xona, opts) {
+    opts = opts || {};
+    var Tp0 = opts.Tp0 != null ? opts.Tp0 : 45;
+    var To0 = opts.To0 != null ? opts.To0 : 40;
+    var Tx0 = opts.Tx0 != null ? opts.Tx0 : 20;
+    var rw = opts.rw != null ? opts.rw : 0.14;
+    var cLam = opts.cLam != null ? opts.cLam : 0.18;
+    var gCrit = opts.gCrit != null ? opts.gCrit : 0.45;
+    var dT0 = Tp0 - To0;
+    var lNom = lmtd(Tp0, To0, Tx0);
+    var T_obr = T_pod - dT_suv;
+    var lCur = lmtd(T_pod, T_obr, T_xona);
+    if (!(lNom > 0 && lCur > 0 && dT_suv > 0)) return 0;
+    var muRatio = muWater((T_pod + T_obr) / 2) / muWater((Tp0 + To0) / 2);
+    var k = lCur / lNom;
+    for (var it = 0; it < 20; it++) {
+      var gRatio = Math.max(0.03, k * (dT0 / dT_suv));
+      var lowRe = gRatio < gCrit ? cLam * Math.pow((gCrit - gRatio) / gCrit, 1.5) : 0;
+      var uaRatio = (1 + rw) / (1 + rw * Math.pow(1 / gRatio, 0.8) * Math.pow(muRatio, 0.35) + lowRe);
+      k = 0.5 * k + 0.5 * uaRatio * (lCur / lNom);
+    }
+    return k;
+  }
+
   function calcMdvRawSection112(modelOrId, T_pod, dT_suv, T_xona) {
     var m = typeof modelOrId === 'string' ? MODEL_BY_ID[modelOrId] : modelOrId;
     if (!m) return null;
@@ -208,21 +238,47 @@
     var tp = +T_pod;
     if (!isFinite(tp) || !isFinite(dt) || !isFinite(tr) || dt <= 0 || tp <= tr || (tp - dt) <= tr) return null;
     var raw = evalSection112(tbl, tp, dt, tr);
+    var base = evalSection112(tbl, 45, 5, 20)[0];
     return {
       tableKey: getTableKey(m),
       Q_kW: +raw[0].toFixed(4),
       Q_W: Math.round(raw[0] * 1000),
       G_m3h: +raw[1].toFixed(4),
       G_Lh: Math.round(raw[1] * 1000),
-      dP_kPa: +raw[2].toFixed(2)
+      dP_kPa: +raw[2].toFixed(2),
+      K_112: base > 0 ? +(raw[0] / base).toFixed(6) : 0
     };
   }
 
+  // v7 Yagona Zavod Pasporti + Section 11.2 (2q) / UA(G)*LMTD (4q va chegaradan tashqari)
   function getCoilCorrectionFactor(model, T_pod, dT_suv, T_xona) {
+    var T_obr = T_pod - dT_suv;
+    if (!(dT_suv > 0 && T_pod > T_xona && T_obr > T_xona)) return 0;
     var pipes = model && model.pipes === 4 ? 4 : 2;
-    var lNom = pipes === 4 ? LMTD_PASPORT_4P : LMTD_PASPORT_2P;
-    var lCur = lmtd(T_pod, T_pod - dT_suv, T_xona);
-    return lNom > 0 && lCur > 0 ? (lCur / lNom) : 0;
+    if (pipes === 4) {
+      if (Math.abs(T_pod - 65) < 1e-6 && Math.abs(T_obr - 55) < 1e-6 && Math.abs(T_xona - 20) < 1e-6) return 1.0;
+      return solveCoilPhysLam(T_pod, dT_suv, T_xona, { Tp0: 65, To0: 55, Tx0: 20, rw: 0.20, cLam: 0.18, gCrit: 0.45 });
+    }
+    if (Math.abs(T_pod - 45) < 1e-6 && Math.abs(T_obr - 40) < 1e-6 && Math.abs(T_xona - 20) < 1e-6) return 1.0;
+    var tKey = model ? getTableKey(model) : 'MDKH2(3)-250-R3';
+    var tbl = MDV_HEAT_TABLES[tKey] || MDV_HEAT_TABLES['MDKH2(3)-250-R3'];
+    var base = evalSection112(tbl, 45, 5, 20)[0];
+    if (!(base > 0)) return solveCoilPhysLam(T_pod, dT_suv, T_xona);
+
+    var tpC = clamp(T_pod, 40, 60);
+    var dtC = clamp(dT_suv, 5, 20);
+    var trC = clamp(T_xona, 16, 22);
+    if (tpC - dtC <= trC) {
+      var av = tpC - trC - 1;
+      if (av >= 5) dtC = av;
+      else { tpC = 45; dtC = 5; trC = 20; }
+    }
+    var kTblC = evalSection112(tbl, tpC, dtC, trC)[0] / base;
+    if (tpC === T_pod && dtC === dT_suv && trC === T_xona) return kTblC;
+
+    var kpTarget = solveCoilPhysLam(T_pod, dT_suv, T_xona);
+    var kpBound = solveCoilPhysLam(tpC, dtC, trC);
+    return kpBound > 0 ? kTblC * (kpTarget / kpBound) : kpTarget;
   }
 
   function checkEnergyBalance(modelOrId) {
@@ -294,11 +350,13 @@
     var isNom4p = (m.pipes === 4 && Math.abs(T_pod - 65) < 1e-6 && Math.abs(T_obr - 55) < 1e-6 && Math.abs(T_xona - 20) < 1e-6);
 
     var LMTD_joriy = lmtd(T_pod, T_obr, T_xona);
-    var K_coil = (isNom2p || isNom4p) ? 1.0 : (LMTD_pasport > 0 ? (LMTD_joriy / LMTD_pasport) : 0);
+    var K_coil = getCoilCorrectionFactor(m, T_pod, dT_suv, T_xona);
     var Q_kW = m.heat_cap[spIdx] * K_coil;
     var G_m3h, G_Lh, dP_kPa, method;
 
     if (isNom2p || isNom4p) {
+      K_coil = 1.0;
+      Q_kW = m.heat_cap[spIdx];
       G_Lh = m.heat_wf[spIdx];
       G_m3h = G_Lh / 1000.0;
       dP_kPa = m.heat_wpd[spIdx];
@@ -308,7 +366,12 @@
       G_Lh = G_m3h * 1000.0;
       var wfNomSp = m.heat_wf[spIdx] / 1000.0;
       dP_kPa = wfNomSp > 0 ? m.heat_wpd[spIdx] * Math.pow(G_m3h / wfNomSp, 1.85) : 0;
-      method = m.pipes === 4 ? 'lmtd_4pipe_n1' : 'lmtd_2pipe_n1';
+      if (m.pipes === 4) {
+        method = 'ua_g_phys_4pipe';
+      } else {
+        var inTbl = (T_pod >= 40 && T_pod <= 60 && dT_suv >= 5 && dT_suv <= 20 && T_xona >= 16 && T_xona <= 22);
+        method = inTbl ? 'zavod_11_2_kcoil' : 'zavod_11_2_phys_ext';
+      }
     }
 
     var Q_W = Math.round(Q_kW * 1000);
