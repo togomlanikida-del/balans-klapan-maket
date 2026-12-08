@@ -143,7 +143,7 @@
 
   function calcBodyWidthMm(spec, sections) {
     if (spec.mode === 'block') return spec.W_total_mm;
-    var n = clamp(Math.round(sections || 8), 1, 30);
+    var n = clamp(Math.round(sections || 8), 1, 25);
     return n * (spec.W_sec_mm || 80) + (spec.widthBaseMm || 0);
   }
 
@@ -161,9 +161,21 @@
     return m;
   }
 
+  function getCachedCapGeo(THREE, capW) {
+    var map = _geoCache.get(THREE);
+    if (!map) { map = Object.create(null); _geoCache.set(THREE, map); }
+    var ck = 'cap_' + Math.round(capW * 10000);
+    if (map[ck]) return map[ck];
+    var g = new THREE.CylinderGeometry(0.017, 0.017, capW, 16);
+    g.rotateZ(Math.PI / 2);
+    map[ck] = g;
+    return g;
+  }
+
   function buildRadiatorCore(THREE, opts) {
     var o = opts || {};
-    var sid = SERIES_SPECS[o.seriesId || o.id] ? (o.seriesId || o.id) : SERIES_IDS[0];
+    var rawId = o.seriesId || o.id;
+    var sid = (typeof rawId === 'string' && Object.prototype.hasOwnProperty.call(SERIES_SPECS, rawId)) ? rawId : SERIES_IDS[0];
     var spec = SERIES_SPECS[sid];
     var defaultSec = spec.tur === 'seksiya' ? 8 : (spec.W_sec_mm && spec.W_sec_mm < 60 ? 10 : 6);
     var nSec = spec.mode === 'block' ? 1 : clamp(Math.round(Number(o.sections) || defaultSec), 1, 25);
@@ -273,8 +285,7 @@
       // Base end-collars for tubular models with widthBaseMm > 0
       if (wBase > 0.001) {
         var capW = wBase * 0.5;
-        var capGeo = new THREE.CylinderGeometry(0.017, 0.017, capW, 16);
-        capGeo.rotateZ(Math.PI / 2);
+        var capGeo = getCachedCapGeo(THREE, capW);
         [ -L * 0.5 + capW * 0.5, L * 0.5 - capW * 0.5 ].forEach(function (cx) {
           [botZ, topZ].forEach(function (cz) {
             var cm = new THREE.Mesh(capGeo, mats.body);
@@ -389,6 +400,9 @@
   function disposeObject(root) {
     if (!root || typeof root.traverse !== 'function') return;
     root.traverse(function (obj) {
+      if (obj.geometry && obj.userData && obj.userData.isDynamicGeo && typeof obj.geometry.dispose === 'function') {
+        obj.geometry.dispose();
+      }
       if (obj.material) {
         var ms = Array.isArray(obj.material) ? obj.material : [obj.material];
         ms.forEach(function (m) { if (m && typeof m.dispose === 'function') m.dispose(); });

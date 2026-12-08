@@ -280,6 +280,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
+      overflow: hidden;
       z-index: 9;
     }
     .dim-tag {
@@ -305,6 +306,8 @@
       bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - 20px);
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -315,7 +318,6 @@
       justify-content: center;
       box-shadow: var(--shadow);
       z-index: 10;
-      max-width: calc(100% - 20px);
     }
 
     .ref-card {
@@ -384,7 +386,8 @@
       .topbar h1 { font-size: 13px; }
       aside.panel { padding: 10px; }
       .btn { font-size: 10.5px; padding: 5px 7px; }
-      .cam-bar .btn { font-size: 10px; padding: 4px 6px; }
+      .cam-bar { width: calc(100% - 12px); bottom: 6px; padding: 4px 5px; gap: 4px; }
+      .cam-bar .btn { font-size: 9.8px; padding: 4px 6px; }
       main.viewport { height: 370px; }
     }
   </style>
@@ -626,6 +629,7 @@
         var z = camState.target.z + camState.dist * sinPhi * Math.cos(camState.theta);
         camera.position.set(x, y, z);
         camera.lookAt(camState.target);
+        camera.updateMatrixWorld(true);
         updateDimOverlayLabels();
         requestRender();
       }
@@ -786,10 +790,13 @@
         var w = wrap.clientWidth, h = wrap.clientHeight;
         if (!w || !h) return;
         var v = new THREE.Vector3();
+        camera.updateMatrixWorld(true);
         for (var i = 0; i < dimAnchors.length; i++) {
           v.copy(dimAnchors[i].pos).project(camera);
-          var sx = (v.x * 0.5 + 0.5) * w;
-          var sy = (-v.y * 0.5 + 0.5) * h;
+          var rawSx = (v.x * 0.5 + 0.5) * w;
+          var rawSy = (-v.y * 0.5 + 0.5) * h;
+          var sx = Math.max(46, Math.min(w - 46, rawSx));
+          var sy = Math.max(52, Math.min(h - 62, rawSy));
           dimAnchors[i].el.style.left = sx.toFixed(1) + 'px';
           dimAnchors[i].el.style.top = sy.toFixed(1) + 'px';
           dimAnchors[i].el.style.display = (v.z > 1 || v.z < -1) ? 'none' : 'block';
@@ -1010,8 +1017,8 @@
       window.addEventListener('resize', handleResize);
 
       renderControls();
-      rebuildModel(false);
       handleResize();
+      rebuildModel(false);
 
       function tick() {
         requestAnimationFrame(tick);
