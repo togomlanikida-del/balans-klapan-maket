@@ -640,9 +640,10 @@
         var Hm = d.H * 0.001;
         var Lm = d.L * 0.001;
         var Dm = d.D * 0.001;
-        camState.target.set(0, Hm * 0.46, 0);
+        var isMob = (wrap.clientWidth || window.innerWidth) < 560;
+        camState.target.set(0, Hm * (isMob ? 0.43 : 0.46), 0);
         var maxDim = Math.max(Hm, Lm, Dm * 1.4);
-        camState.dist = Math.max(0.70, maxDim * 2.12);
+        camState.dist = Math.max(0.70, maxDim * (isMob ? 2.52 : 2.12));
         if (!keepAngles) {
           camState.theta = 0.44;
           camState.phi = 1.30;
@@ -789,17 +790,38 @@
         if (!dimAnchors.length) return;
         var w = wrap.clientWidth, h = wrap.clientHeight;
         if (!w || !h) return;
+        var wr = wrap.getBoundingClientRect();
+        var hudEl = document.querySelector('.hud-overlay');
+        var camEl = document.querySelector('.cam-bar');
+        var minY = 54;
+        var maxY = h - 62;
+        if (wr && wr.height > 0) {
+          if (hudEl) {
+            var hr = hudEl.getBoundingClientRect();
+            if (hr.height > 0) minY = Math.max(minY, (hr.bottom - wr.top) + 14);
+          }
+          if (camEl) {
+            var cr = camEl.getBoundingClientRect();
+            if (cr.height > 0) maxY = Math.min(maxY, (cr.top - wr.top) - 14);
+          }
+        }
+        if (maxY <= minY + 12) {
+          minY = Math.min(h * 0.35, 64);
+          maxY = Math.max(minY + 16, h * 0.65);
+        }
         var v = new THREE.Vector3();
         camera.updateMatrixWorld(true);
         for (var i = 0; i < dimAnchors.length; i++) {
           v.copy(dimAnchors[i].pos).project(camera);
           var rawSx = (v.x * 0.5 + 0.5) * w;
           var rawSy = (-v.y * 0.5 + 0.5) * h;
-          var sx = Math.max(46, Math.min(w - 46, rawSx));
-          var sy = Math.max(52, Math.min(h - 62, rawSy));
-          dimAnchors[i].el.style.left = sx.toFixed(1) + 'px';
-          dimAnchors[i].el.style.top = sy.toFixed(1) + 'px';
-          dimAnchors[i].el.style.display = (v.z > 1 || v.z < -1) ? 'none' : 'block';
+          var el = dimAnchors[i].el;
+          el.style.display = (v.z > 1 || v.z < -1) ? 'none' : 'block';
+          var hw = Math.max(40, ((el.offsetWidth || 74) * 0.5) + 4);
+          var sx = Math.max(hw, Math.min(w - hw, rawSx));
+          var sy = Math.max(minY, Math.min(maxY, rawSy));
+          el.style.left = sx.toFixed(1) + 'px';
+          el.style.top = sy.toFixed(1) + 'px';
         }
       }
 
