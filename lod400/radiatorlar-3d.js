@@ -31,10 +31,10 @@
   var SERIES_IDS = Object.keys(SERIES_SPECS);
 
   var COLOR_PALETTES = {
-    white:    { nom: 'RAL 9016 Oq',        hex: 0xe7ecf2, rough: 0.30, metal: 0.05, coat: 0.18 },
-    black:    { nom: 'Qora Mat (Noir)',    hex: 0x101318, rough: 0.46, metal: 0.10, coat: 0.04 },
-    graphite: { nom: 'Grafit / Antratsit', hex: 0x323842, rough: 0.38, metal: 0.30, coat: 0.10 },
-    silver:   { nom: 'Kumush (Silver)',    hex: 0xb7bfc9, rough: 0.26, metal: 0.65, coat: 0.15 }
+    white:    { nom: 'RAL 9016 Oq',        hex: 0xf1f4f8, cavityHex: 0x9aa5b2, rough: 0.25, metal: 0.05, coat: 0.35, env: 0.38 },
+    black:    { nom: 'Qora Mat (Noir)',    hex: 0x151921, cavityHex: 0x07090c, rough: 0.44, metal: 0.12, coat: 0.05, env: 0.26 },
+    graphite: { nom: 'Grafit / Antratsit', hex: 0x353d49, cavityHex: 0x181c23, rough: 0.36, metal: 0.32, coat: 0.14, env: 0.42 },
+    silver:   { nom: 'Kumush (Silver)',    hex: 0xb9c2cd, cavityHex: 0x6c7583, rough: 0.26, metal: 0.65, coat: 0.18, env: 0.55 }
   };
 
   function getBlenderBundle() {
@@ -92,15 +92,58 @@
           roughness: pal.rough,
           metalness: pal.metal,
           clearcoat: pal.coat,
-          clearcoatRoughness: 0.22,
-          envMapIntensity: colorKey === 'black' ? 0.32 : (colorKey === 'white' ? 0.62 : 0.85)
+          clearcoatRoughness: 0.24,
+          envMapIntensity: pal.env || 0.38,
+          side: THREE.DoubleSide
         })
       : new THREE.MeshStandardMaterial({
           color: pal.hex,
           roughness: pal.rough,
           metalness: pal.metal,
-          envMapIntensity: colorKey === 'black' ? 0.32 : 0.72
+          envMapIntensity: pal.env || 0.38,
+          side: THREE.DoubleSide
         });
+
+    var cavityMat = new THREE.MeshStandardMaterial({
+      color: pal.cavityHex,
+      roughness: 0.68,
+      metalness: 0.08,
+      envMapIntensity: 0.14,
+      side: THREE.DoubleSide
+    });
+
+    var coreSteelMat = new THREE.MeshStandardMaterial({
+      color: 0x3b4859,
+      roughness: 0.30,
+      metalness: 0.88,
+      envMapIntensity: 0.88,
+      side: THREE.DoubleSide
+    });
+
+    var coreAlumMat = new THREE.MeshStandardMaterial({
+      color: 0x8ea2b8,
+      roughness: 0.28,
+      metalness: 0.84,
+      envMapIntensity: 0.84,
+      side: THREE.DoubleSide
+    });
+
+    var hwBodyMat = bodyMat.clone();
+
+    var nippleMat = new THREE.MeshStandardMaterial({
+      color: 0x667080,
+      roughness: 0.32,
+      metalness: 0.90,
+      envMapIntensity: 0.78,
+      side: THREE.DoubleSide
+    });
+
+    var brassMat = new THREE.MeshStandardMaterial({
+      color: 0xd4a44a,
+      roughness: 0.28,
+      metalness: 0.88,
+      envMapIntensity: 0.82
+    });
 
     var chromeMat = new THREE.MeshStandardMaterial({
       color: 0xe2e8f0,
@@ -122,17 +165,25 @@
           metalness: 0.98,
           clearcoat: 1.0,
           clearcoatRoughness: 0.02,
-          envMapIntensity: 1.65
+          envMapIntensity: 1.65,
+          side: THREE.DoubleSide
         })
       : new THREE.MeshStandardMaterial({
           color: 0xdbe4ee,
           roughness: 0.05,
           metalness: 0.96,
-          envMapIntensity: 1.5
+          envMapIntensity: 1.5,
+          side: THREE.DoubleSide
         });
 
     return {
       body: bodyMat,
+      hw_body: hwBodyMat,
+      cavity: cavityMat,
+      core_steel: coreSteelMat,
+      core_alum: coreAlumMat,
+      nipple: nippleMat,
+      brass: brassMat,
       chrome: chromeMat,
       rubber: rubberMat,
       mirror: mirrorMat
@@ -232,6 +283,7 @@
         pm.name = pk;
         pm.castShadow = true;
         pm.receiveShadow = true;
+        pm.userData.cutRole = (pk === 'core_steel' || pk === 'core_alum') ? 'core' : (pk === 'chrome' ? 'hw' : 'shell');
         if (pk === 'chrome') hwGrp.add(pm);
         else bodyGrp.add(pm);
       }
@@ -242,14 +294,20 @@
       var portY = (spec.brandId === 'vertikal_savia' && spec.rows === 1) ? (D * 0.5 - 0.017) : 0.0;
       if (conn === 'bottom50') {
         addHwMesh(THREE, hwGrp, hw, 'hblock_50', posScale, mats.chrome, [0, portY, 0], 0, 'hblock_50');
+        if (hw.baffle_insert) {
+          addHwMesh(THREE, hwGrp, hw, 'baffle_insert', posScale, mats.rubber, [-0.040, portY, botZ], 0, 'baffle_insert');
+        }
+        if (hw.thermostat_insert) {
+          addHwMesh(THREE, hwGrp, hw, 'thermostat_insert', posScale, mats.brass, [rightX - 0.008, portY, topZ], Math.PI, 'thermostat_insert');
+        }
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.body, [rightX, portY, topZ], 0, 'mayevsky_w');
+        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
         addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [leftX, portY, topZ], Math.PI, 'plug_tl');
       } else {
-        addHwMesh(THREE, hwGrp, hw, 'futorka_g1_body', posScale, mats.body, [leftX, portY, topZ], 0, 'fut_tl');
-        addHwMesh(THREE, hwGrp, hw, 'futorka_g1_body', posScale, mats.body, [leftX, portY, botZ], 0, 'fut_bl');
+        addHwMesh(THREE, hwGrp, hw, 'futorka_g1_body', posScale, mats.hw_body, [leftX, portY, topZ], 0, 'fut_tl');
+        addHwMesh(THREE, hwGrp, hw, 'futorka_g1_body', posScale, mats.hw_body, [leftX, portY, botZ], 0, 'fut_bl');
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.body, [rightX, portY, topZ], 0, 'mayevsky_w');
+        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
         addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rightX, portY, botZ], 0, 'plug_br');
       }
     } else {
@@ -265,13 +323,38 @@
         var sdat = entry[skey];
         if (sdat) {
           var sgeo = getDecodedGeo(THREE, gkey + '_' + skey, sdat, posScale);
-          var smesh = new THREE.Mesh(sgeo, mats.body);
+          var smesh = new THREE.Mesh(sgeo, mats[sdat.m] || mats.body);
           smesh.name = 'sec_' + si;
           smesh.position.x = sx;
           smesh.castShadow = true;
           smesh.receiveShadow = true;
+          smesh.userData.cutRole = 'shell';
           bodyGrp.add(smesh);
         }
+        // Deep convection cavity sub-mesh (inner fins & AO pockets)
+        var ckey = hasEvenOdd ? ((si % 2 === 0) ? 'cavity_even' : 'cavity_odd') : 'cavity';
+        var cdat = entry[ckey];
+        if (cdat) {
+          var cgeo = getDecodedGeo(THREE, gkey + '_' + ckey, cdat, posScale);
+          var cmesh = new THREE.Mesh(cgeo, mats[cdat.m] || mats.cavity);
+          cmesh.name = 'cav_' + si;
+          cmesh.position.x = sx;
+          cmesh.castShadow = true;
+          cmesh.receiveShadow = true;
+          cmesh.userData.cutRole = 'shell';
+          bodyGrp.add(cmesh);
+        }
+        // True hollow internal waterway core (core_steel / core_alum)
+        ['core_steel', 'core_alum'].forEach(function (coreKey) {
+          var kdat = entry[coreKey];
+          if (!kdat) return;
+          var kgeo = getDecodedGeo(THREE, gkey + '_' + coreKey, kdat, posScale);
+          var kmesh = new THREE.Mesh(kgeo, mats[coreKey] || mats.core_steel);
+          kmesh.name = coreKey + '_' + si;
+          kmesh.position.x = sx;
+          kmesh.userData.cutRole = 'core';
+          bodyGrp.add(kmesh);
+        });
         // Royal Thermo shield badge on right-most section
         if (si === nSec - 1 && entry.badge) {
           var bgeo = getDecodedGeo(THREE, gkey + '_badge', entry.badge, posScale);
@@ -295,7 +378,8 @@
         });
       }
 
-      // Inter-section EPDM gaskets on sectional radiators
+      // Inter-section EPDM gaskets & threaded steel nipples (except monolith weld Monolit/SUPReMO)
+      var isMonolith = spec.geomFamily === 'rifar_monolit' || spec.geomFamily === 'rifar_supremo';
       if (spec.tur === 'seksiya' && nSec > 1 && hw.epdm_gasket) {
         var gGeo = getDecodedGeo(THREE, 'hw_epdm_gasket', hw.epdm_gasket, posScale);
         var gInst = new THREE.InstancedMesh(gGeo, mats.rubber, (nSec - 1) * 2);
@@ -309,6 +393,21 @@
         }
         gInst.instanceMatrix.needsUpdate = true;
         hwGrp.add(gInst);
+
+        if (!isMonolith && hw.steel_nipple) {
+          var nGeo = getDecodedGeo(THREE, 'hw_steel_nipple', hw.steel_nipple, posScale);
+          var nInst = new THREE.InstancedMesh(nGeo, mats.nipple, (nSec - 1) * 2);
+          nInst.name = 'steel_nipples';
+          nInst.userData.cutRole = 'core';
+          var ni = 0;
+          for (var jj = 0; jj < nSec - 1; jj++) {
+            var njx = startX + (jj + 0.5) * wSec;
+            dummy.position.set(njx, 0, topZ); dummy.updateMatrix(); nInst.setMatrixAt(ni++, dummy.matrix);
+            dummy.position.set(njx, 0, botZ); dummy.updateMatrix(); nInst.setMatrixAt(ni++, dummy.matrix);
+          }
+          nInst.instanceMatrix.needsUpdate = true;
+          hwGrp.add(nInst);
+        }
       }
 
       // Corner Futorkas (G3/4 for Monolit/SUPReMO, G1 for others), Mayevsky, Plugs
@@ -320,7 +419,7 @@
       var futOff = (useG34 ? 0.007 : 0.010);
 
       [ [lx, topZ, 0], [lx, botZ, 0], [rx, topZ, Math.PI], [rx, botZ, Math.PI] ].forEach(function (pt, idx) {
-        addHwMesh(THREE, hwGrp, hw, futBodyKey, posScale, mats.body, [pt[0], 0, pt[1]], pt[2], 'fut_b_' + idx);
+        addHwMesh(THREE, hwGrp, hw, futBodyKey, posScale, mats.hw_body, [pt[0], 0, pt[1]], pt[2], 'fut_b_' + idx);
         addHwMesh(THREE, hwGrp, hw, futGskKey, posScale, mats.rubber, [pt[0], 0, pt[1]], pt[2], 'fut_g_' + idx);
         addHwMesh(THREE, hwGrp, hw, futBoreKey, posScale, mats.chrome, [pt[0], 0, pt[1]], pt[2], 'fut_r_' + idx);
       });
@@ -328,13 +427,19 @@
       if (conn === 'bottom50') {
         var hbx = Math.max(0, rx - Math.min(0.080, wSec));
         addHwMesh(THREE, hwGrp, hw, 'hblock_50', posScale, mats.chrome, [hbx, 0, 0], 0, 'hblock_50');
+        if (hw.baffle_insert) {
+          addHwMesh(THREE, hwGrp, hw, 'baffle_insert', posScale, mats.rubber, [hbx - 0.040, 0, botZ], 0, 'baffle_insert');
+        }
+        if (hw.thermostat_insert) {
+          addHwMesh(THREE, hwGrp, hw, 'thermostat_insert', posScale, mats.brass, [rx - 0.008, 0, topZ], Math.PI, 'thermostat_insert');
+        }
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rx + futOff, 0, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.body, [rx + futOff, 0, topZ], 0, 'mayevsky_w');
+        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rx + futOff, 0, topZ], 0, 'mayevsky_w');
         addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [lx - futOff, 0, botZ], Math.PI, 'plug_bl');
         addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rx + futOff, 0, botZ], 0, 'plug_br');
       } else {
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rx + futOff, 0, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.body, [rx + futOff, 0, topZ], 0, 'mayevsky_w');
+        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rx + futOff, 0, topZ], 0, 'mayevsky_w');
         addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rx + futOff, 0, botZ], 0, 'plug_br');
       }
     }
@@ -344,19 +449,27 @@
       var brkOffX = Math.min(L * 0.34, 0.14);
       var brkY = D * 0.5;
       [ [-brkOffX, topZ - 0.04], [brkOffX, topZ - 0.04], [-brkOffX, botZ + 0.04], [brkOffX, botZ + 0.04] ].forEach(function (bp, bi) {
-        addHwMesh(THREE, hwGrp, hw, 'wall_bracket', posScale, mats.body, [bp[0], brkY, bp[1]], 0, 'brk_' + bi);
+        addHwMesh(THREE, hwGrp, hw, 'wall_bracket', posScale, mats.hw_body, [bp[0], brkY, bp[1]], 0, 'brk_' + bi);
       });
     }
 
-    // Optional cutaway clipping plane
-    var cutPlane = o.cutawayPlane || new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.0);
+    // Multi-layer Cutaway: open outer shell (cutShellPlane) & slice inner core front half (cutCorePlane)
+    var cutShellPlane = o.cutawayPlane || new THREE.Plane(new THREE.Vector3(0.45, 0.89, 0), 0.014);
+    var cutCorePlane = o.cutCorePlane || new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.0004);
+    var isCutActive = !!cutaway;
     var applyCutaway = function (active) {
-      rootGrp.traverse(function (ch) {
-        if (ch.isMesh && ch.material) {
-          ch.material.clippingPlanes = active ? [cutPlane] : null;
-          ch.material.needsUpdate = true;
-        }
-      });
+      isCutActive = !!active;
+      mats.body.clippingPlanes = isCutActive ? [cutShellPlane] : null;
+      mats.cavity.clippingPlanes = isCutActive ? [cutShellPlane] : null;
+      mats.mirror.clippingPlanes = isCutActive ? [cutShellPlane] : null;
+      mats.core_steel.clippingPlanes = isCutActive ? [cutCorePlane] : null;
+      mats.core_alum.clippingPlanes = isCutActive ? [cutCorePlane] : null;
+      mats.hw_body.clippingPlanes = null;
+      mats.chrome.clippingPlanes = null;
+      mats.rubber.clippingPlanes = null;
+      mats.nipple.clippingPlanes = null;
+      mats.brass.clippingPlanes = null;
+      Object.keys(mats).forEach(function (k) { mats[k].needsUpdate = true; });
     };
     if (cutaway) applyCutaway(true);
 
@@ -383,6 +496,11 @@
     rootGrp.userData.bodyDimsMm = bodyDimsMm;
     rootGrp.userData.ports = ports;
     rootGrp.userData.setCutaway = applyCutaway;
+    rootGrp.userData.setCutawayPlanes = function (sp, cp) {
+      if (sp) cutShellPlane = sp;
+      if (cp) cutCorePlane = cp;
+      if (isCutActive) applyCutaway(true);
+    };
 
     return {
       object: rootGrp,

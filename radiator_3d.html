@@ -420,7 +420,7 @@
       <div class="top-actions">
         <button type="button" class="btn on" id="btn-dims" onclick="toggleDims()">📏 O'lcham chiziqlari</button>
         <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim</button>
-        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=6">🧮 Pasport Hisobi</a>
+        <a class="btn" id="btn-hisob-link" href="radiator.html?v=7">🧮 Pasport Hisobi</a>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
       </div>
     </header>
@@ -511,9 +511,9 @@
       </div>
 
       <div class="ctrl-box">
-        <div class="sec-title"><span>Zavod Chizmasi va Kesim (1:1 mm)</span><span id="lbl-sec-prof">Profil</span></div>
+        <div class="sec-title"><span>Zavod Chizmasi va Kesim (1:1 mm)</span><span id="lbl-sec-prof">3 Proyeksiya</span></div>
         <div class="pasport-svg-wrap">
-          <svg id="pasport-svg" viewBox="0 0 320 148" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="pasport-svg" viewBox="0 0 330 172" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </div>
 
@@ -529,9 +529,9 @@
     </aside>
   </div>
 
-  <script src="three_r128.min.js?v=2"></script>
-  <script src="lod400/radiator-blender-meshes.js?v=2"></script>
-  <script src="lod400/radiatorlar-3d.js?v=2"></script>
+  <script src="three_r128.min.js?v=3"></script>
+  <script src="lod400/radiator-blender-meshes.js?v=3"></script>
+  <script src="lod400/radiatorlar-3d.js?v=3"></script>
   <script>
     (function () {
       'use strict';
@@ -542,7 +542,7 @@
       // Adapt link when deployed on GitHub Pages
       var hisobLink = document.getElementById('btn-hisob-link');
       if (location.hostname.indexOf('github.io') >= 0) {
-        hisobLink.setAttribute('href', 'radiator.html?v=6');
+        hisobLink.setAttribute('href', 'radiator.html?v=7');
       }
 
       var qs = new URLSearchParams(location.search || '');
@@ -577,44 +577,37 @@
       renderer.localClippingEnabled = true;
       if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.86;
+      renderer.toneMappingExposure = 0.80;
       wrap.appendChild(renderer.domElement);
 
-      // PMREM Studio environment (architectural window contrast for Savia Milana mirror + crisp highlights)
+      // Kampmann-grade Studio Sky/Floor Environment Map (prevents white blowout, reveals chamfers & cavity depth)
       (function setupEnv() {
         try {
           if (typeof THREE.PMREMGenerator !== 'function') return;
-          var envScene = new THREE.Scene();
-          envScene.background = new THREE.Color(0x1e293b);
-          [
-            { pos: [0, 4, 2], rot: [Math.PI / 2, 0, 0], size: [10, 8], c: 0xffffff, i: 1.05 },
-            { pos: [4, 2, 3], rot: [0, -Math.PI * 0.35, 0], size: [5, 4.5], c: 0xfff8ee, i: 0.95 },
-            { pos: [-4, 1.5, 2], rot: [0, Math.PI * 0.35, 0], size: [5, 4.5], c: 0xeef6ff, i: 0.85 },
-            { pos: [-1.4, 1.2, 4.5], rot: [0, Math.PI, 0], size: [2.2, 4.2], c: 0xf8fafc, i: 1.15 },
-            { pos: [1.6, 0.8, 4.5], rot: [0, Math.PI, 0], size: [2.0, 4.2], c: 0x0f172a, i: 1.0 },
-            { pos: [0, -4, 0], rot: [-Math.PI / 2, 0, 0], size: [10, 10], c: 0x334155, i: 0.35 }
-          ].forEach(function (p) {
-            var mat = new THREE.MeshBasicMaterial({ color: p.c, side: THREE.DoubleSide });
-            mat.color.multiplyScalar(p.i);
-            var m = new THREE.Mesh(new THREE.PlaneGeometry(p.size[0], p.size[1]), mat);
-            m.position.set(p.pos[0], p.pos[1], p.pos[2]);
-            m.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
-            envScene.add(m);
-          });
+          var ec = document.createElement('canvas'); ec.width = 32; ec.height = 128;
+          var gg = ec.getContext('2d'), gr = gg.createLinearGradient(0, 0, 0, 128);
+          gr.addColorStop(0.00, '#eef4fb');
+          gr.addColorStop(0.38, '#a6b1be');
+          gr.addColorStop(0.50, '#4f5866');
+          gr.addColorStop(0.65, '#29303b');
+          gr.addColorStop(1.00, '#11161f');
+          gg.fillStyle = gr; gg.fillRect(0, 0, 32, 128);
+          var mt = new THREE.CanvasTexture(ec);
+          mt.mapping = THREE.EquirectangularReflectionMapping;
           var prev = renderer.toneMapping;
           renderer.toneMapping = THREE.NoToneMapping;
           var pm = new THREE.PMREMGenerator(renderer);
           pm.compileEquirectangularShader();
-          scene.environment = pm.fromScene(envScene, 0.035).texture;
-          pm.dispose();
+          scene.environment = pm.fromEquirectangular(mt).texture;
+          pm.dispose(); mt.dispose();
           renderer.toneMapping = prev;
         } catch (e) {}
       })();
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.44));
-      scene.add(new THREE.AmbientLight(0xffffff, 0.12));
-      var keyL = new THREE.DirectionalLight(0xfff8ee, 1.08);
-      keyL.position.set(1.8, 2.6, 2.4);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x262e3d, 0.44));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.08));
+      var keyL = new THREE.DirectionalLight(0xfff9f0, 0.72);
+      keyL.position.set(1.8, 2.5, 2.4);
       keyL.castShadow = true;
       keyL.shadow.mapSize.set(2048, 2048);
       keyL.shadow.bias = -0.0005;
@@ -624,10 +617,10 @@
       keyL.shadow.camera.near = 0.1; keyL.shadow.camera.far = 10;
       keyL.shadow.camera.updateProjectionMatrix();
       scene.add(keyL);
-      var fillL = new THREE.DirectionalLight(0xeef5ff, 0.62);
+      var fillL = new THREE.DirectionalLight(0xd9e8ff, 0.36);
       fillL.position.set(-2.0, 1.2, 1.5);
       scene.add(fillL);
-      var rimL = new THREE.DirectionalLight(0xffffff, 0.50);
+      var rimL = new THREE.DirectionalLight(0xffffff, 0.32);
       rimL.position.set(0.2, 1.5, -2.2);
       scene.add(rimL);
 
@@ -867,6 +860,14 @@
         });
         // Rotate Z-up CAD mesh (-90 deg on X) so height (+Z) -> +Y up and front (-Y) -> +Z toward camera
         activeBuilt.object.rotation.x = -Math.PI / 2;
+        if (activeBuilt.object.userData.setCutawayPlanes) {
+          // In Y-up world coordinates (+Z = front facing viewer), slice front-left outer shell & slice front half of core
+          var spanX = ((activeBuilt.bodyDimsMm && activeBuilt.bodyDimsMm.L) || 480) * 0.001;
+          activeBuilt.object.userData.setCutawayPlanes(
+            new THREE.Plane(new THREE.Vector3(0.55, 0.0, -0.835), spanX * 0.025 + 0.010),
+            new THREE.Plane(new THREE.Vector3(0.0, 0.0, -1.0), 0.0004)
+          );
+        }
         modelRoot.add(activeBuilt.object);
 
         updateInfoUI();
@@ -886,9 +887,9 @@
         document.getElementById('hud-sub').textContent = unitTxt + ' · ' + Math.round(d.L) + ' × ' + Math.round(d.H) + ' × ' + Math.round(d.D) + ' mm';
         document.getElementById('hud-tris').textContent = tris.toLocaleString('en-US') + ' uchburchak';
 
-        // Reference photo + caption (v2 cache-busted)
+        // Reference photo + caption (v3 cache-busted)
         var refImg = document.getElementById('ref-img');
-        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=2';
+        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=3';
         refImg.alt = spec.brend + ' ' + spec.nom;
         document.getElementById('ref-cap').textContent =
           spec.brend + ' · ' + spec.nom + ' (' + spec.material + ') — Zavod rasmiy surati';
@@ -919,6 +920,7 @@
         var muted = STATE.theme === 'light' ? '#475569' : '#94a3b8';
         var acc = STATE.theme === 'light' ? '#0284c7' : '#38bdf8';
         var warm = '#f59e0b';
+        var steelC = '#64748b';
         var fill = STATE.theme === 'light' ? '#cbd5e1' : '#334155';
         var stroke = STATE.theme === 'light' ? '#334155' : '#94a3b8';
 
@@ -926,13 +928,13 @@
         document.getElementById('lbl-sec-prof').textContent = profTxt + ' · ' + (spec.cols || spec.horizSecs || activeBuilt.sections || 1);
 
         var p = [];
-        // Left: Front Elevation (box 24..148 x 16..118)
-        var maxW = 110, maxH = 92;
+        // 1) PROJECTION 1 (Left): Front Elevation (box 22..132 x 16..118)
+        var maxW = 92, maxH = 96;
         var scF = Math.min(maxW / Math.max(80, d.L), maxH / Math.max(150, d.H));
-        var fw = Math.max(24, d.L * scF), fh = Math.max(22, d.H * scF);
-        var fx0 = 28 + (maxW - fw) * 0.5, fy0 = 18 + (maxH - fh) * 0.5;
+        var fw = Math.max(24, d.L * scF), fh = Math.max(24, d.H * scF);
+        var fx0 = 26 + (maxW - fw) * 0.5, fy0 = 20 + (maxH - fh) * 0.5;
 
-        p.push('<text x="83" y="11" text-anchor="middle" fill="' + muted + '" font-size="8.5" font-weight="700">OLD FASAD (L × H)</text>');
+        p.push('<text x="72" y="11" text-anchor="middle" fill="' + muted + '" font-size="8" font-weight="700">1. OLD FASAD (L×H)</text>');
         if (spec.mode === 'block' && (spec.geomFamily === 'rifar_convex' || spec.geomFamily === 'rt_pf_tower')) {
           var nHor = spec.horizSecs || 22;
           p.push('<rect x="' + fx0.toFixed(1) + '" y="' + fy0.toFixed(1) + '" width="' + fw.toFixed(1) + '" height="' + fh.toFixed(1) + '" rx="2" fill="none" stroke="' + stroke + '" stroke-width="1"/>');
@@ -949,94 +951,102 @@
           for (var ci = 0; ci < nCols; ci++) {
             var cx = fx0 + ci * cw + 0.7;
             var sw = Math.max(2.0, cw - 1.4);
-            var isMirror = spec.tubeProfile === 'flat_mirror' && nCols === 4;
             p.push('<rect x="' + cx.toFixed(1) + '" y="' + fy0.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + fh.toFixed(1) + '" rx="1.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="0.7"/>');
-            if (isMirror && ci === 1) {
-              // skip mirror gap note below
-            }
           }
           if (spec.tubeProfile === 'flat_mirror') {
             p.push('<rect x="' + (fx0 + fw * 0.30).toFixed(1) + '" y="' + (fy0 + 2).toFixed(1) + '" width="' + (fw * 0.40).toFixed(1) + '" height="' + (fh - 4).toFixed(1) + '" fill="' + acc + '" fill-opacity="0.22" stroke="' + acc + '" stroke-width="0.9"/>');
           }
         }
-        // H and L dim lines
         p.push('<line x1="' + fx0.toFixed(1) + '" y1="' + (fy0 + fh + 9).toFixed(1) + '" x2="' + (fx0 + fw).toFixed(1) + '" y2="' + (fy0 + fh + 9).toFixed(1) + '" stroke="' + acc + '" stroke-width="1.2"/>');
-        p.push('<text x="' + (fx0 + fw * 0.5).toFixed(1) + '" y="' + (fy0 + fh + 19).toFixed(1) + '" text-anchor="middle" fill="' + acc + '" font-size="8.5" font-weight="800">L=' + Math.round(d.L) + ' mm</text>');
-        p.push('<line x1="' + (fx0 - 8).toFixed(1) + '" y1="' + fy0.toFixed(1) + '" x2="' + (fx0 - 8).toFixed(1) + '" y2="' + (fy0 + fh).toFixed(1) + '" stroke="' + acc + '" stroke-width="1.2"/>');
-        p.push('<text x="' + (fx0 - 11).toFixed(1) + '" y="' + (fy0 + fh * 0.5 + 3).toFixed(1) + '" text-anchor="middle" fill="' + acc + '" font-size="8" font-weight="800" transform="rotate(-90 ' + (fx0 - 11).toFixed(1) + ' ' + (fy0 + fh * 0.5 + 3).toFixed(1) + ')">H=' + spec.H_mm + '</text>');
-        if (spec.H_c_mm && spec.H_c_mm !== spec.H_mm && spec.H_c_mm > spec.H_mm * 0.45) {
-          var hcRatio = spec.H_c_mm / spec.H_mm;
-          var hcy0 = fy0 + fh * (1 - hcRatio) * 0.5;
-          var hcy1 = hcy0 + fh * hcRatio;
-          p.push('<line x1="' + (fx0 + fw + 6).toFixed(1) + '" y1="' + hcy0.toFixed(1) + '" x2="' + (fx0 + fw + 6).toFixed(1) + '" y2="' + hcy1.toFixed(1) + '" stroke="' + warm + '" stroke-width="1.2"/>');
-          p.push('<text x="' + (fx0 + fw + 9).toFixed(1) + '" y="' + ((hcy0 + hcy1) * 0.5 + 3).toFixed(1) + '" fill="' + warm + '" font-size="7.8" font-weight="800">Hc=' + spec.H_c_mm + '</text>');
+        p.push('<text x="' + (fx0 + fw * 0.5).toFixed(1) + '" y="' + (fy0 + fh + 19).toFixed(1) + '" text-anchor="middle" fill="' + acc + '" font-size="8" font-weight="800">L=' + Math.round(d.L) + '</text>');
+        p.push('<line x1="' + (fx0 - 7).toFixed(1) + '" y1="' + fy0.toFixed(1) + '" x2="' + (fx0 - 7).toFixed(1) + '" y2="' + (fy0 + fh).toFixed(1) + '" stroke="' + acc + '" stroke-width="1.2"/>');
+        p.push('<text x="' + (fx0 - 10).toFixed(1) + '" y="' + (fy0 + fh * 0.5 + 3).toFixed(1) + '" text-anchor="middle" fill="' + acc + '" font-size="7.5" font-weight="800" transform="rotate(-90 ' + (fx0 - 10).toFixed(1) + ' ' + (fy0 + fh * 0.5 + 3).toFixed(1) + ')">H=' + spec.H_mm + '</text>');
+
+        // 2) PROJECTION 2 (Middle): Side Section Cutaway showing Hc, D and internal steel/alum waterway core (x=140..215)
+        p.push('<text x="176" y="11" text-anchor="middle" fill="' + muted + '" font-size="8" font-weight="700">2. YON KESIM</text>');
+        p.push('<rect x="142" y="18" width="68" height="104" rx="5" fill="none" stroke="' + stroke + '" stroke-opacity="0.3" stroke-dasharray="2 2"/>');
+        var sD = Math.min(44 / Math.max(40, spec.D_mm), 0.55);
+        var dPx = spec.D_mm * sD;
+        var sxSide = 176 - dPx * 0.5;
+        var sy0 = 24, syH = 90;
+        var isBim = /bimetal|monolit/i.test(spec.material || '') || ['rifar_base_200', 'gl_style_plus', 'gl_style_extra', 'gl_style', 'akfa_avangard', 'akfa_benevento'].indexOf(spec.geomFamily) >= 0;
+        var isHollowTub = (spec.cols && spec.mode === 'section') || spec.brandId === 'vertikal_savia';
+        // Outer shell side outline
+        p.push('<rect x="' + sxSide.toFixed(1) + '" y="' + sy0 + '" width="' + dPx.toFixed(1) + '" height="' + syH + '" rx="3" fill="' + fill + '" fill-opacity="0.35" stroke="' + stroke + '" stroke-width="1.1"/>');
+        // Internal hollow steel/alum waterway riser & collectors
+        var hcRatio = (spec.H_c_mm && spec.H_c_mm > spec.H_mm * 0.45) ? (spec.H_c_mm / spec.H_mm) : 0.88;
+        var cTopY = sy0 + syH * (1 - hcRatio) * 0.5;
+        var cBotY = cTopY + syH * hcRatio;
+        var coreColor = isBim ? '#ef4444' : acc;
+        p.push('<line x1="176" y1="' + cTopY.toFixed(1) + '" x2="176" y2="' + cBotY.toFixed(1) + '" stroke="' + coreColor + '" stroke-width="' + (isBim ? '4.5' : '6') + '"/>');
+        p.push('<line x1="176" y1="' + cTopY.toFixed(1) + '" x2="176" y2="' + cBotY.toFixed(1) + '" stroke="' + (STATE.theme === 'light' ? '#fff' : '#0f172a') + '" stroke-width="2"/>');
+        p.push('<circle cx="176" cy="' + cTopY.toFixed(1) + '" r="5" fill="' + coreColor + '" stroke="' + fg + '" stroke-width="0.8"/>');
+        p.push('<circle cx="176" cy="' + cBotY.toFixed(1) + '" r="5" fill="' + coreColor + '" stroke="' + fg + '" stroke-width="0.8"/>');
+        if (spec.H_c_mm && spec.H_c_mm > spec.H_mm * 0.45) {
+          p.push('<text x="176" y="135" text-anchor="middle" fill="' + warm + '" font-size="7.8" font-weight="800">Hc=' + spec.H_c_mm + (isBim ? ' · Po\'lat o\'zak' : (isHollowTub ? ' · Kovak' : ' · Al')) + '</text>');
         }
 
-        // Right: Top Cross-Section Profile (D x section/block cut in box 188..304 x 22..118)
-        p.push('<text x="246" y="11" text-anchor="middle" fill="' + muted + '" font-size="8.5" font-weight="700">TEPA KESIM (D=' + spec.D_mm + ')</text>');
-        p.push('<rect x="184" y="20" width="124" height="94" rx="6" fill="none" stroke="' + stroke + '" stroke-opacity="0.35" stroke-dasharray="3 2"/>');
-        var cxP = 246, cyP = 67;
-        var sD = Math.min(68 / Math.max(40, spec.D_mm), 0.72);
-        var dPx = spec.D_mm * sD;
+        // 3) PROJECTION 3 (Right): Top Cross-Section Profile (D x section/block cut in x=220..324)
+        p.push('<text x="272" y="11" text-anchor="middle" fill="' + muted + '" font-size="8" font-weight="700">3. TEPA PANJARA</text>');
+        p.push('<rect x="220" y="18" width="104" height="104" rx="5" fill="none" stroke="' + stroke + '" stroke-opacity="0.35" stroke-dasharray="3 2"/>');
+        var cxP = 272, cyP = 70;
+        var dTopPx = Math.min(72, spec.D_mm * 0.68);
         var rowsCnt = spec.rows || 1;
         var prof = spec.tubeProfile || spec.geomFamily || 'section';
 
         if (spec.tur === 'seksiya' || (spec.mode === 'section' && ['gl_oscar', 'sira_rubino', 'akfa_aurora', 'srlux_jdgl6'].indexOf(spec.geomFamily) >= 0)) {
-          // Cross-section of 2 adjacent aluminum/bimetal sections showing collector & fins
-          var swPx = 22;
+          var swPx = 20;
           for (var si = 0; si < 2; si++) {
             var sx0 = cxP - swPx - 1 + si * (swPx + 3);
-            p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (cyP - dPx * 0.5).toFixed(1) + '" width="' + swPx + '" height="4.5" rx="1.5" fill="' + acc + '" fill-opacity="0.7" stroke="' + fg + '" stroke-width="0.8"/>');
-            p.push('<rect x="' + (sx0 + swPx * 0.42).toFixed(1) + '" y="' + (cyP - dPx * 0.5 + 4).toFixed(1) + '" width="3.2" height="' + (dPx - 8).toFixed(1) + '" fill="' + stroke + '"/>');
-            p.push('<circle cx="' + (sx0 + swPx * 0.5).toFixed(1) + '" cy="' + cyP.toFixed(1) + '" r="6" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.2"/>');
+            p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (cyP - dTopPx * 0.5).toFixed(1) + '" width="' + swPx + '" height="4.5" rx="1.5" fill="' + acc + '" fill-opacity="0.7" stroke="' + fg + '" stroke-width="0.8"/>');
+            p.push('<rect x="' + (sx0 + swPx * 0.42).toFixed(1) + '" y="' + (cyP - dTopPx * 0.5 + 4).toFixed(1) + '" width="3.2" height="' + (dTopPx - 8).toFixed(1) + '" fill="' + stroke + '"/>');
+            p.push('<circle cx="' + (sx0 + swPx * 0.5).toFixed(1) + '" cy="' + cyP.toFixed(1) + '" r="5.5" fill="' + fill + '" stroke="' + coreColor + '" stroke-width="1.3"/>');
             if (!spec.openBack) {
-              p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (cyP + dPx * 0.5 - 4).toFixed(1) + '" width="' + swPx + '" height="4" rx="1" fill="' + stroke + '"/>');
+              p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (cyP + dTopPx * 0.5 - 4).toFixed(1) + '" width="' + swPx + '" height="4" rx="1" fill="' + stroke + '"/>');
             }
           }
         } else if (spec.cols && spec.mode === 'section') {
-          // Tubular 2 or 3 column cross-section (Tubog, GZ2/3, Shift Q30/R22, JD*)
           var tCols = spec.cols || 2;
           var rShape = spec.shape || 'round';
-          var sx0 = cxP - 18, sx1 = cxP + 18;
-          [sx0, sx1].forEach(function (tx) {
+          [cxP - 16, cxP + 16].forEach(function (tx) {
             for (var ci = 0; ci < tCols; ci++) {
-              var ty = tCols === 1 ? cyP : (cyP - dPx * 0.36 + (ci / Math.max(1, tCols - 1)) * dPx * 0.72);
+              var ty = tCols === 1 ? cyP : (cyP - dTopPx * 0.36 + (ci / Math.max(1, tCols - 1)) * dTopPx * 0.72);
               if (rShape === 'square' || rShape === 'rect') {
-                var rw = spec.geomFamily === 'srlux_jd3015' ? 6 : 11;
-                var rh = spec.geomFamily === 'srlux_jd3015' ? 14 : 11;
-                p.push('<rect x="' + (tx - rw * 0.5).toFixed(1) + '" y="' + (ty - rh * 0.5).toFixed(1) + '" width="' + rw + '" height="' + rh + '" rx="1.8" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+                var rw = spec.geomFamily === 'srlux_jd3015' ? 6 : 10;
+                var rh = spec.geomFamily === 'srlux_jd3015' ? 13 : 10;
+                p.push('<rect x="' + (tx - rw * 0.5).toFixed(1) + '" y="' + (ty - rh * 0.5).toFixed(1) + '" width="' + rw + '" height="' + rh + '" rx="1.5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
               } else {
-                p.push('<ellipse cx="' + tx + '" cy="' + ty.toFixed(1) + '" rx="' + (rShape === 'flat_oval' ? 11 : 7) + '" ry="6.5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+                p.push('<ellipse cx="' + tx + '" cy="' + ty.toFixed(1) + '" rx="' + (rShape === 'flat_oval' ? 10 : 6.5) + '" ry="6" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
               }
             }
           });
         } else if (prof === 'raimon_wing') {
-          p.push('<path d="M196,' + (cyP + 16) + ' Q206,' + (cyP - dPx * 0.45) + ' 224,' + (cyP - dPx * 0.45) + ' L268,' + (cyP - dPx * 0.45) + ' Q286,' + (cyP - dPx * 0.45) + ' 296,' + (cyP + 16) + '" fill="none" stroke="' + acc + '" stroke-width="4" stroke-linecap="round"/>');
+          p.push('<path d="M230,' + (cyP + 16) + ' Q238,' + (cyP - dTopPx * 0.45) + ' 254,' + (cyP - dTopPx * 0.45) + ' L290,' + (cyP - dTopPx * 0.45) + ' Q306,' + (cyP - dTopPx * 0.45) + ' 314,' + (cyP + 16) + '" fill="none" stroke="' + acc + '" stroke-width="3.8" stroke-linecap="round"/>');
         } else if (prof === 'solid_panel' || spec.geomFamily === 'srlux_jdc22') {
-          p.push('<rect x="196" y="' + (cyP - dPx * 0.45).toFixed(1) + '" width="100" height="7" rx="1.5" fill="' + acc + '" fill-opacity="0.75" stroke="' + fg + '" stroke-width="0.9"/>');
-          for (var fi = 0; fi < 7; fi++) {
-            p.push('<line x1="' + (204 + fi * 14) + '" y1="' + (cyP - dPx * 0.45 + 7).toFixed(1) + '" x2="' + (204 + fi * 14) + '" y2="' + (cyP + dPx * 0.42).toFixed(1) + '" stroke="' + stroke + '" stroke-width="1.4"/>');
+          p.push('<rect x="230" y="' + (cyP - dTopPx * 0.45).toFixed(1) + '" width="84" height="6.5" rx="1.5" fill="' + acc + '" fill-opacity="0.75" stroke="' + fg + '" stroke-width="0.9"/>');
+          for (var fi = 0; fi < 6; fi++) {
+            p.push('<line x1="' + (236 + fi * 14) + '" y1="' + (cyP - dTopPx * 0.45 + 6.5).toFixed(1) + '" x2="' + (236 + fi * 14) + '" y2="' + (cyP + dTopPx * 0.42).toFixed(1) + '" stroke="' + stroke + '" stroke-width="1.3"/>');
           }
           if (spec.geomFamily === 'srlux_jdc22') {
-            p.push('<rect x="196" y="' + (cyP + dPx * 0.42).toFixed(1) + '" width="100" height="6" rx="1.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="0.8"/>');
+            p.push('<rect x="230" y="' + (cyP + dTopPx * 0.42).toFixed(1) + '" width="84" height="5.5" rx="1.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="0.8"/>');
           }
         } else {
-          // Savia multi-column profile (flat_oval / arched_d / round_col / rect_bar / flat_mirror)
           var nSh = Math.min(7, spec.cols || 5);
-          p.push('<line x1="196" y1="' + (rowsCnt === 2 ? cyP : cyP + dPx * 0.25).toFixed(1) + '" x2="296" y2="' + (rowsCnt === 2 ? cyP : cyP + dPx * 0.25).toFixed(1) + '" stroke="' + stroke + '" stroke-width="3.5" stroke-linecap="round"/>');
+          p.push('<line x1="230" y1="' + (rowsCnt === 2 ? cyP : cyP + dTopPx * 0.25).toFixed(1) + '" x2="314" y2="' + (rowsCnt === 2 ? cyP : cyP + dTopPx * 0.25).toFixed(1) + '" stroke="' + stroke + '" stroke-width="3.2" stroke-linecap="round"/>');
           for (var si = 0; si < nSh; si++) {
-            var px = 201 + si * (90 / Math.max(1, nSh - 1));
+            var px = 234 + si * (76 / Math.max(1, nSh - 1));
             for (var ri = 0; ri < rowsCnt; ri++) {
-              var py = rowsCnt === 1 ? (cyP - dPx * 0.22) : (ri === 0 ? cyP - dPx * 0.30 : cyP + dPx * 0.30);
+              var py = rowsCnt === 1 ? (cyP - dTopPx * 0.22) : (ri === 0 ? cyP - dTopPx * 0.30 : cyP + dTopPx * 0.30);
               if (prof === 'rect_bar' || prof === 'rect_blade' || prof === 'flat_panel') {
-                p.push('<rect x="' + (px - 4.5).toFixed(1) + '" y="' + (py - 5).toFixed(1) + '" width="9" height="10" rx="1.5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+                p.push('<rect x="' + (px - 4).toFixed(1) + '" y="' + (py - 4.5).toFixed(1) + '" width="8" height="9" rx="1.4" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
               } else {
-                p.push('<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="5.5" ry="5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+                p.push('<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="5" ry="4.5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
               }
             }
           }
         }
-        p.push('<text x="246" y="131" text-anchor="middle" fill="' + muted + '" font-size="8" font-weight="700">' + (spec.rezba || 'G1/2"') + ' · ' + (spec.mode === 'block' ? 'Blok' : 'Seksiya ' + (spec.W_sec_mm || 80) + 'mm') + '</text>');
+        p.push('<text x="272" y="135" text-anchor="middle" fill="' + muted + '" font-size="7.8" font-weight="700">D=' + spec.D_mm + 'mm · ' + (spec.rezba || 'G1/2"') + '</text>');
+        p.push('<text x="165" y="160" text-anchor="middle" fill="' + steelC + '" font-size="7.8" font-weight="700">' + (spec.mode === 'block' ? ('Blok ' + spec.W_total_mm + 'mm') : ('Seksiya ' + (spec.W_sec_mm || 80) + 'mm')) + ' · ' + spec.material + '</text>');
         svg.innerHTML = p.join('');
       }
 
