@@ -1394,7 +1394,7 @@
   }
 
   // Seriya bo'yicha to'liq kran hisobi
-  // opts: { seriesId, dn, shape, qWatt, t1, t2, dpKpa, dpCircuitKpa, useMagC, xpMode }
+  // opts: { seriesId, dn, shape, gKgH?, qWatt?, t1?, t2?, dpKpa, dpCircuitKpa?, useMagC?, xpMode? }
   function calcValve(opts) {
     opts = opts || {};
     var S = SERIES_MAP[opts.seriesId];
@@ -1404,11 +1404,35 @@
     var dn = (opts.dn && S.dns[opts.dn]) ? opts.dn : dnKeys[0];
     var D = S.dns[dn];
 
-    var flow = calcFlow(opts.qWatt, opts.t1, opts.t2, { useMagC: !!opts.useMagC });
-    if (!flow.valid) return { ok: false, error: 'Issiqlik yuklamasi Q > 0 va T1 > T2 bo‘lishi kerak.', flow: flow, series: S, dn: dn };
+    var flow;
+    var hasDirectG = opts.gKgH !== undefined && opts.gKgH !== null && opts.gKgH !== '';
+    if (hasDirectG) {
+      var gDirect = +opts.gKgH;
+      var wp70 = waterProps(70);
+      if (!Number.isFinite(gDirect) || !(gDirect > 0)) {
+        flow = { valid: false, directFlow: true, qWatt: 0, dT: 10, gKgH: gDirect || 0, gLh: 0, gM3h: 0, gLs: 0, rho: wp70.rho, cp: MAG_C };
+        return { ok: false, error: 'Suv sarfi G > 0 kg/soat bo‘lishi kerak.', flow: flow, series: S, dn: dn };
+      }
+      var gLhDirect = gDirect * 1000 / wp70.rho;
+      flow = {
+        valid: true,
+        directFlow: true,
+        qWatt: +opts.qWatt || 0,
+        dT: 10,
+        gKgH: gDirect,
+        gLh: gLhDirect,
+        gM3h: gLhDirect / 1000,
+        gLs: gLhDirect / 3600,
+        rho: wp70.rho,
+        cp: MAG_C
+      };
+    } else {
+      flow = calcFlow(opts.qWatt, opts.t1, opts.t2, { useMagC: !!opts.useMagC });
+      if (!flow.valid) return { ok: false, error: 'Suv sarfi G > 0 kg/soat yoki issiqlik yuklamasi Q > 0 bo‘lishi kerak.', flow: flow, series: S, dn: dn };
+    }
 
     var dp = +opts.dpKpa;
-    if (!(dp > 0)) return { ok: false, error: 'Bosim farqi ΔP > 0 kPa bo‘lishi kerak.', flow: flow, series: S, dn: dn };
+    if (!Number.isFinite(dp) || !(dp > 0)) return { ok: false, error: 'Bosim farqi ΔP > 0 kPa bo‘lishi kerak.', flow: flow, series: S, dn: dn };
 
     var dpNoiseLimit = S.dpMaxNoise || RAD_DP_MAX_KPA;
     var noiseWarn = dp > dpNoiseLimit;
@@ -1640,7 +1664,7 @@
   /* ========================================================================
      3. KO'P RADIATORLI VETKA / KOLLEKTOR GIDRAVLIK BALANSLASh
      ======================================================================== */
-  // radiators: [{ name, qWatt, dpKpa, dn? }]
+  // radiators: [{ name, dpKpa, gKgH?, qWatt?, dn? }]
   function calcBranch(radiators, opts) {
     opts = opts || {};
     var t1 = Number.isFinite(+opts.t1) ? +opts.t1 : 75;
@@ -1660,13 +1684,15 @@
 
     (radiators || []).forEach(function (r, idx) {
       var q = +r.qWatt || 0;
-      var dp = +r.dpKpa || 0;
+      var dp = +r.dpKpa;
+      var hasG = r.gKgH !== undefined && r.gKgH !== null && r.gKgH !== '';
       sumQ += q;
       var calc = calcValve({
         seriesId: r.seriesId || seriesId,
         dn: r.dn || dn,
         shape: r.shape || shape,
-        qWatt: q,
+        gKgH: hasG ? +r.gKgH : undefined,
+        qWatt: hasG ? undefined : q,
         t1: t1,
         t2: t2,
         dpKpa: dp,
@@ -1681,8 +1707,9 @@
       rows.push({
         index: idx + 1,
         name: r.name || ('Radiator ' + (idx + 1)),
+        gKgH: hasG ? r.gKgH : (calc.ok ? +calc.flow.gKgH.toFixed(1) : 0),
         qWatt: q,
-        dpKpa: dp,
+        dpKpa: r.dpKpa,
         calc: calc
       });
     });
