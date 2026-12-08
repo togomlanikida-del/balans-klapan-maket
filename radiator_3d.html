@@ -353,6 +353,18 @@
       text-align: center;
       line-height: 1.35;
     }
+    .pasport-svg-wrap {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px;
+    }
+    .pasport-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
 
     table.dim-tbl {
       width: 100%;
@@ -406,7 +418,7 @@
       <div class="top-actions">
         <button type="button" class="btn on" id="btn-dims" onclick="toggleDims()">📏 O'lcham chiziqlari</button>
         <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim</button>
-        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=1">🧮 Pasport Hisobi</a>
+        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=6">🧮 Pasport Hisobi</a>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
       </div>
     </header>
@@ -490,9 +502,16 @@
         <div class="sec-title"><span>Zavod Original Rasmi ↔ 1:1 3D</span><span class="ok-txt">1:1 Mos</span></div>
         <div class="ref-card">
           <div class="ref-img-wrap">
-            <img id="ref-img" src="assets/rad_ref/akfa_classic.webp" alt="Zavod original rasmi">
+            <img id="ref-img" src="assets/rad_ref/akfa_classic500.webp?v=2" alt="Zavod original rasmi">
           </div>
           <div class="ref-cap" id="ref-cap">Rasmiy zavod katalogi asosida 1:1 tayyorlangan</div>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Zavod Chizmasi va Kesim (1:1 mm)</span><span id="lbl-sec-prof">Profil</span></div>
+        <div class="pasport-svg-wrap">
+          <svg id="pasport-svg" viewBox="0 0 320 148" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </div>
 
@@ -508,9 +527,9 @@
     </aside>
   </div>
 
-  <script src="three_r128.min.js?v=1"></script>
-  <script src="lod400/radiator-blender-meshes.js?v=1"></script>
-  <script src="lod400/radiatorlar-3d.js?v=1"></script>
+  <script src="three_r128.min.js?v=2"></script>
+  <script src="lod400/radiator-blender-meshes.js?v=2"></script>
+  <script src="lod400/radiatorlar-3d.js?v=2"></script>
   <script>
     (function () {
       'use strict';
@@ -521,7 +540,7 @@
       // Adapt link when deployed on GitHub Pages
       var hisobLink = document.getElementById('btn-hisob-link');
       if (location.hostname.indexOf('github.io') >= 0) {
-        hisobLink.setAttribute('href', 'radiator.html?v=5');
+        hisobLink.setAttribute('href', 'radiator.html?v=6');
       }
 
       var qs = new URLSearchParams(location.search || '');
@@ -860,12 +879,13 @@
         document.getElementById('hud-sub').textContent = unitTxt + ' · ' + Math.round(d.L) + ' × ' + Math.round(d.H) + ' × ' + Math.round(d.D) + ' mm';
         document.getElementById('hud-tris').textContent = tris.toLocaleString('en-US') + ' uchburchak';
 
-        // Reference photo + caption
+        // Reference photo + caption (v2 cache-busted)
         var refImg = document.getElementById('ref-img');
-        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic.webp');
+        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=2';
         refImg.alt = spec.brend + ' ' + spec.nom;
         document.getElementById('ref-cap').textContent =
           spec.brend + ' · ' + spec.nom + ' (' + spec.material + ') — Zavod rasmiy surati';
+        renderPassportSvg(spec, d);
 
         document.getElementById('lbl-dt-tag').textContent = 'ΔT = ' + spec.nativeDt + '°C';
         var expL = API.calcBodyWidthMm(spec, activeBuilt.sections);
@@ -883,6 +903,134 @@
         document.querySelector('#passport-tbl tbody').innerHTML = rows.map(function (r) {
           return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + '</td><td class="ok-txt">' + r[2] + '</td></tr>';
         }).join('');
+      }
+
+      function renderPassportSvg(spec, d) {
+        var svg = document.getElementById('pasport-svg');
+        if (!svg) return;
+        var fg = STATE.theme === 'light' ? '#0f172a' : '#e2e8f0';
+        var muted = STATE.theme === 'light' ? '#475569' : '#94a3b8';
+        var acc = STATE.theme === 'light' ? '#0284c7' : '#38bdf8';
+        var warm = '#f59e0b';
+        var fill = STATE.theme === 'light' ? '#cbd5e1' : '#334155';
+        var stroke = STATE.theme === 'light' ? '#334155' : '#94a3b8';
+
+        var profTxt = spec.geomFamily || (spec.tubeProfile || spec.tur);
+        document.getElementById('lbl-sec-prof').textContent = profTxt + ' · ' + (spec.cols || spec.horizSecs || activeBuilt.sections || 1);
+
+        var p = [];
+        // Left: Front Elevation (box 24..148 x 16..118)
+        var maxW = 110, maxH = 92;
+        var scF = Math.min(maxW / Math.max(80, d.L), maxH / Math.max(150, d.H));
+        var fw = Math.max(24, d.L * scF), fh = Math.max(22, d.H * scF);
+        var fx0 = 28 + (maxW - fw) * 0.5, fy0 = 18 + (maxH - fh) * 0.5;
+
+        p.push('<text x="83" y="11" text-anchor="middle" fill="' + muted + '" font-size="8.5" font-weight="700">OLD FASAD (L × H)</text>');
+        if (spec.mode === 'block' && (spec.geomFamily === 'rifar_convex' || spec.geomFamily === 'rt_pf_tower')) {
+          var nHor = spec.horizSecs || 22;
+          p.push('<rect x="' + fx0.toFixed(1) + '" y="' + fy0.toFixed(1) + '" width="' + fw.toFixed(1) + '" height="' + fh.toFixed(1) + '" rx="2" fill="none" stroke="' + stroke + '" stroke-width="1"/>');
+          for (var hi = 0; hi < nHor; hi++) {
+            var ry = fy0 + (hi / nHor) * fh + 0.6;
+            var rh = Math.max(1.2, (fh / nHor) - 1.0);
+            var isTilt = spec.geomFamily === 'rt_pf_tower';
+            var op = isTilt ? (hi % 2 === 0 ? 0.92 : 0.62) : 0.85;
+            p.push('<rect x="' + (fx0 + 1.5).toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + (fw - 3).toFixed(1) + '" height="' + rh.toFixed(1) + '" rx="0.8" fill="' + fill + '" fill-opacity="' + op + '" stroke="' + stroke + '" stroke-width="0.5"/>');
+          }
+        } else {
+          var nCols = spec.mode === 'block' ? (spec.cols || 1) : (activeBuilt.sections || 8);
+          var cw = fw / Math.max(1, nCols);
+          for (var ci = 0; ci < nCols; ci++) {
+            var cx = fx0 + ci * cw + 0.7;
+            var sw = Math.max(2.0, cw - 1.4);
+            var isMirror = spec.tubeProfile === 'flat_mirror' && nCols === 4;
+            p.push('<rect x="' + cx.toFixed(1) + '" y="' + fy0.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + fh.toFixed(1) + '" rx="1.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="0.7"/>');
+            if (isMirror && ci === 1) {
+              // skip mirror gap note below
+            }
+          }
+          if (spec.tubeProfile === 'flat_mirror') {
+            p.push('<rect x="' + (fx0 + fw * 0.30).toFixed(1) + '" y="' + (fy0 + 2).toFixed(1) + '" width="' + (fw * 0.40).toFixed(1) + '" height="' + (fh - 4).toFixed(1) + '" fill="' + acc + '" fill-opacity="0.22" stroke="' + acc + '" stroke-width="0.9"/>');
+          }
+        }
+        // H and L dim lines
+        p.push('<line x1="' + fx0.toFixed(1) + '" y1="' + (fy0 + fh + 9).toFixed(1) + '" x2="' + (fx0 + fw).toFixed(1) + '" y2="' + (fy0 + fh + 9).toFixed(1) + '" stroke="' + acc + '" stroke-width="1.2"/>');
+        p.push('<text x="' + (fx0 + fw * 0.5).toFixed(1) + '" y="' + (fy0 + fh + 19).toFixed(1) + '" text-anchor="middle" fill="' + acc + '" font-size="8.5" font-weight="800">L=' + Math.round(d.L) + ' mm</text>');
+        p.push('<line x1="' + (fx0 - 8).toFixed(1) + '" y1="' + fy0.toFixed(1) + '" x2="' + (fx0 - 8).toFixed(1) + '" y2="' + (fy0 + fh).toFixed(1) + '" stroke="' + acc + '" stroke-width="1.2"/>');
+        p.push('<text x="' + (fx0 - 11).toFixed(1) + '" y="' + (fy0 + fh * 0.5 + 3).toFixed(1) + '" text-anchor="middle" fill="' + acc + '" font-size="8" font-weight="800" transform="rotate(-90 ' + (fx0 - 11).toFixed(1) + ' ' + (fy0 + fh * 0.5 + 3).toFixed(1) + ')">H=' + spec.H_mm + '</text>');
+        if (spec.H_c_mm && spec.H_c_mm !== spec.H_mm && spec.H_c_mm > spec.H_mm * 0.45) {
+          var hcRatio = spec.H_c_mm / spec.H_mm;
+          var hcy0 = fy0 + fh * (1 - hcRatio) * 0.5;
+          var hcy1 = hcy0 + fh * hcRatio;
+          p.push('<line x1="' + (fx0 + fw + 6).toFixed(1) + '" y1="' + hcy0.toFixed(1) + '" x2="' + (fx0 + fw + 6).toFixed(1) + '" y2="' + hcy1.toFixed(1) + '" stroke="' + warm + '" stroke-width="1.2"/>');
+          p.push('<text x="' + (fx0 + fw + 9).toFixed(1) + '" y="' + ((hcy0 + hcy1) * 0.5 + 3).toFixed(1) + '" fill="' + warm + '" font-size="7.8" font-weight="800">Hc=' + spec.H_c_mm + '</text>');
+        }
+
+        // Right: Top Cross-Section Profile (D x section/block cut in box 188..304 x 22..118)
+        p.push('<text x="246" y="11" text-anchor="middle" fill="' + muted + '" font-size="8.5" font-weight="700">TEPA KESIM (D=' + spec.D_mm + ')</text>');
+        p.push('<rect x="184" y="20" width="124" height="94" rx="6" fill="none" stroke="' + stroke + '" stroke-opacity="0.35" stroke-dasharray="3 2"/>');
+        var cxP = 246, cyP = 67;
+        var sD = Math.min(68 / Math.max(40, spec.D_mm), 0.72);
+        var dPx = spec.D_mm * sD;
+        var rowsCnt = spec.rows || 1;
+        var prof = spec.tubeProfile || spec.geomFamily || 'section';
+
+        if (spec.tur === 'seksiya' || (spec.mode === 'section' && ['gl_oscar', 'sira_rubino', 'akfa_aurora', 'srlux_jdgl6'].indexOf(spec.geomFamily) >= 0)) {
+          // Cross-section of 2 adjacent aluminum/bimetal sections showing collector & fins
+          var swPx = 22;
+          for (var si = 0; si < 2; si++) {
+            var sx0 = cxP - swPx - 1 + si * (swPx + 3);
+            p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (cyP - dPx * 0.5).toFixed(1) + '" width="' + swPx + '" height="4.5" rx="1.5" fill="' + acc + '" fill-opacity="0.7" stroke="' + fg + '" stroke-width="0.8"/>');
+            p.push('<rect x="' + (sx0 + swPx * 0.42).toFixed(1) + '" y="' + (cyP - dPx * 0.5 + 4).toFixed(1) + '" width="3.2" height="' + (dPx - 8).toFixed(1) + '" fill="' + stroke + '"/>');
+            p.push('<circle cx="' + (sx0 + swPx * 0.5).toFixed(1) + '" cy="' + cyP.toFixed(1) + '" r="6" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.2"/>');
+            if (!spec.openBack) {
+              p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (cyP + dPx * 0.5 - 4).toFixed(1) + '" width="' + swPx + '" height="4" rx="1" fill="' + stroke + '"/>');
+            }
+          }
+        } else if (spec.cols && spec.mode === 'section') {
+          // Tubular 2 or 3 column cross-section (Tubog, GZ2/3, Shift Q30/R22, JD*)
+          var tCols = spec.cols || 2;
+          var rShape = spec.shape || 'round';
+          var sx0 = cxP - 18, sx1 = cxP + 18;
+          [sx0, sx1].forEach(function (tx) {
+            for (var ci = 0; ci < tCols; ci++) {
+              var ty = tCols === 1 ? cyP : (cyP - dPx * 0.36 + (ci / Math.max(1, tCols - 1)) * dPx * 0.72);
+              if (rShape === 'square' || rShape === 'rect') {
+                var rw = spec.geomFamily === 'srlux_jd3015' ? 6 : 11;
+                var rh = spec.geomFamily === 'srlux_jd3015' ? 14 : 11;
+                p.push('<rect x="' + (tx - rw * 0.5).toFixed(1) + '" y="' + (ty - rh * 0.5).toFixed(1) + '" width="' + rw + '" height="' + rh + '" rx="1.8" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+              } else {
+                p.push('<ellipse cx="' + tx + '" cy="' + ty.toFixed(1) + '" rx="' + (rShape === 'flat_oval' ? 11 : 7) + '" ry="6.5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+              }
+            }
+          });
+        } else if (prof === 'raimon_wing') {
+          p.push('<path d="M196,' + (cyP + 16) + ' Q206,' + (cyP - dPx * 0.45) + ' 224,' + (cyP - dPx * 0.45) + ' L268,' + (cyP - dPx * 0.45) + ' Q286,' + (cyP - dPx * 0.45) + ' 296,' + (cyP + 16) + '" fill="none" stroke="' + acc + '" stroke-width="4" stroke-linecap="round"/>');
+        } else if (prof === 'solid_panel' || spec.geomFamily === 'srlux_jdc22') {
+          p.push('<rect x="196" y="' + (cyP - dPx * 0.45).toFixed(1) + '" width="100" height="7" rx="1.5" fill="' + acc + '" fill-opacity="0.75" stroke="' + fg + '" stroke-width="0.9"/>');
+          for (var fi = 0; fi < 7; fi++) {
+            p.push('<line x1="' + (204 + fi * 14) + '" y1="' + (cyP - dPx * 0.45 + 7).toFixed(1) + '" x2="' + (204 + fi * 14) + '" y2="' + (cyP + dPx * 0.42).toFixed(1) + '" stroke="' + stroke + '" stroke-width="1.4"/>');
+          }
+          if (spec.geomFamily === 'srlux_jdc22') {
+            p.push('<rect x="196" y="' + (cyP + dPx * 0.42).toFixed(1) + '" width="100" height="6" rx="1.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="0.8"/>');
+          }
+        } else {
+          // Savia multi-column profile (flat_oval / arched_d / round_col / rect_bar / flat_mirror)
+          var nSh = Math.min(7, spec.cols || 5);
+          p.push('<line x1="196" y1="' + (rowsCnt === 2 ? cyP : cyP + dPx * 0.25).toFixed(1) + '" x2="296" y2="' + (rowsCnt === 2 ? cyP : cyP + dPx * 0.25).toFixed(1) + '" stroke="' + stroke + '" stroke-width="3.5" stroke-linecap="round"/>');
+          for (var si = 0; si < nSh; si++) {
+            var px = 201 + si * (90 / Math.max(1, nSh - 1));
+            for (var ri = 0; ri < rowsCnt; ri++) {
+              var py = rowsCnt === 1 ? (cyP - dPx * 0.22) : (ri === 0 ? cyP - dPx * 0.30 : cyP + dPx * 0.30);
+              if (prof === 'rect_bar' || prof === 'rect_blade' || prof === 'flat_panel') {
+                p.push('<rect x="' + (px - 4.5).toFixed(1) + '" y="' + (py - 5).toFixed(1) + '" width="9" height="10" rx="1.5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+              } else {
+                p.push('<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="5.5" ry="5" fill="' + fill + '" stroke="' + acc + '" stroke-width="1"/>');
+              }
+            }
+          }
+        }
+        p.push('<text x="246" y="131" text-anchor="middle" fill="' + muted + '" font-size="8" font-weight="700">' + (spec.rezba || 'G1/2"') + ' · ' + (spec.mode === 'block' ? 'Blok' : 'Seksiya ' + (spec.W_sec_mm || 80) + 'mm') + '</text>');
+        svg.innerHTML = p.join('');
       }
 
       function renderControls() {
