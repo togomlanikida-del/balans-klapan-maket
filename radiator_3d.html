@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — 10 Brend · 106 Seriya Seksiya &amp; Vertikal Radiatorlar 1:1 3D Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 58%, #020617 100%);
+      --panel: rgba(15, 23, 42, 0.94);
+      --card: rgba(30, 41, 59, 0.86);
+      --card-2: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 68%, #cbd5e1 100%);
+      --panel: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.15);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --btn-bg: #ffffff;
+      --btn-hover: #e2e8f0;
+      --shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 315px 1fr 350px;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .topbar h1 { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
+    .topbar p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: border-color 0.14s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .btn.good.on { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+
+    aside.panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      overflow-y: auto;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+    aside.panel.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+    .sec-title {
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .tur-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tur-btn {
+      appearance: none;
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12px;
+      text-align: center;
+    }
+    .tur-btn span { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .tur-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .tur-btn.on span { color: var(--accent); }
+
+    .brand-list { display: flex; flex-direction: column; gap: 5px; }
+    .bcard {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .bcard:hover { border-color: var(--accent); }
+    .bcard.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .btag {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px;
+      background: var(--btn-bg); border: 1px solid var(--border); color: var(--muted);
+    }
+
+    .series-scroll {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 2px;
+    }
+    .s-btn {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .s-btn:hover { background: var(--btn-hover); }
+    .s-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .s-dim { font-size: 10px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    .ctrl-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .swatch-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch-btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(148,163,184,0.5); display: inline-block; }
+
+    .range-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); min-width: 0; }
+    .val-pill {
+      min-width: 62px; text-align: center; font-weight: 800; font-size: 11.5px;
+      padding: 3px 7px; border-radius: 6px; background: var(--accent-bg); color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    main.viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      overflow: hidden;
+    }
+    #canvas-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    #canvas-wrap:active { cursor: grabbing; }
+
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    .dim-overlay-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+    }
+    .dim-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #38bdf8;
+      border: 1px solid #38bdf8;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    html[data-theme="light"] .dim-tag {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0284c7;
+      border-color: #0284c7;
+    }
+    .cam-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      z-index: 10;
+      max-width: calc(100% - 20px);
+    }
+
+    .ref-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .ref-img-wrap {
+      width: 100%;
+      height: 220px;
+      border-radius: 7px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .ref-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .ref-cap {
+      font-size: 10.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    table.dim-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.dim-tbl th, table.dim-tbl td {
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      text-align: left;
+    }
+    table.dim-tbl th { background: var(--accent-bg); font-weight: 800; }
+    .ok-txt { color: var(--good); font-weight: 800; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 430px auto auto;
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      main.viewport { grid-row: 2; height: 430px; }
+      aside.panel { border-right: none; border-bottom: 1px solid var(--border); overflow: visible; }
+      aside.panel.right { border-left: none; }
+    }
+    @media (max-width: 480px) {
+      header.topbar { padding: 8px 10px; }
+      .topbar h1 { font-size: 13px; }
+      aside.panel { padding: 10px; }
+      .btn { font-size: 10.5px; padding: 5px 7px; }
+      .cam-bar .btn { font-size: 10px; padding: 4px 6px; }
+      main.viewport { height: 370px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-box">
+        <span class="badge">LOD 400 · 1:1 ZAVOD</span>
+        <span class="badge ok">10 BREND · 106 SERIYA</span>
+        <div>
+          <h1>HVAC PRO — Seksiya va Vertikal Radiatorlar 1:1 3D Studio</h1>
+          <p>Zavod original rasmlari ↔ Blender 4.2.9 LTS 1:1 CAD modellari · Aniq mm gabaritlar</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn on" id="btn-dims" onclick="toggleDims()">📏 O'lcham chiziqlari</button>
+        <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim</button>
+        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=1">🧮 Pasport Hisobi</a>
+        <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
+      </div>
+    </header>
+
+    <!-- CHAP PANEL -->
+    <aside class="panel left">
+      <div class="tur-tabs">
+        <button type="button" class="tur-btn on" data-tur="seksiya" onclick="setTur('seksiya')">
+          Seksiya<span>4 brend · 48 seriya</span>
+        </button>
+        <button type="button" class="tur-btn" data-tur="vertikal" onclick="setTur('vertikal')">
+          Vertikal<span>6 brend · 58 seriya</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="sec-title"><span>Brendlar</span><span id="lbl-brand-cnt">4 ta</span></div>
+        <div class="brand-list" id="brand-list"></div>
+      </div>
+
+      <div>
+        <div class="sec-title"><span>Seriya / Balandlik</span><span id="lbl-series-cnt">0 ta</span></div>
+        <div class="series-scroll" id="series-list"></div>
+      </div>
+
+      <div class="ctrl-box" id="box-sections">
+        <div class="sec-title"><span>Seksiya soni</span><span id="lbl-sec-width">L = 640 mm</span></div>
+        <div class="range-row" id="sec-slider-row">
+          <input type="range" id="inp-sec" min="3" max="20" step="1" value="8" oninput="onSectionsChange(this.value)">
+          <span class="val-pill" id="val-sec">8 sek</span>
+        </div>
+        <div class="hidden" id="block-note" style="font-size:11.5px;font-weight:700;color:var(--accent);margin-top:4px;"></div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Zavod rangi</span><span id="lbl-color-name">RAL 9016 Oq</span></div>
+        <div class="chip-grid" id="color-chips">
+          <button type="button" class="swatch-btn on" data-col="white" onclick="setColor('white')"><span class="dot" style="background:#f3f5f8"></span>Oq</button>
+          <button type="button" class="swatch-btn" data-col="black" onclick="setColor('black')"><span class="dot" style="background:#1b1e23"></span>Qora</button>
+          <button type="button" class="swatch-btn" data-col="graphite" onclick="setColor('graphite')"><span class="dot" style="background:#3a404a"></span>Grafit</button>
+          <button type="button" class="swatch-btn" data-col="silver" onclick="setColor('silver')"><span class="dot" style="background:#b7bfc9"></span>Kumush</button>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Ulanish sxemasi</span></div>
+        <div class="chip-grid" id="conn-chips">
+          <button type="button" class="btn on" data-conn="side" onclick="setConn('side')">Yon / Diagonal</button>
+          <button type="button" class="btn" data-conn="bottom50" onclick="setConn('bottom50')">Pastki 50mm H-Block</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MARKAZIY 3D SAHNA -->
+    <main class="viewport">
+      <div id="canvas-wrap"></div>
+      <div class="dim-overlay-labels" id="dim-labels"></div>
+      <div class="hud-overlay">
+        <div class="hud-pill">
+          <strong id="hud-name">Akfa · Classic 500</strong>
+          <span style="color:var(--muted)" id="hud-sub">8 sek · 640 × 575 × 80 mm</span>
+        </div>
+        <div class="hud-pill">
+          <span id="hud-tris">0 uchburchak</span>
+          <span>·</span>
+          <span class="ok-txt">Blender 1:1 CAD</span>
+        </div>
+      </div>
+      <div class="cam-bar">
+        <button type="button" class="btn on" id="cam-iso" onclick="setCamPreset('iso')">📐 3/4 Izometriya</button>
+        <button type="button" class="btn" id="cam-front" onclick="setCamPreset('front')">🖥️ Old fasad</button>
+        <button type="button" class="btn" id="cam-side" onclick="setCamPreset('side')">📏 Yon (D mm)</button>
+        <button type="button" class="btn" id="cam-top" onclick="setCamPreset('top')">🔽 Tepa (Panjara)</button>
+        <button type="button" class="btn" id="cam-auto" onclick="toggleAutoRotate()">🔄 Aylanish</button>
+      </div>
+    </main>
+
+    <!-- O'NG PANEL: ZAVOD ORIGINAL <-> 1:1 3D SOLISHTIRISH -->
+    <aside class="panel right">
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Zavod Original Rasmi ↔ 1:1 3D</span><span class="ok-txt">1:1 Mos</span></div>
+        <div class="ref-card">
+          <div class="ref-img-wrap">
+            <img id="ref-img" src="assets/rad_ref/akfa_classic.webp" alt="Zavod original rasmi">
+          </div>
+          <div class="ref-cap" id="ref-cap">Rasmiy zavod katalogi asosida 1:1 tayyorlangan</div>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Zavod Pasporti vs 3D 1:1 (mm)</span><span id="lbl-dt-tag">ΔT=70°C</span></div>
+        <table class="dim-tbl" id="passport-tbl">
+          <thead>
+            <tr><th>Parametr</th><th>Zavod Pasporti</th><th>Bizning 3D</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+
+  <script src="three_r128.min.js?v=1"></script>
+  <script src="lod400/radiator-blender-meshes.js?v=1"></script>
+  <script src="lod400/radiatorlar-3d.js?v=1"></script>
+  <script>
+    (function () {
+      'use strict';
+      var API = window.HvacRadiatorlar3D.create(THREE);
+      var BRAND_LIST = API.BRAND_LIST;
+      var SERIES_SPECS = API.SERIES_SPECS;
+
+      // Adapt link when deployed on GitHub Pages
+      var hisobLink = document.getElementById('btn-hisob-link');
+      if (location.hostname.indexOf('github.io') >= 0) {
+        hisobLink.setAttribute('href', 'radiator.html?v=5');
+      }
+
+      var qs = new URLSearchParams(location.search || '');
+      var qSeries = qs.get('series');
+      var initSpec = (qSeries && SERIES_SPECS[qSeries]) ? SERIES_SPECS[qSeries] : SERIES_SPECS['akfa_classic_500'];
+      var initSec = Math.max(3, Math.min(20, Number(qs.get('sections')) || 8));
+
+      var STATE = {
+        tur: initSpec.tur || 'seksiya',
+        brandId: initSpec.brandId || 'seksiya_akfa',
+        seriesId: initSpec.id || 'akfa_classic_500',
+        sections: initSec,
+        color: 'white',
+        connection: 'side',
+        showDims: true,
+        cutaway: false,
+        theme: 'dark',
+        autoRotate: false
+      };
+
+      // Three.js Scene
+      var wrap = document.getElementById('canvas-wrap');
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(34, 1, 0.02, 25);
+      var needsRender = true;
+      function requestRender() { needsRender = true; }
+
+      var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.localClippingEnabled = true;
+      if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.86;
+      wrap.appendChild(renderer.domElement);
+
+      // PMREM Studio environment (architectural window contrast for Savia Milana mirror + crisp highlights)
+      (function setupEnv() {
+        try {
+          if (typeof THREE.PMREMGenerator !== 'function') return;
+          var envScene = new THREE.Scene();
+          envScene.background = new THREE.Color(0x1e293b);
+          [
+            { pos: [0, 4, 2], rot: [Math.PI / 2, 0, 0], size: [10, 8], c: 0xffffff, i: 1.05 },
+            { pos: [4, 2, 3], rot: [0, -Math.PI * 0.35, 0], size: [5, 4.5], c: 0xfff8ee, i: 0.95 },
+            { pos: [-4, 1.5, 2], rot: [0, Math.PI * 0.35, 0], size: [5, 4.5], c: 0xeef6ff, i: 0.85 },
+            { pos: [-1.4, 1.2, 4.5], rot: [0, Math.PI, 0], size: [2.2, 4.2], c: 0xf8fafc, i: 1.15 },
+            { pos: [1.6, 0.8, 4.5], rot: [0, Math.PI, 0], size: [2.0, 4.2], c: 0x0f172a, i: 1.0 },
+            { pos: [0, -4, 0], rot: [-Math.PI / 2, 0, 0], size: [10, 10], c: 0x334155, i: 0.35 }
+          ].forEach(function (p) {
+            var mat = new THREE.MeshBasicMaterial({ color: p.c, side: THREE.DoubleSide });
+            mat.color.multiplyScalar(p.i);
+            var m = new THREE.Mesh(new THREE.PlaneGeometry(p.size[0], p.size[1]), mat);
+            m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+            m.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
+            envScene.add(m);
+          });
+          var prev = renderer.toneMapping;
+          renderer.toneMapping = THREE.NoToneMapping;
+          var pm = new THREE.PMREMGenerator(renderer);
+          pm.compileEquirectangularShader();
+          scene.environment = pm.fromScene(envScene, 0.035).texture;
+          pm.dispose();
+          renderer.toneMapping = prev;
+        } catch (e) {}
+      })();
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.44));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+      var keyL = new THREE.DirectionalLight(0xfff8ee, 1.08);
+      keyL.position.set(1.8, 2.6, 2.4);
+      keyL.castShadow = true;
+      keyL.shadow.mapSize.set(2048, 2048);
+      keyL.shadow.bias = -0.0005;
+      keyL.shadow.normalBias = 0.004;
+      keyL.shadow.camera.left = -1.6; keyL.shadow.camera.right = 1.6;
+      keyL.shadow.camera.top = 1.6; keyL.shadow.camera.bottom = -1.6;
+      keyL.shadow.camera.near = 0.1; keyL.shadow.camera.far = 10;
+      keyL.shadow.camera.updateProjectionMatrix();
+      scene.add(keyL);
+      var fillL = new THREE.DirectionalLight(0xeef5ff, 0.62);
+      fillL.position.set(-2.0, 1.2, 1.5);
+      scene.add(fillL);
+      var rimL = new THREE.DirectionalLight(0xffffff, 0.50);
+      rimL.position.set(0.2, 1.5, -2.2);
+      scene.add(rimL);
+
+      var floorGroup = new THREE.Group();
+      scene.add(floorGroup);
+      var modelRoot = new THREE.Group();
+      scene.add(modelRoot);
+      var dimGroup = new THREE.Group();
+      scene.add(dimGroup);
+
+      var activeBuilt = null;
+      var dimAnchors = [];
+
+      // Orbit Camera Controller (Y-up studio world; model rotated -90 deg on X so Z-up -> Y-up and -Y front -> +Z!)
+      var camState = { target: new THREE.Vector3(0, 0.30, 0), theta: 0.42, phi: 1.32, dist: 1.45 };
+      function updateCamera() {
+        var sinPhi = Math.sin(camState.phi);
+        var x = camState.target.x + camState.dist * sinPhi * Math.sin(camState.theta);
+        var y = camState.target.y + camState.dist * Math.cos(camState.phi);
+        var z = camState.target.z + camState.dist * sinPhi * Math.cos(camState.theta);
+        camera.position.set(x, y, z);
+        camera.lookAt(camState.target);
+        updateDimOverlayLabels();
+        requestRender();
+      }
+
+      function fitCameraToBuilt(keepAngles) {
+        if (!activeBuilt) return;
+        var d = activeBuilt.bodyDimsMm;
+        var Hm = d.H * 0.001;
+        var Lm = d.L * 0.001;
+        var Dm = d.D * 0.001;
+        camState.target.set(0, Hm * 0.46, 0);
+        var maxDim = Math.max(Hm, Lm, Dm * 1.4);
+        camState.dist = Math.max(0.70, maxDim * 2.12);
+        if (!keepAngles) {
+          camState.theta = 0.44;
+          camState.phi = 1.30;
+        }
+        updateCamera();
+      }
+
+      // Mouse & Touch Orbit Controls
+      (function bindControls() {
+        var dragging = false, panning = false, lx = 0, ly = 0, pinchDist = 0;
+        wrap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        wrap.addEventListener('pointerdown', function (e) {
+          dragging = true;
+          panning = (e.button === 2 || e.shiftKey);
+          lx = e.clientX; ly = e.clientY;
+          wrap.setPointerCapture(e.pointerId);
+        });
+        wrap.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          var dx = e.clientX - lx, dy = e.clientY - ly;
+          lx = e.clientX; ly = e.clientY;
+          if (panning) {
+            var sp = camState.dist * 0.0014;
+            camState.target.x -= dx * sp;
+            camState.target.y += dy * sp;
+          } else {
+            camState.theta -= dx * 0.0085;
+            camState.phi = Math.max(0.18, Math.min(Math.PI - 0.12, camState.phi - dy * 0.0075));
+          }
+          updateCamera();
+        });
+        wrap.addEventListener('pointerup', function (e) {
+          dragging = false;
+          try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+        });
+        wrap.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          camState.dist = Math.max(0.35, Math.min(8.0, camState.dist * (1 + e.deltaY * 0.0011)));
+          updateCamera();
+        }, { passive: false });
+        wrap.addEventListener('touchstart', function (e) {
+          if (e.touches.length === 2) {
+            pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          }
+        }, { passive: true });
+        wrap.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 2) {
+            var nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            if (pinchDist > 0) {
+              camState.dist = Math.max(0.35, Math.min(8.0, camState.dist * (pinchDist / Math.max(10, nd))));
+              updateCamera();
+            }
+            pinchDist = nd;
+          }
+        }, { passive: true });
+      })();
+
+      function countTriangles(obj) {
+        var total = 0;
+        obj.traverse(function (c) {
+          if (c.isMesh && c.geometry) {
+            var g = c.geometry;
+            var cnt = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+            total += c.isInstancedMesh ? cnt * c.count : cnt;
+          }
+        });
+        return Math.round(total);
+      }
+
+      function rebuildFloor() {
+        while (floorGroup.children.length) {
+          var ch = floorGroup.children[0];
+          if (ch.geometry) ch.geometry.dispose();
+          if (ch.material) ch.material.dispose();
+          floorGroup.remove(ch);
+        }
+        var isLight = STATE.theme === 'light';
+        var span = STATE.tur === 'vertikal' ? 0.72 : 0.85;
+        var ped = new THREE.Mesh(
+          new THREE.CylinderGeometry(span, span * 1.03, 0.012, 48),
+          new THREE.MeshStandardMaterial({ color: isLight ? 0xe2e8f0 : 0x0f172a, roughness: 0.85, metalness: 0.08 })
+        );
+        ped.position.y = -0.068;
+        ped.receiveShadow = true;
+        floorGroup.add(ped);
+
+        var grid = new THREE.GridHelper(
+          span * 2.0, 20,
+          isLight ? 0x94a3b8 : 0x334155,
+          isLight ? 0xcbd5e1 : 0x1e293b
+        );
+        grid.position.y = -0.061;
+        floorGroup.add(grid);
+      }
+
+      function rebuildDimLines() {
+        while (dimGroup.children.length) {
+          var ch = dimGroup.children[0];
+          if (ch.geometry) ch.geometry.dispose();
+          if (ch.material) ch.material.dispose();
+          dimGroup.remove(ch);
+        }
+        dimAnchors = [];
+        var labelsEl = document.getElementById('dim-labels');
+        labelsEl.innerHTML = '';
+        if (!STATE.showDims || !activeBuilt) return;
+
+        var d = activeBuilt.bodyDimsMm;
+        var spec = activeBuilt.spec;
+        var L = d.L * 0.001, H = d.H * 0.001, D = d.D * 0.001;
+        var lineMat = new THREE.LineBasicMaterial({ color: STATE.theme === 'light' ? 0x0284c7 : 0x38bdf8 });
+        var hcMat = new THREE.LineBasicMaterial({ color: 0xf59e0b });
+
+        function addDimLine(p1, p2, text, mat, id) {
+          var geo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(p1[0], p1[1], p1[2]),
+            new THREE.Vector3(p2[0], p2[1], p2[2])
+          ]);
+          dimGroup.add(new THREE.Line(geo, mat));
+          var mid = new THREE.Vector3((p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5, (p1[2] + p2[2]) * 0.5);
+          var tag = document.createElement('div');
+          tag.className = 'dim-tag';
+          tag.textContent = text;
+          labelsEl.appendChild(tag);
+          dimAnchors.push({ pos: mid, el: tag });
+        }
+
+        // L (Bottom front)
+        addDimLine([-L * 0.5, -0.032, D * 0.5 + 0.04], [L * 0.5, -0.032, D * 0.5 + 0.04], 'L = ' + Math.round(d.L) + ' mm', lineMat);
+        // H (Left)
+        addDimLine([-L * 0.5 - 0.055, 0, 0], [-L * 0.5 - 0.055, H, 0], 'H = ' + Math.round(d.H) + ' mm', lineMat);
+        // D (Top right)
+        addDimLine([L * 0.5 + 0.04, H + 0.02, -D * 0.5], [L * 0.5 + 0.04, H + 0.02, D * 0.5], 'D = ' + Math.round(d.D) + ' mm', lineMat);
+        // H_c (Right) when vertical/sectional center-to-center applies
+        if (spec.H_c_mm && spec.H_c_mm !== spec.H_mm && !(spec.mode === 'block' && spec.H_c_mm < spec.H_mm * 0.6)) {
+          var botZ = (H - spec.H_c_mm * 0.001) * 0.5;
+          var topZ = botZ + spec.H_c_mm * 0.001;
+          addDimLine([L * 0.5 + 0.055, botZ, 0], [L * 0.5 + 0.055, topZ, 0], 'Hc = ' + spec.H_c_mm + ' mm', hcMat);
+        }
+        updateDimOverlayLabels();
+      }
+
+      function updateDimOverlayLabels() {
+        if (!dimAnchors.length) return;
+        var w = wrap.clientWidth, h = wrap.clientHeight;
+        if (!w || !h) return;
+        var v = new THREE.Vector3();
+        for (var i = 0; i < dimAnchors.length; i++) {
+          v.copy(dimAnchors[i].pos).project(camera);
+          var sx = (v.x * 0.5 + 0.5) * w;
+          var sy = (-v.y * 0.5 + 0.5) * h;
+          dimAnchors[i].el.style.left = sx.toFixed(1) + 'px';
+          dimAnchors[i].el.style.top = sy.toFixed(1) + 'px';
+          dimAnchors[i].el.style.display = (v.z > 1 || v.z < -1) ? 'none' : 'block';
+        }
+      }
+
+      function rebuildModel(keepCam) {
+        if (activeBuilt) {
+          API.disposeObject(activeBuilt.object);
+          activeBuilt = null;
+        }
+        while (modelRoot.children.length) modelRoot.remove(modelRoot.children[0]);
+
+        activeBuilt = API.buildRadiator3D({
+          seriesId: STATE.seriesId,
+          sections: STATE.sections,
+          color: STATE.color,
+          connection: STATE.connection,
+          cutaway: STATE.cutaway
+        });
+        // Rotate Z-up CAD mesh (-90 deg on X) so height (+Z) -> +Y up and front (-Y) -> +Z toward camera
+        activeBuilt.object.rotation.x = -Math.PI / 2;
+        modelRoot.add(activeBuilt.object);
+
+        rebuildFloor();
+        rebuildDimLines();
+        fitCameraToBuilt(!!keepCam);
+        updateInfoUI();
+        requestRender();
+      }
+
+      function updateInfoUI() {
+        var spec = activeBuilt.spec;
+        var d = activeBuilt.bodyDimsMm;
+        var tris = countTriangles(activeBuilt.object);
+
+        document.getElementById('hud-name').textContent = spec.brend + ' · ' + spec.nom;
+        var unitTxt = spec.mode === 'block' ? ('Blok ' + spec.W_total_mm + ' mm') : (activeBuilt.sections + ' seksiya');
+        document.getElementById('hud-sub').textContent = unitTxt + ' · ' + Math.round(d.L) + ' × ' + Math.round(d.H) + ' × ' + Math.round(d.D) + ' mm';
+        document.getElementById('hud-tris').textContent = tris.toLocaleString('en-US') + ' uchburchak';
+
+        // Reference photo + caption
+        var refImg = document.getElementById('ref-img');
+        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic.webp');
+        refImg.alt = spec.brend + ' ' + spec.nom;
+        document.getElementById('ref-cap').textContent =
+          spec.brend + ' · ' + spec.nom + ' (' + spec.material + ') — Zavod rasmiy surati';
+
+        document.getElementById('lbl-dt-tag').textContent = 'ΔT = ' + spec.nativeDt + '°C';
+        var expL = API.calcBodyWidthMm(spec, activeBuilt.sections);
+        var qTot = spec.mode === 'block' ? spec.qNative : (spec.qNative * activeBuilt.sections);
+        var rows = [
+          ['Balandlik H', spec.H_mm + ' mm', d.H.toFixed(1) + ' mm'],
+          ['O\'qlararo H_c', spec.H_c_mm + ' mm', spec.H_c_mm + ' mm'],
+          ['Uzunlik L', expL + ' mm', d.L.toFixed(1) + ' mm'],
+          ['Chuqurlik D', spec.D_mm + ' mm', d.D.toFixed(1) + ' mm'],
+          ['Material', spec.material, 'PBR 1:1'],
+          ['Rezba / Ulanish', spec.rezba, STATE.connection === 'bottom50' ? 'Pastki 50mm H-Block' : spec.ulanish],
+          ['Ishchi bosim', spec.pWork + ' bar', 'T_max = ' + spec.tMax + '°C'],
+          ['Issiqlik (ΔT=' + spec.nativeDt + '°C)', Math.round(qTot) + ' W', (spec.mode === 'block' ? '1 blok' : (spec.qNative + ' W/sek'))]
+        ];
+        document.querySelector('#passport-tbl tbody').innerHTML = rows.map(function (r) {
+          return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + '</td><td class="ok-txt">' + r[2] + '</td></tr>';
+        }).join('');
+      }
+
+      function renderControls() {
+        document.querySelectorAll('.tur-btn').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-tur') === STATE.tur);
+        });
+        var brands = BRAND_LIST.filter(function (b) { return b.tur === STATE.tur; });
+        document.getElementById('lbl-brand-cnt').textContent = brands.length + ' ta';
+        if (!brands.some(function (b) { return b.id === STATE.brandId; })) {
+          STATE.brandId = brands[0].id;
+        }
+        document.getElementById('brand-list').innerHTML = brands.map(function (b) {
+          return '<button type="button" class="bcard' + (b.id === STATE.brandId ? ' on' : '') + '" data-brand="' + b.id + '" onclick="selectBrand(\'' + b.id + '\')">' +
+            '<span>' + b.brend + '</span><span class="btag">' + b.seriesIds.length + ' seriya</span></button>';
+        }).join('');
+
+        var curBrand = brands.filter(function (b) { return b.id === STATE.brandId; })[0];
+        if (curBrand.seriesIds.indexOf(STATE.seriesId) < 0) {
+          STATE.seriesId = curBrand.seriesIds[0];
+        }
+        document.getElementById('lbl-series-cnt').textContent = curBrand.seriesIds.length + ' ta';
+        document.getElementById('series-list').innerHTML = curBrand.seriesIds.map(function (sid) {
+          var s = SERIES_SPECS[sid];
+          var dTxt = s.mode === 'block' ? (s.H_mm + '×' + s.W_total_mm + '×' + s.D_mm) : (s.H_mm + '×' + s.D_mm);
+          return '<button type="button" class="s-btn' + (sid === STATE.seriesId ? ' on' : '') + '" data-series="' + sid + '" onclick="selectSeries(\'' + sid + '\')">' +
+            '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + s.nom + '</span>' +
+            '<span class="s-dim">' + dTxt + '</span></button>';
+        }).join('');
+
+        var spec = SERIES_SPECS[STATE.seriesId];
+        var isBlock = spec.mode === 'block';
+        document.getElementById('sec-slider-row').classList.toggle('hidden', isBlock);
+        document.getElementById('block-note').classList.toggle('hidden', !isBlock);
+        if (isBlock) {
+          document.getElementById('block-note').textContent = 'Yaxlit zavod bloki: ' + spec.W_total_mm + ' × ' + spec.H_mm + ' × ' + spec.D_mm + ' mm';
+          document.getElementById('lbl-sec-width').textContent = 'L = ' + spec.W_total_mm + ' mm';
+        } else {
+          document.getElementById('inp-sec').value = String(STATE.sections);
+          document.getElementById('val-sec').textContent = STATE.sections + ' sek';
+          document.getElementById('lbl-sec-width').textContent = 'L = ' + API.calcBodyWidthMm(spec, STATE.sections) + ' mm';
+        }
+
+        document.querySelectorAll('#color-chips .swatch-btn').forEach(function (btn) {
+          btn.classList.toggle('on', btn.getAttribute('data-col') === STATE.color);
+        });
+        document.getElementById('lbl-color-name').textContent = API.COLOR_PALETTES[STATE.color].nom;
+
+        document.querySelectorAll('#conn-chips .btn').forEach(function (btn) {
+          btn.classList.toggle('on', btn.getAttribute('data-conn') === STATE.connection);
+        });
+      }
+
+      // Exposed handlers
+      window.setTur = function (tur) {
+        STATE.tur = tur;
+        renderControls();
+        rebuildModel(false);
+      };
+      window.selectBrand = function (bid) {
+        STATE.brandId = bid;
+        var b = BRAND_LIST.filter(function (x) { return x.id === bid; })[0];
+        if (b) STATE.seriesId = b.seriesIds[0];
+        renderControls();
+        rebuildModel(false);
+      };
+      window.selectSeries = function (sid) {
+        var s = SERIES_SPECS[sid];
+        if (!s) return;
+        STATE.tur = s.tur;
+        STATE.brandId = s.brandId;
+        STATE.seriesId = sid;
+        renderControls();
+        rebuildModel(false);
+      };
+      window.onSectionsChange = function (val) {
+        STATE.sections = Math.max(3, Math.min(20, Math.round(Number(val) || 8)));
+        renderControls();
+        rebuildModel(true);
+      };
+      window.setColor = function (c) {
+        STATE.color = c;
+        renderControls();
+        rebuildModel(true);
+      };
+      window.setConn = function (conn) {
+        STATE.connection = conn;
+        renderControls();
+        rebuildModel(true);
+      };
+      window.toggleDims = function () {
+        STATE.showDims = !STATE.showDims;
+        document.getElementById('btn-dims').classList.toggle('on', STATE.showDims);
+        rebuildDimLines();
+        requestRender();
+      };
+      window.toggleCutaway = function () {
+        STATE.cutaway = !STATE.cutaway;
+        document.getElementById('btn-cut').classList.toggle('on', STATE.cutaway);
+        if (activeBuilt && activeBuilt.object.userData.setCutaway) {
+          activeBuilt.object.userData.setCutaway(STATE.cutaway);
+          requestRender();
+        }
+      };
+      window.toggleTheme = function () {
+        STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', STATE.theme);
+        document.getElementById('btn-theme').textContent = STATE.theme === 'dark' ? "☀️ Yorug' tema" : "🌙 Tungi tema";
+        rebuildFloor();
+        rebuildDimLines();
+        requestRender();
+      };
+      window.setCamPreset = function (mode) {
+        document.querySelectorAll('.cam-bar .btn[id^="cam-"]').forEach(function (b) {
+          if (b.id !== 'cam-auto') b.classList.toggle('on', b.id === 'cam-' + mode);
+        });
+        if (mode === 'iso') { camState.theta = 0.44; camState.phi = 1.30; }
+        else if (mode === 'front') { camState.theta = 0.0; camState.phi = Math.PI * 0.5; }
+        else if (mode === 'side') { camState.theta = Math.PI * 0.5; camState.phi = Math.PI * 0.5; }
+        else if (mode === 'top') { camState.theta = 0.02; camState.phi = 0.22; }
+        updateCamera();
+      };
+      window.toggleAutoRotate = function () {
+        STATE.autoRotate = !STATE.autoRotate;
+        document.getElementById('cam-auto').classList.toggle('on', STATE.autoRotate);
+        requestRender();
+      };
+
+      // Expose test/diagnostic state hook
+      window.__RAD_3D_STATE__ = function () {
+        return {
+          tur: STATE.tur,
+          brandId: STATE.brandId,
+          seriesId: STATE.seriesId,
+          sections: STATE.sections,
+          color: STATE.color,
+          connection: STATE.connection,
+          theme: STATE.theme,
+          bodyDimsMm: activeBuilt ? activeBuilt.bodyDimsMm : null,
+          spec: activeBuilt ? activeBuilt.spec : null,
+          totalBrands: BRAND_LIST.length,
+          totalSeries: API.SERIES_IDS.length
+        };
+      };
+
+      function handleResize() {
+        var w = wrap.clientWidth, h = wrap.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        updateDimOverlayLabels();
+        requestRender();
+      }
+      window.addEventListener('resize', handleResize);
+
+      renderControls();
+      rebuildModel(false);
+      handleResize();
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (STATE.autoRotate) {
+          camState.theta += 0.008;
+          updateCamera();
+        }
+        if (needsRender) {
+          needsRender = false;
+          renderer.render(scene, camera);
+        }
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>
