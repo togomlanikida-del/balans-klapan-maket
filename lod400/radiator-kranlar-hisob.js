@@ -1421,7 +1421,7 @@
       var a = g[j], b = g[j + 1];
       if (pos >= a[1] && pos <= b[1]) {
         var f = (pos - a[1]) / Math.max(1e-9, b[1] - a[1]);
-        return +(a[0] + f * (b[0] - a[0])).toFixed(3);
+        return +(a[0] + f * (b[0] - a[0])).toFixed(4);
       }
     }
     return best[0];
