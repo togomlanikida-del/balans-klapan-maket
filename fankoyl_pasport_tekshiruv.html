@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea 144 Ta Fankoyl Zavod Pasport Tekshiruvi (v5)</title>
+  <title>HVAC PRO — MDV &amp; Midea 144 Ta Fankoyl Zavod Pasport Tekshiruvi (v6)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -157,14 +157,14 @@
 <body>
 <header class="topbar">
   <div class="brand-box">
-    <span class="badge">HVAC PRO · v5</span>
+    <span class="badge">HVAC PRO · v6</span>
     <div>
-      <h1>MDV &amp; Midea — 144 Ta Fankoyl Zavod Pasporti va Yagona LMTD Tekshiruvi (v5)</h1>
-      <div class="sub">MDV 115-bet (5–13 betlar) + Midea DM25-03.01.15 (19–29 betlar) · Yagona LMTD (45/40·55/50·60/50·70/60) · Energiya balansi Q = WF × 1.163 × ΔT · WPD^1.85</div>
+      <h1>MDV &amp; Midea — 144 Ta Fankoyl Zavod Pasporti va O'rtacha Arifmetik ΔT Tekshiruvi (v6)</h1>
+      <div class="sub">MDV 115-bet (5–13 betlar) + Midea DM25-03.01.15 (19–29 betlar) · O'rtacha ΔT = (T_pod+T_obr)/2−T_xona (45/40·55/45·60/50·70/60) · Q = WF × 1.163 × ΔT · WPD^1.85</div>
     </div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="fankoyl.html?v=8">← Fankoyl Hisob Maketi (v8)</a>
+    <a class="btn primary" href="fankoyl.html?v=9">← Fankoyl Hisob Maketi (v9)</a>
     <a class="btn" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 PDF Yuklab olish</a>
     <button type="button" class="btn" id="btnPrint">🖨 Chop etish</button>
     <button type="button" class="btn" id="btnTheme">☀️ Yorug' tema</button>
@@ -199,7 +199,7 @@
           <th>Sov. Suv L/soat · WPD</th>
           <th>Isitish H/M/L (kVt)</th>
           <th>Isit. Suv L/soat · WPD</th>
-          <th>LMTD Haqiqiy H (45/40·55/50·60/50·70/60)</th>
+          <th>ΔT Haqiqiy H (45/40·55/45·60/50·70/60)</th>
           <th>Balans ΔT</th>
           <th>Havo (m³/soat)</th>
           <th>Shovqin SPL/SWL</th>
@@ -214,7 +214,7 @@
   </div>
 </main>
 
-<script src="lod400/fankoyl-mdv-midea-hisob.js?v=8"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=9"></script>
 <script>
 (function () {
   'use strict';
@@ -239,7 +239,7 @@
     document.getElementById('statsGrid').innerHTML =
       '<div class="stat-card"><div class="sk">Jami modellar</div><div class="sv">' + ms.length + ' ta</div><div class="sn">MDV ' + mdvN + ' + Midea ' + (midDc + midAc) + '</div></div>' +
       '<div class="stat-card"><div class="sk">Tizim va Motor</div><div class="sv">2q: 108 · 4q: 36</div><div class="sn">DC Inverter: ' + midDc + ' · AC: ' + (mdvN + midAc) + '</div></div>' +
-      '<div class="stat-card"><div class="sk">Yagona LMTD (n=1.00)</div><div class="sv">2q: 22.41° · 4q: 39.79°</div><div class="sn">144/144 pasport · 0 inversiya</div></div>' +
+      '<div class="stat-card"><div class="sk">O\'rtacha Arifmetik ΔT (n=1.00)</div><div class="sv">2q: 22.5° · 4q: 40°</div><div class="sn">144/144 pasport · 0 inversiya</div></div>' +
       '<div class="stat-card"><div class="sk">Energiya Balansi</div><div class="sv" style="color:var(--good)">' + ebOk + ' / ' + ms.length + '</div><div class="sn">Q = WF × 1.163 × ΔT toza</div></div>' +
       '<div class="stat-card"><div class="sk">Midea PDF Tuzatilgan</div><div class="sv" style="color:var(--warn)">' + fixedN + ' ta</div><div class="sn">DTP / OCR / 3↔5 xatolari toza</div></div>';
   }
@@ -268,11 +268,11 @@
       var noteHtml = m.pdfNote ? ('<span class="badge fix">Tuzatildi</span> ' + esc(m.pdfNote)) : '<span class="badge ok">1:1 Asl</span>';
 
       var p45 = E.calcFankoylPoint(m, { T_pod: 45, T_obr: 40, T_xona: 20, speed: 'H' });
-      var p55 = E.calcFankoylPoint(m, { T_pod: 55, T_obr: 50, T_xona: 20, speed: 'H' });
+      var p55 = E.calcFankoylPoint(m, { T_pod: 55, T_obr: 45, T_xona: 20, speed: 'H' });
       var p60 = E.calcFankoylPoint(m, { T_pod: 60, T_obr: 50, T_xona: 20, speed: 'H' });
       var p70 = E.calcFankoylPoint(m, { T_pod: 70, T_obr: 60, T_xona: 20, speed: 'H' });
-      var lmtdHtml =
-        '45/40@20: <strong>' + p45.Q_kW.toFixed(2) + '</strong> · 55/50: <strong>' + p55.Q_kW.toFixed(2) + '</strong><br>' +
+      var dtHtml =
+        '45/40@20: <strong>' + p45.Q_kW.toFixed(2) + '</strong> · 55/45: <strong>' + p55.Q_kW.toFixed(2) + '</strong><br>' +
         '60/50@20: <strong>' + p60.Q_kW.toFixed(2) + '</strong> · 70/60: <strong>' + p70.Q_kW.toFixed(2) + '</strong>';
 
       html +=
@@ -285,7 +285,7 @@
           '<td class="num">' + m.cool_wf.join('/') + '<br><span style="color:var(--muted)">' + m.cool_wpd.join('/') + ' kPa</span></td>' +
           '<td class="num">' + m.heat_cap.map(function(x){return x.toFixed(2);}).join('/') + '<br><span style="color:var(--muted)">' + m.nom_heat_cond + '</span></td>' +
           '<td class="num">' + m.heat_wf.join('/') + '<br><span style="color:var(--muted)">' + m.heat_wpd.join('/') + ' kPa</span></td>' +
-          '<td class="num">' + lmtdHtml + '</td>' +
+          '<td class="num">' + dtHtml + '</td>' +
           '<td class="num">C: ' + eb.coolDt.join('/') + '°<br>H: ' + eb.heatDt.join('/') + '°</td>' +
           '<td class="num">' + m.airflow.join('/') + '</td>' +
           '<td class="num">' + m.spl.join('/') + ' dB' + swlTxt + '</td>' +

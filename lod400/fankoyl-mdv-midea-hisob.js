@@ -1,7 +1,7 @@
 /* ============================================================================
- * HVAC PRO — MDV (MDKH1/2/3) va Midea (MKH1/2/3 AC & DC, 2/4-quvur) — v8
+ * HVAC PRO — MDV (MDKH1/2/3) va Midea (MKH1/2/3 AC & DC, 2/4-quvur) — v9
  * Fankoyllar Rasmiy Zavod Pasport Bazasi (144 ta model),
- * Yagona LMTD (n = 1.00) Qayta Hisoblash, Energiya Balansi, Gidravlika va fankoylPick
+ * Yagona O'rtacha Arifmetik ΔT (n = 1.00) Qayta Hisoblash, Energiya Balansi, Gidravlika va fankoylPick
  *
  * Manbalar:
  *   1) MDV Ceiling & Floor 2nd Gen Service Manual (5–13 betlar, 36 ta model, 45/40°C @ 20°C)
@@ -45,16 +45,12 @@
     return NOISE_LIMIT[roomType] != null ? NOISE_LIMIT[roomType] : 38;
   }
 
-  function lmtd(ti, to, ta) {
-    var d1 = ti - ta;
-    var d2 = to - ta;
-    if (!(d1 > 0 && d2 > 0)) return 0;
-    if (Math.abs(d1 - d2) < 1e-6) return d1;
-    return (d1 - d2) / Math.log(d1 / d2);
+  function calcMeanDeltaT(ti, to, ta) {
+    return (ti + to) / 2 - ta;
   }
 
-  var LMTD_PASPORT_2P = lmtd(45, 40, 20);
-  var LMTD_PASPORT_4P = lmtd(65, 55, 20);
+  var DT_PASPORT_2P = 22.5;
+  var DT_PASPORT_4P = 40.0;
 
   function getCoilCorrectionFactor(modelOrId, T_pod, dT_suv, T_xona) {
     var m = typeof modelOrId === 'string' ? MODEL_BY_ID[modelOrId] : modelOrId;
@@ -64,9 +60,9 @@
     var isNom2p = (m.pipes === 2 && Math.abs(T_pod - 45) < 1e-6 && Math.abs(T_obr - 40) < 1e-6 && Math.abs(T_xona - 20) < 1e-6);
     var isNom4p = (m.pipes === 4 && Math.abs(T_pod - 65) < 1e-6 && Math.abs(T_obr - 55) < 1e-6 && Math.abs(T_xona - 20) < 1e-6);
     if (isNom2p || isNom4p) return 1.0;
-    var LMTD_pasport = m.pipes === 4 ? LMTD_PASPORT_4P : LMTD_PASPORT_2P;
-    var LMTD_joriy = lmtd(T_pod, T_obr, T_xona);
-    return LMTD_pasport > 0 ? LMTD_joriy / LMTD_pasport : 0;
+    var dT_pasport = m.pipes === 4 ? DT_PASPORT_4P : DT_PASPORT_2P;
+    var dT_joriy = calcMeanDeltaT(T_pod, T_obr, T_xona);
+    return (dT_pasport > 0 && dT_joriy > 0) ? (dT_joriy / dT_pasport) : 0;
   }
 
   function checkEnergyBalance(modelOrId) {
@@ -104,10 +100,11 @@
 
     var warnings = [];
     if (!m) {
-      return { ok: false, Q_kW: 0, Q_W: 0, G_m3h: 0, G_Lh: 0, G_Lmin: 0, dP_kPa: 0, dP_m: 0, warnings: ['Model topilmadi'] };
+      return { ok: false, Q_kW: 0, Q_W: 0, G_m3h: 0, G_Lh: 0, G_Lmin: 0, dP_kPa: 0, dP_m: 0, K_coil: 0, dT_joriy: 0, dT_pasport: DT_PASPORT_2P, t_mean: 0, LMTD_joriy: 0, LMTD_pasport: DT_PASPORT_2P, warnings: ['Model topilmadi'] };
     }
+    var dT_pasport = m.pipes === 4 ? DT_PASPORT_4P : DT_PASPORT_2P;
     if (!isFinite(T_pod) || !isFinite(T_obr) || !isFinite(T_xona)) {
-      return { ok: false, model: m, speed: speed, Q_kW: 0, Q_W: 0, G_m3h: 0, G_Lh: 0, G_Lmin: 0, dP_kPa: 0, dP_m: 0, warnings: ['Harorat qiymati noto\'g\'ri (NaN)'] };
+      return { ok: false, model: m, speed: speed, Q_kW: 0, Q_W: 0, G_m3h: 0, G_Lh: 0, G_Lmin: 0, dP_kPa: 0, dP_m: 0, K_coil: 0, dT_joriy: 0, dT_pasport: dT_pasport, t_mean: 0, LMTD_joriy: 0, LMTD_pasport: dT_pasport, warnings: ['Harorat qiymati noto\'g\'ri (NaN)'] };
     }
 
     var dT_suv = T_pod - T_obr;
@@ -120,7 +117,7 @@
       warnings.push('Xona harorati ruxsat etilgan diapazondan (0–30°C) tashqarida!');
     }
 
-    var LMTD_pasport = m.pipes === 4 ? LMTD_PASPORT_4P : LMTD_PASPORT_2P;
+    var t_mean = (T_pod + T_obr) / 2;
     if (dT_suv <= 0 || T_pod <= T_xona || T_obr <= T_xona) {
       warnings.push('T_obr ≤ T_xona yoki T_pod ≤ T_obr — isitish quvvati Q = 0 Vt.');
       return {
@@ -130,14 +127,15 @@
         G_m3h: 0, G_Lh: 0, G_kg_h: 0, G_Lmin: 0,
         dP_kPa: 0, dP_m: 0, spl: m.spl[spIdx], power_w: m.power_w[spIdx], airflow: m.airflow[spIdx],
         cool_tot_kW: m.cool_tot[spIdx], cool_sens_kW: m.cool_sens ? m.cool_sens[spIdx] : null,
-        LMTD_joriy: 0, LMTD_pasport: +LMTD_pasport.toFixed(4), K_coil: 0, method: 'zero', warnings: warnings
+        dT_joriy: 0, dT_pasport: dT_pasport, t_mean: +t_mean.toFixed(2),
+        LMTD_joriy: 0, LMTD_pasport: dT_pasport, K_coil: 0, method: 'zero', warnings: warnings
       };
     }
 
     var isNom2p = (m.pipes === 2 && Math.abs(T_pod - 45) < 1e-6 && Math.abs(T_obr - 40) < 1e-6 && Math.abs(T_xona - 20) < 1e-6);
     var isNom4p = (m.pipes === 4 && Math.abs(T_pod - 65) < 1e-6 && Math.abs(T_obr - 55) < 1e-6 && Math.abs(T_xona - 20) < 1e-6);
 
-    var LMTD_joriy = lmtd(T_pod, T_obr, T_xona);
+    var dT_joriy = calcMeanDeltaT(T_pod, T_obr, T_xona);
     var K_coil = getCoilCorrectionFactor(m, T_pod, dT_suv, T_xona);
     var Q_kW = m.heat_cap[spIdx] * K_coil;
     var G_m3h, G_Lh, dP_kPa, method;
@@ -154,7 +152,7 @@
       G_Lh = G_m3h * 1000.0;
       var wfNomSp = m.heat_wf[spIdx] / 1000.0;
       dP_kPa = wfNomSp > 0 ? m.heat_wpd[spIdx] * Math.pow(G_m3h / wfNomSp, 1.85) : 0;
-      method = m.pipes === 4 ? 'lmtd_4pipe_n1' : 'lmtd_2pipe_n1';
+      method = m.pipes === 4 ? 'dt_4pipe_n1' : 'dt_2pipe_n1';
     }
 
     var Q_W = Math.round(Q_kW * 1000);
@@ -182,8 +180,11 @@
       airflow: m.airflow[spIdx],
       cool_tot_kW: m.cool_tot[spIdx],
       cool_sens_kW: m.cool_sens ? m.cool_sens[spIdx] : null,
-      LMTD_joriy: +LMTD_joriy.toFixed(4),
-      LMTD_pasport: +LMTD_pasport.toFixed(4),
+      dT_joriy: +dT_joriy.toFixed(4),
+      dT_pasport: +dT_pasport.toFixed(4),
+      t_mean: +t_mean.toFixed(2),
+      LMTD_joriy: +dT_joriy.toFixed(4),
+      LMTD_pasport: +dT_pasport.toFixed(4),
       K_coil: +K_coil.toFixed(6),
       method: method,
       warnings: warnings
@@ -323,9 +324,12 @@
     FANKOYL_MODELS: FANKOYL_MODELS,
     MODEL_BY_ID: MODEL_BY_ID,
     noiseLimitFor: noiseLimitFor,
-    LMTD_PASPORT_2P: LMTD_PASPORT_2P,
-    LMTD_PASPORT_4P: LMTD_PASPORT_4P,
-    lmtd: lmtd,
+    DT_PASPORT_2P: DT_PASPORT_2P,
+    DT_PASPORT_4P: DT_PASPORT_4P,
+    calcMeanDeltaT: calcMeanDeltaT,
+    LMTD_PASPORT_2P: DT_PASPORT_2P,
+    LMTD_PASPORT_4P: DT_PASPORT_4P,
+    lmtd: calcMeanDeltaT,
     getCoilCorrectionFactor: getCoilCorrectionFactor,
     checkEnergyBalance: checkEnergyBalance,
     calcFankoylPoint: calcFankoylPoint,
