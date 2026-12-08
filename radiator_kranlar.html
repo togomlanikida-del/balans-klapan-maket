@@ -341,7 +341,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     if (S) {
       STATE.brandId = S.brand;
       var dns = Object.keys(S.dns);
-      if (dns.indexOf(STATE.dn) < 0) STATE.dn = dns[0];
+      if (STATE.mode !== 'compare' && dns.indexOf(STATE.dn) < 0) STATE.dn = dns[0];
       var shapes = Object.keys(S.shapes || {});
       if (shapes.indexOf(STATE.shape) < 0) STATE.shape = shapes[0];
     }
