@@ -158,21 +158,44 @@
       metalness: 0.04
     });
 
+    var mirrorTex = null;
+    if (typeof document !== 'undefined' && typeof THREE.CanvasTexture === 'function') {
+      try {
+        var mc = document.createElement('canvas'); mc.width = 128; mc.height = 256;
+        var mg = mc.getContext('2d');
+        var mgr = mg.createLinearGradient(0, 0, 128, 256);
+        mgr.addColorStop(0.00, '#dbeafe');
+        mgr.addColorStop(0.28, '#f8fafc');
+        mgr.addColorStop(0.52, '#cbd5e1');
+        mgr.addColorStop(0.68, '#94a3b8');
+        mgr.addColorStop(1.00, '#64748b');
+        mg.fillStyle = mgr; mg.fillRect(0, 0, 128, 256);
+        // Subtle architectural window pane reflection highlight
+        mg.fillStyle = 'rgba(255,255,255,0.45)';
+        mg.beginPath(); mg.moveTo(0, 35); mg.lineTo(128, 85); mg.lineTo(128, 125); mg.lineTo(0, 75); mg.closePath(); mg.fill();
+        mg.fillStyle = 'rgba(255,255,255,0.25)';
+        mg.beginPath(); mg.moveTo(0, 140); mg.lineTo(128, 185); mg.lineTo(128, 200); mg.lineTo(0, 155); mg.closePath(); mg.fill();
+        mirrorTex = new THREE.CanvasTexture(mc);
+        if (THREE.sRGBEncoding) mirrorTex.encoding = THREE.sRGBEncoding;
+      } catch (e) {}
+    }
     var mirrorMat = usePhys
       ? new THREE.MeshPhysicalMaterial({
-          color: 0xdbe4ee,
-          roughness: 0.03,
-          metalness: 0.98,
+          color: 0xf1f6fc,
+          map: mirrorTex,
+          roughness: 0.025,
+          metalness: 0.96,
           clearcoat: 1.0,
           clearcoatRoughness: 0.02,
-          envMapIntensity: 1.65,
+          envMapIntensity: 2.0,
           side: THREE.DoubleSide
         })
       : new THREE.MeshStandardMaterial({
-          color: 0xdbe4ee,
-          roughness: 0.05,
-          metalness: 0.96,
-          envMapIntensity: 1.5,
+          color: 0xf1f6fc,
+          map: mirrorTex,
+          roughness: 0.04,
+          metalness: 0.95,
+          envMapIntensity: 1.85,
           side: THREE.DoubleSide
         });
 
@@ -228,7 +251,9 @@
     var rawId = o.seriesId || o.id;
     var sid = (typeof rawId === 'string' && Object.prototype.hasOwnProperty.call(SERIES_SPECS, rawId)) ? rawId : SERIES_IDS[0];
     var spec = SERIES_SPECS[sid];
-    var defaultSec = spec.tur === 'seksiya' ? 8 : (spec.W_sec_mm && spec.W_sec_mm < 60 ? 10 : 6);
+    var defaultSec = (spec.W_sec_mm && spec.W_sec_mm <= 32)
+      ? 16
+      : (spec.tur === 'seksiya' ? 8 : (spec.W_sec_mm && spec.W_sec_mm < 60 ? 10 : 6));
     var nSec = spec.mode === 'block' ? 1 : clamp(Math.round(Number(o.sections) || defaultSec), 1, 25);
     var colorKey = COLOR_PALETTES[o.color] ? o.color : 'white';
     var conn = o.connection === 'bottom50' ? 'bottom50' : 'side';
@@ -303,9 +328,15 @@
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
         addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [leftX, portY, topZ], Math.PI, 'plug_tl');
+      } else if (spec.brandId === 'vertikal_savia') {
+        // Savia factory architectural look: clean edges with compact G1/2" side/lower chrome plugs (no bulky G1" futorkas)
+        addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
+        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
+        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [leftX, portY, botZ], Math.PI, 'plug_bl');
+        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rightX, portY, botZ], 0, 'plug_br');
       } else {
-        addHwMesh(THREE, hwGrp, hw, 'futorka_g1_body', posScale, mats.hw_body, [leftX, portY, topZ], 0, 'fut_tl');
-        addHwMesh(THREE, hwGrp, hw, 'futorka_g1_body', posScale, mats.hw_body, [leftX, portY, botZ], 0, 'fut_bl');
+        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.hw_body, [leftX, portY, topZ], Math.PI, 'plug_tl');
+        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.hw_body, [leftX, portY, botZ], Math.PI, 'plug_bl');
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
         addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
         addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rightX, portY, botZ], 0, 'plug_br');
@@ -410,19 +441,27 @@
         }
       }
 
-      // Corner Futorkas (G3/4 for Monolit/SUPReMO, G1 for others), Mayevsky, Plugs
-      var useG34 = String(spec.rezba || '').indexOf('G3/4') >= 0 && String(spec.rezba || '').indexOf('G1"') < 0;
-      var futBodyKey = useG34 ? 'futorka_g34_body' : 'futorka_g1_body';
-      var futGskKey = useG34 ? 'futorka_g34_gsk' : 'futorka_g1_gsk';
-      var futBoreKey = useG34 ? 'futorka_g34_bore' : 'futorka_g1_bore';
+      // Corner Futorkas (compact G1/2" plugs/caps on vertical tubulars & Tubog; G3/4 for Monolit/SUPReMO; G1 for sectional)
+      var isCompactG12 = (spec.tur === 'vertikal' && (spec.cols || String(spec.rezba || '').indexOf('1/2') >= 0 || spec.brandId === 'vertikal_rifar'));
+      var useG34 = isCompactG12 || (String(spec.rezba || '').indexOf('G3/4') >= 0 && String(spec.rezba || '').indexOf('G1"') < 0);
       var lx = -L * 0.5, rx = L * 0.5;
-      var futOff = (useG34 ? 0.007 : 0.010);
+      var futOff = (isCompactG12 ? 0.002 : (useG34 ? 0.007 : 0.010));
 
-      [ [lx, topZ, 0], [lx, botZ, 0], [rx, topZ, Math.PI], [rx, botZ, Math.PI] ].forEach(function (pt, idx) {
-        addHwMesh(THREE, hwGrp, hw, futBodyKey, posScale, mats.hw_body, [pt[0], 0, pt[1]], pt[2], 'fut_b_' + idx);
-        addHwMesh(THREE, hwGrp, hw, futGskKey, posScale, mats.rubber, [pt[0], 0, pt[1]], pt[2], 'fut_g_' + idx);
-        addHwMesh(THREE, hwGrp, hw, futBoreKey, posScale, mats.chrome, [pt[0], 0, pt[1]], pt[2], 'fut_r_' + idx);
-      });
+      if (isCompactG12) {
+        [ [lx, topZ, Math.PI], [lx, botZ, Math.PI], [rx, topZ, 0], [rx, botZ, 0] ].forEach(function (pt, idx) {
+          addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.hw_body, [pt[0], 0, pt[1]], pt[2], 'plug_c_' + idx);
+          addHwMesh(THREE, hwGrp, hw, 'futorka_g34_bore', posScale, mats.chrome, [pt[0], 0, pt[1]], pt[2], 'fut_r_' + idx);
+        });
+      } else {
+        var futBodyKey = useG34 ? 'futorka_g34_body' : 'futorka_g1_body';
+        var futGskKey = useG34 ? 'futorka_g34_gsk' : 'futorka_g1_gsk';
+        var futBoreKey = useG34 ? 'futorka_g34_bore' : 'futorka_g1_bore';
+        [ [lx, topZ, 0], [lx, botZ, 0], [rx, topZ, Math.PI], [rx, botZ, Math.PI] ].forEach(function (pt, idx) {
+          addHwMesh(THREE, hwGrp, hw, futBodyKey, posScale, mats.hw_body, [pt[0], 0, pt[1]], pt[2], 'fut_b_' + idx);
+          addHwMesh(THREE, hwGrp, hw, futGskKey, posScale, mats.rubber, [pt[0], 0, pt[1]], pt[2], 'fut_g_' + idx);
+          addHwMesh(THREE, hwGrp, hw, futBoreKey, posScale, mats.chrome, [pt[0], 0, pt[1]], pt[2], 'fut_r_' + idx);
+        });
+      }
 
       if (conn === 'bottom50') {
         var hbx = Math.max(0, rx - Math.min(0.080, wSec));

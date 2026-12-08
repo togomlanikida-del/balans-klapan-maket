@@ -420,7 +420,7 @@
       <div class="top-actions">
         <button type="button" class="btn on" id="btn-dims" onclick="toggleDims()">📏 O'lcham chiziqlari</button>
         <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim</button>
-        <a class="btn" id="btn-hisob-link" href="radiator.html?v=7">🧮 Pasport Hisobi</a>
+        <a class="btn" id="btn-hisob-link" href="radiator.html?v=8">🧮 Pasport Hisobi</a>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
       </div>
     </header>
@@ -529,9 +529,9 @@
     </aside>
   </div>
 
-  <script src="three_r128.min.js?v=3"></script>
-  <script src="lod400/radiator-blender-meshes.js?v=3"></script>
-  <script src="lod400/radiatorlar-3d.js?v=3"></script>
+  <script src="three_r128.min.js?v=4"></script>
+  <script src="lod400/radiator-blender-meshes.js?v=4"></script>
+  <script src="lod400/radiatorlar-3d.js?v=4"></script>
   <script>
     (function () {
       'use strict';
@@ -542,13 +542,13 @@
       // Adapt link when deployed on GitHub Pages
       var hisobLink = document.getElementById('btn-hisob-link');
       if (location.hostname.indexOf('github.io') >= 0) {
-        hisobLink.setAttribute('href', 'radiator.html?v=7');
+        hisobLink.setAttribute('href', 'radiator.html?v=8');
       }
 
       var qs = new URLSearchParams(location.search || '');
       var qSeries = qs.get('series');
       var initSpec = (qSeries && SERIES_SPECS[qSeries]) ? SERIES_SPECS[qSeries] : SERIES_SPECS['akfa_classic_500'];
-      var initSec = Math.max(3, Math.min(20, Number(qs.get('sections')) || 8));
+      var initSec = Math.max(3, Math.min(20, Number(qs.get('sections')) || ((initSpec.W_sec_mm && initSpec.W_sec_mm <= 32) ? 16 : 8)));
 
       var STATE = {
         tur: initSpec.tur || 'seksiya',
@@ -887,9 +887,9 @@
         document.getElementById('hud-sub').textContent = unitTxt + ' · ' + Math.round(d.L) + ' × ' + Math.round(d.H) + ' × ' + Math.round(d.D) + ' mm';
         document.getElementById('hud-tris').textContent = tris.toLocaleString('en-US') + ' uchburchak';
 
-        // Reference photo + caption (v3 cache-busted)
+        // Reference photo + caption (v4 cache-busted)
         var refImg = document.getElementById('ref-img');
-        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=3';
+        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=4';
         refImg.alt = spec.brend + ' ' + spec.nom;
         document.getElementById('ref-cap').textContent =
           spec.brend + ' · ' + spec.nom + ' (' + spec.material + ') — Zavod rasmiy surati';
@@ -1119,6 +1119,7 @@
         STATE.tur = s.tur;
         STATE.brandId = s.brandId;
         STATE.seriesId = sid;
+        if (s.W_sec_mm && s.W_sec_mm <= 32 && STATE.sections < 14) STATE.sections = 16;
         renderControls();
         rebuildModel(false);
       };
