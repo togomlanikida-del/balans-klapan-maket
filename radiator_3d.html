@@ -393,14 +393,16 @@
       aside.panel { border-right: none; border-bottom: 1px solid var(--border); overflow: visible; }
       aside.panel.right { border-left: none; }
     }
-    @media (max-width: 480px) {
+    @media (max-width: 560px) {
       header.topbar { padding: 8px 10px; }
       .topbar h1 { font-size: 13px; }
       aside.panel { padding: 10px; }
       .btn { font-size: 10.5px; padding: 5px 7px; }
+      .hud-overlay { top: 6px; left: 6px; right: 6px; gap: 4px; }
+      .hud-pill { padding: 4px 8px; font-size: 10.5px; gap: 5px; }
       .cam-bar { width: calc(100% - 12px); bottom: 6px; padding: 4px 5px; gap: 4px; }
       .cam-bar .btn { font-size: 9.8px; padding: 4px 6px; }
-      main.viewport { height: 370px; }
+      main.viewport { height: 420px; }
     }
   </style>
 </head>
@@ -659,10 +661,15 @@
         var Hm = d.H * 0.001;
         var Lm = d.L * 0.001;
         var Dm = d.D * 0.001;
-        var isMob = (wrap.clientWidth || window.innerWidth) < 560;
-        camState.target.set(0, Hm * (isMob ? 0.43 : 0.46), 0);
-        var maxDim = Math.max(Hm, Lm, Dm * 1.4);
-        camState.dist = Math.max(0.70, maxDim * (isMob ? 2.52 : 2.12));
+        var w = wrap.clientWidth || window.innerWidth;
+        var h = wrap.clientHeight || 420;
+        var aspect = w / Math.max(1, h);
+        var isMob = w < 560;
+        camState.target.set(0, Hm * (isMob ? 0.56 : 0.46), 0);
+        var maxDim = isMob
+          ? Math.max(Hm * 1.12, (Lm / Math.max(0.68, aspect)) * 0.92, Dm * 1.5)
+          : Math.max(Hm, Lm, Dm * 1.4);
+        camState.dist = Math.max(isMob ? 0.85 : 0.70, maxDim * (isMob ? 2.58 : 2.12));
         if (!keepAngles) {
           camState.theta = 0.44;
           camState.phi = 1.30;
@@ -1140,6 +1147,7 @@
         document.getElementById('btn-theme').textContent = STATE.theme === 'dark' ? "☀️ Yorug' tema" : "🌙 Tungi tema";
         rebuildFloor();
         rebuildDimLines();
+        if (activeBuilt) renderPassportSvg(activeBuilt.spec, activeBuilt.bodyDimsMm);
         requestRender();
       };
       window.setCamPreset = function (mode) {
