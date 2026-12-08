@@ -154,7 +154,7 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
 <section class="toc-box no-print" id="tocBox"></section>
 <main class="pages" id="vsRoot"></main>
 
-<script src="lod400/radiator-kranlar-hisob.js?v=2"></script>
+<script src="lod400/radiator-kranlar-hisob.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -166,7 +166,7 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
 
   if (typeof location !== 'undefined' && /\.github\.io$/i.test(location.hostname)) {
     var b1 = document.getElementById('btnBackMaket');
-    if (b1) b1.href = 'radiator_kranlar.html?v=2';
+    if (b1) b1.href = 'radiator_kranlar.html?v=3';
     var b2 = document.getElementById('btnAtlasHtml');
     if (b2) b2.href = 'nomogrammalar.html?v=1';
   }
@@ -177,28 +177,8 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function resolveCropImg(seriesId, dn) {
-    if (seriesId === 'ivar_dd_ds') {
-      if (dn === 'DN10') return 'zavod_img/crop_ivar_dd_ds_dn10.png';
-      if (dn === 'DN20') return 'zavod_img/crop_ivar_dd_ds_dn20.png';
-    }
-    if (seriesId === 'dan_ran' && dn === 'DN20') {
-      return 'zavod_img/crop_dan_ran_dn20.png';
-    }
-    return 'zavod_img/crop_' + seriesId + '.png';
-  }
-
-  function resolvePdfPage(series, dn) {
-    var pg = series.sourcePage || 1;
-    if (series.id === 'ivar_vd_vs_n' && dn === 'DN10') pg = 4;
-    if (series.id === 'ivar_dd_ds') {
-      if (dn === 'DN10') pg = 3;
-      else if (dn === 'DN15') pg = 4;
-      else if (dn === 'DN20') pg = 5;
-    }
-    if (series.id === 'dan_ran' && dn === 'DN20') pg = 6;
-    return pg;
-  }
+  function resolveCropImg(seriesId, dn) { return API.resolveSourceImg(seriesId, dn); }
+  function resolvePdfPage(series, dn) { return API.resolveSourcePage(series, dn); }
 
   function buildItems() {
     var items = [];
@@ -467,7 +447,7 @@ table,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
       var S = it.series, B = it.brand, D = it.data;
       var anchor = 'vs-' + S.id + '-' + it.dn;
       var cropSrc = resolveCropImg(S.id, it.dn);
-      var pdfPath = S.sourcePdf || '';
+      var pdfPath = API.resolveSourcePdf(S, it.dn);
       var pdfPage = resolvePdfPage(S, it.dn);
       var pdfFileName = pdfPath.split('/').pop() || 'datasheet.pdf';
       var pdfHref = pdfPath ? (pdfPath + '#page=' + pdfPage) : '#';

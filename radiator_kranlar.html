@@ -206,8 +206,26 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
 .meta-k{font-size:11px;color:var(--text-muted);font-weight:600;}
 .meta-v{font-weight:600;margin-top:2px;word-break:break-word;}
 
-.nomo-wrap{background:var(--canvas-bg);border:1px solid var(--border);border-radius:var(--r);padding:10px;overflow:hidden;}
-.nomo-wrap svg{width:100%;height:auto;display:block;}
+.sub-exact{font-size:11px;font-weight:500;color:var(--text-muted);margin-top:1px;}
+
+.zavod-ref-strip{background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:var(--r-sm);
+  padding:9px 12px;font-size:12.5px;line-height:19px;margin-bottom:10px;color:var(--text);}
+.zavod-ref-strip b{color:var(--primary);}
+.zavod-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.zavod-pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+@media (max-width:900px){.zavod-pair-grid{grid-template-columns:minmax(0,1fr);}}
+.zavod-panel{border:1px solid var(--border);border-radius:var(--r);padding:10px;background:var(--surface-alt);min-width:0;}
+.zavod-panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;font-weight:700;}
+.zavod-img-box{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;text-align:center;overflow:hidden;}
+.zavod-img-box img{width:100%;height:auto;max-height:760px;object-fit:contain;display:block;margin:0 auto;cursor:zoom-in;}
+
+.zmodal{position:fixed;inset:0;z-index:9999;background:rgba(8,14,28,.82);display:flex;align-items:center;justify-content:center;padding:18px;}
+.zmodal[hidden]{display:none;}
+.zmodal-box{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r);max-width:1280px;max-height:92vh;width:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.45);}
+.zmodal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-alt);}
+.zmodal-top b{font-size:14px;}
+.zmodal-body{padding:12px;overflow:auto;background:#FFFFFF;text-align:center;}
+.zmodal-body img{max-width:100%;height:auto;display:inline-block;}
 
 .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--table-border);border-radius:var(--r);}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--surface);min-width:640px;}
@@ -270,7 +288,17 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
   <main id="appRoot"></main>
 </div>
 
-<script src="lod400/radiator-kranlar-hisob.js?v=2"></script>
+<div id="zavodModal" class="zmodal" hidden role="dialog" aria-modal="true" aria-label="Zavod nomogrammasi kattalashtirilgan ko‘rinish">
+  <div class="zmodal-box">
+    <div class="zmodal-top">
+      <b id="zmodalTitle">Zavod Pasport Nomogrammasi</b>
+      <button type="button" class="btn del" id="zmodalClose" aria-label="Yopish">✕ Yopish</button>
+    </div>
+    <div class="zmodal-body"><img id="zmodalImg" src="" alt="Zavod nomogrammasi"></div>
+  </div>
+</div>
+
+<script src="lod400/radiator-kranlar-hisob.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -279,7 +307,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var ah = document.getElementById('btnAtlasHtml');
     if (ah) ah.href = 'nomogrammalar.html?v=1';
     var zv = document.getElementById('btnZavodVs');
-    if (zv) zv.href = 'zavod_vs_hisob.html?v=1';
+    if (zv) zv.href = 'zavod_vs_hisob.html?v=2';
   }
   if (!API) {
     document.getElementById('appRoot').innerHTML = '<div class="card"><b>Xato:</b> lod400/radiator-kranlar-hisob.js yuklanmadi.</div>';
@@ -367,107 +395,79 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return '<span class="pill ok">Sozlandi</span>';
   }
 
-  function renderNomogramSvg(S, D, calc) {
-    var W = 680, H = 310;
-    var padL = 58, padR = 54, padT = 22, padB = 42;
-    var plotW = W - padL - padR, plotH = H - padT - padB;
-    var dpMax = S.mode === 'afc' ? Math.max(70, (calc.dpKpa || 20) + 15) : Math.max(40, (calc.dpKpa || 15) + 10);
-    if (S.id === 'gia_db') dpMax = Math.max(160, (calc.dpKpa || 20) + 20);
-    var gMaxY = 260;
-    if (calc.ok && calc.flow && calc.flow.gKgH > 220) gMaxY = Math.ceil(calc.flow.gKgH * 1.25 / 50) * 50;
-
-    function xOf(dp) { return padL + Math.max(0, Math.min(1, dp / dpMax)) * plotW; }
-    function yOf(g) { return padT + plotH - Math.max(0, Math.min(1, g / gMaxY)) * plotH; }
-
-    var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Pasport Kv-DeltaP-G nomogrammasi">'];
-    for (var gx = 0; gx <= 5; gx++) {
-      var dpx = (dpMax / 5) * gx;
-      var xx = xOf(dpx);
-      svg.push('<line x1="' + xx.toFixed(1) + '" y1="' + padT + '" x2="' + xx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--canvas-grid)" stroke-width="1"/>');
-      svg.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 18) + '" text-anchor="middle" font-size="11" fill="var(--text-muted)">' + Math.round(dpx) + '</text>');
+  function formatSettingCell(c) {
+    if (!c || !c.ok) return '—';
+    var sub = '';
+    if (c.settingInterp != null && c.settingValue != null && Math.abs(c.settingInterp - c.settingValue) > 1e-3) {
+      sub = '<div class="sub-exact">aniq: ' + c.settingInterp + '</div>';
     }
-    for (var gy = 0; gy <= 5; gy++) {
-      var gg = (gMaxY / 5) * gy;
-      var yy = yOf(gg);
-      svg.push('<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + yy.toFixed(1) + '" stroke="var(--canvas-grid)" stroke-width="1"/>');
-      svg.push('<text x="' + (padL - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--text-muted)">' + Math.round(gg) + '</text>');
-    }
-    svg.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-muted)">Bosim ΔP (kPa)</text>');
-    svg.push('<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-muted)" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">Suv sarfi G (kg/soat)</text>');
+    return '<b style="color:var(--primary);">' + esc(c.settingLabel) + '</b>' + sub;
+  }
 
-    var dpLim = S.dpMaxNoise || 20;
-    if (dpLim <= dpMax) {
-      var xLim = xOf(dpLim);
-      svg.push('<line x1="' + xLim.toFixed(1) + '" y1="' + padT + '" x2="' + xLim.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="5 4"/>');
-      svg.push('<rect x="' + (xLim + 4).toFixed(1) + '" y="' + (padT + plotH - 22) + '" width="96" height="17" rx="4" fill="var(--surface)" opacity="0.92"/>');
-      svg.push('<text x="' + (xLim + 8).toFixed(1) + '" y="' + (padT + plotH - 10) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--danger)">Shovqin ' + dpLim + ' kPa</text>');
-    }
+  function buildSingleFactoryPanel(S, dnCode, prefixTitle) {
+    var dnUse = S.dns[dnCode] ? dnCode : Object.keys(S.dns)[0];
+    var imgSrc = API.resolveSourceImg(S.id, dnUse);
+    var pdfPath = API.resolveSourcePdf(S, dnUse);
+    var pdfPage = API.resolveSourcePage(S, dnUse);
+    var pdfHref = pdfPath ? (pdfPath + '#page=' + pdfPage) : '';
+    var titleFull = (prefixTitle ? prefixTitle + ': ' : '') + S.name + ' (' + dnUse + ')';
 
-    if (S.mode === 'afc' && D.afcSteps) {
-      D.afcSteps.forEach(function (st) {
-        var lh = st[0], pos = st[1], minDp = st[2] || 10;
-        var y = yOf(lh);
-        var active = calc.ok && calc.settingValue === pos;
-        svg.push('<line x1="' + xOf(minDp).toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + xOf(S.dpMaxNoise || 60).toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + (active ? 'var(--primary)' : 'var(--return-line)') + '" stroke-width="' + (active ? '2.8' : '1.3') + '" opacity="' + (active ? '1' : '0.65') + '"/>');
-        svg.push('<text x="' + (xOf(S.dpMaxNoise || 60) + 4).toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="10" font-weight="' + (active ? '700' : '500') + '" fill="' + (active ? 'var(--primary)' : 'var(--text-muted)') + '">' + pos + ' (' + lh + ')</text>');
-      });
-    } else if (S.mode === 'fixed_kv_return_bal') {
-      var kvF = D.kvFixedXp2K || D.kvs;
-      var ptsF = [];
-      for (var d = 0; d <= dpMax; d += dpMax / 32) {
-        ptsF.push(xOf(d).toFixed(1) + ',' + yOf(100 * kvF * Math.sqrt(d)).toFixed(1));
-      }
-      svg.push('<polyline fill="none" stroke="var(--primary)" stroke-width="2.4" points="' + ptsF.join(' ') + '"/>');
-      svg.push('<text x="' + (padL + plotW + 4) + '" y="' + (yOf(100 * kvF * Math.sqrt(dpMax)) + 4).toFixed(1) + '" font-size="10.5" font-weight="700" fill="var(--primary)">Kv=' + kvF + '</text>');
+    var h = '<div class="zavod-panel">';
+    h += '<div class="zavod-panel-h"><span>' + esc(titleFull) + ' <span style="font-weight:500;color:var(--text-muted);">· ' + esc(S.sourceDoc) + '</span></span>';
+    h += '<div class="zavod-actions">';
+    h += '<button type="button" class="btn" data-zoom-src="' + esc(imgSrc) + '" data-zoom-title="' + esc(titleFull) + '">🔍 Kattalashtirish</button>';
+    if (pdfHref) {
+      h += '<a class="btn" href="' + esc(pdfHref) + '" target="_blank" rel="noopener" style="text-decoration:none;">📄 Zavod PDF pasporti (' + pdfPage + '-bet)</a>';
+    }
+    h += '</div></div>';
+    h += '<div class="zavod-img-box"><img class="zavod-nomo-img" src="' + esc(imgSrc) + '" alt="' + esc(titleFull + ' zavod nomogrammasi') + '" data-zoom-src="' + esc(imgSrc) + '" data-zoom-title="' + esc(titleFull) + '"></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderFactoryNomogramCard(S, dnCode, calc, branchRes) {
+    var html = '<section class="card" id="zavodNomogramCard"><h2 class="card-h">Zavod Original Pasport Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(S.name) + ' · ' + esc(dnCode) + '</span></h2>';
+
+    if (calc && calc.ok && calc.flow) {
+      var dp = calc.dpKpa;
+      var mbar = (dp * 10).toFixed(1);
+      var mmh2o = Math.round(dp * 101.972);
+      var bar = (dp / 100).toFixed(3);
+      var gKg = calc.flow.gKgH.toFixed(1);
+      var gLh = calc.flow.gLh.toFixed(1);
+      var gLs = calc.flow.gLs.toFixed(3);
+      var exactNote = (calc.settingInterp != null && calc.settingValue != null && Math.abs(calc.settingInterp - calc.settingValue) > 1e-3)
+        ? ' <span style="color:var(--text-muted);font-weight:500;">(aniq: ' + calc.settingInterp + ')</span>'
+        : '';
+      html += '<div class="zavod-ref-strip">Kiritilgan nuqta: <b>ΔP = ' + dp.toFixed(2) + ' kPa</b> (' + mbar + ' mbar · ' + mmh2o + ' mmH₂O · ' + bar + ' bar) &nbsp;|&nbsp; Oqim = <b>' + gKg + ' kg/soat</b> (' + gLh + ' l/soat · ' + gLs + ' l/s) &nbsp;|&nbsp; Tavsiya nastroyka: <b>' + esc(calc.settingLabel) + '</b>' + exactNote + '</div>';
+    } else if (branchRes && branchRes.summary) {
+      html += '<div class="zavod-ref-strip">Tanlangan kran: <b>' + esc(S.name) + ' (' + esc(dnCode) + ')</b> &nbsp;|&nbsp; Radiatorlar: <b>' + branchRes.summary.count + ' ta</b> &nbsp;|&nbsp; Jami sarf: <b>' + branchRes.summary.sumGKgH + ' kg/soat</b> &nbsp;|&nbsp; Eng katta bosim: <b>' + branchRes.summary.maxDpKpa + ' kPa</b> (' + Math.round(branchRes.summary.maxDpKpa * 101.972) + ' mmH₂O)</div>';
     } else {
-      var gList = (STATE.shape === 'togri' && D.gStraight) ? D.gStraight : D.g;
-      var step = gList.length > 10 ? 2 : 1;
-      gList.forEach(function (pair, idx) {
-        var kv = pair[0], pos = pair[1];
-        var isSel = calc.ok && calc.settingValue === pos;
-        if (idx % step !== 0 && idx !== gList.length - 1 && !isSel) return;
-        var pts = [];
-        var lastY = padT + plotH;
-        for (var d = 0; d <= dpMax; d += dpMax / 32) {
-          var gVal = 100 * kv * Math.sqrt(d);
-          if (gVal > gMaxY) {
-            var dEdge = Math.pow(gMaxY / (100 * kv), 2);
-            pts.push(xOf(dEdge).toFixed(1) + ',' + yOf(gMaxY).toFixed(1));
-            lastY = yOf(gMaxY);
-            break;
-          }
-          pts.push(xOf(d).toFixed(1) + ',' + yOf(gVal).toFixed(1));
-          lastY = yOf(gVal);
-        }
-        svg.push('<polyline fill="none" stroke="' + (isSel ? 'var(--primary)' : 'var(--return-line)') + '" stroke-width="' + (isSel ? '2.8' : '1.3') + '" opacity="' + (isSel ? '1' : '0.62') + '" points="' + pts.join(' ') + '"/>');
-        var endX = pts.length ? parseFloat(pts[pts.length - 1].split(',')[0]) : padL + plotW;
-        svg.push('<text x="' + Math.min(W - 8, endX + 4).toFixed(1) + '" y="' + Math.max(padT + 10, lastY + 3).toFixed(1) + '" font-size="10" font-weight="' + (isSel ? '700' : '500') + '" fill="' + (isSel ? 'var(--primary)' : 'var(--text-muted)') + '">' + pos + '</text>');
-      });
+      html += '<div class="zavod-ref-strip">Zavod pasport grafigi va jadvali — solishtirish uchun yuqorida <b>kPa &gt; 0</b> va <b>kg/soat &gt; 0</b> kiriting.</div>';
     }
 
-    if (calc.ok && calc.flow) {
-      var px = xOf(calc.dpKpa);
-      var py = yOf(calc.flow.gKgH);
-      svg.push('<line x1="' + px.toFixed(1) + '" y1="' + padT + '" x2="' + px.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--heat-line)" stroke-width="1" stroke-dasharray="3 3"/>');
-      svg.push('<line x1="' + padL + '" y1="' + py.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + py.toFixed(1) + '" stroke="var(--heat-line)" stroke-width="1" stroke-dasharray="3 3"/>');
-      svg.push('<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="6" fill="var(--heat-line)" stroke="var(--surface)" stroke-width="2"/>');
-      var lblAnchor = px > padL + plotW * 0.65 ? 'end' : 'start';
-      var lblDx = lblAnchor === 'end' ? -10 : 10;
-      svg.push('<text x="' + (px + lblDx).toFixed(1) + '" y="' + Math.max(padT + 14, py - 8).toFixed(1) + '" text-anchor="' + lblAnchor + '" font-size="11.5" font-weight="700" fill="var(--heat)">' + calc.dpKpa.toFixed(2) + ' kPa · ' + calc.flow.gKgH.toFixed(1) + ' kg/soat</text>');
+    if (S.mode === 'fixed_kv_return_bal' && S.pairReturnId && API.SERIES_MAP[S.pairReturnId]) {
+      var retS = API.SERIES_MAP[S.pairReturnId];
+      html += '<div class="zavod-pair-grid">';
+      html += buildSingleFactoryPanel(S, dnCode, '1) Podacha krani');
+      html += buildSingleFactoryPanel(retS, dnCode, '2) Juft obratka (balanslash)');
+      html += '</div>';
+    } else {
+      html += buildSingleFactoryPanel(S, dnCode, '');
     }
 
-    svg.push('</svg>');
-    return svg.join('');
+    html += '</section>';
+    return html;
   }
 
   function renderSingleOut() {
     var brandSeries = getSeriesForBrand(STATE.brandId);
     var S = API.SERIES_MAP[STATE.seriesId] || brandSeries[0];
     var dnKeys = Object.keys(S.dns);
-    var D = S.dns[STATE.dn] || S.dns[dnKeys[0]];
+    var dnUse = S.dns[STATE.dn] ? STATE.dn : dnKeys[0];
     var calc = API.calcValve({
       seriesId: S.id,
-      dn: STATE.dn,
+      dn: dnUse,
       shape: STATE.shape,
       dpKpa: STATE.dpKpa,
       gKgH: STATE.gKgH
@@ -477,10 +477,14 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var html = '';
     if (!calc.ok) {
       html += '<div class="card"><div class="guide-box bad"><b>Xatolik:</b> ' + esc(calc.error) + '</div></div>';
+      html += renderFactoryNomogramCard(S, dnUse, calc, null);
     } else {
+      var exactSub = (calc.settingInterp != null && calc.settingValue != null && Math.abs(calc.settingInterp - calc.settingValue) > 1e-3)
+        ? 'aniq: ' + calc.settingInterp + ' · '
+        : '';
       html += '<section class="card"><h2 class="card-h">Hisob Natijasi ' + statusPill(calc) + '</h2>';
       html += '<div class="kpi-grid">';
-      html += '<div class="kpi primary"><div class="kpi-lbl">Kran sozlamasi</div><div class="kpi-val">' + esc(calc.settingLabel) + '</div><div class="kpi-sub">' + (calc.kvPicked ? 'Tanlangan Kv = ' + calc.kvPicked : (calc.afcFlowLh ? 'Dinamik cheklash' : '')) + '</div></div>';
+      html += '<div class="kpi primary"><div class="kpi-lbl">Kran sozlamasi</div><div class="kpi-val">' + esc(calc.settingLabel) + '</div><div class="kpi-sub">' + exactSub + (calc.kvPicked ? 'Tanlangan Kv = ' + calc.kvPicked : (calc.afcFlowLh ? 'Dinamik cheklash' : '')) + '</div></div>';
       html += '<div class="kpi"><div class="kpi-lbl">Kiritilgan qiymat</div><div class="kpi-val">' + calc.dpKpa.toFixed(2) + ' kPa · ' + calc.flow.gKgH.toFixed(1) + ' kg/soat</div><div class="kpi-sub">~' + calc.flow.gLh.toFixed(1) + ' l/soat</div></div>';
       html += '<div class="kpi"><div class="kpi-lbl">Kerakli Kv / Kran Kvs</div><div class="kpi-val">Kv = ' + calc.kvReq.toFixed(3) + '</div><div class="kpi-sub">' + (calc.kvs ? 'Kvs = ' + calc.kvs : 'AFC (10..' + calc.dpNoiseLimit + ' kPa)') + '</div></div>';
       html += '<div class="kpi ' + kpiStatusCls + '"><div class="kpi-lbl">Shovqin nazorati</div><div class="kpi-val">' + (calc.noiseWarn ? '> ' + calc.dpNoiseLimit + ' kPa — Shovqin!' : '≤ ' + calc.dpNoiseLimit + ' kPa — Tinch ✓') + '</div><div class="kpi-sub">' + (calc.noiseWarn ? 'Bosimni pasaytiring' : 'Chegara ≤ ' + calc.dpNoiseLimit + ' kPa') + '</div></div>';
@@ -489,14 +493,13 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       html += '<div class="guide-box ' + guideCls + '"><b>Montajchi yo‘riqnomasi:</b> ' + esc(calc.guide) + '</div>';
 
       html += '<div class="meta-list">';
-      html += '<div class="meta-item"><div class="meta-k">Zavod artikuli (' + esc(STATE.dn) + ')</div><div class="meta-v">' + esc(calc.articleText) + '</div></div>';
+      html += '<div class="meta-item"><div class="meta-k">Zavod artikuli (' + esc(dnUse) + ')</div><div class="meta-v">' + esc(calc.articleText) + '</div></div>';
       html += '<div class="meta-item"><div class="meta-k">Termogolovka rezbasi</div><div class="meta-v">' + esc(S.headThread) + '</div></div>';
       html += '<div class="meta-item"><div class="meta-k">Sozlash kaliti / usuli</div><div class="meta-v">' + esc(S.wrench) + '</div></div>';
       html += '<div class="meta-item"><div class="meta-k">PN / Tmax / Manba</div><div class="meta-v">PN' + S.pn + ' · ' + S.tMax + '°C · ' + esc(S.sourceDoc) + '</div></div>';
       html += '</div></section>';
 
-      html += '<section class="card"><h2 class="card-h">Pasport Kv–ΔP–G Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(STATE.dn) + ' · ' + esc(S.sourceDoc) + '</span></h2>';
-      html += '<div class="nomo-wrap">' + renderNomogramSvg(S, D, calc) + '</div></section>';
+      html += renderFactoryNomogramCard(S, dnUse, calc, null);
     }
     return html;
   }
@@ -602,13 +605,16 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       html += '<td><input type="number" min="0" max="150" step="0.01" data-rad-idx="' + idx + '" data-rad-field="dpKpa" value="' + esc(dpVal) + '"></td>';
       html += '<td><input type="number" min="0" step="0.1" data-rad-idx="' + idx + '" data-rad-field="gKgH" value="' + esc(gVal) + '"></td>';
       html += '<td class="c-kvreq">' + (c.ok ? c.kvReq.toFixed(3) : '—') + '</td>';
-      html += '<td class="c-set"><b style="color:var(--primary);">' + (c.ok ? esc(c.settingLabel) : '—') + '</b></td>';
+      html += '<td class="c-set">' + formatSettingCell(c) + '</td>';
       html += '<td class="c-kvpick">' + (c.ok && c.kvPicked ? c.kvPicked : '—') + '</td>';
       html += '<td class="c-stat" style="text-align:center;">' + statusPill(c) + '</td>';
       html += '<td style="text-align:center;"><button type="button" class="btn del" data-del-rad="' + idx + '" aria-label="O‘chirish">✕</button></td>';
       html += '</tr>';
     });
     html += '</tbody></table></div></section>';
+
+    var dnBrUse = S.dns[STATE.dn] ? STATE.dn : Object.keys(S.dns)[0];
+    html += '<div id="branchNomogramWrap">' + renderFactoryNomogramCard(S, dnBrUse, null, res) + '</div>';
 
     html += '<section class="card"><h2 class="card-h">Artikulli Smeta (BOM)</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>Pozitsiya</th><th>Brend</th><th>Model</th><th>DN</th><th>Artikul / Rezba</th><th>Soni</th></tr></thead><tbody>';
     res.bom.forEach(function (b) {
@@ -639,7 +645,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       html += '<td><b>' + esc(b.shortName) + '</b></td>';
       html += '<td style="text-align:left;">' + esc(s.name) + ' <span style="color:var(--text-muted);font-size:11px;">(' + dn + ')</span></td>';
       html += '<td style="text-align:left;">' + esc(s.categoryLabel) + '</td>';
-      html += '<td><b style="color:var(--primary);">' + (c.ok ? esc(c.settingLabel) : '—') + '</b></td>';
+      html += '<td>' + formatSettingCell(c) + '</td>';
       html += '<td>' + (c.ok && c.kvPicked ? c.kvPicked : '—') + '</td>';
       html += '<td>' + (c.kvs != null ? c.kvs : 'AFC') + '</td>';
       html += '<td>' + s.dpMaxNoise + ' kPa</td>';
@@ -722,10 +728,15 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       var cKvPick = tr.querySelector('.c-kvpick');
       var cStat = tr.querySelector('.c-stat');
       if (cKvReq) cKvReq.textContent = c.ok ? c.kvReq.toFixed(3) : '—';
-      if (cSet) cSet.innerHTML = '<b style="color:var(--primary);">' + (c.ok ? esc(c.settingLabel) : '—') + '</b>';
+      if (cSet) cSet.innerHTML = formatSettingCell(c);
       if (cKvPick) cKvPick.textContent = (c.ok && c.kvPicked) ? c.kvPicked : '—';
       if (cStat) cStat.innerHTML = statusPill(c);
     });
+    var brStrip = document.querySelector('#branchNomogramWrap .zavod-ref-strip');
+    if (brStrip && res && res.summary) {
+      var dnBr = S.dns[STATE.dn] ? STATE.dn : Object.keys(S.dns)[0];
+      brStrip.innerHTML = 'Tanlangan kran: <b>' + esc(S.name) + ' (' + esc(dnBr) + ')</b> &nbsp;|&nbsp; Radiatorlar: <b>' + res.summary.count + ' ta</b> &nbsp;|&nbsp; Jami sarf: <b>' + res.summary.sumGKgH + ' kg/soat</b> &nbsp;|&nbsp; Eng katta bosim: <b>' + res.summary.maxDpKpa + ' kPa</b> (' + Math.round(res.summary.maxDpKpa * 101.972) + ' mmH₂O)';
+    }
   }
 
   function bindEvents() {
@@ -813,6 +824,35 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     else root.innerHTML = renderCompare();
     bindEvents();
   }
+
+  function openZoomModal(src, title) {
+    var m = document.getElementById('zavodModal');
+    var im = document.getElementById('zmodalImg');
+    var tt = document.getElementById('zmodalTitle');
+    if (!m || !im) return;
+    im.src = src;
+    if (tt) tt.textContent = title || 'Zavod Pasport Nomogrammasi';
+    m.hidden = false;
+  }
+
+  function closeZoomModal() {
+    var m = document.getElementById('zavodModal');
+    if (m) m.hidden = true;
+  }
+
+  document.getElementById('appRoot').addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-zoom-src]') : null;
+    if (t) {
+      openZoomModal(t.getAttribute('data-zoom-src'), t.getAttribute('data-zoom-title'));
+    }
+  });
+  document.getElementById('zmodalClose').onclick = closeZoomModal;
+  document.getElementById('zavodModal').onclick = function (ev) {
+    if (ev.target === this) closeZoomModal();
+  };
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeZoomModal();
+  });
 
   document.querySelectorAll('.tab-btn').forEach(function (btn) {
     btn.onclick = function () { setState({ mode: this.getAttribute('data-mode') }); };

@@ -955,8 +955,8 @@
       },
       dns: {
         DN10: {
-          kvs: 0.65, ab: 1.0, xpNote: 'Xp=2K max=0.46, Xp=1K=0.24, Kvs=0.65 (VD.53.N)',
-          g: [[0.04,1],[0.08,2],[0.12,3],[0.19,4],[0.25,5],[0.33,6],[0.38,7],[0.46,8]]
+          kvs: 0.65, ab: 1.0, xpNote: 'VD.51.G9.02: 0.04..0.56 (N=0.56, Kvs=0.65)',
+          g: [[0.04,1],[0.08,2],[0.12,3],[0.19,4],[0.25,5],[0.33,6],[0.38,7],[0.56,8]]
         },
         DN15: {
           kvs: 1.00, ab: 1.0, xpNote: 'VDSXM302 (RA 2000): 0.04..0.75, RTW max=0.53, Kvs=1.00',
@@ -1377,20 +1377,156 @@
     return { h: best[1], req: req, kvPicked: best[0], open: true };
   }
 
-  // Chiziqli interpolyatsiya qilingan aniq N sozlama (stepless pozitsiyali kranlar uchun)
-  function interpSetting(g, req) {
+  function roundSettingHalf(rawPos, minPos, maxPos) {
+    if (!Number.isFinite(rawPos)) return rawPos;
+    var h = Math.ceil((rawPos - 1e-9) * 2) / 2;
+    if (minPos != null && Number.isFinite(minPos)) {
+      var minH = Math.ceil((minPos - 1e-9) * 2) / 2;
+      if (h < minH) h = minH;
+    }
+    if (maxPos != null && Number.isFinite(maxPos) && h > maxPos) {
+      h = maxPos;
+    }
+    return +h.toFixed(1);
+  }
+
+  function interpSettingRaw(g, req) {
     if (!g || !g.length || !(req > 0)) return null;
-    if (req <= g[0][0]) return g[0][1];
+    if (req <= g[0][0] + 1e-9) return g[0][1];
+    for (var k = 0; k < g.length; k++) {
+      if (Math.abs(g[k][0] - req) <= 1e-9) return g[k][1];
+    }
     var best = maxKvEntry(g);
-    if (req >= best[0]) return best[1];
+    if (req >= best[0] - 1e-9) return best[1];
     for (var i = 0; i < g.length - 1; i++) {
       var a = g[i], b = g[i + 1];
-      if (req >= a[0] && req <= b[0]) {
-        var f = (req - a[0]) / Math.max(1e-9, b[0] - a[0]);
-        return +(a[1] + f * (b[1] - a[1])).toFixed(2);
+      if (b[0] >= a[0] && req >= a[0] - 1e-12 && req <= b[0] + 1e-12) {
+        if (b[0] === a[0]) return a[1];
+        var f = (req - a[0]) / (b[0] - a[0]);
+        return a[1] + f * (b[1] - a[1]);
       }
     }
     return best[1];
+  }
+
+  function kvAtSetting(g, pos) {
+    if (!g || !g.length || !Number.isFinite(pos)) return null;
+    for (var i = 0; i < g.length; i++) {
+      if (Math.abs(g[i][1] - pos) < 1e-6) return g[i][0];
+    }
+    if (pos <= g[0][1]) return g[0][0];
+    var best = maxKvEntry(g);
+    if (pos >= best[1]) return best[0];
+    for (var j = 0; j < g.length - 1; j++) {
+      var a = g[j], b = g[j + 1];
+      if (pos >= a[1] && pos <= b[1]) {
+        var f = (pos - a[1]) / Math.max(1e-9, b[1] - a[1]);
+        return +(a[0] + f * (b[0] - a[0])).toFixed(3);
+      }
+    }
+    return best[0];
+  }
+
+  function formatInterp(rawPos, hHalf) {
+    if (!Number.isFinite(rawPos)) return hHalf;
+    var rounded2 = +rawPos.toFixed(2);
+    var halfBelow = +(hHalf - 0.5).toFixed(1);
+    if (rawPos > halfBelow + 1e-9 && rounded2 <= halfBelow) {
+      return +rawPos.toFixed(3);
+    }
+    return rounded2;
+  }
+
+  function interpAfcSettingRaw(steps, gLh) {
+    if (!steps || !steps.length || !(gLh > 0)) return null;
+    if (gLh <= steps[0][0] + 1e-6) return steps[0][1];
+    for (var k = 0; k < steps.length; k++) {
+      if (Math.abs(steps[k][0] - gLh) <= 1e-6) return steps[k][1];
+    }
+    var last = steps[steps.length - 1];
+    if (gLh >= last[0]) return last[1];
+    for (var i = 0; i < steps.length - 1; i++) {
+      var a = steps[i], b = steps[i + 1];
+      if (gLh >= a[0] && gLh <= b[0]) {
+        var f = (gLh - a[0]) / Math.max(1e-9, b[0] - a[0]);
+        return a[1] + f * (b[1] - a[1]);
+      }
+    }
+    return last[1];
+  }
+
+  function flowAtAfcSetting(steps, pos) {
+    if (!steps || !steps.length || !Number.isFinite(pos)) return 0;
+    for (var i = 0; i < steps.length; i++) {
+      if (Math.abs(steps[i][1] - pos) < 1e-6) return steps[i][0];
+    }
+    if (pos <= steps[0][1]) return steps[0][0];
+    var last = steps[steps.length - 1];
+    if (pos >= last[1]) return last[0];
+    for (var j = 0; j < steps.length - 1; j++) {
+      var a = steps[j], b = steps[j + 1];
+      if (pos >= a[1] && pos <= b[1]) {
+        var f = (pos - a[1]) / Math.max(1e-9, b[1] - a[1]);
+        return a[0] + f * (b[0] - a[0]);
+      }
+    }
+    return last[0];
+  }
+
+  function dpMinAtAfcSetting(steps, pos, fallbackDpMin) {
+    if (!steps || !steps.length) return fallbackDpMin || 10;
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i][1] >= pos - 1e-6) return steps[i][2] || fallbackDpMin || 10;
+    }
+    return steps[steps.length - 1][2] || fallbackDpMin || 10;
+  }
+
+  // Chiziqli interpolyatsiya qilingan aniq N sozlama
+  function interpSetting(g, req) {
+    var raw = interpSettingRaw(g, req);
+    return raw == null ? null : +raw.toFixed(2);
+  }
+
+  function resolveSourceImg(seriesId, dn) {
+    if (seriesId === 'ivar_dd_ds') {
+      if (dn === 'DN10') return 'zavod_img/crop_ivar_dd_ds_dn10.png';
+      if (dn === 'DN20') return 'zavod_img/crop_ivar_dd_ds_dn20.png';
+      return 'zavod_img/crop_ivar_dd_ds.png';
+    }
+    if (seriesId === 'ivar_vd_vs_n') {
+      if (dn === 'DN10') return 'zavod_img/crop_ivar_vd_vs_n_dn10.png';
+      return 'zavod_img/crop_ivar_vd_vs_n.png';
+    }
+    if (seriesId === 'dan_ran') {
+      if (dn === 'DN10') return 'zavod_img/crop_dan_ran_dn10.png';
+      if (dn === 'DN20') return 'zavod_img/crop_dan_ran_dn20.png';
+      return 'zavod_img/crop_dan_ran.png';
+    }
+    return 'zavod_img/crop_' + seriesId + '.png';
+  }
+
+  function resolveSourcePdf(seriesOrId, dn) {
+    var S = typeof seriesOrId === 'string' ? SERIES_MAP[seriesOrId] : seriesOrId;
+    if (!S) return '';
+    if (S.id === 'dan_ran' && dn === 'DN10') return 'zavod_pdf/dan_ran_dn10.pdf';
+    return S.sourcePdf || '';
+  }
+
+  function resolveSourcePage(seriesOrId, dn) {
+    var S = typeof seriesOrId === 'string' ? SERIES_MAP[seriesOrId] : seriesOrId;
+    if (!S) return 1;
+    var pg = S.sourcePage || 1;
+    if (S.id === 'ivar_vd_vs_n' && dn === 'DN10') pg = 4;
+    if (S.id === 'ivar_dd_ds') {
+      if (dn === 'DN10') pg = 3;
+      else if (dn === 'DN15') pg = 4;
+      else if (dn === 'DN20') pg = 5;
+    }
+    if (S.id === 'dan_ran') {
+      if (dn === 'DN10') pg = 4;
+      else if (dn === 'DN20') pg = 6;
+    }
+    return pg;
   }
 
   // Seriya bo'yicha to'liq kran hisobi
@@ -1469,18 +1605,11 @@
       guide: ''
     };
 
-    // --- A) AFC Avto-oqim cheklagich rejimi (IMI Eclipse, Danfoss RA-DV, Giacomini DB, IVAR Harmonia) ---
+    // --- A) AFC Avto-oqim cheklagich rejimi (IMI Eclipse, Danfoss RA-DV, Giacomini DB, IVAR Harmonia, RBM 3563) ---
     if (S.mode === 'afc') {
       var steps = D.afcSteps || [];
       var maxLh = steps.length ? steps[steps.length - 1][0] : 0;
-      var picked = null;
-      for (var i = 0; i < steps.length; i++) {
-        if (steps[i][0] >= flow.gLh - 1e-6) {
-          picked = steps[i];
-          break;
-        }
-      }
-      if (!picked) {
+      if (flow.gLh > maxLh + 1e-6) {
         res.status = 'small';
         res.statusText = 'kichik (oqim > ' + maxLh + ' l/soat)';
         res.settingLabel = 'kichik';
@@ -1488,21 +1617,25 @@
         res.guide = 'Radiator sarfi ' + flow.gLh.toFixed(1) + ' l/soat, bu ' + S.name + ' maksimumidan (' + maxLh + ' l/soat) katta. Kattaroq kran yoki ikki kichik radiatorga bo‘ling.';
         return res;
       }
-      var minReqDp = picked[2] || S.dpMin || 10;
-      res.settingLabel = String(picked[1]) + ' (' + picked[0] + ' l/soat)';
-      res.settingValue = picked[1];
-      res.afcFlowLh = picked[0];
+      var rawAfc = interpAfcSettingRaw(steps, flow.gLh);
+      var hAfcHalf = roundSettingHalf(rawAfc, steps[0][1], steps[steps.length - 1][1]);
+      var afcFlowHalf = +flowAtAfcSetting(steps, hAfcHalf).toFixed(1);
+      var minReqDp = dpMinAtAfcSetting(steps, hAfcHalf, S.dpMin);
+      res.settingInterp = formatInterp(rawAfc, hAfcHalf);
+      res.settingLabel = String(hAfcHalf) + ' (' + afcFlowHalf + ' l/soat)';
+      res.settingValue = hAfcHalf;
+      res.afcFlowLh = afcFlowHalf;
       res.dpMinReq = minReqDp;
       if (dp < minReqDp) {
         res.status = 'low_dp';
         res.statusText = 'ΔP past (< ' + minReqDp + ' kPa)';
-        res.guide = S.name + ' ni «' + picked[1] + '» (' + picked[0] + ' l/soat) ga qo‘ying, lekin nasos bosimi ΔP ≥ ' + minReqDp + ' kPa bo‘lishi shart (hozir ' + dp.toFixed(1) + ' kPa).';
+        res.guide = S.name + ' ni «' + hAfcHalf + '» (' + afcFlowHalf + ' l/soat) ga qo‘ying, lekin nasos bosimi ΔP ≥ ' + minReqDp + ' kPa bo‘lishi shart (hozir ' + dp.toFixed(1) + ' kPa).';
       } else if (noiseWarn) {
         res.status = 'noise';
         res.statusText = 'Shovqin (ΔP > ' + dpNoiseLimit + ' kPa)';
-        res.guide = S.name + ' ni «' + picked[1] + '» (' + picked[0] + ' l/soat) ga qo‘ying. DIQQAT: ΔP=' + dp.toFixed(1) + ' kPa > ' + dpNoiseLimit + ' kPa — shovqin bo‘ladi!';
+        res.guide = S.name + ' ni «' + hAfcHalf + '» (' + afcFlowHalf + ' l/soat) ga qo‘ying. DIQQAT: ΔP=' + dp.toFixed(1) + ' kPa > ' + dpNoiseLimit + ' kPa — shovqin bo‘ladi!';
       } else {
-        res.guide = S.name + ' halqasini «' + picked[1] + '» (' + picked[0] + ' l/soat) pozitsiyasiga buring. ' + S.wrench + '.';
+        res.guide = S.name + ' halqasini «' + hAfcHalf + '» (' + afcFlowHalf + ' l/soat) pozitsiyasiga buring. ' + S.wrench + '.';
       }
       return res;
     }
@@ -1561,7 +1694,7 @@
           return res;
         }
         if (retSet && retSet.open) {
-          var lastRet = retD.g[retD.g.length - 1];
+          var lastRet = maxKvEntry(retD.g) || retD.g[retD.g.length - 1];
           var gMaxRet = lastRet[0] * 100 * Math.sqrt(dpObr);
           var kamRetOpen = +((1 - gMaxRet / flow.gKgH) * 100).toFixed(1);
           res.status = 'open';
@@ -1583,21 +1716,26 @@
           return res;
         }
         if (retSet) {
-          var retInterp = interpSetting(retD.g, retSet.req);
-          res.settingLabel = retSet.h + ' aylanish (obratka)';
+          var maxRetEntry = maxKvEntry(retD.g);
+          var rawRetPos = interpSettingRaw(retD.g, retSet.req);
+          var hRetHalf = roundSettingHalf(rawRetPos, retD.g[0][1], maxRetEntry ? maxRetEntry[1] : null);
+          var retInterp = formatInterp(rawRetPos, hRetHalf);
+          var kvRetPicked = kvAtSetting(retD.g, hRetHalf);
+          res.settingValue = hRetHalf;
+          res.settingLabel = String(hRetHalf) + ' ayl. (obratka)';
           res.settingInterp = retInterp;
-          res.kvPicked = retSet.kvPicked;
-          res.dpActualKpa = +(dpPod + Math.pow(flow.gKgH / (100 * retSet.kvPicked), 2)).toFixed(2);
+          res.kvPicked = kvRetPicked;
+          res.dpActualKpa = +(dpPod + Math.pow(flow.gKgH / (100 * kvRetPicked), 2)).toFixed(2);
           res.returnValveResult = {
             series: retSeries,
             dn: retDn,
             dpObrKpa: +dpObr.toFixed(2),
-            turns: retSet.h,
+            turns: hRetHalf,
             turnsInterp: retInterp,
             kvReq: +retSet.req.toFixed(4),
-            kvPicked: retSet.kvPicked
+            kvPicked: kvRetPicked
           };
-          res.guide = S.name + ' da prednastroyka yo‘q (Kv=' + kvPod + ', ΔP_pod=' + dpPod.toFixed(1) + ' kPa). Qolgan ' + dpObr.toFixed(1) + ' kPa ni ' + retSeries.name + ' (' + retDn + ') da ' + retSet.h + ' aylanish ochib balanslang (' + retSeries.wrench + ').';
+          res.guide = S.name + ' da prednastroyka yo‘q (Kv=' + kvPod + ', ΔP_pod=' + dpPod.toFixed(1) + ' kPa). Qolgan ' + dpObr.toFixed(1) + ' kPa ni ' + retSeries.name + ' (' + retDn + ') da ' + hRetHalf + ' aylanish ochib balanslang (' + retSeries.wrench + ').';
           if (noiseWarn) {
             res.status = 'noise';
             res.statusText = 'Shovqin (ΔP > ' + dpNoiseLimit + ' kPa)';
@@ -1645,18 +1783,22 @@
       return res;
     }
 
-    var hInterp = interpSetting(gTable, vs.req);
-    res.settingValue = vs.h;
+    var maxGEntry = maxKvEntry(gTable);
+    var rawPos = interpSettingRaw(gTable, vs.req);
+    var hHalf = roundSettingHalf(rawPos, gTable[0][1], maxGEntry ? maxGEntry[1] : null);
+    var hInterp = formatInterp(rawPos, hHalf);
+    var kvPickedHalf = kvAtSetting(gTable, hHalf);
+    res.settingValue = hHalf;
     res.settingInterp = hInterp;
-    res.settingLabel = String(vs.h) + (S.settingUnit === 'aylanish' ? ' ayl.' : '') + (hInterp !== vs.h ? ' (~' + hInterp + ')' : '');
-    res.kvPicked = vs.kvPicked;
-    res.dpActualKpa = +Math.pow(flow.gKgH / (100 * vs.kvPicked), 2).toFixed(2);
+    res.settingLabel = String(hHalf) + (S.settingUnit === 'aylanish' ? ' ayl.' : '');
+    res.kvPicked = kvPickedHalf;
+    res.dpActualKpa = +Math.pow(flow.gKgH / (100 * kvPickedHalf), 2).toFixed(2);
     if (noiseWarn) {
       res.status = 'noise';
       res.statusText = 'Shovqin (ΔP > ' + dpNoiseLimit + ' kPa)';
-      res.guide = S.name + ' (' + dn + ') ni «' + vs.h + '» ga sozlang. OGOHLANTIRISH: ΔP=' + dp.toFixed(1) + ' kPa > ' + dpNoiseLimit + ' kPa — klapan shovqin qiladi!';
+      res.guide = S.name + ' (' + dn + ') ni «' + hHalf + '» ga sozlang. OGOHLANTIRISH: ΔP=' + dp.toFixed(1) + ' kPa > ' + dpNoiseLimit + ' kPa — klapan shovqin qiladi!';
     } else {
-      res.guide = S.name + ' (' + dn + ') ni «' + vs.h + '» ga sozlang (' + S.wrench + ').';
+      res.guide = S.name + ' (' + dn + ') ni «' + hHalf + '» ga sozlang (' + S.wrench + ').';
     }
     return res;
   }
@@ -1779,7 +1921,14 @@
     waterProps: waterProps,
     calcFlow: calcFlow,
     valveSet: valveSet,
+    roundSettingHalf: roundSettingHalf,
+    interpSettingRaw: interpSettingRaw,
+    kvAtSetting: kvAtSetting,
+    formatInterp: formatInterp,
     interpSetting: interpSetting,
+    resolveSourceImg: resolveSourceImg,
+    resolveSourcePdf: resolveSourcePdf,
+    resolveSourcePage: resolveSourcePage,
     calcValve: calcValve,
     calcBranch: calcBranch
   };
