@@ -843,10 +843,10 @@
         activeBuilt.object.rotation.x = -Math.PI / 2;
         modelRoot.add(activeBuilt.object);
 
+        updateInfoUI();
         rebuildFloor();
         rebuildDimLines();
         fitCameraToBuilt(!!keepCam);
-        updateInfoUI();
         requestRender();
       }
 
