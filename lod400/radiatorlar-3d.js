@@ -204,21 +204,27 @@
     }
     var mirrorMat = usePhys
       ? new THREE.MeshPhysicalMaterial({
-          color: 0xf1f6fc,
+          color: 0xf0f6fc,
           map: mirrorTex,
-          roughness: 0.025,
-          metalness: 0.96,
+          emissive: 0x4e6278,
+          emissiveMap: mirrorTex,
+          emissiveIntensity: 0.48,
+          roughness: 0.05,
+          metalness: 0.25,
           clearcoat: 1.0,
-          clearcoatRoughness: 0.02,
-          envMapIntensity: 2.0,
+          clearcoatRoughness: 0.03,
+          envMapIntensity: 1.6,
           side: THREE.DoubleSide
         })
       : new THREE.MeshStandardMaterial({
-          color: 0xf1f6fc,
+          color: 0xf0f6fc,
           map: mirrorTex,
-          roughness: 0.04,
-          metalness: 0.95,
-          envMapIntensity: 1.85,
+          emissive: 0x4e6278,
+          emissiveMap: mirrorTex,
+          emissiveIntensity: 0.48,
+          roughness: 0.06,
+          metalness: 0.25,
+          envMapIntensity: 1.5,
           side: THREE.DoubleSide
         });
 
@@ -274,9 +280,10 @@
     var rawId = o.seriesId || o.id;
     var sid = (typeof rawId === 'string' && Object.prototype.hasOwnProperty.call(SERIES_SPECS, rawId)) ? rawId : SERIES_IDS[0];
     var spec = SERIES_SPECS[sid];
-    var defaultSec = (spec.W_sec_mm && spec.W_sec_mm <= 32)
-      ? 16
-      : (spec.tur === 'seksiya' ? 8 : (spec.W_sec_mm && spec.W_sec_mm < 60 ? 10 : 6));
+    var ws = spec.W_sec_mm || 80;
+    var defaultSec = spec.tur === 'seksiya'
+      ? 8
+      : (ws <= 32 ? 16 : (ws <= 48 ? 10 : (ws <= 66 ? 8 : 6)));
     var nSec = spec.mode === 'block' ? 1 : clamp(Math.round(Number(o.sections) || defaultSec), 1, 25);
     var colorKey = COLOR_PALETTES[o.color] ? o.color : 'white';
     var conn = o.connection === 'bottom50' ? 'bottom50' : 'side';

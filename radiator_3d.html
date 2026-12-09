@@ -420,7 +420,7 @@
       <div class="top-actions">
         <button type="button" class="btn on" id="btn-dims" onclick="toggleDims()">📏 O'lcham chiziqlari</button>
         <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim</button>
-        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=10">🧮 Pasport Hisobi</a>
+        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=11">🧮 Pasport Hisobi</a>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
       </div>
     </header>
@@ -504,7 +504,7 @@
         <div class="sec-title"><span>Zavod Original Rasmi ↔ 1:1 3D</span><span class="ok-txt">1:1 Mos</span></div>
         <div class="ref-card">
           <div class="ref-img-wrap">
-            <img id="ref-img" src="assets/rad_ref/akfa_classic500.webp?v=10" alt="Zavod original rasmi">
+            <img id="ref-img" src="assets/rad_ref/akfa_classic500.webp?v=11" alt="Zavod original rasmi">
           </div>
           <div class="ref-cap" id="ref-cap">Rasmiy zavod katalogi asosida 1:1 tayyorlangan</div>
         </div>
@@ -529,9 +529,9 @@
     </aside>
   </div>
 
-  <script src="three_r128.min.js?v=10"></script>
-  <script src="lod400/radiator-blender-meshes.js?v=10"></script>
-  <script src="lod400/radiatorlar-3d.js?v=10"></script>
+  <script src="three_r128.min.js?v=11"></script>
+  <script src="lod400/radiator-blender-meshes.js?v=11"></script>
+  <script src="lod400/radiatorlar-3d.js?v=11"></script>
   <script>
     (function () {
       'use strict';
@@ -542,13 +542,21 @@
       // Adapt link when deployed on GitHub Pages
       var hisobLink = document.getElementById('btn-hisob-link');
       if (location.hostname.indexOf('github.io') >= 0) {
-        hisobLink.setAttribute('href', 'radiator.html?v=10');
+        hisobLink.setAttribute('href', 'radiator.html?v=11');
       }
 
       var qs = new URLSearchParams(location.search || '');
       var qSeries = qs.get('series');
       var initSpec = (qSeries && SERIES_SPECS[qSeries]) ? SERIES_SPECS[qSeries] : SERIES_SPECS['akfa_classic_500'];
-      var initSec = Math.max(3, Math.min(20, Number(qs.get('sections')) || ((initSpec.W_sec_mm && initSpec.W_sec_mm <= 32) ? 16 : 8)));
+      function recommendedSectionsForSpec(s) {
+        if (!s || s.tur === 'seksiya' || s.mode === 'block') return 8;
+        var ws = s.W_sec_mm || 80;
+        if (ws <= 32) return 16;
+        if (ws <= 48) return 10;
+        if (ws <= 66) return 8;
+        return 6;
+      }
+      var initSec = Math.max(3, Math.min(20, Number(qs.get('sections')) || recommendedSectionsForSpec(initSpec)));
 
       var STATE = {
         tur: initSpec.tur || 'seksiya',
@@ -900,7 +908,7 @@
 
         // Reference photo + caption (v4 cache-busted)
         var refImg = document.getElementById('ref-img');
-        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=10';
+        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=11';
         refImg.alt = spec.brend + ' ' + spec.nom;
         document.getElementById('ref-cap').textContent =
           spec.brend + ' · ' + spec.nom + ' (' + spec.material + ') — Zavod rasmiy surati';
@@ -1120,7 +1128,11 @@
       window.selectBrand = function (bid) {
         STATE.brandId = bid;
         var b = BRAND_LIST.filter(function (x) { return x.id === bid; })[0];
-        if (b) STATE.seriesId = b.seriesIds[0];
+        if (b) {
+          STATE.seriesId = b.seriesIds[0];
+          var fs = SERIES_SPECS[STATE.seriesId];
+          if (fs) STATE.sections = recommendedSectionsForSpec(fs);
+        }
         renderControls();
         rebuildModel(false);
       };
@@ -1130,7 +1142,7 @@
         STATE.tur = s.tur;
         STATE.brandId = s.brandId;
         STATE.seriesId = sid;
-        if (s.W_sec_mm && s.W_sec_mm <= 32 && STATE.sections < 14) STATE.sections = 16;
+        STATE.sections = recommendedSectionsForSpec(s);
         renderControls();
         rebuildModel(false);
       };
