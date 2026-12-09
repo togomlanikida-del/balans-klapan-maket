@@ -1,0 +1,1000 @@
+/**
+ * HVAC PRO — MDV & Midea Fankoyl 1:1 LOD400 Three.js Assembler
+ * Uses Blender 4.2.9 LTS meshes (`lod400/fankoyl-blender-meshes.js`)
+ * and exact factory specs (`lod400/fankoyl-mdv-midea-hisob.js`) for all 144 models.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.HvacFankoyl3D = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function base64ToUint8(b64) {
+    if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(b64, 'base64'));
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function decodeGeometry(THREE, entry, posScale) {
+    var sc = posScale || 25000.0;
+    var pb = base64ToUint8(entry.p);
+    var nb = base64ToUint8(entry.n);
+    var ib = base64ToUint8(entry.i);
+    var p16 = new Int16Array(pb.buffer, pb.byteOffset, pb.byteLength / 2);
+    var n8 = new Int8Array(nb.buffer, nb.byteOffset, nb.byteLength);
+    var i16 = new Uint16Array(ib.buffer, ib.byteOffset, ib.byteLength / 2);
+
+    var pos = new Float32Array(p16.length);
+    for (var k = 0; k < p16.length; k++) pos[k] = p16[k] / sc;
+
+    var norm = new Float32Array(n8.length);
+    for (var j = 0; j < n8.length; j++) norm[j] = n8[j] / 127.0;
+
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+    if (entry.u) {
+      var ub = base64ToUint8(entry.u);
+      var u16 = new Uint16Array(ub.buffer, ub.byteOffset, ub.byteLength / 2);
+      var uv = new Float32Array(u16.length);
+      for (var u = 0; u < u16.length; u++) uv[u] = u16[u] / 65535.0;
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    g.setIndex(new THREE.BufferAttribute(i16, 1));
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    return g;
+  }
+
+  function getBundle() {
+    if (typeof window !== 'undefined' && window.HvacFankoylBlenderMeshes) return window.HvacFankoylBlenderMeshes;
+    if (typeof globalThis !== 'undefined' && globalThis.HvacFankoylBlenderMeshes) return globalThis.HvacFankoylBlenderMeshes;
+    if (typeof require === 'function') {
+      try { return require('./fankoyl-blender-meshes.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  // Exact MDV / Midea PDF dimension table helper (mm)
+  var CHASSIS_C = { 150: 534, 250: 764, 350: 984, 500: 984, 700: 1104, 800: 1104 };
+  var BRACKET_D = { 150: 375, 250: 375, 350: 375, 500: 375, 700: 375, 800: 391 };
+  var PORT_E = { 150: 123, 250: 123, 350: 123, 500: 123, 700: 123, 800: 219 };
+  var PORT_F = { 150: 93, 250: 93, 350: 93, 500: 93, 700: 93, 800: 102 };
+  var FAN_QTY = { 150: 1, 250: 2, 350: 2, 500: 2, 700: 3, 800: 3 };
+
+  function normalizeModel(rawModel) {
+    if (rawModel && typeof rawModel === 'object' && rawModel.L && rawModel.H && rawModel.D) {
+      return rawModel;
+    }
+    return {
+      id: 'MDKH2-350-R3',
+      brand: 'MDV',
+      series: 'MDKH2',
+      chassis: 'H2',
+      size: 350,
+      rows: 3,
+      pipes: 2,
+      motor: 'AC',
+      L: 1240,
+      L_flange: 1240,
+      H: 495,
+      D: 200,
+      conn: 'G3/4',
+      drain: 18.5
+    };
+  }
+
+  function makeGalvanizedTexture(THREE) {
+    if (typeof document === 'undefined') return null;
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#aeb6bf';
+    ctx.fillRect(0, 0, 256, 256);
+    var seed = 42;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (var i = 0; i < 420; i++) {
+      var x = rnd() * 256, y = rnd() * 256, r = 6 + rnd() * 18;
+      var v = Math.floor(155 + rnd() * 55);
+      ctx.fillStyle = 'rgba(' + v + ',' + (v + 3) + ',' + (v + 7) + ',0.32)';
+      ctx.beginPath();
+      for (var k = 0; k < 5; k++) {
+        var a = (k / 5) * Math.PI * 2 + rnd() * 0.5;
+        var px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 2);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makeBrandBadgeTexture(THREE, brandMode) {
+    if (typeof document === 'undefined' || !brandMode || brandMode === 'generic') return null;
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 64;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 64);
+    if (brandMode === 'MDV') {
+      ctx.fillStyle = '#0f3c7d';
+      ctx.font = '900 36px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('MDV', 14, 34);
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(102, 22, 10, 20);
+    } else if (brandMode === 'Midea') {
+      ctx.fillStyle = '#009fe3';
+      ctx.font = 'italic 800 36px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Midea', 14, 34);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makeKjrTexture(THREE, brandMode, tempC, speed) {
+    if (typeof document === 'undefined') return null;
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, 256, 256);
+    // Upper glossy dark bezel + LCD window
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(4, 4, 248, 146);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(22, 34, 212, 106);
+    // Brand header
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 14px sans-serif';
+    ctx.textAlign = 'center';
+    var lbl = brandMode === 'MDV' ? 'MDV' : (brandMode === 'Midea' ? 'Midea' : 'HVAC PRO');
+    ctx.fillText(lbl, 128, 22);
+    // Set temp readout
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 46px monospace';
+    ctx.fillText((tempC || 22).toFixed(1), 138, 86);
+    ctx.font = '700 15px sans-serif';
+    ctx.fillText('COOL', 48, 72);
+    var sp = speed === 'L' ? 'FAN I' : (speed === 'M' ? 'FAN II' : 'FAN III');
+    ctx.fillText(sp, 62, 120);
+    ctx.fillText('09:35', 186, 124);
+    // Bottom touch buttons
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    for (var col = 0; col < 5; col++) {
+      for (var row = 0; row < 2; row++) {
+        ctx.beginPath();
+        ctx.arc(36 + col * 46, 184 + row * 40, 11, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(220, 184, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    var tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function disposeObject(obj) {
+    if (!obj) return;
+    obj.traverse(function (n) {
+      if (n.geometry && !n.userData.sharedGeom && typeof n.geometry.dispose === 'function') {
+        n.geometry.dispose();
+      }
+      if (n.material) {
+        var mats = Array.isArray(n.material) ? n.material : [n.material];
+        mats.forEach(function (m) {
+          if (m && !m.userData.sharedMat && typeof m.dispose === 'function') {
+            if (m.map && !m.userData.sharedMap && typeof m.map.dispose === 'function') m.map.dispose();
+            m.dispose();
+          }
+        });
+      }
+    });
+  }
+
+  function create(THREE) {
+    var bundle = getBundle();
+    var geomCache = {};
+    var galvTex = makeGalvanizedTexture(THREE);
+
+    function getGeo(key) {
+      if (geomCache[key]) return geomCache[key];
+      if (!bundle || !bundle.meshes || !bundle.meshes[key]) return null;
+      var g = decodeGeometry(THREE, bundle.meshes[key], bundle.posScale);
+      geomCache[key] = g;
+      return g;
+    }
+
+    function createMats(xrayMode) {
+      var shellOp = xrayMode ? 0.17 : 1.0;
+      var shellTrans = xrayMode;
+      var mats = {
+        casingWhite: new THREE.MeshStandardMaterial({
+          color: 0xf7f9fc, roughness: 0.36, metalness: 0.08,
+          transparent: shellTrans, opacity: shellOp, depthWrite: !shellTrans,
+          side: THREE.DoubleSide
+        }),
+        absTop: new THREE.MeshStandardMaterial({
+          color: 0xdce2ea, roughness: 0.46, metalness: 0.05,
+          transparent: shellTrans, opacity: xrayMode ? 0.22 : 1.0, depthWrite: !shellTrans,
+          side: THREE.DoubleSide
+        }),
+        galvanized: new THREE.MeshStandardMaterial({
+          color: 0xbac2cb, map: galvTex, roughness: 0.42, metalness: 0.72,
+          transparent: false, side: THREE.DoubleSide
+        }),
+        galvShell: new THREE.MeshStandardMaterial({
+          color: 0xbac2cb, map: galvTex, roughness: 0.42, metalness: 0.72,
+          transparent: shellTrans, opacity: xrayMode ? 0.22 : 1.0, depthWrite: !shellTrans,
+          side: THREE.DoubleSide
+        }),
+        darkRecess: new THREE.MeshStandardMaterial({
+          color: 0x1e293b, roughness: 0.80, metalness: 0.15
+        }),
+        oporaGrey: new THREE.MeshStandardMaterial({
+          color: 0xdbe1e8, roughness: 0.46, metalness: 0.06
+        }),
+        copper: new THREE.MeshStandardMaterial({
+          color: 0xd47a46, roughness: 0.28, metalness: 0.88
+        }),
+        brass: new THREE.MeshStandardMaterial({
+          color: 0xd6a93f, roughness: 0.30, metalness: 0.86
+        }),
+        aluFin: new THREE.MeshStandardMaterial({
+          color: 0x92b4d4, roughness: 0.34, metalness: 0.78
+        }),
+        aluSilver: new THREE.MeshStandardMaterial({
+          color: 0xd1d8e0, roughness: 0.30, metalness: 0.85
+        }),
+        voluteDark: new THREE.MeshStandardMaterial({
+          color: 0x475569, roughness: 0.50, metalness: 0.35, side: THREE.DoubleSide
+        }),
+        wheelSteel: new THREE.MeshStandardMaterial({
+          color: 0xcbd5e1, roughness: 0.32, metalness: 0.78, side: THREE.DoubleSide
+        }),
+        motorBody: new THREE.MeshStandardMaterial({
+          color: 0x334155, roughness: 0.45, metalness: 0.60
+        }),
+        puFoam: new THREE.MeshStandardMaterial({
+          color: 0x272d38, roughness: 0.85, metalness: 0.05
+        }),
+        pcbGreen: new THREE.MeshStandardMaterial({
+          color: 0x15803d, roughness: 0.55, metalness: 0.15
+        }),
+        actuatorWhite: new THREE.MeshStandardMaterial({
+          color: 0x38bdf8, roughness: 0.38, metalness: 0.15
+        }),
+        pipeCold: new THREE.MeshStandardMaterial({
+          color: 0x0ea5e9, roughness: 0.35, metalness: 0.45
+        }),
+        pipeHot: new THREE.MeshStandardMaterial({
+          color: 0xef4444, roughness: 0.35, metalness: 0.45
+        }),
+        drainPipe: new THREE.MeshStandardMaterial({
+          color: 0x64748b, roughness: 0.55, metalness: 0.25
+        })
+      };
+      if (galvTex) {
+        mats.galvanized.userData.sharedMap = true;
+        mats.galvShell.userData.sharedMap = true;
+      }
+      return mats;
+    }
+
+    function addMesh(parent, geo, mat, name, role, sharedGeo) {
+      var m = new THREE.Mesh(geo, mat);
+      m.name = name;
+      m.userData.role = role || 'part';
+      m.userData.part = name;
+      m.userData.sharedGeom = !!sharedGeo;
+      m.castShadow = !mat.transparent;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    /**
+     * Build 1:1 Fancoil 3D Assembly.
+     * opts:
+     *   model: FankoylEngine model object (any of 144)
+     *   brandMode: 'auto' | 'MDV' | 'Midea' | 'generic'
+     *   viewMode: 'closed' | 'xray' | 'cutaway' | 'exploded'
+     *   mount: 'floor' | 'ceiling'
+     *   pipeSide: 'left' | 'right'
+     *   showValve: boolean
+     *   showController: boolean
+     *   showOpora: boolean (H2 floor feet; default true on H2 floor unless disabled)
+     *   tempC: number (controller display)
+     *   speed: 'H' | 'M' | 'L'
+     */
+    function build(opts) {
+      opts = opts || {};
+      var model = normalizeModel(opts.model);
+      var chassis = model.chassis || 'H2'; // H1 | H2 | H3
+      var size = model.size || 350;
+      var rows = model.rows || 3;         // 3 | 4
+      var pipes = model.pipes || 2;       // 2 | 4
+      var isDC = model.motor === 'DC';
+      var viewMode = opts.viewMode || 'closed';
+      var xray = viewMode === 'xray';
+      var cutaway = viewMode === 'cutaway';
+      var exploded = viewMode === 'exploded';
+      var mount = opts.mount || 'floor';
+      var pipeSide = opts.pipeSide === 'right' ? 'right' : 'left';
+      var sideSign = pipeSide === 'left' ? 1 : -1; // +1: pipes -X, e-box +X; -1: swapped!
+      var brandMode = opts.brandMode && opts.brandMode !== 'auto' ? opts.brandMode : (model.brand || 'MDV');
+      var showValve = !!opts.showValve;
+      var showCtrl = !!opts.showController;
+      var showOpora = opts.showOpora !== undefined ? !!opts.showOpora : (chassis === 'H2' && mount === 'floor');
+
+      var L = model.L / 1000.0;
+      var Lf = (model.L_flange || model.L) / 1000.0;
+      var H = model.H / 1000.0;
+      var D = model.D / 1000.0;
+      var C_width = (CHASSIS_C[size] || (chassis === 'H3' ? model.L - 73 : model.L - 256)) / 1000.0;
+      var bracketPitch = (BRACKET_D[size] || 375) / 1000.0;
+      var portE = (PORT_E[size] || 123) / 1000.0;
+      var portF = (PORT_F[size] || 93) / 1000.0;
+      var fanQty = FAN_QTY[size] || 2;
+      var eboxThick = (isDC ? 71 : 39) / 1000.0;
+      var oporaH = (chassis === 'H2' && showOpora) ? 0.095 : 0.0;
+
+      var mats = createMats(xray);
+      var root = new THREE.Group();
+      root.name = 'FankoylRoot_' + model.id;
+
+      var mountGroup = new THREE.Group();
+      mountGroup.name = 'FankoylMountGroup';
+      root.add(mountGroup);
+
+      // Floor base sits at Y = 0; unit core body sits at Y = oporaH .. oporaH + H
+      var unitGroup = new THREE.Group();
+      unitGroup.name = 'FankoylUnitGroup';
+      unitGroup.position.set(0, oporaH, 0);
+      mountGroup.add(unitGroup);
+
+      var wheels = [];
+      var ex = exploded ? 1.0 : 0.0;
+
+      // -----------------------------------------------------------
+      // 1. INTERNAL GALVANIZED CHASSIS + MOTOR/FAN DECK (all series)
+      // -----------------------------------------------------------
+      var chassisGroup = new THREE.Group();
+      chassisGroup.name = 'InternalChassis';
+      unitGroup.add(chassisGroup);
+
+      var chW = chassis === 'H3' ? L : C_width;
+      var chH = chassis === 'H3' ? H : (H - 0.025);
+      var chD = chassis === 'H3' ? D : (D - 0.024);
+      var chY0 = chassis === 'H3' ? 0.0 : 0.008;
+      var wallT = 0.002;
+
+      if (chassis === 'H3') {
+        // Exact H3 Uncased Galvanized Chassis matching step_347_shot_3.png
+        // Rear panel (core bbox)
+        var backMesh = addMesh(chassisGroup, new THREE.BoxGeometry(L, H, wallT), cutaway ? mats.galvShell : mats.galvanized, 'h3_back_plate', 'body', false);
+        backMesh.position.set(0, H * 0.5, -D * 0.5 + wallT * 0.5);
+        backMesh.userData.isCoreBody = true;
+
+        // Side walls
+        for (var sx = -1; sx <= 1; sx += 2) {
+          var sideH = H;
+          var sw = addMesh(chassisGroup, new THREE.BoxGeometry(wallT, sideH, D), (cutaway && sx > 0) ? mats.galvShell : mats.galvanized, sx < 0 ? 'h3_side_L' : 'h3_side_R', 'body', false);
+          sw.position.set(sx * (L * 0.5 - wallT * 0.5), sideH * 0.5, 0);
+          sw.userData.isCoreBody = true;
+        }
+
+        // Bottom front lip rail (keeps exact D=200mm front bound & Y=0 floor contact)
+        var botRail = addMesh(chassisGroup, new THREE.BoxGeometry(L, 0.018, D), mats.galvanized, 'h3_bottom_frame', 'body', false);
+        botRail.position.set(0, 0.009, 0);
+        botRail.userData.isCoreBody = true;
+
+        // Top sloped front shield + discharge collar box reaching H exactly
+        var topSlant = addMesh(chassisGroup, new THREE.BoxGeometry(L, 0.140, 0.014), mats.galvanized, 'h3_top_front_collar', 'body', false);
+        topSlant.position.set(0, H - 0.072, D * 0.5 - 0.024);
+        topSlant.rotation.x = 0.22;
+        topSlant.userData.isCoreBody = true;
+
+        // Top Flange (exact L_flange width! userData.isFlange = true)
+        var flangeGroup = new THREE.Group();
+        flangeGroup.name = 'H3DischargeFlange';
+        flangeGroup.position.set(0, H - 0.018 + ex * 0.09, -0.01);
+        var flRear = addMesh(flangeGroup, new THREE.BoxGeometry(Lf, 0.018, 0.016), mats.galvanized, 'h3_flange_back', 'flange', false);
+        flRear.position.set(0, 0.009, -0.056);
+        flRear.userData.isFlange = true;
+        var flFront = addMesh(flangeGroup, new THREE.BoxGeometry(Lf, 0.018, 0.016), mats.galvanized, 'h3_flange_front', 'flange', false);
+        flFront.position.set(0, 0.009, 0.056);
+        flFront.userData.isFlange = true;
+        for (var fx = -1; fx <= 1; fx += 2) {
+          var flEar = addMesh(flangeGroup, new THREE.BoxGeometry(0.018, 0.018, 0.128), mats.galvanized, fx < 0 ? 'h3_flange_L' : 'h3_flange_R', 'flange', false);
+          flEar.position.set(fx * (Lf * 0.5 - 0.009), 0.009, 0);
+          flEar.userData.isFlange = true;
+        }
+        chassisGroup.add(flangeGroup);
+
+        // 4 Galvanized L-brackets (`D = 375/391 mm` pitch, `47 mm` bottom offset)
+        var geoBracket = getGeo('l_bracket');
+        if (geoBracket) {
+          for (var bx = -1; bx <= 1; bx += 2) {
+            for (var by = 0; by < 2; by++) {
+              var br = addMesh(chassisGroup, geoBracket, mats.galvanized, 'l_bracket_' + (bx < 0 ? 'L' : 'R') + by, 'bracket', true);
+              var yPos = 0.047 + by * bracketPitch;
+              br.position.set(bx * (L * 0.5 + 0.001 + ex * 0.04), yPos, -D * 0.5 + 0.025);
+              if (bx < 0) br.scale.x = -1;
+            }
+          }
+        }
+      } else {
+        // Internal chassis inside H1 / H2
+        var inBack = addMesh(chassisGroup, new THREE.BoxGeometry(chW, chH * 0.85, wallT), mats.galvanized, 'inner_chassis_back', 'chassis', false);
+        inBack.position.set(0, chY0 + chH * 0.45, -D * 0.5 + 0.012);
+        for (var isx = -1; isx <= 1; isx += 2) {
+          var inSide = addMesh(chassisGroup, new THREE.BoxGeometry(wallT, chH * 0.82, chD * 0.78), mats.galvanized, isx < 0 ? 'inner_side_L' : 'inner_side_R', 'chassis', false);
+          inSide.position.set(isx * chW * 0.5, chY0 + chH * 0.43, -0.006);
+        }
+      }
+
+      // Fan horizontal deck plate separating coil zone & fan scroll zone
+      var fanDeckY = H * 0.52;
+      var fanDeck = addMesh(chassisGroup, new THREE.BoxGeometry(chW - 0.006, 0.003, chD * 0.76), mats.galvanized, 'fan_deck_plate', 'chassis', false);
+      fanDeck.position.set(0, fanDeckY, -0.008);
+
+      // -----------------------------------------------------------
+      // 2. CENTRIFUGAL BLOWERS (1 / 2 / 3) + DUAL-SHAFT MOTOR (1)
+      // -----------------------------------------------------------
+      var blowerGroup = new THREE.Group();
+      blowerGroup.name = 'BlowerAssembly';
+      blowerGroup.position.set(0, fanDeckY + 0.084 + ex * 0.14, -0.014 + ex * 0.06);
+      unitGroup.add(blowerGroup);
+
+      var geoVolute = getGeo('volute_shell');
+      var geoWheel = getGeo('blower_wheel');
+      var geoMotor = getGeo(isDC ? 'fan_motor_dc' : 'fan_motor_ac');
+
+      var fanOffsets = [];
+      if (fanQty === 1) {
+        fanOffsets = [-0.055];
+      } else if (fanQty === 2) {
+        var span2 = Math.min(chW * 0.30, 0.245);
+        fanOffsets = [-span2, span2];
+      } else {
+        var span3 = Math.min(chW * 0.31, 0.325);
+        fanOffsets = [-span3, 0.0, span3];
+      }
+
+      fanOffsets.forEach(function (fx, idx) {
+        var fUnit = new THREE.Group();
+        fUnit.name = 'BlowerUnit_' + idx;
+        fUnit.position.set(fx, 0, 0);
+        fUnit.userData.isBlower = true;
+        if (geoVolute) {
+          var vShell = addMesh(fUnit, geoVolute, xray ? mats.voluteDark : mats.voluteDark, 'volute_' + idx, 'blower', true);
+          vShell.rotation.y = Math.PI; // discharge points upward + slightly forward (+Z)
+          if (cutaway && idx === fanOffsets.length - 1) {
+            vShell.material = mats.galvShell;
+          }
+        }
+        if (geoWheel) {
+          var wheelMesh = addMesh(fUnit, geoWheel, mats.wheelSteel, 'blower_wheel_' + idx, 'blower', true);
+          wheels.push(wheelMesh);
+        }
+        blowerGroup.add(fUnit);
+      });
+
+      // Single Central / Offset Motor (always 1 motor per spec)
+      if (geoMotor) {
+        var motorX = fanQty === 1 ? 0.115 : (fanQty === 2 ? 0.0 : -fanOffsets[2] * 0.5);
+        var motorMesh = addMesh(blowerGroup, geoMotor, mats.motorBody, 'fan_motor_0', 'motor', true);
+        motorMesh.position.set(motorX, 0, 0);
+        if (fanQty === 3) motorMesh.scale.x = 1.85;
+        else if (fanQty === 2) motorMesh.scale.x = 1.45;
+        else motorMesh.scale.x = 0.72;
+        motorMesh.userData.isMotor = true;
+      }
+
+      // -----------------------------------------------------------
+      // 3. INCLINED Cu-Al HEAT EXCHANGER COIL (`rows = 3 | 4`, Ø7.94 mm)
+      // -----------------------------------------------------------
+      var coilGroup = new THREE.Group();
+      coilGroup.name = 'HeatExchangerCoil';
+      // Inclined in lower front intake zone
+      var coilSpanX = chW - 0.068;
+      var coilCenterY = H * 0.27;
+      var coilZ = 0.008;
+      coilGroup.position.set(0, coilCenterY + ex * 0.02, coilZ + ex * 0.085);
+      coilGroup.rotation.x = -0.34; // ~19.5° lean like Fig 4-2 / 4-3
+      unitGroup.add(coilGroup);
+
+      var coilH = H * 0.42;
+      var rowPitch = 0.019;
+      var coilThick = rows * rowPitch;
+      var tubePitchY = 0.021;
+      var nTubeRowsY = Math.max(5, Math.floor((coilH - 0.025) / tubePitchY));
+
+      // Hydrophilic blue-silver aluminum fins (layered thin slotted plates for true 3D fin shimmer)
+      var nFinSlices = Math.min(34, Math.max(18, Math.round(coilSpanX / 0.026)));
+      var finGeo = new THREE.BoxGeometry(0.0014, coilH, coilThick);
+      for (var fi = 0; fi < nFinSlices; fi++) {
+        var fX = -coilSpanX * 0.5 + 0.012 + (fi / (nFinSlices - 1)) * (coilSpanX - 0.024);
+        var fin = addMesh(coilGroup, finGeo, mats.aluFin, 'coil_fin_' + fi, 'coil', fi > 0);
+        fin.position.set(fX, 0, 0);
+        fin.userData.sharedGeom = fi > 0;
+      }
+      // Subtle translucent fin core block so fins feel dense without lagging
+      var finCore = addMesh(coilGroup, new THREE.BoxGeometry(coilSpanX - 0.022, coilH - 0.008, coilThick - 0.004),
+        new THREE.MeshStandardMaterial({ color: 0x8fb5d9, roughness: 0.36, metalness: 0.72, transparent: true, opacity: 0.34 }),
+        'coil_fin_matrix', 'coil', false);
+      finCore.position.set(0, 0, 0);
+
+      // Galvanized Coil End Plates
+      for (var cs = -1; cs <= 1; cs += 2) {
+        var cPlate = addMesh(coilGroup, new THREE.BoxGeometry(0.004, coilH + 0.014, coilThick + 0.012), mats.galvanized, 'coil_endplate_' + (cs < 0 ? 'L' : 'R'), 'coil', false);
+        cPlate.position.set(cs * (coilSpanX * 0.5), 0, 0);
+      }
+
+      // Ø7.94 mm Copper Tube Rows (explicit `rows` = 3 or 4!)
+      var geoUbend = getGeo('coil_ubend');
+      var tubeGeo = new THREE.CylinderGeometry(0.00397, 0.00397, coilSpanX + 0.016, 10);
+      tubeGeo.rotateZ(Math.PI / 2);
+
+      for (var rIdx = 0; rIdx < rows; rIdx++) {
+        var rZ = -coilThick * 0.5 + (rIdx + 0.5) * rowPitch;
+        var isHotZone = (pipes === 4 && rIdx === rows - 1);
+        var rMat = isHotZone ? mats.pipeHot : mats.copper;
+        for (var ti = 0; ti < nTubeRowsY; ti++) {
+          var tY = -(nTubeRowsY - 1) * 0.5 * tubePitchY + ti * tubePitchY;
+          var tMesh = addMesh(coilGroup, tubeGeo, rMat, 'coil_tube_r' + rIdx + '_' + ti, 'coil_tube', true);
+          tMesh.position.set(0, tY, rZ);
+          tMesh.userData.coilRow = rIdx;
+          tMesh.userData.isHotRow = isHotZone;
+
+          // U-bend return hairpins on return side (opposite piping) & paired on header side
+          if (geoUbend && ti % 2 === 0 && ti + 1 < nTubeRowsY) {
+            var ub = addMesh(coilGroup, geoUbend, rMat, 'coil_ubend_r' + rIdx + '_' + ti, 'coil_ubend', true);
+            ub.position.set(sideSign * (coilSpanX * 0.5 + 0.005), tY + tubePitchY * 0.5, rZ);
+            if (sideSign > 0) ub.rotation.y = Math.PI; // bends outward away from coil on return side
+          }
+        }
+      }
+
+      // Brass Header Manifolds + Air Vent + Drain Plug on Piping Side (-sideSign * coilSpanX/2)
+      var hdrX = -sideSign * (coilSpanX * 0.5 + 0.018);
+      var coldHdr = addMesh(coilGroup, new THREE.CylinderGeometry(0.011, 0.011, coilH * 0.88, 16), mats.brass, 'coil_cold_header', 'coil_header', false);
+      coldHdr.position.set(hdrX, 0, -0.006);
+      if (pipes === 4) {
+        var hotHdr = addMesh(coilGroup, new THREE.CylinderGeometry(0.0085, 0.0085, coilH * 0.72, 14), mats.brass, 'coil_hot_header', 'coil_header', false);
+        hotHdr.position.set(hdrX, 0.01, 0.022);
+      }
+      var geoVent = getGeo('air_vent_plug');
+      if (geoVent) {
+        var ventTop = addMesh(coilGroup, geoVent, mats.brass, 'coil_air_vent', 'valve', true);
+        ventTop.position.set(hdrX, coilH * 0.44 + 0.004, -0.006);
+        var drainBot = addMesh(coilGroup, geoVent, mats.brass, 'coil_drain_plug', 'valve', true);
+        drainBot.position.set(hdrX, -coilH * 0.44 - 0.004, -0.006);
+        drainBot.rotation.x = Math.PI;
+      }
+
+      // -----------------------------------------------------------
+      // 4. V-SHAPED PU-INSULATED DRAIN PAN + Ø18.5 mm DRAIN STUB
+      // -----------------------------------------------------------
+      var panGroup = new THREE.Group();
+      panGroup.name = 'DrainPanGroup';
+      panGroup.position.set(0, 0.044 - ex * 0.065, -0.012);
+      unitGroup.add(panGroup);
+
+      var geoVPan = getGeo('v_drain_pan');
+      if (geoVPan) {
+        var vPan = addMesh(panGroup, geoVPan, mats.puFoam, 'v_drain_pan', 'drain_pan', true);
+        vPan.scale.x = chW - 0.036;
+      }
+      var geoDrainStub = getGeo('drain_stub_185');
+      if (geoDrainStub) {
+        var drainPort = addMesh(panGroup, geoDrainStub, mats.drainPipe, 'drain_stub_185', 'drain', true);
+        var drainZ = -D * 0.5 + portF;
+        drainPort.position.set(-sideSign * (chW * 0.5 - 0.018), -0.002, drainZ * 0.35);
+        if (sideSign < 0) drainPort.rotation.y = Math.PI;
+      }
+
+      // -----------------------------------------------------------
+      // 5. WATER PORTS (Z_in = 247 mm, Z_out = 277 mm, 2-pipe G3/4 vs 4-pipe RC3/4 + RC1/2)
+      // -----------------------------------------------------------
+      var portsGroup = new THREE.Group();
+      portsGroup.name = 'HydraulicPorts';
+      unitGroup.add(portsGroup);
+
+      var geoG34 = getGeo('brass_port_g34');
+      var geoRC12 = getGeo('brass_port_rc12');
+      var portX = -sideSign * (chW * 0.5 + 0.008);
+      var portZ = -D * 0.5 + portF; // exact F = 93 / 102 mm from rear!
+      var yIn = Math.min(H - 0.09, 0.247);  // Z_in = 247 mm
+      var yOut = Math.min(H - 0.06, 0.277); // Z_out = 277 mm
+
+      function placePort(geo, name, y, z, colMat) {
+        if (!geo) return null;
+        var p = addMesh(portsGroup, geo, mats.brass, name, 'port', true);
+        p.position.set(portX, y, z);
+        if (sideSign < 0) p.rotation.y = Math.PI;
+        p.userData.isWaterPort = true;
+        // Color indicator ring
+        var ring = addMesh(portsGroup, new THREE.CylinderGeometry(0.015, 0.015, 0.006, 16), colMat, name + '_ring', 'port_ring', false);
+        ring.rotation.z = Math.PI / 2;
+        ring.position.set(portX - sideSign * 0.012, y, z);
+        return p;
+      }
+
+      // Always 2 cold ports (G3/4" or RC3/4")
+      placePort(geoG34, 'port_cold_in', yIn, portZ, mats.pipeCold);
+      placePort(geoG34, 'port_cold_out', yOut, portZ + 0.022, mats.pipeCold);
+      // 4-pipe adds 2 hot ports (RC1/2") -> total 4 water ports!
+      if (pipes === 4) {
+        placePort(geoRC12 || geoG34, 'port_hot_in', yOut + 0.042, portZ - 0.018, mats.pipeHot);
+        placePort(geoRC12 || geoG34, 'port_hot_out', yOut + 0.072, portZ - 0.018, mats.pipeHot);
+      }
+
+      // Optional 3-Way Mixing Valve Assembly
+      if (showValve) {
+        var geoVBody = getGeo('valve_3way_brass');
+        var geoVAct = getGeo('valve_actuator');
+        var valveBaseX = portX - sideSign * (chassis === 'H3' ? 0.088 : 0.145);
+        function addValveSet(yPos, zPos, tag, pipeMat) {
+          var vGrp = new THREE.Group();
+          vGrp.name = 'Valve3Way_' + tag;
+          vGrp.position.set(valveBaseX, yPos, zPos);
+          // Connecting brass pipe segment from unit port to 3-way valve
+          var link = addMesh(vGrp, new THREE.CylinderGeometry(0.010, 0.010, Math.abs(valveBaseX - portX), 12), pipeMat, 'valve_link_' + tag, 'valve', false);
+          link.rotation.z = Math.PI / 2;
+          link.position.set((portX - valveBaseX) * 0.5, 0, 0);
+          if (geoVBody) addMesh(vGrp, geoVBody, mats.brass, 'valve_body_' + tag, 'valve', true);
+          if (geoVAct) addMesh(vGrp, geoVAct, mats.actuatorWhite, 'valve_act_' + tag, 'valve', true);
+          portsGroup.add(vGrp);
+        }
+        addValveSet(yIn, portZ, 'cold', mats.pipeCold);
+        if (pipes === 4) addValveSet(yOut + 0.042, portZ - 0.018, 'hot', mats.pipeHot);
+      }
+
+      // -----------------------------------------------------------
+      // 6. ELECTRIC CONTROL BOX (`AC = 39 mm` vs `DC = 71 mm` exact thickness!)
+      // -----------------------------------------------------------
+      var eboxGroup = new THREE.Group();
+      eboxGroup.name = 'ElectricBoxGroup';
+      var eboxH = 0.210;
+      var eboxD = 0.142;
+      var eboxX = sideSign * (chW * 0.5 + eboxThick * 0.5 + ex * 0.08);
+      eboxGroup.position.set(eboxX, H * 0.36, -0.014);
+      unitGroup.add(eboxGroup);
+
+      // Main galvanized enclosure base + inner PCB
+      var ebBase = addMesh(eboxGroup, new THREE.BoxGeometry(eboxThick, eboxH, eboxD),
+        (cutaway || xray) ? mats.galvShell : mats.galvanized, 'electric_box_body', 'ebox', false);
+      ebBase.userData.isEbox = true;
+      ebBase.userData.eboxThicknessMm = isDC ? 71 : 39;
+
+      // PCB + Terminal Strip + (if DC) Aluminum Finned Heatsink inside box
+      var pcb = addMesh(eboxGroup, new THREE.BoxGeometry(0.004, eboxH * 0.72, eboxD * 0.74), mats.pcbGreen, 'ebox_pcb', 'ebox_inner', false);
+      pcb.position.set(-sideSign * (eboxThick * 0.25), 0, 0);
+      var term = addMesh(eboxGroup, new THREE.BoxGeometry(0.016, 0.055, 0.024), mats.darkRecess, 'ebox_terminal_block', 'ebox_inner', false);
+      term.position.set(0, -eboxH * 0.28, 0.032);
+      if (isDC) {
+        var geoHS = getGeo('dc_heatsink');
+        if (geoHS) {
+          var hs = addMesh(eboxGroup, geoHS, mats.aluSilver, 'dc_inverter_heatsink', 'ebox_inner', true);
+          hs.position.set(sideSign * 0.005, 0.01, -0.008);
+          if (sideSign < 0) hs.rotation.y = Math.PI;
+        }
+      } else {
+        // AC run capacitor cylinder
+        var cap = addMesh(eboxGroup, new THREE.CylinderGeometry(0.014, 0.014, 0.048, 16), mats.aluSilver, 'ac_capacitor', 'ebox_inner', false);
+        cap.position.set(sideSign * 0.004, 0.025, 0.028);
+      }
+
+      // -----------------------------------------------------------
+      // 7. CASED OUTER SHELL (`H1` & `H2`: rounded R42/R38 corners, top ABS bezel, 5-louver, grille/smooth, Opora)
+      // -----------------------------------------------------------
+      if (chassis === 'H1' || chassis === 'H2') {
+        var R_corn = chassis === 'H1' ? 0.042 : 0.038;
+        var frontZ = D * 0.5;
+        var backZ = -D * 0.5;
+        var mainD = chassis === 'H1' ? (D - 0.011) : D; // H1 upper body 200 mm, lower grille +11 mm = 211 mm!
+        var upperFrontZ = backZ + mainD;
+
+        // Bottom steel base frame strip (reaches Y = 0.000 exactly)
+        var botSkirt = addMesh(unitGroup, new THREE.BoxGeometry(L - 0.024, 0.004, mainD - 0.006), mats.galvanized, 'casing_bottom_skirt', 'body', false);
+        botSkirt.position.set(0, 0.002, backZ + mainD * 0.5);
+        botSkirt.userData.isCoreBody = true;
+
+        // Rear steel frame plate
+        var backWall = addMesh(unitGroup, new THREE.BoxGeometry(L - 0.006, H - 0.02, 0.003), (xray || cutaway) ? mats.casingWhite : mats.galvanized, 'casing_back', 'body', false);
+        backWall.position.set(0, H * 0.5, backZ + 0.0015);
+        backWall.userData.isCoreBody = true;
+
+        // Left & Right Metal End Panels (with cutaway support)
+        for (var exS = -1; exS <= 1; exS += 2) {
+          var sideDepth = mainD - R_corn;
+          var sideP = addMesh(unitGroup, new THREE.BoxGeometry(0.004, H - 0.016, sideDepth),
+            (cutaway && exS > 0) ? mats.absTop : mats.casingWhite,
+            'casing_side_' + (exS < 0 ? 'L' : 'R'), 'body', false);
+          sideP.position.set(exS * (L * 0.5 - 0.002 + ex * 0.09), H * 0.5, backZ + sideDepth * 0.5);
+          sideP.userData.isCoreBody = true;
+          if (cutaway && exS > 0) {
+            sideP.material = new THREE.MeshStandardMaterial({ color: 0xf4f6f9, transparent: true, opacity: 0.14, depthWrite: false });
+          }
+
+          // Large rounded corner columns from Blender (`R = 42 / 38 mm`)
+          var geoCorner = getGeo(chassis === 'H1' ? 'h1_corner_col' : 'h2_corner_col');
+          if (geoCorner) {
+            var cH = H - 0.012;
+            var col = addMesh(unitGroup, geoCorner, (cutaway && exS > 0) ? sideP.material : mats.casingWhite, 'casing_corner_' + (exS < 0 ? 'L' : 'R'), 'body', true);
+            col.scale.y = cH;
+            // Blender corner is in +X,+Y quarter -> Three.js +X,-Z. Rotate so +X/+Z front-right or -X/+Z front-left
+            col.rotation.y = exS > 0 ? Math.PI * 0.5 : 0;
+            // Note: Blender corner (+X, +Y_B) -> Three (+X, -Z_T). At rotY=0 it goes +X, -Z (back-right).
+            // At rotY=-PI/2 it goes +Z, +X (front-right)! At rotY=PI it goes -X, +Z (front-left)!
+            col.rotation.y = exS > 0 ? -Math.PI * 0.5 : Math.PI;
+            col.position.set(exS * (L * 0.5 - R_corn + ex * 0.09), cH * 0.5 + 0.004, upperFrontZ - R_corn + ex * 0.12);
+            col.userData.isCoreBody = true;
+          }
+        }
+
+        // Front Metallic Panel Group (slides forward in Exploded, half-cut in Cutaway)
+        var frontGroup = new THREE.Group();
+        frontGroup.name = 'FrontCasingPanel';
+        frontGroup.position.set(0, 0, ex * 0.16);
+        unitGroup.add(frontGroup);
+
+        var flatW = L - 2 * R_corn;
+        if (chassis === 'H1') {
+          // Upper smooth white panel (H = 260..H-16 mm)
+          var upperH1 = H - 0.235;
+          var fpW = cutaway ? flatW * 0.42 : flatW;
+          var fpX = cutaway ? -flatW * 0.29 : 0;
+          var upPanel = addMesh(frontGroup, new THREE.BoxGeometry(fpW, upperH1, 0.004), mats.casingWhite, 'h1_front_upper', 'body', false);
+          upPanel.position.set(fpX, 0.222 + upperH1 * 0.5, upperFrontZ - 0.002);
+          upPanel.userData.isCoreBody = true;
+
+          // Lower protruding intake grille assembly (H = 216 mm, depth reaches exact `frontZ = D/2` -> 211 mm!)
+          var grH = 0.214;
+          var grBoxW = cutaway ? flatW * 0.42 : (L - 0.036);
+          var grBoxX = cutaway ? -flatW * 0.29 : 0;
+          // Recessed dark intake plenum behind louvers (contrasting black shadow slot)
+          var grBack = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW - 0.012, grH - 0.014, 0.006), mats.darkRecess, 'h1_grille_backing', 'grille', false);
+          grBack.position.set(grBoxX, 0.008 + grH * 0.5, frontZ - 0.0115);
+
+          // 2 columns x 13 horizontal slat blades matching `step_347_shot_1.png`!
+          var colW = cutaway ? (grBoxW - 0.02) : ((grBoxW - 0.056) * 0.5);
+          var nCols = cutaway ? 1 : 2;
+          var slatGeo = new THREE.BoxGeometry(colW, 0.0036, 0.009);
+          for (var gc = 0; gc < nCols; gc++) {
+            var gx = cutaway ? grBoxX : ((gc === 0 ? -1 : 1) * (colW * 0.5 + 0.010));
+            for (var gr = 0; gr < 13; gr++) {
+              var gy = 0.024 + gr * 0.0145;
+              var slat = addMesh(frontGroup, slatGeo, mats.casingWhite, 'h1_grille_slat_' + gc + '_' + gr, 'grille', true);
+              slat.position.set(gx, gy, frontZ - 0.0052);
+              slat.rotation.x = 0.16;
+              slat.userData.isCoreBody = true;
+            }
+          }
+          // Outer protruding frame posts around H1 grille
+          var sidePostGeo = new THREE.BoxGeometry(0.018, grH, 0.014);
+          var leftPost = addMesh(frontGroup, sidePostGeo, mats.casingWhite, 'h1_grille_frame_L', 'body', false);
+          leftPost.position.set(-grBoxW * 0.5 + 0.009, 0.008 + grH * 0.5, frontZ - 0.007);
+          leftPost.userData.isCoreBody = true;
+          if (!cutaway) {
+            var midPost = addMesh(frontGroup, sidePostGeo, mats.casingWhite, 'h1_grille_frame_M', 'body', false);
+            midPost.position.set(0, 0.008 + grH * 0.5, frontZ - 0.007);
+            midPost.userData.isCoreBody = true;
+            var rightPost = addMesh(frontGroup, sidePostGeo, mats.casingWhite, 'h1_grille_frame_R', 'body', false);
+            rightPost.position.set(grBoxW * 0.5 - 0.009, 0.008 + grH * 0.5, frontZ - 0.007);
+            rightPost.userData.isCoreBody = true;
+          }
+        } else {
+          // H2 Full Smooth Front Panel (`step_347_shot_2.png`) with bottom intake slot
+          var h2H = H - 0.044;
+          var fp2W = cutaway ? flatW * 0.42 : flatW;
+          var fp2X = cutaway ? -flatW * 0.29 : 0;
+          var h2Panel = addMesh(frontGroup, new THREE.BoxGeometry(fp2W, h2H, 0.005), mats.casingWhite, 'h2_front_smooth', 'body', false);
+          h2Panel.position.set(fp2X, 0.032 + h2H * 0.5, frontZ - 0.0025);
+          h2Panel.userData.isCoreBody = true;
+
+          // Subtle horizontal bottom lip fold
+          var botLip = addMesh(frontGroup, new THREE.BoxGeometry(fp2W, 0.004, 0.028), mats.casingWhite, 'h2_bottom_lip', 'body', false);
+          botLip.position.set(fp2X, 0.032, frontZ - 0.014);
+
+          // Extractable bottom Polyamide Net Filter (`Fig 4-1`)
+          var filt = addMesh(unitGroup, new THREE.BoxGeometry(chW - 0.02, 0.004, 0.135), mats.darkRecess, 'bottom_mesh_filter', 'filter', false);
+          filt.position.set(0, 0.016 - ex * 0.09, 0.015 + ex * 0.09);
+        }
+
+        // Brand Emblem Plaque upper-left (`MDV` / `Midea` / hidden if generic)
+        var brandTex = makeBrandBadgeTexture(THREE, brandMode);
+        if (brandTex) {
+          var bMat = new THREE.MeshBasicMaterial({ map: brandTex, transparent: true });
+          var bPlane = addMesh(frontGroup, new THREE.PlaneGeometry(0.088, 0.022), bMat, 'brand_emblem', 'brand', false);
+          bPlane.position.set(-L * 0.5 + 0.088, H - 0.072, upperFrontZ + 0.0012);
+        }
+
+        // Top ABS Bezel Assembly (2 side access flaps + recessed center 5-blade louver)
+        var topGroup = new THREE.Group();
+        topGroup.name = 'TopABSBezel';
+        topGroup.position.set(0, H - 0.016 + ex * 0.13, 0);
+        unitGroup.add(topGroup);
+
+        var topBezelD = mainD - 0.006;
+        var louverLen = L - 0.255;
+        var geoFlap = getGeo('top_flap_lid');
+        var geoLouver = getGeo('louver_blade');
+
+        // Left & Right top side shoulders + hinged access flap lids
+        for (var ts = -1; ts <= 1; ts += 2) {
+          if (cutaway && ts > 0) continue;
+          var shoulder = addMesh(topGroup, new THREE.BoxGeometry(0.112, 0.014, topBezelD), mats.absTop, 'top_shoulder_' + (ts < 0 ? 'L' : 'R'), 'top_abs', false);
+          shoulder.position.set(ts * (L * 0.5 - 0.058), 0.007, backZ + mainD * 0.5);
+          shoulder.userData.isCoreBody = true;
+          if (geoFlap) {
+            var lid = addMesh(topGroup, geoFlap, mats.casingWhite, 'top_flap_lid_' + (ts < 0 ? 'L' : 'R'), 'top_abs', true);
+            lid.position.set(ts * (L * 0.5 - 0.058), 0.011, backZ + mainD * 0.5 + 0.005);
+            lid.userData.isCoreBody = true;
+          }
+        }
+
+        // Center outlet tray frame (front/back ABS rails + recessed dark cavity)
+        var trayW = cutaway ? louverLen * 0.45 : louverLen;
+        var trayX = cutaway ? -louverLen * 0.275 : 0;
+        var fRail = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.016, 0.028), mats.absTop, 'top_front_rail', 'top_abs', false);
+        fRail.position.set(trayX, 0.008, upperFrontZ - 0.016);
+        fRail.userData.isCoreBody = true;
+        var bRail = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.016, 0.028), mats.absTop, 'top_rear_rail', 'top_abs', false);
+        bRail.position.set(trayX, 0.008, backZ + 0.016);
+        bRail.userData.isCoreBody = true;
+        var cavity = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.004, topBezelD - 0.056), mats.darkRecess, 'top_outlet_cavity', 'top_abs', false);
+        cavity.position.set(trayX, -0.002, backZ + mainD * 0.5);
+
+        // 5-blade Concave Louvers (`louver_blade` from Blender!)
+        if (geoLouver) {
+          for (var li = 0; li < 5; li++) {
+            var lz = backZ + 0.036 + li * ((topBezelD - 0.072) / 4);
+            var blade = addMesh(topGroup, geoLouver, mats.absTop, 'top_louver_blade_' + li, 'louver', true);
+            blade.scale.x = trayW - 0.012;
+            blade.position.set(trayX, 0.009 + ex * 0.045, lz);
+            blade.rotation.x = -0.22;
+            blade.userData.isLouver = true;
+          }
+        }
+        // Crossbar ribs across outlet grille
+        var nRibs = cutaway ? 2 : 5;
+        for (var ri = 0; ri < nRibs; ri++) {
+          var rx = trayX - trayW * 0.38 + (ri / Math.max(1, nRibs - 1)) * (trayW * 0.76);
+          var rib = addMesh(topGroup, new THREE.BoxGeometry(0.008, 0.012, topBezelD - 0.052), mats.absTop, 'top_louver_rib_' + ri, 'louver', false);
+          rib.position.set(rx, 0.006, backZ + mainD * 0.5);
+        }
+
+        // H2 Removable Curved Floor Feet (`Опора`, Рисунок 5-3 / step_347_shot_2.png)
+        if (showOpora && chassis === 'H2') {
+          var geoOpora = getGeo('opora_foot');
+          if (geoOpora) {
+            for (var ox = -1; ox <= 1; ox += 2) {
+              var foot = addMesh(mountGroup, geoOpora, mats.oporaGrey, 'opora_foot_' + (ox < 0 ? 'L' : 'R'), 'opora', true);
+              // Rotate PI around Y so Blender +Y contour faces +Z (front)
+              foot.rotation.y = Math.PI;
+              foot.position.set(ox * (L * 0.5 - 0.032), 0, -D * 0.5);
+              foot.userData.isOpora = true;
+            }
+          }
+        }
+      }
+
+      // -----------------------------------------------------------
+      // 8. OPTIONAL WALL WIRED CONTROLLER (`Midea KJR`, 120 x 20 x 120 mm)
+      // -----------------------------------------------------------
+      if (showCtrl) {
+        var ctrlGroup = new THREE.Group();
+        ctrlGroup.name = 'WiredControllerGroup';
+        var geoKjrBody = getGeo('kjr_body');
+        var geoKjrScr = getGeo('kjr_screen');
+        var ctrlX = sideSign * (L * 0.5 + eboxThick + 0.14);
+        var ctrlY = Math.max(0.24, H * 0.55);
+        var ctrlZ = -D * 0.5 + 0.012;
+        ctrlGroup.position.set(ctrlX, ctrlY, ctrlZ);
+        if (geoKjrBody) {
+          addMesh(ctrlGroup, geoKjrBody, mats.casingWhite, 'kjr_controller_body', 'controller', true);
+        }
+        if (geoKjrScr) {
+          var kTex = makeKjrTexture(THREE, brandMode, opts.tempC || 22, opts.speed || 'H');
+          var kMat = kTex ? new THREE.MeshBasicMaterial({ map: kTex }) : mats.darkRecess;
+          addMesh(ctrlGroup, geoKjrScr, kMat, 'kjr_controller_screen', 'controller', true);
+        }
+        // Control cable linking e-box to KJR controller
+        var wire = addMesh(ctrlGroup, new THREE.CylinderGeometry(0.0025, 0.0025, 0.16, 8), mats.darkRecess, 'kjr_signal_wire', 'controller', false);
+        wire.rotation.z = Math.PI / 2;
+        wire.position.set(-sideSign * 0.08, -0.02, 0);
+        unitGroup.add(ctrlGroup);
+      }
+
+      // -----------------------------------------------------------
+      // 9. MOUNTING TRANSFORM (Floor/Wall Vertical vs Ceiling Horizontal)
+      // -----------------------------------------------------------
+      if (mount === 'ceiling') {
+        // Horizontal ceiling mount: air intake looks DOWN (-Y), discharge blows FORWARD (+Z)
+        // Rear panel against ceiling slab (Y = D), front casing faces DOWN (Y = 0), top discharge faces +Z!
+        mountGroup.rotation.x = Math.PI * 0.5;
+        mountGroup.position.set(0, D * 0.5 + (chassis === 'H1' ? 0.01 : 0.0), 0);
+      }
+
+      // Pre-compute accurate engineering metadata on root
+      root.userData.model = model;
+      root.userData.fanQty = fanQty;
+      root.userData.motorQty = 1;
+      root.userData.rows = rows;
+      root.userData.pipes = pipes;
+      root.userData.eboxThicknessMm = isDC ? 71 : 39;
+      root.userData.portCount = pipes === 4 ? 4 : 2;
+
+      return {
+        root: root,
+        wheels: wheels,
+        animate: function (dt, speed) {
+          var mult = speed === 'L' ? 7.0 : (speed === 'M' ? 11.0 : 16.0);
+          for (var i = 0; i < wheels.length; i++) {
+            wheels[i].rotation.x -= dt * mult;
+          }
+        },
+        getCoreBBoxMm: function () {
+          root.updateMatrixWorld(true);
+          var box = new THREE.Box3();
+          root.traverse(function (n) {
+            if (n.isMesh && n.userData && n.userData.isCoreBody) {
+              box.expandByObject(n);
+            }
+          });
+          var sz = new THREE.Vector3();
+          box.getSize(sz);
+          return { L: sz.x * 1000, H: sz.y * 1000, D: sz.z * 1000 };
+        },
+        getFlangeWidthMm: function () {
+          root.updateMatrixWorld(true);
+          var box = new THREE.Box3();
+          var any = false;
+          root.traverse(function (n) {
+            if (n.isMesh && n.userData && n.userData.isFlange) {
+              box.expandByObject(n);
+              any = true;
+            }
+          });
+          if (!any) return null;
+          var sz = new THREE.Vector3();
+          box.getSize(sz);
+          return sz.x * 1000;
+        },
+        dispose: function () {
+          disposeObject(root);
+        }
+      };
+    }
+
+    return {
+      createModel: build,
+      disposeObject: disposeObject,
+      getBundleInfo: function () {
+        if (!bundle || !bundle.meshes) return null;
+        var names = Object.keys(bundle.meshes);
+        var totTris = names.reduce(function (s, k) { return s + (bundle.meshes[k].tris || 0); }, 0);
+        return { count: names.length, totalTris: totTris, names: names };
+      }
+    };
+  }
+
+  return { create: create };
+});
