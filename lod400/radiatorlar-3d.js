@@ -409,7 +409,29 @@
           kmesh.userData.cutRole = 'core';
           bodyGrp.add(kmesh);
         });
-        // Royal Thermo shield badge on right-most section
+        // Left closed end-cap panel (on leftmost section only, e.g. Rifar SUPReMO)
+        if (si === 0 && entry.cap_left) {
+          var clGeo = getDecodedGeo(THREE, gkey + '_cap_left', entry.cap_left, posScale);
+          var clMesh = new THREE.Mesh(clGeo, mats[entry.cap_left.m] || mats.body);
+          clMesh.name = 'cap_left';
+          clMesh.position.x = sx;
+          clMesh.castShadow = true;
+          clMesh.receiveShadow = true;
+          clMesh.userData.cutRole = 'shell';
+          bodyGrp.add(clMesh);
+        }
+        // Right closed end-cap panel (on rightmost section only)
+        if (si === nSec - 1 && entry.cap_right) {
+          var crGeo = getDecodedGeo(THREE, gkey + '_cap_right', entry.cap_right, posScale);
+          var crMesh = new THREE.Mesh(crGeo, mats[entry.cap_right.m] || mats.body);
+          crMesh.name = 'cap_right';
+          crMesh.position.x = sx;
+          crMesh.castShadow = true;
+          crMesh.receiveShadow = true;
+          crMesh.userData.cutRole = 'shell';
+          bodyGrp.add(crMesh);
+        }
+        // Royal Thermo shield badge / Rifar medallion on right-most section
         if (si === nSec - 1 && entry.badge) {
           var bgeo = getDecodedGeo(THREE, gkey + '_badge', entry.badge, posScale);
           var bmesh = new THREE.Mesh(bgeo, mats.chrome);
