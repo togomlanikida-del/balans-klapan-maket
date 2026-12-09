@@ -223,7 +223,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
 .nomo-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
 .nomo-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-sm);font-size:12px;line-height:17px;font-weight:600;margin-bottom:8px;text-align:left;}
 .nomo-badge.info{background:var(--primary-soft);border:1px solid var(--primary-border);color:var(--primary);}
-.nomo-badge.warn{background:var(--warn-soft);border:1px solid var(--warn-border);color:var(--warn);}
+.nomo-badge.warn{background:var(--warning-soft);border:1px solid var(--warning-border);color:var(--warning);}
 .tbl tbody tr.selected-row td{background:var(--primary-soft) !important;box-shadow:inset 0 2px 0 var(--primary-border),inset 0 -2px 0 var(--primary-border);}
 .tbl tbody tr[data-row-tr]{cursor:pointer;}
 .btn.active-tog{background:var(--primary);color:var(--primary-on);border-color:var(--primary);}
@@ -488,16 +488,17 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
 
     var pt = null;
     var overlayInner = '';
-    if (STATE.showOverlay && Number.isFinite(+dpPlot) && +dpPlot > 0 && Number.isFinite(+gPlot) && +gPlot > 0) {
+    var calibEntry = API.NOMO_CALIB && API.NOMO_CALIB[imgSrc];
+    var isNoGrid = !!(calibEntry && calibEntry.noGrid);
+    var noGridReason = isNoGrid ? (calibEntry.reason || 'Zavod pasport jadvali (bu katalog sahifasida grafik o‘qi chop etilmagan)') : '';
+    if (!isNoGrid && STATE.showOverlay && Number.isFinite(+dpPlot) && +dpPlot > 0 && Number.isFinite(+gPlot) && +gPlot > 0) {
       pt = API.calcNomoPoint(S.id, dnUse, STATE.shape, dpPlot, gPlot, settingVal);
       if (pt && pt.ok) overlayInner = buildOverlaySvgContent(pt, calloutText);
-    } else if (STATE.showOverlay) {
-      pt = API.calcNomoPoint(S.id, dnUse, STATE.shape, 10, 50, settingVal);
     }
     ZOOM_META[panelKey] = {
       src: imgSrc,
       title: titleFull,
-      pt: (pt && pt.ok && STATE.showOverlay) ? pt : null,
+      pt: (pt && pt.ok && !pt.noGrid && STATE.showOverlay) ? pt : null,
       callout: calloutText || ''
     };
 
@@ -509,8 +510,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       h += '<a class="btn" href="' + esc(pdfHref) + '" target="_blank" rel="noopener" style="text-decoration:none;">📄 Zavod PDF pasporti (' + pdfPage + '-bet)</a>';
     }
     h += '</div></div>';
-    if (pt && pt.noGrid) {
-      h += '<div class="nomo-badge info">ℹ ' + esc(pt.reason) + '</div>';
+    if (isNoGrid || (pt && pt.noGrid)) {
+      h += '<div class="nomo-badge info">ℹ ' + esc((pt && pt.reason) || noGridReason) + '</div>';
     } else if (STATE.showOverlay && pt && pt.ok && !pt.inBounds) {
       h += '<div class="nomo-badge warn">⚠ ' + esc(pt.outReason) + ' — nishon grafik chetiga taqaldi</div>';
     }
@@ -544,7 +545,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       var exactNote = (calc.settingInterp != null && calc.settingValue != null && Math.abs(calc.settingInterp - calc.settingValue) > 1e-3)
         ? ' <span style="color:var(--text-muted);font-weight:500;">(aniq: ' + calc.settingInterp + ')</span>'
         : '';
-      callout = dpPlot.toFixed(2) + ' kPa · ' + gKg + ' kg/s → ' + calc.settingLabel;
+      callout = dpPlot.toFixed(2) + ' kPa · ' + gKg + ' kg/soat → ' + calc.settingLabel;
       var prefixStrip = (selectedRowIdx != null) ? ('Tanlangan radiator (<b>#' + (selectedRowIdx + 1) + '</b>): ') : 'Kiritilgan nuqta: ';
       html += '<div class="zavod-ref-strip">' + prefixStrip + '<b>ΔP = ' + dpPlot.toFixed(2) + ' kPa</b> (' + mbar + ' mbar · ' + mmh2o + ' mmH₂O · ' + bar + ' bar) &nbsp;|&nbsp; Oqim = <b>' + gKg + ' kg/soat</b> (' + gLh + ' l/soat · ' + gLs + ' l/s) &nbsp;|&nbsp; Tavsiya nastroyka: <b>' + esc(calc.settingLabel) + '</b>' + exactNote + '</div>';
     } else if (branchRes && branchRes.summary) {
@@ -559,9 +560,11 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       var dnPod = S.dns[dnCode] ? dnCode : Object.keys(S.dns)[0];
       var kvPodFix = (S.dns[dnPod] && S.dns[dnPod].kvFixedXp2K) || 0.5;
       var dpPod = (dpPlot && gPlot) ? Math.pow(gPlot / (100 * kvPodFix), 2) : null;
-      var dpObr = (calc && calc.returnValveResult) ? calc.returnValveResult.dpObrKpa : dpPlot;
-      var callPod = (dpPod && gPlot) ? (dpPod.toFixed(2) + ' kPa (-2K) · ' + gPlot.toFixed(1) + ' kg/s') : '';
-      var callObr = (dpObr && gPlot) ? (dpObr.toFixed(2) + ' kPa · ' + gPlot.toFixed(1) + ' kg/s → ' + (calc.settingValue != null ? calc.settingValue + ' ayl.' : calc.settingLabel)) : callout;
+      var dpObr = (calc && calc.returnValveResult)
+        ? calc.returnValveResult.dpObrKpa
+        : (dpPlot != null && dpPod != null ? Math.max(0.01, +(dpPlot - dpPod).toFixed(2)) : dpPlot);
+      var callPod = (dpPod && gPlot) ? (dpPod.toFixed(2) + ' kPa (-2K) · ' + gPlot.toFixed(1) + ' kg/soat') : '';
+      var callObr = (dpObr && gPlot) ? (dpObr.toFixed(2) + ' kPa · ' + gPlot.toFixed(1) + ' kg/soat → ' + (calc.settingValue != null ? calc.settingValue + ' ayl.' : calc.settingLabel)) : callout;
       html += '<div class="zavod-pair-grid">';
       html += buildSingleFactoryPanel(S, dnCode, '1) Podacha krani', dpPod, gPlot, null, callPod, 'pair_pod');
       html += buildSingleFactoryPanel(retS, dnCode, '2) Juft obratka (balanslash)', dpObr, gPlot, setVal, callObr, 'pair_obr');
@@ -973,23 +976,31 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var ov = document.getElementById('zmodalOverlay');
     var tt = document.getElementById('zmodalTitle');
     if (!m || !im || !meta) return;
-    im.src = meta.src;
     if (tt) tt.textContent = meta.title || 'Zavod Pasport Nomogrammasi';
     if (ov) {
+      ov.innerHTML = '';
+      ov.hidden = true;
+    }
+    function applyModalOv() {
+      if (!ov) return;
       if (meta.pt && meta.pt.ok && !meta.pt.noGrid && STATE.showOverlay) {
         ov.setAttribute('viewBox', '0 0 ' + meta.pt.natW + ' ' + meta.pt.natH);
         ov.innerHTML = buildOverlaySvgContent(meta.pt, meta.callout);
         ov.hidden = false;
-      } else {
-        ov.innerHTML = '';
-        ov.hidden = true;
       }
     }
+    im.onload = applyModalOv;
+    im.src = meta.src;
+    if (im.complete && im.naturalWidth > 0) applyModalOv();
     m.hidden = false;
   }
 
   function closeZoomModal() {
     var m = document.getElementById('zavodModal');
+    var im = document.getElementById('zmodalImg');
+    var ov = document.getElementById('zmodalOverlay');
+    if (ov) { ov.innerHTML = ''; ov.hidden = true; }
+    if (im) im.onload = null;
     if (m) m.hidden = true;
   }
 

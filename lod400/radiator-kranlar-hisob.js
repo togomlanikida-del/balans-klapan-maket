@@ -2255,10 +2255,11 @@
     var flowOut = sc.xRole === 'flow' ? xOut : yOut;
     var dpRange = sc.xRole === 'dp' ? (bxMin.toFixed(1) + '..' + bxMax.toFixed(1) + ' kPa') : (byMin.toFixed(1) + '..' + byMax.toFixed(1) + ' kPa');
     var fUnit = sc.flowUnit === 'ls' ? 'l/s' : (sc.flowUnit === 'lh' ? 'l/soat' : 'kg/soat');
+    var fDec = sc.flowUnit === 'ls' ? 3 : 1;
     var flowRange = sc.xRole === 'flow' ? (bxMin + '..' + bxMax + ' ' + fUnit) : (byMin + '..' + byMax + ' ' + fUnit);
     var outReasons = [];
     if (dpOut) outReasons.push('ΔP=' + dp.toFixed(2) + ' kPa grafik o‘qidan tashqarida (' + dpRange + ')');
-    if (flowOut) outReasons.push('G=' + flowVal.toFixed(1) + ' ' + fUnit + ' grafik o‘qidan tashqarida (' + flowRange + ')');
+    if (flowOut) outReasons.push('G=' + flowVal.toFixed(fDec) + ' ' + fUnit + ' grafik o‘qidan tashqarida (' + flowRange + ')');
 
     return {
       ok: true,
