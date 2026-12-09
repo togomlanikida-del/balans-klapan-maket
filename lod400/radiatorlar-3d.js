@@ -31,10 +31,10 @@
   var SERIES_IDS = Object.keys(SERIES_SPECS);
 
   var COLOR_PALETTES = {
-    white:    { nom: 'RAL 9016 Oq',        hex: 0xf1f4f8, cavityHex: 0x9aa5b2, rough: 0.25, metal: 0.05, coat: 0.35, env: 0.38 },
-    black:    { nom: 'Qora Mat (Noir)',    hex: 0x151921, cavityHex: 0x07090c, rough: 0.44, metal: 0.12, coat: 0.05, env: 0.26 },
-    graphite: { nom: 'Grafit / Antratsit', hex: 0x353d49, cavityHex: 0x181c23, rough: 0.36, metal: 0.32, coat: 0.14, env: 0.42 },
-    silver:   { nom: 'Kumush (Silver)',    hex: 0xb9c2cd, cavityHex: 0x6c7583, rough: 0.26, metal: 0.65, coat: 0.18, env: 0.55 }
+    white:    { nom: 'RAL 9016 Oq',        hex: 0xf4f6fa, cavityHex: 0x768292, rough: 0.28, metal: 0.04, coat: 0.30, env: 0.52 },
+    black:    { nom: 'Qora Mat (Noir)',    hex: 0x151921, cavityHex: 0x07090c, rough: 0.44, metal: 0.12, coat: 0.05, env: 0.28 },
+    graphite: { nom: 'Grafit / Antratsit', hex: 0x38414e, cavityHex: 0x161b22, rough: 0.34, metal: 0.34, coat: 0.16, env: 0.48 },
+    silver:   { nom: 'Kumush (Silver)',    hex: 0xc0c9d4, cavityHex: 0x626b79, rough: 0.24, metal: 0.68, coat: 0.20, env: 0.62 }
   };
 
   function getBlenderBundle() {
@@ -68,14 +68,28 @@
     var p16 = new Int16Array(decodeB64Bytes(entry.p));
     var n8 = new Int8Array(decodeB64Bytes(entry.n));
     var idx = new Uint16Array(decodeB64Bytes(entry.i));
+    var vCnt = Math.floor(p16.length / 3);
     var pos = new Float32Array(p16.length);
     var nrm = new Float32Array(n8.length);
+    var col = new Float32Array(vCnt * 3);
     for (var i = 0; i < p16.length; i++) pos[i] = p16[i] / sc;
     for (var j = 0; j < n8.length; j++) nrm[j] = n8[j] / 127.0;
+    if (entry.a) {
+      var a8 = new Uint8Array(decodeB64Bytes(entry.a));
+      for (var k = 0; k < vCnt; k++) {
+        var aoVal = (k < a8.length ? a8[k] : 255) / 255.0;
+        col[k * 3] = aoVal;
+        col[k * 3 + 1] = aoVal;
+        col[k * 3 + 2] = aoVal;
+      }
+    } else {
+      for (var k2 = 0; k2 < col.length; k2++) col[k2] = 1.0;
+    }
 
     var geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geom.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geom.setIndex(new THREE.BufferAttribute(idx, 1));
     geom.computeBoundingBox();
     geom.computeBoundingSphere();
@@ -89,24 +103,27 @@
     var bodyMat = usePhys
       ? new THREE.MeshPhysicalMaterial({
           color: pal.hex,
+          vertexColors: true,
           roughness: pal.rough,
           metalness: pal.metal,
           clearcoat: pal.coat,
-          clearcoatRoughness: 0.24,
-          envMapIntensity: pal.env || 0.38,
+          clearcoatRoughness: 0.22,
+          envMapIntensity: pal.env || 0.52,
           side: THREE.DoubleSide
         })
       : new THREE.MeshStandardMaterial({
           color: pal.hex,
+          vertexColors: true,
           roughness: pal.rough,
           metalness: pal.metal,
-          envMapIntensity: pal.env || 0.38,
+          envMapIntensity: pal.env || 0.52,
           side: THREE.DoubleSide
         });
 
     var cavityMat = new THREE.MeshStandardMaterial({
       color: pal.cavityHex,
-      roughness: 0.68,
+      vertexColors: true,
+      roughness: 0.72,
       metalness: 0.08,
       envMapIntensity: 0.14,
       side: THREE.DoubleSide
@@ -114,6 +131,7 @@
 
     var coreSteelMat = new THREE.MeshStandardMaterial({
       color: 0x3b4859,
+      vertexColors: true,
       roughness: 0.30,
       metalness: 0.88,
       envMapIntensity: 0.88,
@@ -122,6 +140,7 @@
 
     var coreAlumMat = new THREE.MeshStandardMaterial({
       color: 0x8ea2b8,
+      vertexColors: true,
       roughness: 0.28,
       metalness: 0.84,
       envMapIntensity: 0.84,
@@ -132,6 +151,7 @@
 
     var nippleMat = new THREE.MeshStandardMaterial({
       color: 0x667080,
+      vertexColors: true,
       roughness: 0.32,
       metalness: 0.90,
       envMapIntensity: 0.78,
@@ -140,6 +160,7 @@
 
     var brassMat = new THREE.MeshStandardMaterial({
       color: 0xd4a44a,
+      vertexColors: true,
       roughness: 0.28,
       metalness: 0.88,
       envMapIntensity: 0.82
@@ -147,6 +168,7 @@
 
     var chromeMat = new THREE.MeshStandardMaterial({
       color: 0xe2e8f0,
+      vertexColors: true,
       roughness: 0.14,
       metalness: 0.92,
       envMapIntensity: 1.25
@@ -154,6 +176,7 @@
 
     var rubberMat = new THREE.MeshStandardMaterial({
       color: 0x15181d,
+      vertexColors: true,
       roughness: 0.85,
       metalness: 0.04
     });
