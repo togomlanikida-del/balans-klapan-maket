@@ -1919,37 +1919,37 @@
     'zavod_img/crop_herz_ts90v.png': {
       natW: 1665, natH: 2441,
       charts: {
-        def: { label: 'HERZ TS-90-V (DN10/DN15)', L: 262, T: 490, R: 1462, B: 2211, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 262, xv0: 1, x1: 1462, xv1: 1000, y0: 2211, yv0: 0.01, y1: 490, yv1: 100, bx: [1, 1000], by: [0.01, 100] }
+        def: { label: 'HERZ TS-90-V (DN10/DN15)', L: 261, T: 491, R: 1460, B: 2084, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 261, xv0: 1, x1: 1460, xv1: 1000, y0: 2084, yv0: 0.01, y1: 491, yv1: 100, bx: [1, 1000], by: [0.01, 100] }
       }
     },
     'zavod_img/crop_herz_ts98v.png': {
       natW: 1706, natH: 2441,
       charts: {
-        def: { label: 'HERZ TS-98-V (DN15)', L: 249, T: 501, R: 1371, B: 2179, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 249, xv0: 10, x1: 1371, xv1: 1000, y0: 2179, yv0: 0.1, y1: 501, yv1: 100, bx: [10, 1000], by: [0.1, 100] }
+        def: { label: 'HERZ TS-98-V (DN15)', L: 250, T: 503, R: 1371, B: 2175, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 250, xv0: 10, x1: 1371, xv1: 1000, y0: 2175, yv0: 0.1, y1: 503, yv1: 100, bx: [10, 1000], by: [0.1, 100] }
       }
     },
     'zavod_img/crop_herz_tsfv.png': {
       natW: 1587, natH: 2300,
       charts: {
-        def: { label: 'HERZ TS-FV (DN15)', L: 324, T: 463, R: 1270, B: 1725, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 324, xv0: 1, x1: 1270, xv1: 1000, y0: 1725, yv0: 0.01, y1: 463, yv1: 100, bx: [1, 1000], by: [0.01, 100] }
+        def: { label: 'HERZ TS-FV (DN15)', L: 326, T: 463, R: 1270, B: 1725, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 326, xv0: 1, x1: 1270, xv1: 1000, y0: 1725, yv0: 0.01, y1: 463, yv1: 100, bx: [1, 1000], by: [0.01, 100] }
       }
     },
     'zavod_img/crop_herz_rl5.png': {
       natW: 1547, natH: 2216,
       charts: {
-        def: { label: 'HERZ RL-5 (3924, 90° burilgan o‘q)', L: 216, T: 298, R: 1348, B: 1061, xRole: 'dp', yRole: 'flow', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 216, xv0: 100, x1: 1348, xv1: 0.01, y0: 1061, yv0: 10, y1: 298, yv1: 5000, bx: [0.01, 100], by: [10, 5000] }
+        def: { label: 'HERZ RL-5 (3924, 90° burilgan o‘q)', L: 216, T: 299, R: 1347, B: 1062, xRole: 'dp', yRole: 'flow', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 216, xv0: 100, x1: 1347, xv1: 0.01, y0: 1062, yv0: 10, y1: 299, yv1: 5000, bx: [0.01, 100], by: [10, 5000] }
       }
     },
     'zavod_img/crop_imi_vexact2.png': {
       natW: 1785, natH: 1739,
       charts: {
-        def: { label: 'IMI Heimeier V-exact II (P-band 2.0 K)', L: 986, T: 260, R: 1701, B: 930, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 986, xv0: 1, x1: 1701, xv1: 500, y0: 930, yv0: 0.1, y1: 260, yv1: 50, bx: [1, 500], by: [0.1, 50] }
+        def: { label: 'IMI Heimeier V-exact II (P-band 2.0 K)', L: 986, T: 260, R: 1701, B: 976, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 986, xv0: 1, x1: 1701, xv1: 500, y0: 976, yv0: 0.1, y1: 260, yv1: 50, bx: [1, 500], by: [0.1, 50] }
       }
     },
     'zavod_img/crop_imi_eclipse.png': {
       natW: 1765, natH: 1767,
       charts: {
-        def: { label: 'IMI Heimeier Eclipse AFC (10..150 l/soat)', L: 105, T: 98, R: 787, B: 539, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 105, xv0: 0, x1: 759, xv1: 60, y0: 539, yv0: 0, y1: 98, yv1: 160, bx: [0, 62.5], by: [0, 160] }
+        def: { label: 'IMI Heimeier Eclipse AFC (10..150 l/soat)', L: 103, T: 97, R: 785, B: 537, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 103, xv0: 0, x1: 759, xv1: 60, y0: 537, yv0: 0, y1: 97, yv1: 160, bx: [0, 62.5], by: [0, 160] }
       }
     },
     'zavod_img/crop_imi_calypso_exact.png': {
@@ -1961,13 +1961,13 @@
     'zavod_img/crop_imi_regutec.png': {
       natW: 1785, natH: 1459,
       charts: {
-        def: { label: 'IMI Heimeier Regulux / Regutec (DN15)', L: 789, T: 275, R: 1601, B: 927, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 789, xv0: 2, x1: 1601, xv1: 2000, y0: 927, yv0: 0.1, y1: 275, yv1: 60, bx: [2, 2000], by: [0.1, 60] }
+        def: { label: 'IMI Heimeier Regulux / Regutec (DN15)', L: 791, T: 275, R: 1493, B: 925, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 791, xv0: 2, x1: 1493, xv1: 2000, y0: 925, yv0: 0.1, y1: 275, yv1: 60, bx: [2, 2000], by: [0.1, 60] }
       }
     },
     'zavod_img/crop_imi_multilux.png': {
       natW: 1785, natH: 1851,
       charts: {
-        def: { label: 'IMI Heimeier Multilux (xp 2.0 K)', L: 452, T: 192, R: 1369, B: 1109, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 452, xv0: 1, x1: 1369, xv1: 500, y0: 1109, yv0: 0.1, y1: 192, yv1: 50, bx: [1, 500], by: [0.1, 50] }
+        def: { label: 'IMI Heimeier Multilux (xp 2.0 K)', L: 452, T: 192, R: 1368, B: 1108, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 452, xv0: 1, x1: 1368, xv1: 500, y0: 1108, yv0: 0.1, y1: 192, yv1: 50, bx: [1, 500], by: [0.1, 50] }
       }
     },
     'zavod_img/crop_ivar_vd_vs_n_dn10.png': {
@@ -1993,61 +1993,61 @@
     'zavod_img/crop_ivar_dd_ds_dn10.png': {
       natW: 1329, natH: 1992,
       charts: {
-        def: { label: 'IVAR DD/DS DN10', L: 164, T: 329, R: 1153, B: 1526, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 164, xv0: 10, x1: 1153, xv1: 3000, y0: 1526, yv0: 0.1, y1: 329, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
+        def: { label: 'IVAR DD/DS DN10', L: 164, T: 329, R: 1153, B: 1526, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 164, xv0: 10, x1: 962, xv1: 1000, y0: 1526, yv0: 0.1, y1: 329, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
       }
     },
     'zavod_img/crop_ivar_dd_ds.png': {
       natW: 1329, natH: 1992,
       charts: {
-        def: { label: 'IVAR DD/DS DN15', L: 167, T: 268, R: 1146, B: 1453, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 167, xv0: 10, x1: 1146, xv1: 3000, y0: 1453, yv0: 0.1, y1: 268, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
+        def: { label: 'IVAR DD/DS DN15', L: 167, T: 268, R: 1146, B: 1453, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 167, xv0: 10, x1: 957, xv1: 1000, y0: 1453, yv0: 0.1, y1: 268, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
       }
     },
     'zavod_img/crop_ivar_dd_ds_dn20.png': {
       natW: 1329, natH: 1992,
       charts: {
-        def: { label: 'IVAR DD/DS DN20', L: 170, T: 246, R: 1152, B: 1435, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 170, xv0: 10, x1: 1152, xv1: 3000, y0: 1435, yv0: 0.1, y1: 246, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
+        def: { label: 'IVAR DD/DS DN20', L: 170, T: 246, R: 1152, B: 1435, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 170, xv0: 10, x1: 963, xv1: 1000, y0: 1435, yv0: 0.1, y1: 246, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
       }
     },
     'zavod_img/crop_ivar_optima_50.png': {
       natW: 1349, natH: 1880,
       charts: {
-        def: { label: 'IVAR Optima / Multifour (50 mm H-blok)', L: 179, T: 181, R: 1154, B: 1361, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 179, xv0: 10, x1: 1154, xv1: 3000, y0: 1361, yv0: 0.1, y1: 181, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
+        def: { label: 'IVAR Optima / Multifour (50 mm H-blok)', L: 179, T: 181, R: 1154, B: 1361, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 179, xv0: 10, x1: 965, xv1: 1000, y0: 1361, yv0: 0.1, y1: 181, yv1: 100, bx: [10, 3000], by: [0.1, 100] }
       }
     },
     'zavod_img/crop_rbm_2640.png': {
       natW: 1785, natH: 1599,
       charts: {
-        def: { label: 'RBM Titano KV / Serie 2640', L: 178, T: 227, R: 1228, B: 1427, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 178, xv0: 1, x1: 1228, xv1: 10000, y0: 1427, yv0: 0.01, y1: 227, yv1: 100, bx: [1, 10000], by: [0.01, 100] }
+        def: { label: 'RBM Titano KV / Serie 2640', L: 178, T: 227, R: 1227, B: 1426, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 178, xv0: 1, x1: 1227, xv1: 10000, y0: 1426, yv0: 0.01, y1: 227, yv1: 100, bx: [1, 10000], by: [0.01, 100] }
       }
     },
     'zavod_img/crop_rbm_3563_afc.png': {
       natW: 1745, natH: 2357,
       charts: {
-        def: { label: 'RBM Dynamic KV AFC (Con comando termostatico)', L: 125, T: 1524, R: 1331, B: 2302, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 125, xv0: 0, x1: 1331, xv1: 60, y0: 2302, yv0: 0, y1: 1524, yv1: 140, bx: [0, 60], by: [0, 140] }
+        def: { label: 'RBM Dynamic KV AFC (Con comando termostatico)', L: 125, T: 1525, R: 1312, B: 2303, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 125, xv0: 0, x1: 1312, xv1: 60, y0: 2303, yv0: 0, y1: 1525, yv1: 140, bx: [0, 60], by: [0, 140] }
       }
     },
     'zavod_img/crop_rbm_detentore.png': {
       natW: 1765, natH: 1346,
       charts: {
-        def: { label: 'RBM Detentore (24/29/2690)', L: 187, T: 233, R: 1036, B: 1135, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 187, xv0: 10, x1: 1036, xv1: 10000, y0: 1135, yv0: 0.01, y1: 233, yv1: 100, bx: [10, 10000], by: [0.01, 100] }
+        def: { label: 'RBM Detentore (24/29/2690)', L: 188, T: 233, R: 1033, B: 1133, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 188, xv0: 10, x1: 1033, xv1: 10000, y0: 1133, yv0: 0.01, y1: 233, yv1: 100, bx: [10, 10000], by: [0.01, 100] }
       }
     },
     'zavod_img/crop_rbm_hblock_50.png': {
       natW: 1785, natH: 1599,
       charts: {
-        def: { label: 'RBM H-blok 50 mm (1105/3876)', L: 178, T: 227, R: 1228, B: 1427, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 178, xv0: 1, x1: 1228, xv1: 10000, y0: 1427, yv0: 0.01, y1: 227, yv1: 100, bx: [1, 10000], by: [0.01, 100] }
+        def: { label: 'RBM H-blok 50 mm (1105/3876)', L: 178, T: 227, R: 1227, B: 1426, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 178, xv0: 1, x1: 1227, xv1: 10000, y0: 1426, yv0: 0.01, y1: 227, yv1: 100, bx: [1, 10000], by: [0.01, 100] }
       }
     },
     'zavod_img/crop_gia_ptg.png': {
       natW: 1060, natH: 2665,
       charts: {
-        def: { label: 'Giacomini R401PTG / R402PTG (mm H2O)', L: 176, T: 53, R: 915, B: 792, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 176, xv0: 10, x1: 915, xv1: 1000, y0: 792, yv0: 0.0980665, y1: 53, yv1: 9.80665, bx: [10, 1000], by: [0.0980665, 9.80665] }
+        def: { label: 'Giacomini R401PTG / R402PTG (mm H2O)', L: 176, T: 103, R: 915, B: 666, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 176, xv0: 10, x1: 915, xv1: 1000, y0: 666, yv0: 0.0980665, y1: 103, yv1: 9.80665, bx: [10, 1000], by: [0.0980665, 9.80665] }
       }
     },
     'zavod_img/crop_gia_db.png': {
       natW: 1745, natH: 1262,
       charts: {
-        def: { label: 'Giacomini R401DB (Thermostatic head 2K)', L: 997, T: 127, R: 1641, B: 680, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 997, xv0: 0, x1: 1641, xv1: 150, y0: 680, yv0: 0, y1: 127, yv1: 250, bx: [0, 150], by: [0, 250] }
+        def: { label: 'Giacomini R401DB (Thermostatic head 2K)', L: 997, T: 127, R: 1640, B: 680, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 997, xv0: 0, x1: 1640, xv1: 150, y0: 680, yv0: 0, y1: 127, yv1: 250, bx: [0, 150], by: [0, 250] }
       }
     },
     'zavod_img/crop_gia_tg.png': {
@@ -2059,7 +2059,7 @@
     'zavod_img/crop_gia_r16_r17.png': {
       natW: 1745, natH: 2076,
       charts: {
-        dn10: { label: 'Giacomini R16/R17 DN10 (R16X032)', L: 105, T: 165, R: 764, B: 671, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 105, xv0: 10, x1: 764, xv1: 1000, y0: 671, yv0: 0.1, y1: 165, yv1: 10, bx: [10, 1000], by: [0.1, 10] },
+        dn10: { label: 'Giacomini R16/R17 DN10 (R16X032)', L: 105, T: 165, R: 764, B: 670, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 105, xv0: 10, x1: 764, xv1: 1000, y0: 670, yv0: 0.1, y1: 165, yv1: 10, bx: [10, 1000], by: [0.1, 10] },
         dn15: { label: 'Giacomini R16/R17 DN15 (R16X033)', L: 993, T: 165, R: 1652, B: 670, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 993, xv0: 10, x1: 1652, xv1: 1000, y0: 670, yv0: 0.1, y1: 165, yv1: 10, bx: [10, 1000], by: [0.1, 10] }
       }
     },
@@ -2072,25 +2072,25 @@
     'zavod_img/crop_dan_ran_dn10.png': {
       natW: 1615, natH: 1200,
       charts: {
-        def: { label: 'Danfoss RA-N DN10 (Δp [bar] × Q [l/s])', L: 243, T: 204, R: 1048, B: 1055, xRole: 'dp', yRole: 'flow', flowUnit: 'ls', xScale: 'log', yScale: 'log', x0: 243, xv0: 1, x1: 1048, xv1: 100, y0: 1055, yv0: 0.001, y1: 204, yv1: 0.3, bx: [1, 100], by: [0.001, 0.3] }
+        def: { label: 'Danfoss RA-N DN10 (Δp [bar] × Q [l/s])', L: 243, T: 204, R: 1048, B: 951, xRole: 'dp', yRole: 'flow', flowUnit: 'ls', xScale: 'log', yScale: 'log', x0: 243, xv0: 1, x1: 1048, xv1: 100, y0: 951, yv0: 0.001, y1: 204, yv1: 0.3, bx: [1, 100], by: [0.001, 0.3] }
       }
     },
     'zavod_img/crop_dan_ran.png': {
       natW: 1309, natH: 1724,
       charts: {
-        def: { label: 'Danfoss RA-N DN15 (RA 2000)', L: 228, T: 179, R: 1188, B: 1043, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 228, xv0: 4, x1: 1188, xv1: 1000, y0: 1043, yv0: 1, y1: 179, yv1: 100, bx: [4, 1000], by: [1, 100] }
+        def: { label: 'Danfoss RA-N DN15 (RA 2000)', L: 229, T: 180, R: 1185, B: 884, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 343, xv0: 10, x1: 1047, xv1: 1000, y0: 884, yv0: 1, y1: 180, yv1: 100, bx: [4.74, 2470], by: [1, 100] }
       }
     },
     'zavod_img/crop_dan_ran_dn20.png': {
       natW: 1309, natH: 1591,
       charts: {
-        def: { label: 'Danfoss RA-N DN20', L: 221, T: 98, R: 1151, B: 780, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 332, xv0: 10, x1: 1016, xv1: 1000, y0: 780, yv0: 1, y1: 98, yv1: 100, bx: [4.74, 2490], by: [1, 100] }
+        def: { label: 'Danfoss RA-N DN20', L: 221, T: 98, R: 1149, B: 780, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 332, xv0: 10, x1: 1017, xv1: 1000, y0: 780, yv0: 1, y1: 98, yv1: 100, bx: [4.74, 2440], by: [1, 100] }
       }
     },
     'zavod_img/crop_dan_radv.png': {
       natW: 1346, natH: 1556,
       charts: {
-        def: { label: 'Danfoss RA-DV Dynamic Valve (10..60 kPa)', L: 394, T: 121, R: 1060, B: 808, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 394, xv0: 0, x1: 1060, xv1: 60, y0: 808, yv0: 0, y1: 121, yv1: 160, bx: [0, 60], by: [0, 160] }
+        def: { label: 'Danfoss RA-DV Dynamic Valve (10..60 kPa)', L: 394, T: 122, R: 1059, B: 808, xRole: 'dp', yRole: 'flow', flowUnit: 'lh', xScale: 'lin', yScale: 'lin', x0: 394, xv0: 0, x1: 1059, xv1: 60, y0: 808, yv0: 0, y1: 122, yv1: 160, bx: [0, 60], by: [0, 160] }
       }
     },
     'zavod_img/crop_dan_rlvs.png': {
@@ -2109,10 +2109,10 @@
     'zavod_img/crop_far_1618_1638.png': {
       natW: 2030, natH: 2580,
       charts: {
-        s1638_dn10: { label: 'FAR Art. 1638/1648 3/8" (to‘g‘ri, DN10)', L: 134, T: 135, R: 949, B: 1074, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 134, xv0: 10, x1: 949, xv1: 10000, y0: 1074, yv0: 0.1, y1: 135, yv1: 100, bx: [10, 10000], by: [0.1, 100] },
+        s1638_dn10: { label: 'FAR Art. 1638/1648 3/8" (to‘g‘ri, DN10)', L: 134, T: 135, R: 962, B: 1074, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 134, xv0: 10, x1: 962, xv1: 10000, y0: 1074, yv0: 0.1, y1: 135, yv1: 100, bx: [10, 10000], by: [0.1, 100] },
         s1618_dn10: { label: 'FAR Art. 1618/1628 3/8" (burchak, DN10)', L: 1157, T: 109, R: 1963, B: 1073, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 1157, xv0: 10, x1: 1963, xv1: 10000, y0: 1073, yv0: 0.1, y1: 109, yv1: 100, bx: [10, 10000], by: [0.1, 100] },
-        s1638_dn15: { label: 'FAR Art. 1638/1648 1/2" (to‘g‘ri, DN15)', L: 122, T: 1427, R: 946, B: 2284, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 122, xv0: 10, x1: 946, xv1: 10000, y0: 2064, yv0: 1.0, y1: 1427, yv1: 100, bx: [10, 10000], by: [0.2, 100] },
-        s1618_dn15: { label: 'FAR Art. 1618/1628 1/2" (burchak, DN15)', L: 1128, T: 1420, R: 1957, B: 2226, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 1128, xv0: 10, x1: 1945, xv1: 10000, y0: 2058, yv0: 1.0, y1: 1420, yv1: 100, bx: [10, 10000], by: [0.3, 100] }
+        s1638_dn15: { label: 'FAR Art. 1638/1648 1/2" (to‘g‘ri, DN15)', L: 122, T: 1426, R: 946, B: 2284, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 122, xv0: 10, x1: 946, xv1: 10000, y0: 1745, yv0: 10.0, y1: 1426, yv1: 100, bx: [10, 10000], by: [0.2, 100] },
+        s1618_dn15: { label: 'FAR Art. 1618/1628 1/2" (burchak, DN15)', L: 1128, T: 1420, R: 1945, B: 2225, xRole: 'flow', yRole: 'dp', flowUnit: 'lh', xScale: 'log', yScale: 'log', x0: 1128, xv0: 10, x1: 1945, xv1: 10000, y0: 2058, yv0: 1.0, y1: 1420, yv1: 100, bx: [10, 10000], by: [0.3, 100] }
       }
     },
     'zavod_img/crop_far_1617_1627.png': {

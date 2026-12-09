@@ -221,6 +221,12 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
 .zavod-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:760px;cursor:zoom-in;}
 .zmodal-body .zavod-stage img{max-height:80vh;cursor:default;}
 .nomo-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+.nomo-hud{position:absolute;inset:0;pointer-events:none;overflow:visible;}
+.nomo-ring{position:absolute;width:11px;height:11px;border-radius:50%;border:1.4px solid #0052FF;background:transparent;box-shadow:0 0 0 1.5px rgba(255,255,255,0.92);transform:translate(-50%,-50%);pointer-events:none;}
+.nomo-ring.warn{border-color:#D97706;}
+.nomo-ring.sec{width:9px;height:9px;border:1.3px solid #0D9488;box-shadow:0 0 0 1.3px rgba(255,255,255,0.90);}
+.nomo-callout-pill{position:absolute;padding:2px 7px;border-radius:5px;background:rgba(15,23,42,0.90);color:#FFFFFF;border:1px solid #0052FF;font-size:11px;line-height:15px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);pointer-events:none;z-index:2;}
+.nomo-callout-pill.warn{border-color:#D97706;}
 .nomo-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-sm);font-size:12px;line-height:17px;font-weight:600;margin-bottom:8px;text-align:left;}
 .nomo-badge.info{background:var(--primary-soft);border:1px solid var(--primary-border);color:var(--primary);}
 .nomo-badge.warn{background:var(--warning-soft);border:1px solid var(--warning-border);color:var(--warning);}
@@ -307,12 +313,13 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       <div class="zavod-stage" id="zmodalStage">
         <img id="zmodalImg" src="" alt="Zavod nomogrammasi">
         <svg id="zmodalOverlay" class="nomo-overlay" viewBox="0 0 100 100" hidden></svg>
+        <div id="zmodalHud" class="nomo-hud" hidden></div>
       </div>
     </div>
   </div>
 </div>
 
-<script src="lod400/radiator-kranlar-hisob.js?v=4"></script>
+<script src="lod400/radiator-kranlar-hisob.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -421,64 +428,68 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return '<b style="color:var(--primary);">' + esc(c.settingLabel) + '</b>' + sub;
   }
 
-  function buildOverlaySvgContent(pt, calloutText) {
+  function buildOverlaySvgContent(pt, secPt) {
     if (!pt || !pt.ok || pt.noGrid) return '';
-    var u = Math.max(pt.natW, pt.natH) / 1000;
-    var swLine = +(2.1 * u).toFixed(2);
-    var swHalo = +(4.2 * u).toFixed(2);
-    var dash = +(10 * u).toFixed(1) + ' ' + +(5 * u).toFixed(1);
-    var rRing = +(15 * u).toFixed(2);
-    var swRing = +(3.2 * u).toFixed(2);
-    var swRingBg = +(5.6 * u).toFixed(2);
-    var tickIn = rRing + 3 * u;
-    var tickOut = rRing + 13 * u;
     var px = pt.px, py = pt.py;
     var boxX = Math.min(pt.L, pt.R), boxY = Math.min(pt.T, pt.B);
     var boxW = Math.abs(pt.R - pt.L), boxH = Math.abs(pt.B - pt.T);
-    var colorMain = pt.inBounds ? '#e11d48' : '#d97706';
+    var colorMain = pt.inBounds ? '#0052FF' : '#D97706';
 
     var svg = '';
-    // Subtil kalibrlangan o'q chegarasi
-    svg += '<rect x="' + boxX + '" y="' + boxY + '" width="' + boxW + '" height="' + boxH + '" fill="none" stroke="#0284c7" stroke-opacity="0.28" stroke-width="' + +(1.4 * u).toFixed(2) + '"/>';
-    // Oq kontrast soya + ortogonal proeksiya chiziqlari
-    svg += '<line class="nomo-h" x1="' + pt.L + '" y1="' + py + '" x2="' + pt.R + '" y2="' + py + '" stroke="#ffffff" stroke-opacity="0.90" stroke-width="' + swHalo + '"/>';
-    svg += '<line class="nomo-h-fg" x1="' + pt.L + '" y1="' + py + '" x2="' + pt.R + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="' + swLine + '" stroke-dasharray="' + dash + '"/>';
-    svg += '<line class="nomo-v" x1="' + px + '" y1="' + pt.T + '" x2="' + px + '" y2="' + pt.B + '" stroke="#ffffff" stroke-opacity="0.90" stroke-width="' + swHalo + '"/>';
-    svg += '<line class="nomo-v-fg" x1="' + px + '" y1="' + pt.T + '" x2="' + px + '" y2="' + pt.B + '" stroke="' + colorMain + '" stroke-width="' + swLine + '" stroke-dasharray="' + dash + '"/>';
+    // Subtil kalibrlangan o'q chegarasi (non-scaling-stroke)
+    svg += '<rect x="' + boxX + '" y="' + boxY + '" width="' + boxW + '" height="' + boxH + '" fill="none" stroke="' + colorMain + '" stroke-opacity="0.22" stroke-width="0.9" vector-effect="non-scaling-stroke"/>';
 
-    // O'q kesishish nuqtalari
-    var axisDotR = +(4.8 * u).toFixed(2);
-    svg += '<circle cx="' + px + '" cy="' + (boxY + boxH) + '" r="' + axisDotR + '" fill="' + colorMain + '" stroke="#ffffff" stroke-width="' + +(1.8 * u).toFixed(2) + '"/>';
-    svg += '<circle cx="' + boxX + '" cy="' + py + '" r="' + axisDotR + '" fill="' + colorMain + '" stroke="#ffffff" stroke-width="' + +(1.8 * u).toFixed(2) + '"/>';
-
-    // Shaffof markazli nishon xalqasi (ostidagi zavod egri chizig'i va raqami ko'rinishi uchun fill="none")
-    svg += '<g class="nomo-target" data-px="' + px + '" data-py="' + py + '">';
-    svg += '<circle cx="' + px + '" cy="' + py + '" r="' + rRing + '" fill="none" stroke="#ffffff" stroke-width="' + swRingBg + '"/>';
-    svg += '<circle cx="' + px + '" cy="' + py + '" r="' + rRing + '" fill="none" stroke="' + colorMain + '" stroke-width="' + swRing + '"/>';
-    svg += '<line x1="' + (px - tickOut) + '" y1="' + py + '" x2="' + (px - tickIn) + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
-    svg += '<line x1="' + (px + tickIn) + '" y1="' + py + '" x2="' + (px + tickOut) + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
-    svg += '<line x1="' + px + '" y1="' + (py - tickOut) + '" x2="' + px + '" y2="' + (py - tickIn) + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
-    svg += '<line x1="' + px + '" y1="' + (py + tickIn) + '" x2="' + px + '" y2="' + (py + tickOut) + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
-    svg += '</g>';
-
-    // Ixcham callout yorlig'i (rasm ichiga sig'adigan)
-    if (calloutText) {
-      var fontSize = Math.round(14 * u);
-      var padX = 9 * u, boxHgt = 25 * u;
-      var estW = Math.min(boxW * 0.85, calloutText.length * fontSize * 0.56 + padX * 2);
-      var cx = (px > boxX + boxW * 0.52) ? (px - rRing - 10 * u - estW) : (px + rRing + 10 * u);
-      var cy = (py < boxY + 46 * u) ? (py + rRing + 8 * u) : (py - rRing - boxHgt - 6 * u);
-      cx = Math.max(boxX + 4 * u, Math.min(cx, boxX + boxW - estW - 4 * u));
-      cy = Math.max(boxY + 4 * u, Math.min(cy, boxY + boxH - boxHgt - 4 * u));
-      svg += '<g class="nomo-callout">';
-      svg += '<rect x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" width="' + estW.toFixed(1) + '" height="' + boxHgt.toFixed(1) + '" rx="' + (5 * u).toFixed(1) + '" fill="#0f172a" fill-opacity="0.90" stroke="' + colorMain + '" stroke-width="' + (1.6 * u).toFixed(2) + '"/>';
-      svg += '<text x="' + (cx + padX).toFixed(1) + '" y="' + (cy + boxHgt * 0.69).toFixed(1) + '" fill="#ffffff" font-family="ui-sans-serif,system-ui,sans-serif" font-size="' + fontSize + '" font-weight="700">' + esc(calloutText) + '</text>';
-      svg += '</g>';
+    // Qo'shimcha -2K ishchi nuqta (fixed_kv_return_bal 1-panel uchun)
+    if (secPt && secPt.ok && !secPt.noGrid) {
+      svg += '<line class="nomo-sec-h" x1="' + boxX + '" y1="' + secPt.py + '" x2="' + secPt.px + '" y2="' + secPt.py + '" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+      svg += '<line class="nomo-sec-h-fg" x1="' + boxX + '" y1="' + secPt.py + '" x2="' + secPt.px + '" y2="' + secPt.py + '" stroke="#0D9488" stroke-width="1.0" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>';
     }
+
+    // 1) Oq kontrast soya (2.2px non-scaling) L-proeksiya o'qlardan kesishishgacha
+    svg += '<line class="nomo-h-bg" x1="' + boxX + '" y1="' + py + '" x2="' + px + '" y2="' + py + '" stroke="#ffffff" stroke-opacity="0.88" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+    svg += '<line class="nomo-v-bg" x1="' + px + '" y1="' + (boxY + boxH) + '" x2="' + px + '" y2="' + py + '" stroke="#ffffff" stroke-opacity="0.88" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+
+    // 2) Asosiy razor-ingichka kobalt-ko'k (#0052FF, 1.25px) L-chiziq
+    svg += '<line class="nomo-h-fg" x1="' + boxX + '" y1="' + py + '" x2="' + px + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="1.25" vector-effect="non-scaling-stroke"/>';
+    svg += '<line class="nomo-v-fg" x1="' + px + '" y1="' + (boxY + boxH) + '" x2="' + px + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="1.25" vector-effect="non-scaling-stroke"/>';
+
+    // 3) Qarama-qarshi o'qlargacha yengil 0.7px punktir davomi (mbar / Kv o'qish uchun)
+    svg += '<line class="nomo-h-ext" x1="' + px + '" y1="' + py + '" x2="' + (boxX + boxW) + '" y2="' + py + '" stroke="' + colorMain + '" stroke-opacity="0.45" stroke-width="0.7" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>';
+    svg += '<line class="nomo-v-ext" x1="' + px + '" y1="' + py + '" x2="' + px + '" y2="' + boxY + '" stroke="' + colorMain + '" stroke-opacity="0.45" stroke-width="0.7" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>';
+
+    // 4) O'qlarda ixcham nuqta (svg ichida vector-effect yo'q bo'lgani uchun radius natW ga mutanosib kichik)
+    var rDot = +(Math.max(pt.natW, pt.natH) * 0.0024).toFixed(2);
+    svg += '<circle cx="' + boxX + '" cy="' + py + '" r="' + rDot + '" fill="' + colorMain + '" stroke="#ffffff" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    svg += '<circle cx="' + px + '" cy="' + (boxY + boxH) + '" r="' + rDot + '" fill="' + colorMain + '" stroke="#ffffff" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     return svg;
   }
 
-  function buildSingleFactoryPanel(S, dnCode, prefixTitle, dpPlot, gPlot, settingVal, calloutText, panelKey) {
+  function buildOverlayHudHtml(pt, calloutText, secPt) {
+    if (!pt || !pt.ok || pt.noGrid) return '';
+    var lp = (pt.px / pt.natW * 100).toFixed(3);
+    var tp = (pt.py / pt.natH * 100).toFixed(3);
+    var cls = pt.inBounds ? '' : ' warn';
+    var h = '';
+    if (secPt && secPt.ok && !secPt.noGrid) {
+      var sl = (secPt.px / secPt.natW * 100).toFixed(3);
+      var st = (secPt.py / secPt.natH * 100).toFixed(3);
+      h += '<div class="nomo-ring sec" data-sec-px="' + secPt.px + '" data-sec-py="' + secPt.py + '" style="left:' + sl + '%;top:' + st + '%;" title="-2K nuqtasi"></div>';
+    }
+    // Aniq 5.5px radiusli shaffof markazli nishon xalqasi
+    h += '<div class="nomo-ring' + cls + '" data-px="' + pt.px + '" data-py="' + pt.py + '" style="left:' + lp + '%;top:' + tp + '%;"></div>';
+    if (calloutText) {
+      var boxX = Math.min(pt.L, pt.R), boxY = Math.min(pt.T, pt.B);
+      var boxW = Math.abs(pt.R - pt.L), boxH = Math.abs(pt.B - pt.T);
+      var rightSide = pt.px <= boxX + boxW * 0.55;
+      var above = pt.py >= boxY + boxH * 0.20;
+      var xOff = rightSide ? 'translate(10px,' : 'translate(calc(-100% - 10px),';
+      var yOff = above ? 'calc(-100% - 9px))' : '9px)';
+      h += '<div class="nomo-callout-pill' + cls + '" style="left:' + lp + '%;top:' + tp + '%;transform:' + xOff + yOff + ';">' + esc(calloutText) + '</div>';
+    }
+    return h;
+  }
+
+  function buildSingleFactoryPanel(S, dnCode, prefixTitle, dpPlot, gPlot, settingVal, calloutText, panelKey, dpSec) {
     var dnUse = S.dns[dnCode] ? dnCode : Object.keys(S.dns)[0];
     var imgSrc = API.resolveSourceImg(S.id, dnUse);
     var pdfPath = API.resolveSourcePdf(S, dnUse);
@@ -487,18 +498,27 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var titleFull = (prefixTitle ? prefixTitle + ': ' : '') + S.name + ' (' + dnUse + ')';
 
     var pt = null;
+    var secPt = null;
     var overlayInner = '';
+    var hudHtml = '';
     var calibEntry = API.NOMO_CALIB && API.NOMO_CALIB[imgSrc];
     var isNoGrid = !!(calibEntry && calibEntry.noGrid);
     var noGridReason = isNoGrid ? (calibEntry.reason || 'Zavod pasport jadvali (bu katalog sahifasida grafik o‘qi chop etilmagan)') : '';
     if (!isNoGrid && STATE.showOverlay && Number.isFinite(+dpPlot) && +dpPlot > 0 && Number.isFinite(+gPlot) && +gPlot > 0) {
       pt = API.calcNomoPoint(S.id, dnUse, STATE.shape, dpPlot, gPlot, settingVal);
-      if (pt && pt.ok) overlayInner = buildOverlaySvgContent(pt, calloutText);
+      if (Number.isFinite(+dpSec) && +dpSec > 0) {
+        secPt = API.calcNomoPoint(S.id, dnUse, STATE.shape, dpSec, gPlot, settingVal);
+      }
+      if (pt && pt.ok) {
+        overlayInner = buildOverlaySvgContent(pt, secPt);
+        hudHtml = buildOverlayHudHtml(pt, calloutText, secPt);
+      }
     }
     ZOOM_META[panelKey] = {
       src: imgSrc,
       title: titleFull,
       pt: (pt && pt.ok && !pt.noGrid && STATE.showOverlay) ? pt : null,
+      secPt: (secPt && secPt.ok && !secPt.noGrid && STATE.showOverlay) ? secPt : null,
       callout: calloutText || ''
     };
 
@@ -519,6 +539,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     h += '<img class="zavod-nomo-img" src="' + esc(imgSrc) + '" alt="' + esc(titleFull + ' zavod nomogrammasi') + '" data-zoom-key="' + esc(panelKey) + '">';
     if (STATE.showOverlay && pt && pt.ok && !pt.noGrid) {
       h += '<svg class="nomo-overlay" viewBox="0 0 ' + pt.natW + ' ' + pt.natH + '" data-overlay-for="' + esc(S.id) + '" data-px="' + pt.px + '" data-py="' + pt.py + '" data-inbounds="' + (pt.inBounds ? '1' : '0') + '">' + overlayInner + '</svg>';
+      h += '<div class="nomo-hud">' + hudHtml + '</div>';
     }
     h += '</div></div></div>';
     return h;
@@ -563,10 +584,13 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       var dpObr = (calc && calc.returnValveResult)
         ? calc.returnValveResult.dpObrKpa
         : (dpPlot != null && dpPod != null ? Math.max(0.01, +(dpPlot - dpPod).toFixed(2)) : dpPlot);
-      var callPod = (dpPod && gPlot) ? (dpPod.toFixed(2) + ' kPa (-2K) · ' + gPlot.toFixed(1) + ' kg/soat') : '';
+      var callPod = (dpPlot && gPlot && dpPod != null)
+        ? (dpPlot.toFixed(2) + ' kPa (-2K: ' + dpPod.toFixed(2) + ') · ' + gPlot.toFixed(1) + ' kg/soat')
+        : '';
       var callObr = (dpObr && gPlot) ? (dpObr.toFixed(2) + ' kPa · ' + gPlot.toFixed(1) + ' kg/soat → ' + (calc.settingValue != null ? calc.settingValue + ' ayl.' : calc.settingLabel)) : callout;
       html += '<div class="zavod-pair-grid">';
-      html += buildSingleFactoryPanel(S, dnCode, '1) Podacha krani', dpPod, gPlot, null, callPod, 'pair_pod');
+      // 1-panelda kiritilgan umumiy dpPlot (jonli qimirlaydi) + ikkinchi yashil -2K nuqta dpPod
+      html += buildSingleFactoryPanel(S, dnCode, '1) Podacha krani', dpPlot, gPlot, null, callPod, 'pair_pod', dpPod);
       html += buildSingleFactoryPanel(retS, dnCode, '2) Juft obratka (balanslash)', dpObr, gPlot, setVal, callObr, 'pair_obr');
       html += '</div>';
     } else {
@@ -974,19 +998,23 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var m = document.getElementById('zavodModal');
     var im = document.getElementById('zmodalImg');
     var ov = document.getElementById('zmodalOverlay');
+    var hud = document.getElementById('zmodalHud');
     var tt = document.getElementById('zmodalTitle');
     if (!m || !im || !meta) return;
     if (tt) tt.textContent = meta.title || 'Zavod Pasport Nomogrammasi';
-    if (ov) {
-      ov.innerHTML = '';
-      ov.hidden = true;
-    }
+    if (ov) { ov.innerHTML = ''; ov.hidden = true; }
+    if (hud) { hud.innerHTML = ''; hud.hidden = true; }
     function applyModalOv() {
-      if (!ov) return;
       if (meta.pt && meta.pt.ok && !meta.pt.noGrid && STATE.showOverlay) {
-        ov.setAttribute('viewBox', '0 0 ' + meta.pt.natW + ' ' + meta.pt.natH);
-        ov.innerHTML = buildOverlaySvgContent(meta.pt, meta.callout);
-        ov.hidden = false;
+        if (ov) {
+          ov.setAttribute('viewBox', '0 0 ' + meta.pt.natW + ' ' + meta.pt.natH);
+          ov.innerHTML = buildOverlaySvgContent(meta.pt, meta.secPt);
+          ov.hidden = false;
+        }
+        if (hud) {
+          hud.innerHTML = buildOverlayHudHtml(meta.pt, meta.callout, meta.secPt);
+          hud.hidden = false;
+        }
       }
     }
     im.onload = applyModalOv;
@@ -999,7 +1027,9 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var m = document.getElementById('zavodModal');
     var im = document.getElementById('zmodalImg');
     var ov = document.getElementById('zmodalOverlay');
+    var hud = document.getElementById('zmodalHud');
     if (ov) { ov.innerHTML = ''; ov.hidden = true; }
+    if (hud) { hud.innerHTML = ''; hud.hidden = true; }
     if (im) im.onload = null;
     if (m) m.hidden = true;
   }
