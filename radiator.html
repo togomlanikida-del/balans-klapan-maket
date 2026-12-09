@@ -269,7 +269,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="btn-3d-view" href="radiator_3d_maket.html?v=8">🧊 3D da ko'rish (1:1)</a>
+      <a class="btn primary" id="btn-3d-view" href="radiator_3d_maket.html?v=9">🧊 3D da ko'rish (1:1)</a>
       <a class="btn primary" id="btn-audit-page" href="radiator_pasport_tekshiruv.html?v=1">📋 113 Seriya Zavod Pasport Tekshiruvi</a>
       <a class="btn" id="btn-audit-pdf" href="13_Brend_Radiatorlar_Zavod_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
       <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
@@ -863,7 +863,7 @@
     var btn3d = el('btn-3d-view');
     if (btn3d) {
       var isGh = location.hostname.indexOf('github.io') >= 0;
-      var base3d = isGh ? 'radiator_3d.html?v=8' : 'radiator_3d_maket.html?v=8';
+      var base3d = isGh ? 'radiator_3d.html?v=9' : 'radiator_3d_maket.html?v=9';
       if (tur !== 'panel') {
         var secParam = (series.mode === 'section' && res.splitList && res.splitList[0]) ? res.splitList[0] : 8;
         btn3d.href = base3d + '&series=' + encodeURIComponent(series.id) + '&sections=' + secParam;
