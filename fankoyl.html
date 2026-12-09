@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v9 (O'rtacha Arifmetik ΔT)</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyllar Zavod Pasporti v10 (O'rtacha ΔT^1.4)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -285,15 +285,15 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-box">
-      <span class="badge">HVAC PRO · ZAVOD PASPORTI v9</span>
+      <span class="badge">HVAC PRO · ZAVOD PASPORTI v10</span>
       <span class="badge ok" id="lbl-total-meta">3 KORPUS · 2 BREND (5 OILA) · 144 MODEL</span>
       <div>
         <h1>MDV &amp; Midea Fankoyllar — Zavod Pasporti ↔ Haqiqiy Harorat Solishtirish Maketi</h1>
-        <p>100% Zavod pasporti (45/40°C ΔT=22.5°C va 65/55°C ΔT=40°C) ↔ Joriy harorat (ΔT=(T_pod+T_obr)/2−T_xona, n=1.00) · Nechiga nechiligi (L×H×D)</p>
+        <p>100% Zavod pasporti (45/40°C ΔT=22.5°C va 65/55°C ΔT=40°C) ↔ Joriy harorat ((ΔT_joriy/ΔT_pasport)^1.4, n=1.40) · Nechiga nechiligi (L×H×D)</p>
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=6">📋 144 Model Zavod Pasport Tekshiruvi</a>
+      <a class="btn primary" id="btn-audit-page" href="fankoyl_pasport_tekshiruv.html?v=7">📋 144 Model Zavod Pasport Tekshiruvi</a>
       <a class="btn" id="btn-audit-pdf" href="MDV_Midea_144_Fankoyl_Pasport_Tekshiruvi.pdf" target="_blank" rel="noopener">📄 Pasport Tekshiruv PDF</a>
       <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
     </div>
@@ -330,7 +330,7 @@
       <div class="dt-strip">
         <div class="dt-cell"><span>ΔT_joriy</span><strong id="lbl-dt-cur">35°C</strong></div>
         <div class="dt-cell"><span>ΔT_pasport</span><strong id="lbl-dt-nom">22.5°C</strong></div>
-        <div class="dt-cell"><span>K = ΔT_joriy / ΔT_pasport</span><strong id="lbl-sc">1.556</strong></div>
+        <div class="dt-cell"><span>K = (ΔT_joriy / ΔT_pasport)^1.4</span><strong id="lbl-sc">1.856</strong></div>
       </div>
       <div id="dt-warn" class="alert-box"></div>
     </div>
@@ -458,7 +458,7 @@
                 <th class="num-cell">Suv (m³/soat)</th>
                 <th class="num-cell">Suv (L/soat)</th>
                 <th class="num-cell">ΔP (kPa)</th>
-                <th class="num-cell">K = ΔT/ΔT₀</th>
+                <th class="num-cell">K = (ΔT/ΔT₀)^1.4</th>
               </tr>
             </thead>
             <tbody id="mtx-tbody"></tbody>
@@ -504,15 +504,15 @@
   </main>
 </div>
 
-<script src="lod400/fankoyl-mdv-midea-hisob.js?v=9"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=10"></script>
 <script>
 (function () {
   'use strict';
   var E = window.FankoylEngine;
 
   var BRAND_FAMILIES = [
-    { id: 'mdv_ac_2',   brand: 'MDV',   motor: 'AC', pipes: 2, label: 'MDV · AC 2-quvur (12)',   note: 'Rasmiy MDV 115-bet PDF (5–13 betlar, 45/40°C @ 20°C pasport) + o\'rtacha arifmetik ΔT (n=1.00).' },
-    { id: 'midea_dc_2', brand: 'Midea', motor: 'DC', pipes: 2, label: 'Midea · DC 2-quvur (12)', note: 'Midea DM25-03.01.15 (19–21 betlar). DC Inverter, 2-quvurli (45/40°C @ 20°C pasport) + o\'rtacha arifmetik ΔT (n=1.00).' },
+    { id: 'mdv_ac_2',   brand: 'MDV',   motor: 'AC', pipes: 2, label: 'MDV · AC 2-quvur (12)',   note: 'Rasmiy MDV 115-bet PDF (5–13 betlar, 45/40°C @ 20°C pasport) + (ΔT_joriy / ΔT_pasport)^1.4 (n=1.40).' },
+    { id: 'midea_dc_2', brand: 'Midea', motor: 'DC', pipes: 2, label: 'Midea · DC 2-quvur (12)', note: 'Midea DM25-03.01.15 (19–21 betlar). DC Inverter, 2-quvurli (45/40°C @ 20°C pasport) + (ΔT_joriy / ΔT_pasport)^1.4 (n=1.40).' },
     { id: 'midea_ac_2', brand: 'Midea', motor: 'AC', pipes: 2, label: 'Midea · AC 2-quvur (12)', note: 'Midea DM25-03.01.15 (23–27 betlar). AC motor, 2-quvurli (45/40°C @ 20°C pasport, MDV AC bilan 1:1 shassi).' },
     { id: 'midea_dc_4', brand: 'Midea', motor: 'DC', pipes: 4, label: 'Midea · DC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (22–23 betlar). DC Inverter, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport).' },
     { id: 'midea_ac_4', brand: 'Midea', motor: 'AC', pipes: 4, label: 'Midea · AC 4-quvur (6)',  note: 'Midea DM25-03.01.15 (27–29 betlar). AC motor, 4-quvurli R4 alohida isitish konturi RC1/2 (65/55°C pasport).' }
@@ -775,7 +775,7 @@
     el('mtx-room-chips').innerHTML = uiTrs.map(function (tr) {
       return '<button type="button" class="chip-btn' + (tr === state.matrixTr ? ' on' : '') + '" onclick="setMatrixTr(' + tr + ')">T_xona = ' + tr + '°C</button>';
     }).join('');
-    el('mtx-title').textContent = 'O\'rtacha ΔT = (T_pod + T_obr)/2 − T_xona Matritsasi (' + m.id + ') · Tezlik ' + res.speed + ' @ T_xona=' + state.matrixTr + '°C';
+    el('mtx-title').textContent = 'O\'rtacha ΔT = (T_pod + T_obr)/2 − T_xona (n=1.40) Matritsasi (' + m.id + ') · Tezlik ' + res.speed + ' @ T_xona=' + state.matrixTr + '°C';
 
     var ewts = m.pipes === 4 ? [45, 50, 55, 60, 65, 70] : [40, 45, 50, 55, 60, 65, 70];
     var dts = [5, 10, 15, 20];
@@ -898,8 +898,8 @@
     el('col1-unit').textContent = 'L/M/H: ' + fmtN(pL) + ' / ' + fmtN(pM) + ' / ' + fmtN(pH) + ' W (' + (res.qPasport_W / 1000).toFixed(2) + ' kVt)';
 
     var isNom = (res.pt.method === 'pasport_45_40' || res.pt.method === 'pasport_65_55');
-    var methodLbl = isNom ? 'Pasport 1:1' : 'O\'rtacha ΔT (n=1.00)';
-    el('col2-badge').textContent = 'ΔT ' + fmtDeg(dtJoriyVal) + ' / ' + fmtDeg(dtPasportVal) + 'C';
+    var methodLbl = isNom ? 'Pasport 1:1' : 'O\'rtacha ΔT (n=1.40)';
+    el('col2-badge').textContent = '(ΔT ' + fmtDeg(dtJoriyVal) + ' / ' + fmtDeg(dtPasportVal) + 'C)^1.4';
     el('col2-total').textContent = res.pt.K_coil.toFixed(3);
     el('col2-unit').textContent = methodLbl + ' · ' + fmtN(res.qReal_W) + ' W (' + (res.qReal_W / 1000).toFixed(2) + ' kVt)';
 
@@ -918,7 +918,7 @@
     }
 
     el('formula-bar').textContent =
-      'K = ΔT_joriy / ΔT_pasport = ' + fmtDeg(dtJoriyVal) + ' / ' + fmtDeg(dtPasportVal) + ' = ' + res.pt.K_coil.toFixed(3) +
+      'K = (ΔT_joriy / ΔT_pasport)^1.4 = (' + fmtDeg(dtJoriyVal) + ' / ' + fmtDeg(dtPasportVal) + ')^1.4 = ' + res.pt.K_coil.toFixed(3) +
       ' · Q_haqiqiy = ' + fmtN(res.qPasport_W) + ' × ' + res.pt.K_coil.toFixed(3) +
       ' = ' + fmtN(res.qReal_W) + ' W (' + (res.qReal_W / 1000).toFixed(2) + ' kVt) · Suv = ' + fmtN(res.totalG_Lh) +
       ' L/soat (' + res.totalG_m3h.toFixed(3) + ' m³/soat) · ΔP = ' + res.dP_kPa.toFixed(2) + ' kPa';

@@ -1,7 +1,7 @@
 /* ============================================================================
- * HVAC PRO — MDV (MDKH1/2/3) va Midea (MKH1/2/3 AC & DC, 2/4-quvur) — v9
+ * HVAC PRO — MDV (MDKH1/2/3) va Midea (MKH1/2/3 AC & DC, 2/4-quvur) — v10
  * Fankoyllar Rasmiy Zavod Pasport Bazasi (144 ta model),
- * Yagona O'rtacha Arifmetik ΔT (n = 1.00) Qayta Hisoblash, Energiya Balansi, Gidravlika va fankoylPick
+ * Yagona O'rtacha Arifmetik ΔT (n = 1.40) Qayta Hisoblash, Energiya Balansi, Gidravlika va fankoylPick
  *
  * Manbalar:
  *   1) MDV Ceiling & Floor 2nd Gen Service Manual (5–13 betlar, 36 ta model, 45/40°C @ 20°C)
@@ -49,6 +49,7 @@
     return (ti + to) / 2 - ta;
   }
 
+  var COIL_HEAT_EXP = 1.4;
   var DT_PASPORT_2P = 22.5;
   var DT_PASPORT_4P = 40.0;
 
@@ -62,7 +63,7 @@
     if (isNom2p || isNom4p) return 1.0;
     var dT_pasport = m.pipes === 4 ? DT_PASPORT_4P : DT_PASPORT_2P;
     var dT_joriy = calcMeanDeltaT(T_pod, T_obr, T_xona);
-    return (dT_pasport > 0 && dT_joriy > 0) ? (dT_joriy / dT_pasport) : 0;
+    return (dT_pasport > 0 && dT_joriy > 0) ? Math.pow(dT_joriy / dT_pasport, COIL_HEAT_EXP) : 0;
   }
 
   function checkEnergyBalance(modelOrId) {
@@ -152,7 +153,7 @@
       G_Lh = G_m3h * 1000.0;
       var wfNomSp = m.heat_wf[spIdx] / 1000.0;
       dP_kPa = wfNomSp > 0 ? m.heat_wpd[spIdx] * Math.pow(G_m3h / wfNomSp, 1.85) : 0;
-      method = m.pipes === 4 ? 'dt_4pipe_n1' : 'dt_2pipe_n1';
+      method = m.pipes === 4 ? 'dt_4pipe_n14' : 'dt_2pipe_n14';
     }
 
     var Q_W = Math.round(Q_kW * 1000);
@@ -324,6 +325,7 @@
     FANKOYL_MODELS: FANKOYL_MODELS,
     MODEL_BY_ID: MODEL_BY_ID,
     noiseLimitFor: noiseLimitFor,
+    COIL_HEAT_EXP: COIL_HEAT_EXP,
     DT_PASPORT_2P: DT_PASPORT_2P,
     DT_PASPORT_4P: DT_PASPORT_4P,
     calcMeanDeltaT: calcMeanDeltaT,
