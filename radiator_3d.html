@@ -420,7 +420,7 @@
       <div class="top-actions">
         <button type="button" class="btn on" id="btn-dims" onclick="toggleDims()">📏 O'lcham chiziqlari</button>
         <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim</button>
-        <a class="btn" id="btn-hisob-link" href="radiator.html?v=8">🧮 Pasport Hisobi</a>
+        <a class="btn" id="btn-hisob-link" href="radiator.html?v=9">🧮 Pasport Hisobi</a>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
       </div>
     </header>
@@ -529,9 +529,9 @@
     </aside>
   </div>
 
-  <script src="three_r128.min.js?v=4"></script>
-  <script src="lod400/radiator-blender-meshes.js?v=4"></script>
-  <script src="lod400/radiatorlar-3d.js?v=4"></script>
+  <script src="three_r128.min.js?v=5"></script>
+  <script src="lod400/radiator-blender-meshes.js?v=5"></script>
+  <script src="lod400/radiatorlar-3d.js?v=5"></script>
   <script>
     (function () {
       'use strict';
@@ -542,7 +542,7 @@
       // Adapt link when deployed on GitHub Pages
       var hisobLink = document.getElementById('btn-hisob-link');
       if (location.hostname.indexOf('github.io') >= 0) {
-        hisobLink.setAttribute('href', 'radiator.html?v=8');
+        hisobLink.setAttribute('href', 'radiator.html?v=9');
       }
 
       var qs = new URLSearchParams(location.search || '');
@@ -889,7 +889,7 @@
 
         // Reference photo + caption (v4 cache-busted)
         var refImg = document.getElementById('ref-img');
-        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=4';
+        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=5';
         refImg.alt = spec.brend + ' ' + spec.nom;
         document.getElementById('ref-cap').textContent =
           spec.brend + ' · ' + spec.nom + ' (' + spec.material + ') — Zavod rasmiy surati';
@@ -1168,7 +1168,7 @@
         if (mode === 'iso') { camState.theta = 0.44; camState.phi = 1.30; }
         else if (mode === 'front') { camState.theta = 0.0; camState.phi = Math.PI * 0.5; }
         else if (mode === 'side') { camState.theta = Math.PI * 0.5; camState.phi = Math.PI * 0.5; }
-        else if (mode === 'top') { camState.theta = 0.02; camState.phi = 0.22; }
+        else if (mode === 'top') { camState.theta = 0.0; camState.phi = 0.04; }
         updateCamera();
       };
       window.toggleAutoRotate = function () {
