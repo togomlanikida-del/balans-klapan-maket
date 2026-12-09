@@ -217,7 +217,16 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
 .zavod-panel{border:1px solid var(--border);border-radius:var(--r);padding:10px;background:var(--surface-alt);min-width:0;}
 .zavod-panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;font-weight:700;}
 .zavod-img-box{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;text-align:center;overflow:hidden;}
-.zavod-img-box img{width:100%;height:auto;max-height:760px;object-fit:contain;display:block;margin:0 auto;cursor:zoom-in;}
+.zavod-stage{position:relative;display:inline-block;max-width:100%;vertical-align:top;line-height:0;}
+.zavod-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:760px;cursor:zoom-in;}
+.zmodal-body .zavod-stage img{max-height:80vh;cursor:default;}
+.nomo-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+.nomo-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-sm);font-size:12px;line-height:17px;font-weight:600;margin-bottom:8px;text-align:left;}
+.nomo-badge.info{background:var(--primary-soft);border:1px solid var(--primary-border);color:var(--primary);}
+.nomo-badge.warn{background:var(--warn-soft);border:1px solid var(--warn-border);color:var(--warn);}
+.tbl tbody tr.selected-row td{background:var(--primary-soft) !important;box-shadow:inset 0 2px 0 var(--primary-border),inset 0 -2px 0 var(--primary-border);}
+.tbl tbody tr[data-row-tr]{cursor:pointer;}
+.btn.active-tog{background:var(--primary);color:var(--primary-on);border-color:var(--primary);}
 
 .zmodal{position:fixed;inset:0;z-index:9999;background:rgba(8,14,28,.82);display:flex;align-items:center;justify-content:center;padding:18px;}
 .zmodal[hidden]{display:none;}
@@ -294,11 +303,16 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       <b id="zmodalTitle">Zavod Pasport Nomogrammasi</b>
       <button type="button" class="btn del" id="zmodalClose" aria-label="Yopish">✕ Yopish</button>
     </div>
-    <div class="zmodal-body"><img id="zmodalImg" src="" alt="Zavod nomogrammasi"></div>
+    <div class="zmodal-body">
+      <div class="zavod-stage" id="zmodalStage">
+        <img id="zmodalImg" src="" alt="Zavod nomogrammasi">
+        <svg id="zmodalOverlay" class="nomo-overlay" viewBox="0 0 100 100" hidden></svg>
+      </div>
+    </div>
   </div>
 </div>
 
-<script src="lod400/radiator-kranlar-hisob.js?v=3"></script>
+<script src="lod400/radiator-kranlar-hisob.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -341,6 +355,7 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
   };
 
   // Single Source of Truth
+  var ZOOM_META = {};
   var STATE = {
     theme: 'light',
     mode: 'single',
@@ -350,6 +365,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     shape: 'burchak',
     dpKpa: 7.16,
     gKgH: 42.1,
+    showOverlay: true,
+    selectedBranchRow: 0,
     branchPreset: 'asosiy7',
     radiators: PRESET_BRANCHES.asosiy7.map(function (r) { return Object.assign({}, r); })
   };
@@ -404,7 +421,64 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     return '<b style="color:var(--primary);">' + esc(c.settingLabel) + '</b>' + sub;
   }
 
-  function buildSingleFactoryPanel(S, dnCode, prefixTitle) {
+  function buildOverlaySvgContent(pt, calloutText) {
+    if (!pt || !pt.ok || pt.noGrid) return '';
+    var u = Math.max(pt.natW, pt.natH) / 1000;
+    var swLine = +(2.1 * u).toFixed(2);
+    var swHalo = +(4.2 * u).toFixed(2);
+    var dash = +(10 * u).toFixed(1) + ' ' + +(5 * u).toFixed(1);
+    var rRing = +(15 * u).toFixed(2);
+    var swRing = +(3.2 * u).toFixed(2);
+    var swRingBg = +(5.6 * u).toFixed(2);
+    var tickIn = rRing + 3 * u;
+    var tickOut = rRing + 13 * u;
+    var px = pt.px, py = pt.py;
+    var boxX = Math.min(pt.L, pt.R), boxY = Math.min(pt.T, pt.B);
+    var boxW = Math.abs(pt.R - pt.L), boxH = Math.abs(pt.B - pt.T);
+    var colorMain = pt.inBounds ? '#e11d48' : '#d97706';
+
+    var svg = '';
+    // Subtil kalibrlangan o'q chegarasi
+    svg += '<rect x="' + boxX + '" y="' + boxY + '" width="' + boxW + '" height="' + boxH + '" fill="none" stroke="#0284c7" stroke-opacity="0.28" stroke-width="' + +(1.4 * u).toFixed(2) + '"/>';
+    // Oq kontrast soya + ortogonal proeksiya chiziqlari
+    svg += '<line class="nomo-h" x1="' + pt.L + '" y1="' + py + '" x2="' + pt.R + '" y2="' + py + '" stroke="#ffffff" stroke-opacity="0.90" stroke-width="' + swHalo + '"/>';
+    svg += '<line class="nomo-h-fg" x1="' + pt.L + '" y1="' + py + '" x2="' + pt.R + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="' + swLine + '" stroke-dasharray="' + dash + '"/>';
+    svg += '<line class="nomo-v" x1="' + px + '" y1="' + pt.T + '" x2="' + px + '" y2="' + pt.B + '" stroke="#ffffff" stroke-opacity="0.90" stroke-width="' + swHalo + '"/>';
+    svg += '<line class="nomo-v-fg" x1="' + px + '" y1="' + pt.T + '" x2="' + px + '" y2="' + pt.B + '" stroke="' + colorMain + '" stroke-width="' + swLine + '" stroke-dasharray="' + dash + '"/>';
+
+    // O'q kesishish nuqtalari
+    var axisDotR = +(4.8 * u).toFixed(2);
+    svg += '<circle cx="' + px + '" cy="' + (boxY + boxH) + '" r="' + axisDotR + '" fill="' + colorMain + '" stroke="#ffffff" stroke-width="' + +(1.8 * u).toFixed(2) + '"/>';
+    svg += '<circle cx="' + boxX + '" cy="' + py + '" r="' + axisDotR + '" fill="' + colorMain + '" stroke="#ffffff" stroke-width="' + +(1.8 * u).toFixed(2) + '"/>';
+
+    // Shaffof markazli nishon xalqasi (ostidagi zavod egri chizig'i va raqami ko'rinishi uchun fill="none")
+    svg += '<g class="nomo-target" data-px="' + px + '" data-py="' + py + '">';
+    svg += '<circle cx="' + px + '" cy="' + py + '" r="' + rRing + '" fill="none" stroke="#ffffff" stroke-width="' + swRingBg + '"/>';
+    svg += '<circle cx="' + px + '" cy="' + py + '" r="' + rRing + '" fill="none" stroke="' + colorMain + '" stroke-width="' + swRing + '"/>';
+    svg += '<line x1="' + (px - tickOut) + '" y1="' + py + '" x2="' + (px - tickIn) + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
+    svg += '<line x1="' + (px + tickIn) + '" y1="' + py + '" x2="' + (px + tickOut) + '" y2="' + py + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
+    svg += '<line x1="' + px + '" y1="' + (py - tickOut) + '" x2="' + px + '" y2="' + (py - tickIn) + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
+    svg += '<line x1="' + px + '" y1="' + (py + tickIn) + '" x2="' + px + '" y2="' + (py + tickOut) + '" stroke="' + colorMain + '" stroke-width="' + swLine + '"/>';
+    svg += '</g>';
+
+    // Ixcham callout yorlig'i (rasm ichiga sig'adigan)
+    if (calloutText) {
+      var fontSize = Math.round(14 * u);
+      var padX = 9 * u, boxHgt = 25 * u;
+      var estW = Math.min(boxW * 0.85, calloutText.length * fontSize * 0.56 + padX * 2);
+      var cx = (px > boxX + boxW * 0.52) ? (px - rRing - 10 * u - estW) : (px + rRing + 10 * u);
+      var cy = (py < boxY + 46 * u) ? (py + rRing + 8 * u) : (py - rRing - boxHgt - 6 * u);
+      cx = Math.max(boxX + 4 * u, Math.min(cx, boxX + boxW - estW - 4 * u));
+      cy = Math.max(boxY + 4 * u, Math.min(cy, boxY + boxH - boxHgt - 4 * u));
+      svg += '<g class="nomo-callout">';
+      svg += '<rect x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" width="' + estW.toFixed(1) + '" height="' + boxHgt.toFixed(1) + '" rx="' + (5 * u).toFixed(1) + '" fill="#0f172a" fill-opacity="0.90" stroke="' + colorMain + '" stroke-width="' + (1.6 * u).toFixed(2) + '"/>';
+      svg += '<text x="' + (cx + padX).toFixed(1) + '" y="' + (cy + boxHgt * 0.69).toFixed(1) + '" fill="#ffffff" font-family="ui-sans-serif,system-ui,sans-serif" font-size="' + fontSize + '" font-weight="700">' + esc(calloutText) + '</text>';
+      svg += '</g>';
+    }
+    return svg;
+  }
+
+  function buildSingleFactoryPanel(S, dnCode, prefixTitle, dpPlot, gPlot, settingVal, calloutText, panelKey) {
     var dnUse = S.dns[dnCode] ? dnCode : Object.keys(S.dns)[0];
     var imgSrc = API.resolveSourceImg(S.id, dnUse);
     var pdfPath = API.resolveSourcePdf(S, dnUse);
@@ -412,49 +486,90 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var pdfHref = pdfPath ? (pdfPath + '#page=' + pdfPage) : '';
     var titleFull = (prefixTitle ? prefixTitle + ': ' : '') + S.name + ' (' + dnUse + ')';
 
+    var pt = null;
+    var overlayInner = '';
+    if (STATE.showOverlay && Number.isFinite(+dpPlot) && +dpPlot > 0 && Number.isFinite(+gPlot) && +gPlot > 0) {
+      pt = API.calcNomoPoint(S.id, dnUse, STATE.shape, dpPlot, gPlot, settingVal);
+      if (pt && pt.ok) overlayInner = buildOverlaySvgContent(pt, calloutText);
+    } else if (STATE.showOverlay) {
+      pt = API.calcNomoPoint(S.id, dnUse, STATE.shape, 10, 50, settingVal);
+    }
+    ZOOM_META[panelKey] = {
+      src: imgSrc,
+      title: titleFull,
+      pt: (pt && pt.ok && STATE.showOverlay) ? pt : null,
+      callout: calloutText || ''
+    };
+
     var h = '<div class="zavod-panel">';
     h += '<div class="zavod-panel-h"><span>' + esc(titleFull) + ' <span style="font-weight:500;color:var(--text-muted);">· ' + esc(S.sourceDoc) + '</span></span>';
     h += '<div class="zavod-actions">';
-    h += '<button type="button" class="btn" data-zoom-src="' + esc(imgSrc) + '" data-zoom-title="' + esc(titleFull) + '">🔍 Kattalashtirish</button>';
+    h += '<button type="button" class="btn" data-zoom-key="' + esc(panelKey) + '">🔍 Kattalashtirish</button>';
     if (pdfHref) {
       h += '<a class="btn" href="' + esc(pdfHref) + '" target="_blank" rel="noopener" style="text-decoration:none;">📄 Zavod PDF pasporti (' + pdfPage + '-bet)</a>';
     }
     h += '</div></div>';
-    h += '<div class="zavod-img-box"><img class="zavod-nomo-img" src="' + esc(imgSrc) + '" alt="' + esc(titleFull + ' zavod nomogrammasi') + '" data-zoom-src="' + esc(imgSrc) + '" data-zoom-title="' + esc(titleFull) + '"></div>';
-    h += '</div>';
+    if (pt && pt.noGrid) {
+      h += '<div class="nomo-badge info">ℹ ' + esc(pt.reason) + '</div>';
+    } else if (STATE.showOverlay && pt && pt.ok && !pt.inBounds) {
+      h += '<div class="nomo-badge warn">⚠ ' + esc(pt.outReason) + ' — nishon grafik chetiga taqaldi</div>';
+    }
+    h += '<div class="zavod-img-box"><div class="zavod-stage">';
+    h += '<img class="zavod-nomo-img" src="' + esc(imgSrc) + '" alt="' + esc(titleFull + ' zavod nomogrammasi') + '" data-zoom-key="' + esc(panelKey) + '">';
+    if (STATE.showOverlay && pt && pt.ok && !pt.noGrid) {
+      h += '<svg class="nomo-overlay" viewBox="0 0 ' + pt.natW + ' ' + pt.natH + '" data-overlay-for="' + esc(S.id) + '" data-px="' + pt.px + '" data-py="' + pt.py + '" data-inbounds="' + (pt.inBounds ? '1' : '0') + '">' + overlayInner + '</svg>';
+    }
+    h += '</div></div></div>';
     return h;
   }
 
-  function renderFactoryNomogramCard(S, dnCode, calc, branchRes) {
-    var html = '<section class="card" id="zavodNomogramCard"><h2 class="card-h">Zavod Original Pasport Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(S.name) + ' · ' + esc(dnCode) + '</span></h2>';
+  function renderFactoryNomogramCard(S, dnCode, calc, branchRes, selectedRowIdx) {
+    var togCls = STATE.showOverlay ? 'btn active-tog' : 'btn';
+    var togLbl = STATE.showOverlay ? '📐 Diagrammada chiziqni ko‘rsatish: Yoqiq' : '📐 Diagrammada chiziqni ko‘rsatish: O‘chiq';
+    var html = '<section class="card" id="zavodNomogramCard"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">';
+    html += '<h2 class="card-h" style="margin:0;">Zavod Original Pasport Nomogrammasi <span style="font-size:12px;font-weight:500;color:var(--text-muted);">' + esc(S.name) + ' · ' + esc(dnCode) + '</span></h2>';
+    html += '<button type="button" class="' + togCls + '" id="btnToggleOverlay" data-toggle-overlay="1">' + togLbl + '</button></div>';
 
+    var dpPlot = null, gPlot = null, setVal = null, callout = '';
     if (calc && calc.ok && calc.flow) {
-      var dp = calc.dpKpa;
-      var mbar = (dp * 10).toFixed(1);
-      var mmh2o = Math.round(dp * 101.972);
-      var bar = (dp / 100).toFixed(3);
+      dpPlot = calc.dpKpa;
+      gPlot = calc.flow.gKgH;
+      setVal = calc.settingValue;
+      var mbar = (dpPlot * 10).toFixed(1);
+      var mmh2o = Math.round(dpPlot * 101.972);
+      var bar = (dpPlot / 100).toFixed(3);
       var gKg = calc.flow.gKgH.toFixed(1);
       var gLh = calc.flow.gLh.toFixed(1);
       var gLs = calc.flow.gLs.toFixed(3);
       var exactNote = (calc.settingInterp != null && calc.settingValue != null && Math.abs(calc.settingInterp - calc.settingValue) > 1e-3)
         ? ' <span style="color:var(--text-muted);font-weight:500;">(aniq: ' + calc.settingInterp + ')</span>'
         : '';
-      html += '<div class="zavod-ref-strip">Kiritilgan nuqta: <b>ΔP = ' + dp.toFixed(2) + ' kPa</b> (' + mbar + ' mbar · ' + mmh2o + ' mmH₂O · ' + bar + ' bar) &nbsp;|&nbsp; Oqim = <b>' + gKg + ' kg/soat</b> (' + gLh + ' l/soat · ' + gLs + ' l/s) &nbsp;|&nbsp; Tavsiya nastroyka: <b>' + esc(calc.settingLabel) + '</b>' + exactNote + '</div>';
+      callout = dpPlot.toFixed(2) + ' kPa · ' + gKg + ' kg/s → ' + calc.settingLabel;
+      var prefixStrip = (selectedRowIdx != null) ? ('Tanlangan radiator (<b>#' + (selectedRowIdx + 1) + '</b>): ') : 'Kiritilgan nuqta: ';
+      html += '<div class="zavod-ref-strip">' + prefixStrip + '<b>ΔP = ' + dpPlot.toFixed(2) + ' kPa</b> (' + mbar + ' mbar · ' + mmh2o + ' mmH₂O · ' + bar + ' bar) &nbsp;|&nbsp; Oqim = <b>' + gKg + ' kg/soat</b> (' + gLh + ' l/soat · ' + gLs + ' l/s) &nbsp;|&nbsp; Tavsiya nastroyka: <b>' + esc(calc.settingLabel) + '</b>' + exactNote + '</div>';
     } else if (branchRes && branchRes.summary) {
-      html += '<div class="zavod-ref-strip">Tanlangan kran: <b>' + esc(S.name) + ' (' + esc(dnCode) + ')</b> &nbsp;|&nbsp; Radiatorlar: <b>' + branchRes.summary.count + ' ta</b> &nbsp;|&nbsp; Jami sarf: <b>' + branchRes.summary.sumGKgH + ' kg/soat</b> &nbsp;|&nbsp; Eng katta bosim: <b>' + branchRes.summary.maxDpKpa + ' kPa</b> (' + Math.round(branchRes.summary.maxDpKpa * 101.972) + ' mmH₂O)</div>';
+      html += '<div class="zavod-ref-strip">Tanlangan kran: <b>' + esc(S.name) + ' (' + esc(dnCode) + ')</b> &nbsp;|&nbsp; Radiatorlar: <b>' + branchRes.summary.count + ' ta</b> &nbsp;|&nbsp; Jami sarf: <b>' + branchRes.summary.sumGKgH + ' kg/soat</b> &nbsp;|&nbsp; Nuqta ko‘rish uchun jadval qatorini bosing.</div>';
     } else {
-      html += '<div class="zavod-ref-strip">Zavod pasport grafigi va jadvali — solishtirish uchun yuqorida <b>kPa &gt; 0</b> va <b>kg/soat &gt; 0</b> kiriting.</div>';
+      html += '<div class="zavod-ref-strip">Zavod pasport grafigi va jadvali — nishon chizig‘ini ko‘rish uchun yuqorida <b>kPa &gt; 0</b> va <b>kg/soat &gt; 0</b> kiriting.</div>';
     }
 
+    html += '<div class="zavod-panels-wrap">';
     if (S.mode === 'fixed_kv_return_bal' && S.pairReturnId && API.SERIES_MAP[S.pairReturnId]) {
       var retS = API.SERIES_MAP[S.pairReturnId];
+      var dnPod = S.dns[dnCode] ? dnCode : Object.keys(S.dns)[0];
+      var kvPodFix = (S.dns[dnPod] && S.dns[dnPod].kvFixedXp2K) || 0.5;
+      var dpPod = (dpPlot && gPlot) ? Math.pow(gPlot / (100 * kvPodFix), 2) : null;
+      var dpObr = (calc && calc.returnValveResult) ? calc.returnValveResult.dpObrKpa : dpPlot;
+      var callPod = (dpPod && gPlot) ? (dpPod.toFixed(2) + ' kPa (-2K) · ' + gPlot.toFixed(1) + ' kg/s') : '';
+      var callObr = (dpObr && gPlot) ? (dpObr.toFixed(2) + ' kPa · ' + gPlot.toFixed(1) + ' kg/s → ' + (calc.settingValue != null ? calc.settingValue + ' ayl.' : calc.settingLabel)) : callout;
       html += '<div class="zavod-pair-grid">';
-      html += buildSingleFactoryPanel(S, dnCode, '1) Podacha krani');
-      html += buildSingleFactoryPanel(retS, dnCode, '2) Juft obratka (balanslash)');
+      html += buildSingleFactoryPanel(S, dnCode, '1) Podacha krani', dpPod, gPlot, null, callPod, 'pair_pod');
+      html += buildSingleFactoryPanel(retS, dnCode, '2) Juft obratka (balanslash)', dpObr, gPlot, setVal, callObr, 'pair_obr');
       html += '</div>';
     } else {
-      html += buildSingleFactoryPanel(S, dnCode, '');
+      html += buildSingleFactoryPanel(S, dnCode, '', dpPlot, gPlot, setVal, callout, 'main');
     }
+    html += '</div>';
 
     html += '</section>';
     return html;
@@ -594,12 +709,14 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
 
     html += '<div class="kpi-grid" id="branchKpis">' + renderBranchKpisHtml(S, res) + '</div>';
 
-    html += '<section class="card"><h2 class="card-h">Har bir radiatorga kPa va kg/soat yozing</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>№</th><th>Radiator / Xona</th><th>kPa</th><th>kg/soat</th><th>Kerakli Kv</th><th>Kran sozlamasi (N / ayl.)</th><th>Tanlangan Kv</th><th>Holat</th><th>✕</th></tr></thead><tbody id="branchTbody">';
+    html += '<section class="card"><h2 class="card-h">Har bir radiatorga kPa va kg/soat yozing <span style="font-size:11.5px;font-weight:500;color:var(--text-muted);">(grafikda ko‘rish uchun qatorni tanlang)</span></h2><div class="table-wrap"><table class="tbl"><thead><tr><th>№</th><th>Radiator / Xona</th><th>kPa</th><th>kg/soat</th><th>Kerakli Kv</th><th>Kran sozlamasi (N / ayl.)</th><th>Tanlangan Kv</th><th>Holat</th><th>✕</th></tr></thead><tbody id="branchTbody">';
+    var selIdx = Math.min(STATE.selectedBranchRow || 0, Math.max(0, res.rows.length - 1));
+    STATE.selectedBranchRow = selIdx;
     res.rows.forEach(function (row, idx) {
       var c = row.calc;
       var dpVal = row.dpKpa != null && !Number.isNaN(row.dpKpa) ? row.dpKpa : '';
       var gVal = row.gKgH != null && !Number.isNaN(row.gKgH) ? row.gKgH : '';
-      html += '<tr data-row-tr="' + idx + '">';
+      html += '<tr data-row-tr="' + idx + '"' + (idx === selIdx ? ' class="selected-row"' : '') + '>';
       html += '<td>' + row.index + '</td>';
       html += '<td><input class="txt" data-rad-idx="' + idx + '" data-rad-field="name" value="' + esc(row.name) + '"></td>';
       html += '<td><input type="number" min="0" max="150" step="0.01" data-rad-idx="' + idx + '" data-rad-field="dpKpa" value="' + esc(dpVal) + '"></td>';
@@ -614,7 +731,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     html += '</tbody></table></div></section>';
 
     var dnBrUse = S.dns[STATE.dn] ? STATE.dn : Object.keys(S.dns)[0];
-    html += '<div id="branchNomogramWrap">' + renderFactoryNomogramCard(S, dnBrUse, null, res) + '</div>';
+    var selRow = res.rows[selIdx] || null;
+    html += '<div id="branchNomogramWrap">' + renderFactoryNomogramCard(S, dnBrUse, selRow ? selRow.calc : null, res, selIdx) + '</div>';
 
     html += '<section class="card"><h2 class="card-h">Artikulli Smeta (BOM)</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>Pozitsiya</th><th>Brend</th><th>Model</th><th>DN</th><th>Artikul / Rezba</th><th>Soni</th></tr></thead><tbody>';
     res.bom.forEach(function (b) {
@@ -717,11 +835,14 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     var brandSeries = getSeriesForBrand(STATE.brandId);
     var S = API.SERIES_MAP[STATE.seriesId] || brandSeries[0];
     var res = API.calcBranch(STATE.radiators, { seriesId: S.id, dn: STATE.dn, shape: STATE.shape });
+    var selIdx = Math.min(STATE.selectedBranchRow || 0, Math.max(0, res.rows.length - 1));
+    STATE.selectedBranchRow = selIdx;
     var kpisEl = document.getElementById('branchKpis');
     if (kpisEl) kpisEl.innerHTML = renderBranchKpisHtml(S, res);
     res.rows.forEach(function (row, idx) {
       var tr = document.querySelector('tr[data-row-tr="' + idx + '"]');
       if (!tr) return;
+      tr.classList.toggle('selected-row', idx === selIdx);
       var c = row.calc;
       var cKvReq = tr.querySelector('.c-kvreq');
       var cSet = tr.querySelector('.c-set');
@@ -732,10 +853,11 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
       if (cKvPick) cKvPick.textContent = (c.ok && c.kvPicked) ? c.kvPicked : '—';
       if (cStat) cStat.innerHTML = statusPill(c);
     });
-    var brStrip = document.querySelector('#branchNomogramWrap .zavod-ref-strip');
-    if (brStrip && res && res.summary) {
+    var brWrap = document.getElementById('branchNomogramWrap');
+    if (brWrap && res) {
       var dnBr = S.dns[STATE.dn] ? STATE.dn : Object.keys(S.dns)[0];
-      brStrip.innerHTML = 'Tanlangan kran: <b>' + esc(S.name) + ' (' + esc(dnBr) + ')</b> &nbsp;|&nbsp; Radiatorlar: <b>' + res.summary.count + ' ta</b> &nbsp;|&nbsp; Jami sarf: <b>' + res.summary.sumGKgH + ' kg/soat</b> &nbsp;|&nbsp; Eng katta bosim: <b>' + res.summary.maxDpKpa + ' kPa</b> (' + Math.round(res.summary.maxDpKpa * 101.972) + ' mmH₂O)';
+      var selRow = res.rows[selIdx] || null;
+      brWrap.innerHTML = renderFactoryNomogramCard(S, dnBr, selRow ? selRow.calc : null, res, selIdx);
     }
   }
 
@@ -790,7 +912,25 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         var row = STATE.radiators[i];
         if (!row) return;
         row[f] = f === 'name' ? this.value : parseNum(this.value);
+        STATE.selectedBranchRow = i;
         updateBranchLive();
+      };
+      inp.onfocus = function () {
+        var i = +this.getAttribute('data-rad-idx');
+        if (STATE.selectedBranchRow !== i) {
+          STATE.selectedBranchRow = i;
+          updateBranchLive();
+        }
+      };
+    });
+    document.querySelectorAll('tr[data-row-tr]').forEach(function (tr) {
+      tr.onclick = function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('[data-del-rad]')) return;
+        var i = +this.getAttribute('data-row-tr');
+        if (STATE.selectedBranchRow !== i) {
+          STATE.selectedBranchRow = i;
+          updateBranchLive();
+        }
       };
     });
     document.querySelectorAll('[data-del-rad]').forEach(function (b) {
@@ -799,7 +939,8 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
         if (STATE.radiators.length <= 1) return;
         var list = STATE.radiators.slice();
         list.splice(i, 1);
-        setState({ radiators: list });
+        var nextSel = STATE.selectedBranchRow >= list.length ? list.length - 1 : STATE.selectedBranchRow;
+        setState({ radiators: list, selectedBranchRow: nextSel });
       };
     });
 
@@ -825,13 +966,25 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
     bindEvents();
   }
 
-  function openZoomModal(src, title) {
+  function openZoomModal(key) {
+    var meta = ZOOM_META[key];
     var m = document.getElementById('zavodModal');
     var im = document.getElementById('zmodalImg');
+    var ov = document.getElementById('zmodalOverlay');
     var tt = document.getElementById('zmodalTitle');
-    if (!m || !im) return;
-    im.src = src;
-    if (tt) tt.textContent = title || 'Zavod Pasport Nomogrammasi';
+    if (!m || !im || !meta) return;
+    im.src = meta.src;
+    if (tt) tt.textContent = meta.title || 'Zavod Pasport Nomogrammasi';
+    if (ov) {
+      if (meta.pt && meta.pt.ok && !meta.pt.noGrid && STATE.showOverlay) {
+        ov.setAttribute('viewBox', '0 0 ' + meta.pt.natW + ' ' + meta.pt.natH);
+        ov.innerHTML = buildOverlaySvgContent(meta.pt, meta.callout);
+        ov.hidden = false;
+      } else {
+        ov.innerHTML = '';
+        ov.hidden = true;
+      }
+    }
     m.hidden = false;
   }
 
@@ -841,9 +994,16 @@ table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-featur
   }
 
   document.getElementById('appRoot').addEventListener('click', function (ev) {
-    var t = ev.target && ev.target.closest ? ev.target.closest('[data-zoom-src]') : null;
+    var tog = ev.target && ev.target.closest ? ev.target.closest('[data-toggle-overlay]') : null;
+    if (tog) {
+      STATE.showOverlay = !STATE.showOverlay;
+      if (STATE.mode === 'single') updateSingleLive();
+      else if (STATE.mode === 'branch') updateBranchLive();
+      return;
+    }
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-zoom-key]') : null;
     if (t) {
-      openZoomModal(t.getAttribute('data-zoom-src'), t.getAttribute('data-zoom-title'));
+      openZoomModal(t.getAttribute('data-zoom-key'));
     }
   });
   document.getElementById('zmodalClose').onclick = closeZoomModal;
