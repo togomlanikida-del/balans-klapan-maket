@@ -264,13 +264,35 @@
     return m;
   }
 
-  function getCachedCapGeo(THREE, capW) {
+  function getCachedCapGeo(THREE, capW, colRadius) {
     var map = _geoCache.get(THREE);
     if (!map) { map = Object.create(null); _geoCache.set(THREE, map); }
-    var ck = 'cap_' + Math.round(capW * 10000);
+    var r = colRadius || 0.017;
+    var ck = 'cap_' + Math.round(capW * 10000) + '_' + Math.round(r * 10000);
     if (map[ck]) return map[ck];
-    var g = new THREE.CylinderGeometry(0.017, 0.017, capW, 16);
+    var g = new THREE.CylinderGeometry(r, r, capW, 18);
     g.rotateZ(Math.PI / 2);
+    map[ck] = g;
+    return g;
+  }
+
+  function getCachedBoxGeo(THREE, w, h, d) {
+    var map = _geoCache.get(THREE);
+    if (!map) { map = Object.create(null); _geoCache.set(THREE, map); }
+    var ck = 'box_' + Math.round(w * 10000) + '_' + Math.round(h * 10000) + '_' + Math.round(d * 10000);
+    if (map[ck]) return map[ck];
+    var g = new THREE.BoxGeometry(w, h, d);
+    map[ck] = g;
+    return g;
+  }
+
+  function getCachedCylGeoZ(THREE, r, h) {
+    var map = _geoCache.get(THREE);
+    if (!map) { map = Object.create(null); _geoCache.set(THREE, map); }
+    var ck = 'cylz_' + Math.round(r * 10000) + '_' + Math.round(h * 10000);
+    if (map[ck]) return map[ck];
+    var g = new THREE.CylinderGeometry(r, r, h, 18);
+    g.rotateX(Math.PI / 2); // Z-up model space: CylinderGeometry defaults to Y axis -> rotate +90deg X aligns along Z!
     map[ck] = g;
     return g;
   }
@@ -325,6 +347,17 @@
     }
 
     var hw = bundle.hardware || {};
+    var meta = entry.meta || {};
+    var portY = (meta.portY !== undefined) ? meta.portY : 0.0;
+    var portBotZ = (meta.portBotZ !== undefined) ? meta.portBotZ : botZ;
+    var portTopZ = (meta.portTopZ !== undefined) ? meta.portTopZ : topZ;
+    var colRadius = (meta.colRadius !== undefined) ? meta.colRadius : 0.016;
+    var pxL = (spec.mode === 'block' && meta.portLeftX !== undefined) ? meta.portLeftX : (-L * 0.5);
+    var pxR = (spec.mode === 'block' && meta.portRightX !== undefined) ? meta.portRightX : (L * 0.5);
+
+    var wSec = (spec.W_sec_mm || 80) * 0.001;
+    var wBase = (spec.widthBaseMm || 0) * 0.001;
+    var startX = -L * 0.5 + wBase * 0.5 + wSec * 0.5;
 
     if (spec.mode === 'block') {
       // Single monolithic / block geometry
@@ -332,6 +365,7 @@
       for (var pi = 0; pi < partsKeys.length; pi++) {
         var pk = partsKeys[pi];
         var pdat = entry[pk];
+        if (pk === 'meta' || !pdat || !pdat.p) continue;
         var geom = getDecodedGeo(THREE, gkey + '_' + pk, pdat, posScale);
         var pmat = mats[pdat.m] || mats.body;
         var pm = new THREE.Mesh(geom, pmat);
@@ -342,41 +376,8 @@
         if (pk === 'chrome') hwGrp.add(pm);
         else bodyGrp.add(pm);
       }
-
-      // Corner hardware & bottom 50mm H-Block
-      var leftX = -L * 0.5;
-      var rightX = L * 0.5;
-      var portY = (spec.brandId === 'vertikal_savia' && spec.rows === 1) ? (D * 0.5 - 0.017) : 0.0;
-      if (conn === 'bottom50') {
-        addHwMesh(THREE, hwGrp, hw, 'hblock_50', posScale, mats.chrome, [0, portY, 0], 0, 'hblock_50');
-        if (hw.baffle_insert) {
-          addHwMesh(THREE, hwGrp, hw, 'baffle_insert', posScale, mats.rubber, [-0.040, portY, botZ], 0, 'baffle_insert');
-        }
-        if (hw.thermostat_insert) {
-          addHwMesh(THREE, hwGrp, hw, 'thermostat_insert', posScale, mats.brass, [rightX - 0.008, portY, topZ], Math.PI, 'thermostat_insert');
-        }
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [leftX, portY, topZ], Math.PI, 'plug_tl');
-      } else if (spec.brandId === 'vertikal_savia') {
-        // Savia factory architectural look: clean edges with compact G1/2" side/lower chrome plugs (no bulky G1" futorkas)
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [leftX, portY, botZ], Math.PI, 'plug_bl');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rightX, portY, botZ], 0, 'plug_br');
-      } else {
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.hw_body, [leftX, portY, topZ], Math.PI, 'plug_tl');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.hw_body, [leftX, portY, botZ], Math.PI, 'plug_bl');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rightX, portY, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rightX, portY, topZ], 0, 'mayevsky_w');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rightX, portY, botZ], 0, 'plug_br');
-      }
     } else {
       // Sectional or Vertical-Sectional: place N exact sections along X
-      var wSec = (spec.W_sec_mm || 80) * 0.001;
-      var wBase = (spec.widthBaseMm || 0) * 0.001;
-      var startX = -L * 0.5 + wBase * 0.5 + wSec * 0.5;
-
       var hasEvenOdd = !!(entry.sec_even && entry.sec_odd);
       for (var si = 0; si < nSec; si++) {
         var sx = startX + si * wSec;
@@ -392,7 +393,7 @@
           smesh.userData.cutRole = 'shell';
           bodyGrp.add(smesh);
         }
-        // Deep convection cavity sub-mesh (inner fins & AO pockets)
+        // Exterior dark louver cavity sub-mesh
         var ckey = hasEvenOdd ? ((si % 2 === 0) ? 'cavity_even' : 'cavity_odd') : 'cavity';
         var cdat = entry[ckey];
         if (cdat) {
@@ -451,11 +452,11 @@
       // Base end-collars for tubular models with widthBaseMm > 0
       if (wBase > 0.001) {
         var capW = wBase * 0.5;
-        var capGeo = getCachedCapGeo(THREE, capW);
-        [ -L * 0.5 + capW * 0.5, L * 0.5 - capW * 0.5 ].forEach(function (cx) {
-          [botZ, topZ].forEach(function (cz) {
+        var capGeo = getCachedCapGeo(THREE, capW, colRadius);
+        [ pxL + capW * 0.5, pxR - capW * 0.5 ].forEach(function (cx) {
+          [portBotZ, portTopZ].forEach(function (cz) {
             var cm = new THREE.Mesh(capGeo, mats.body);
-            cm.position.set(cx, 0, cz);
+            cm.position.set(cx, portY, cz);
             bodyGrp.add(cm);
           });
         });
@@ -471,8 +472,8 @@
         var gi = 0;
         for (var j = 0; j < nSec - 1; j++) {
           var jx = startX + (j + 0.5) * wSec;
-          dummy.position.set(jx, 0, topZ); dummy.updateMatrix(); gInst.setMatrixAt(gi++, dummy.matrix);
-          dummy.position.set(jx, 0, botZ); dummy.updateMatrix(); gInst.setMatrixAt(gi++, dummy.matrix);
+          dummy.position.set(jx, portY, portTopZ); dummy.updateMatrix(); gInst.setMatrixAt(gi++, dummy.matrix);
+          dummy.position.set(jx, portY, portBotZ); dummy.updateMatrix(); gInst.setMatrixAt(gi++, dummy.matrix);
         }
         gInst.instanceMatrix.needsUpdate = true;
         hwGrp.add(gInst);
@@ -485,62 +486,115 @@
           var ni = 0;
           for (var jj = 0; jj < nSec - 1; jj++) {
             var njx = startX + (jj + 0.5) * wSec;
-            dummy.position.set(njx, 0, topZ); dummy.updateMatrix(); nInst.setMatrixAt(ni++, dummy.matrix);
-            dummy.position.set(njx, 0, botZ); dummy.updateMatrix(); nInst.setMatrixAt(ni++, dummy.matrix);
+            dummy.position.set(njx, portY, portTopZ); dummy.updateMatrix(); nInst.setMatrixAt(ni++, dummy.matrix);
+            dummy.position.set(njx, portY, portBotZ); dummy.updateMatrix(); nInst.setMatrixAt(ni++, dummy.matrix);
           }
           nInst.instanceMatrix.needsUpdate = true;
           hwGrp.add(nInst);
         }
       }
+    }
 
-      // Corner Futorkas (compact G1/2" plugs/caps on vertical tubulars & Tubog; G3/4 for Monolit/SUPReMO; G1 for sectional)
-      var isCompactG12 = (spec.tur === 'vertikal' && (spec.cols || String(spec.rezba || '').indexOf('1/2') >= 0 || spec.brandId === 'vertikal_rifar'));
-      var useG34 = isCompactG12 || (String(spec.rezba || '').indexOf('G3/4') >= 0 && String(spec.rezba || '').indexOf('G1"') < 0);
-      var lx = -L * 0.5, rx = L * 0.5;
-      var futOff = (isCompactG12 ? 0.002 : (useG34 ? 0.007 : 0.010));
+    // Unified ZERO-overlap corner hardware placement (uses exact Blender meta coordinates!)
+    var isCompactG12 = (spec.mode === 'block') || (spec.tur === 'vertikal' && (spec.cols || String(spec.rezba || '').indexOf('1/2') >= 0 || spec.brandId === 'vertikal_rifar'));
+    var useG34 = !isCompactG12 && (String(spec.rezba || '').indexOf('G3/4') >= 0 && String(spec.rezba || '').indexOf('G1"') < 0);
+    var outOff = isCompactG12 ? 0.0 : (useG34 ? 0.0055 : 0.0085);
 
-      if (isCompactG12) {
-        [ [lx, topZ, Math.PI], [lx, botZ, Math.PI], [rx, topZ, 0], [rx, botZ, 0] ].forEach(function (pt, idx) {
-          addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.hw_body, [pt[0], 0, pt[1]], pt[2], 'plug_c_' + idx);
-          addHwMesh(THREE, hwGrp, hw, 'futorka_g34_bore', posScale, mats.chrome, [pt[0], 0, pt[1]], pt[2], 'fut_r_' + idx);
-        });
+    if (!isCompactG12) {
+      // Standard sectional G1" / G3/4" futorkas on all 4 corners (inner bore ONLY on open connection ports in side mode)
+      var futBodyKey = useG34 ? 'futorka_g34_body' : 'futorka_g1_body';
+      var futGskKey = useG34 ? 'futorka_g34_gsk' : 'futorka_g1_gsk';
+      var futBoreKey = useG34 ? 'futorka_g34_bore' : 'futorka_g1_bore';
+      [ [pxL, portTopZ, 0, true], [pxL, portBotZ, 0, true], [pxR, portTopZ, Math.PI, false], [pxR, portBotZ, Math.PI, false] ].forEach(function (pt, idx) {
+        addHwMesh(THREE, hwGrp, hw, futBodyKey, posScale, mats.hw_body, [pt[0], portY, pt[1]], pt[2], 'fut_b_' + idx);
+        addHwMesh(THREE, hwGrp, hw, futGskKey, posScale, mats.rubber, [pt[0], portY, pt[1]], pt[2], 'fut_g_' + idx);
+        if (conn === 'side' && pt[3]) {
+          addHwMesh(THREE, hwGrp, hw, futBoreKey, posScale, mats.chrome, [pt[0], portY, pt[1]], pt[2], 'fut_r_' + idx);
+        }
+      });
+    }
+
+    if (conn === 'bottom50') {
+      // 4 distinct non-overlapping corners: TL=mayevsky, TR=thermostat_insert, BL=plug, BR=plug
+      addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [pxL - outOff, portY, portTopZ], Math.PI, 'mayevsky_c');
+      addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [pxL - outOff, portY, portTopZ], Math.PI, 'mayevsky_w');
+      if (hw.thermostat_insert) {
+        addHwMesh(THREE, hwGrp, hw, 'thermostat_insert', posScale, mats.brass, [pxR + outOff, portY, portTopZ], 0, 'thermostat_insert');
       } else {
-        var futBodyKey = useG34 ? 'futorka_g34_body' : 'futorka_g1_body';
-        var futGskKey = useG34 ? 'futorka_g34_gsk' : 'futorka_g1_gsk';
-        var futBoreKey = useG34 ? 'futorka_g34_bore' : 'futorka_g1_bore';
-        [ [lx, topZ, 0], [lx, botZ, 0], [rx, topZ, Math.PI], [rx, botZ, Math.PI] ].forEach(function (pt, idx) {
-          addHwMesh(THREE, hwGrp, hw, futBodyKey, posScale, mats.hw_body, [pt[0], 0, pt[1]], pt[2], 'fut_b_' + idx);
-          addHwMesh(THREE, hwGrp, hw, futGskKey, posScale, mats.rubber, [pt[0], 0, pt[1]], pt[2], 'fut_g_' + idx);
-          addHwMesh(THREE, hwGrp, hw, futBoreKey, posScale, mats.chrome, [pt[0], 0, pt[1]], pt[2], 'fut_r_' + idx);
-        });
+        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [pxR + outOff, portY, portTopZ], 0, 'plug_tr');
       }
+      addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [pxL - outOff, portY, portBotZ], Math.PI, 'plug_bl');
+      addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [pxR + outOff, portY, portBotZ], 0, 'plug_br');
 
-      if (conn === 'bottom50') {
-        var hbx = Math.max(0, rx - Math.min(0.080, wSec));
-        addHwMesh(THREE, hwGrp, hw, 'hblock_50', posScale, mats.chrome, [hbx, 0, 0], 0, 'hblock_50');
-        if (hw.baffle_insert) {
-          addHwMesh(THREE, hwGrp, hw, 'baffle_insert', posScale, mats.rubber, [hbx - 0.040, 0, botZ], 0, 'baffle_insert');
-        }
-        if (hw.thermostat_insert) {
-          addHwMesh(THREE, hwGrp, hw, 'thermostat_insert', posScale, mats.brass, [rx - 0.008, 0, topZ], Math.PI, 'thermostat_insert');
-        }
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rx + futOff, 0, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rx + futOff, 0, topZ], 0, 'mayevsky_w');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [lx - futOff, 0, botZ], Math.PI, 'plug_bl');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rx + futOff, 0, botZ], 0, 'plug_br');
-      } else {
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [rx + futOff, 0, topZ], 0, 'mayevsky_c');
-        addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [rx + futOff, 0, topZ], 0, 'mayevsky_w');
-        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [rx + futOff, 0, botZ], 0, 'plug_br');
+      // Bottom 50mm H-Block + 2 painted G1/2" drop stems bridging z=-0.002 .. portBotZ+0.002 (0.00mm air gap!)
+      var rawHbx = (spec.mode === 'block') ? 0.0 : Math.max(0.0, pxR - Math.min(0.080, wSec));
+      var hbx = clamp(rawHbx, pxL + 0.032, pxR - 0.032);
+      addHwMesh(THREE, hwGrp, hw, 'hblock_50', posScale, mats.chrome, [hbx, portY, 0], 0, 'hblock_50');
+      var dropH = Math.max(0.008, portBotZ + 0.004);
+      var dropGeo = getCachedCylGeoZ(THREE, 0.0125, dropH);
+      var ringGeo = getCachedCylGeoZ(THREE, 0.0138, 0.003);
+      [-0.025, 0.025].forEach(function (dx, di) {
+        var dm = new THREE.Mesh(dropGeo, mats.hw_body);
+        dm.name = 'drop_boss_' + di;
+        dm.position.set(hbx + dx, portY, (portBotZ - 0.002) * 0.5);
+        dm.castShadow = true;
+        dm.receiveShadow = true;
+        hwGrp.add(dm);
+        var rm = new THREE.Mesh(ringGeo, mats.chrome);
+        rm.name = 'drop_collar_' + di;
+        rm.position.set(hbx + dx, portY, 0.0005);
+        hwGrp.add(rm);
+      });
+      if (hw.baffle_insert) {
+        addHwMesh(THREE, hwGrp, hw, 'baffle_insert', posScale, mats.rubber, [hbx - 0.040, portY, portBotZ], 0, 'baffle_insert');
+      }
+    } else {
+      // conn === 'side': TR=mayevsky, BR=plug; compact/block also get TL=plug & BL=plug (sectional gets open fut_r bore)
+      addHwMesh(THREE, hwGrp, hw, 'mayevsky_chrome', posScale, mats.chrome, [pxR + outOff, portY, portTopZ], 0, 'mayevsky_c');
+      addHwMesh(THREE, hwGrp, hw, 'mayevsky_white', posScale, mats.hw_body, [pxR + outOff, portY, portTopZ], 0, 'mayevsky_w');
+      addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [pxR + outOff, portY, portBotZ], 0, 'plug_br');
+      if (isCompactG12) {
+        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [pxL - outOff, portY, portTopZ], Math.PI, 'plug_tl');
+        addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [pxL - outOff, portY, portBotZ], Math.PI, 'plug_bl');
       }
     }
 
-    // Rear steel wall brackets
-    if (hw.wall_bracket) {
-      var brkOffX = Math.min(L * 0.34, 0.14);
-      var brkY = D * 0.5;
-      [ [-brkOffX, topZ - 0.04], [brkOffX, topZ - 0.04], [-brkOffX, botZ + 0.04], [brkOffX, botZ + 0.04] ].forEach(function (bp, bi) {
-        addHwMesh(THREE, hwGrp, hw, 'wall_bracket', posScale, mats.hw_body, [bp[0], brkY, bp[1]], 0, 'brk_' + bi);
+    // Rear steel wall brackets gripping collector back surface cleanly to wall plane (+D/2 + 18mm)
+    if (hw.wall_bracket_col || hw.wall_bracket) {
+      var brkKey = hw.wall_bracket_col ? 'wall_bracket_col' : 'wall_bracket';
+      var yWall = D * 0.5 + 0.018;
+      var yGrip = (spec.tur === 'vertikal' || spec.mode === 'block') ? (portY + colRadius) : (portY + colRadius * 0.72);
+      var brkXs = [];
+      if (spec.mode === 'section' && nSec >= 2) {
+        var wantL = -L * 0.28, wantR = L * 0.28;
+        var bestL = startX + 0.5 * wSec, bestR = startX + (nSec - 1.5) * wSec;
+        for (var bk = 0; bk < nSec - 1; bk++) {
+          var jxB = startX + (bk + 0.5) * wSec;
+          if (Math.abs(jxB - wantL) < Math.abs(bestL - wantL)) bestL = jxB;
+          if (Math.abs(jxB - wantR) < Math.abs(bestR - wantR)) bestR = jxB;
+        }
+        brkXs = (Math.abs(bestR - bestL) > 0.02) ? [bestL, bestR] : [bestL];
+      } else {
+        var offX = (spec.geomFamily === 'savia_milana') ? (L * 0.34) : Math.min(L * 0.34, 0.14);
+        brkXs = [-offX, offX];
+      }
+      var armLen = Math.max(0.008, yWall - yGrip);
+      var armGeo = getCachedBoxGeo(THREE, 0.012, armLen, 0.012);
+      var bIdx = 0;
+      brkXs.forEach(function (bx) {
+        [portTopZ, portBotZ].forEach(function (bz) {
+          addHwMesh(THREE, hwGrp, hw, brkKey, posScale, mats.hw_body, [bx, yGrip, bz], 0, 'brk_' + bIdx);
+          if (hw.wall_bracket_col) {
+            var am = new THREE.Mesh(armGeo, mats.hw_body);
+            am.name = 'brk_arm_' + bIdx;
+            am.position.set(bx, (yGrip + yWall) * 0.5, bz);
+            hwGrp.add(am);
+            if (hw.wall_plate) {
+              addHwMesh(THREE, hwGrp, hw, 'wall_plate', posScale, mats.hw_body, [bx, yWall, bz], 0, 'brk_plate_' + bIdx);
+            }
+          }
+          bIdx++;
+        });
       });
     }
 
@@ -579,8 +633,8 @@
     };
 
     var ports = conn === 'bottom50'
-      ? { in: [0.025, 0, -0.055], out: [-0.025, 0, -0.055], H_c_mm: 50 }
-      : { in: [-L * 0.5, 0, topZ], out: [-L * 0.5, 0, botZ], H_c_mm: spec.H_c_mm };
+      ? { in: [0.025, portY, -0.055], out: [-0.025, portY, -0.055], H_c_mm: 50 }
+      : { in: [pxL, portY, portTopZ], out: [pxL, portY, portBotZ], H_c_mm: spec.H_c_mm };
 
     rootGrp.userData.spec = spec;
     rootGrp.userData.sections = nSec;
