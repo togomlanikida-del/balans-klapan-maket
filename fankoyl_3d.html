@@ -28,11 +28,11 @@
     }
     html[data-theme="light"] {
       color-scheme: light;
-      --bg: #e2e8f0;
-      --bg-grad: radial-gradient(circle at 52% 42%, #ffffff 0%, #e5ecf4 58%, #cbd6e3 100%);
+      --bg: #C9D1DC;
+      --bg-grad: radial-gradient(circle at 50% 42%, #D5DCE6 0%, #C9D1DC 58%, #B4BECB 100%);
       --panel: rgba(248, 250, 252, 0.94);
       --card: #ffffff;
-      --border: rgba(15, 23, 42, 0.14);
+      --border: rgba(15, 23, 42, 0.16);
       --text: #0f172a;
       --muted: #475569;
       --accent: #0284c7;
@@ -437,16 +437,16 @@
       floorGroup.remove(c);
     }
     var isLight = STATE.theme === 'light';
-    var yF = minY - 0.005;
+    var yF = minY - 0.002;
     var ped = new THREE.Mesh(
       new THREE.CylinderGeometry(span, span * 1.02, 0.008, 48),
-      new THREE.MeshStandardMaterial({ color: isLight ? 0xe2e8f0 : 0x0f172a, roughness: 0.85, metalness: 0.1 })
+      new THREE.MeshStandardMaterial({ color: isLight ? 0xBAC3CF : 0x0f172a, roughness: 0.90, metalness: 0.05 })
     );
     ped.position.y = yF - 0.004;
     ped.receiveShadow = true;
     floorGroup.add(ped);
-    var grid = new THREE.GridHelper(span * 2.1, 20, isLight ? 0x94a3b8 : 0x334155, isLight ? 0xcbd5e1 : 0x1e293b);
-    grid.position.y = yF;
+    var grid = new THREE.GridHelper(span * 2.1, 20, isLight ? 0x9aa4b4 : 0x334155, isLight ? 0xaab4c4 : 0x1e293b);
+    grid.position.y = yF + 0.0005;
     floorGroup.add(grid);
   }
 
@@ -668,7 +668,7 @@
     });
     orbit.dist = orbit.baseDist;
     if (p === 'iso') { orbit.theta = 0.56; orbit.phi = 1.24; }
-    else if (p === 'front') { orbit.theta = 0.0; orbit.phi = Math.PI / 2 - 0.04; }
+    else if (p === 'front') { orbit.theta = 0.0; orbit.phi = Math.PI / 2 - 0.185; }
     else if (p === 'side') { orbit.theta = -Math.PI / 2; orbit.phi = Math.PI / 2 - 0.04; }
     else if (p === 'back') { orbit.theta = Math.PI; orbit.phi = Math.PI / 2 - 0.04; }
     else if (p === 'top') { orbit.theta = 0.0; orbit.phi = 0.14; }

@@ -228,12 +228,12 @@
       var shellTrans = xrayMode;
       var mats = {
         casingWhite: new THREE.MeshStandardMaterial({
-          color: 0xf7f9fc, roughness: 0.36, metalness: 0.08,
+          color: 0xf2efe9, roughness: 0.40, metalness: 0.04,
           transparent: shellTrans, opacity: shellOp, depthWrite: !shellTrans,
           side: THREE.DoubleSide
         }),
         absTop: new THREE.MeshStandardMaterial({
-          color: 0xdce2ea, roughness: 0.46, metalness: 0.05,
+          color: 0xe7e3dc, roughness: 0.46, metalness: 0.03,
           transparent: shellTrans, opacity: xrayMode ? 0.22 : 1.0, depthWrite: !shellTrans,
           side: THREE.DoubleSide
         }),
@@ -249,15 +249,18 @@
         darkRecess: new THREE.MeshStandardMaterial({
           color: 0x090d16, roughness: 0.90, metalness: 0.08
         }),
+        grilleShadow: new THREE.MeshStandardMaterial({
+          color: 0x4a525e, roughness: 0.85, metalness: 0.08
+        }),
         louverBladeMat: new THREE.MeshStandardMaterial({
-          color: 0xe2e8f0, roughness: 0.42, metalness: 0.08,
+          color: 0xf2efe9, roughness: 0.42, metalness: 0.05,
           transparent: shellTrans, opacity: xrayMode ? 0.25 : 1.0, depthWrite: !shellTrans
         }),
         seamLine: new THREE.MeshStandardMaterial({
-          color: 0x94a3b8, roughness: 0.70, metalness: 0.15
+          color: 0x94a0b0, roughness: 0.70, metalness: 0.12
         }),
         oporaGrey: new THREE.MeshStandardMaterial({
-          color: 0xf4f6fa, roughness: 0.36, metalness: 0.06
+          color: 0xf2efe9, roughness: 0.40, metalness: 0.04
         }),
         copper: new THREE.MeshStandardMaterial({
           color: 0xd47a46, roughness: 0.28, metalness: 0.88
@@ -728,8 +731,8 @@
         var mainD = chassis === 'H1' ? (D - 0.011) : D; // H1 upper body 200 mm, lower center grille +11 mm = 211 mm!
         var upperFrontZ = backZ + mainD;
 
-        // Bottom steel base frame strip (reaches Y = 0.000 exactly)
-        var botSkirt = addMesh(unitGroup, new THREE.BoxGeometry(L - 0.024, 0.004, mainD - 0.006), mats.galvanized, 'casing_bottom_skirt', 'body', false);
+        // Bottom base frame strip (matches pearl-white casing without overhanging metal lip)
+        var botSkirt = addMesh(unitGroup, new THREE.BoxGeometry(L - 0.16, 0.004, mainD - 0.012), mats.casingWhite, 'casing_bottom_skirt', 'body', false);
         botSkirt.position.set(0, 0.002, backZ + mainD * 0.5);
         botSkirt.userData.isCoreBody = true;
 
@@ -790,41 +793,41 @@
           var grBoxX = cutaway ? (fpX + 0.02) : 0;
           var grY0 = 0.022;
 
-          // Deep dark intake cavity behind slats
-          var grBack = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW - 0.020, grH - 0.020, 0.006), mats.darkRecess, 'h1_grille_backing', 'grille', false);
+          // Soft dark-grey intake cavity behind slats (#4A525E, not pitch black)
+          var grBack = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW - 0.024, grH - 0.024, 0.006), mats.grilleShadow, 'h1_grille_backing', 'grille', false);
           grBack.position.set(grBoxX, grY0 + grH * 0.5, upperFrontZ - 0.001);
 
-          // Outer molded grille bezel (Top, Bottom, Left, Right, Center Mullion -> +11 mm forward to frontZ)
-          var bezelDepth = 0.013;
+          // Outer molded grille bezel (18 mm side posts, 18 mm center mullion -> +11 mm forward to frontZ)
+          var bezelDepth = 0.014;
           var bezelZ = frontZ - bezelDepth * 0.5;
-          var grTopBar = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW, 0.010, bezelDepth), mats.absTop, 'h1_grille_top_bar', 'body', false);
-          grTopBar.position.set(grBoxX, grY0 + grH - 0.005, bezelZ);
+          var grTopBar = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW, 0.014, bezelDepth), mats.casingWhite, 'h1_grille_top_bar', 'body', false);
+          grTopBar.position.set(grBoxX, grY0 + grH - 0.007, bezelZ);
           grTopBar.userData.isCoreBody = true;
-          var grBotBar = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW, 0.010, bezelDepth), mats.absTop, 'h1_grille_bot_bar', 'body', false);
-          grBotBar.position.set(grBoxX, grY0 + 0.005, bezelZ);
+          var grBotBar = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW, 0.014, bezelDepth), mats.casingWhite, 'h1_grille_bot_bar', 'body', false);
+          grBotBar.position.set(grBoxX, grY0 + 0.007, bezelZ);
           grBotBar.userData.isCoreBody = true;
           for (var gb = -1; gb <= 1; gb += 2) {
-            var sideBar = addMesh(frontGroup, new THREE.BoxGeometry(0.012, grH, bezelDepth), mats.absTop, gb < 0 ? 'h1_grille_frame_L' : 'h1_grille_frame_R', 'body', false);
-            sideBar.position.set(grBoxX + gb * (grBoxW * 0.5 - 0.006), grY0 + grH * 0.5, bezelZ);
+            var sideBar = addMesh(frontGroup, new THREE.BoxGeometry(0.018, grH, bezelDepth), mats.casingWhite, gb < 0 ? 'h1_grille_frame_L' : 'h1_grille_frame_R', 'body', false);
+            sideBar.position.set(grBoxX + gb * (grBoxW * 0.5 - 0.009), grY0 + grH * 0.5, bezelZ);
             sideBar.userData.isCoreBody = true;
           }
           if (!cutaway) {
-            var midPost = addMesh(frontGroup, new THREE.BoxGeometry(0.012, grH - 0.016, bezelDepth), mats.absTop, 'h1_grille_frame_M', 'body', false);
+            var midPost = addMesh(frontGroup, new THREE.BoxGeometry(0.018, grH - 0.016, bezelDepth), mats.casingWhite, 'h1_grille_frame_M', 'body', false);
             midPost.position.set(0, grY0 + grH * 0.5, bezelZ);
             midPost.userData.isCoreBody = true;
           }
 
-          // 2 columns x 13 horizontal slat blades matching `mdkh1_ref.png`!
-          var colW = cutaway ? (grBoxW - 0.028) : ((grBoxW - 0.044) * 0.5);
+          // 2 columns x 13 thick horizontal ABS slats (5.5 mm tall, ~3.2 mm shadow gap, nearly flat) matching `mdkh1_ref.png`!
+          var colW = cutaway ? (grBoxW - 0.036) : ((grBoxW - 0.056) * 0.5);
           var nCols = cutaway ? 1 : 2;
-          var slatGeo = new THREE.BoxGeometry(colW, 0.0036, 0.009);
+          var slatGeo = new THREE.BoxGeometry(colW, 0.0055, 0.011);
           for (var gc = 0; gc < nCols; gc++) {
-            var gx = cutaway ? grBoxX : ((gc === 0 ? -1 : 1) * (colW * 0.5 + 0.007));
+            var gx = cutaway ? grBoxX : ((gc === 0 ? -1 : 1) * (colW * 0.5 + 0.009));
             for (var gr = 0; gr < 13; gr++) {
-              var gy = grY0 + 0.018 + gr * ((grH - 0.036) / 12);
+              var gy = grY0 + 0.022 + gr * ((grH - 0.044) / 12);
               var slat = addMesh(frontGroup, slatGeo, mats.casingWhite, 'h1_grille_slat_' + gc + '_' + gr, 'grille', true);
-              slat.position.set(gx, gy, frontZ - 0.0052);
-              slat.rotation.x = 0.16;
+              slat.position.set(gx, gy, frontZ - 0.0058);
+              slat.rotation.x = 0.06;
               slat.userData.isCoreBody = true;
             }
           }
@@ -915,14 +918,14 @@
           rib.position.set(rx, 0.004, backZ + mainD * 0.5);
         }
 
-        // H2 Thick Rounded ABS Floor Feet (`Опора`, mdkh2_ref.png / Рисунок 5-3: ~95x196x90mm)
+        // H2 Thick Rounded ABS Floor Feet (`Опора`, mdkh2_ref.png / Рисунок 5-3: 96x198x90mm FLUSH with ±A/2!)
         if (showOpora && chassis === 'H2') {
           var geoOpora = getGeo('opora_foot');
           if (geoOpora) {
             for (var ox = -1; ox <= 1; ox += 2) {
               var foot = addMesh(mountGroup, geoOpora, mats.oporaGrey, 'opora_foot_' + (ox < 0 ? 'L' : 'R'), 'opora', true);
               if (ox > 0) foot.scale.x = -1;
-              foot.position.set(ox * (L * 0.5 - 0.0475), 0, -0.002);
+              foot.position.set(ox * (L * 0.5 - 0.048), 0, 0.0);
               foot.userData.isOpora = true;
             }
           }
