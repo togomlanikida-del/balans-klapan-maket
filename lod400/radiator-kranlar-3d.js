@@ -185,9 +185,6 @@
       poly_black:      std(0x181a1f, 0.44, 0.02, { envMapIntensity: 0.45 }),
       white_cap:       phys(0xedf2f7, 0.30, 0.01, 0.08, { envMapIntensity: 0.35 }),
       grey_ring:       std(0x475569, 0.38, 0.04),
-      herz_red:        phys(0xb91c1c, 0.34, 0.01, 0.06),
-      herz_orange:     phys(0xea580c, 0.34, 0.01, 0.06),
-      herz_blue:       phys(0x1d4ed8, 0.34, 0.01, 0.06),
       dan_red:         phys(0xdc2626, 0.34, 0.01, 0.06),
       dan_green:       phys(0x15803d, 0.34, 0.01, 0.06),
       eclipse_orange:  phys(0xea580c, 0.32, 0.01, 0.06),
@@ -223,9 +220,6 @@
     } else if (presetRingKey === 'ivar_afc_1_6') {
       labels = ['1', '2', '3', '4', '5', '6'];
       bg = '#f97316'; fg = '#ffffff';
-    } else if (presetRingKey === 'herz_98_dial') {
-      labels = ['1', '2', '3', '4', '5', '6'];
-      bg = '#b91c1c'; fg = '#ffffff';
     }
     const tex = makeCanvasTex(THREE, 512, 96, (ctx, w, h) => {
       ctx.fillStyle = bg;
@@ -447,9 +441,9 @@
         else pr.rotation.y = ang;
       }
       const slv = meshRefs.internal_seat_brass_machined;
-      if (slv) {
-        // Rotate internal sleeve/disc subtly so flow aperture visibly changes in cutaway
-        if (shape === 'osevoy' || shape === 'hblok') slv.rotation.x = ang * 0.6;
+      if (slv && shape !== 'hblok') {
+        // Rotate internal sleeve/disc subtly so flow aperture visibly changes in cutaway (never flip H-block balls!)
+        if (shape === 'osevoy') slv.rotation.x = ang * 0.6;
         else slv.rotation.y = ang * 0.6;
       }
       const disc = meshRefs.internal_seat_epdm_black;

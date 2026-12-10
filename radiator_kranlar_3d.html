@@ -188,7 +188,7 @@
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.12s, background-color 0.12s;
+      transition: border-color 0.12s;
       white-space: nowrap;
     }
     .btn:hover { background: var(--btn-hover); border-color: var(--accent); }
@@ -664,6 +664,11 @@
           if (refBox) refBox.style.display = 'none';
           if (specsTitle) specsTitle.textContent = '7 ta brend vakili (1:1 masshtab)';
           document.getElementById('lbl-head-thread').textContent = 'Barcha brendlar';
+          document.querySelectorAll('#mode-chips .btn').forEach(btn => {
+            btn.classList.toggle('on', btn.getAttribute('data-mode') === STATE.headMode);
+          });
+          document.getElementById('shape-chips').innerHTML = '<button type="button" class="btn on" disabled>Burchak (90°)</button>';
+          document.getElementById('dn-chips').innerHTML = '<button type="button" class="btn on" disabled>DN15</button>';
           const repIds = ['imi_eclipse', 'ivar_harmonia', 'rbm_3563_afc',
                           'gia_db', 'dan_radv', 'far_1618_1638', 'itap_894_897'];
           document.getElementById('live-specs').innerHTML = repIds.map((sid, idx) => {
