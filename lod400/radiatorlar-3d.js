@@ -306,10 +306,11 @@
     var defaultSec = spec.tur === 'seksiya'
       ? 8
       : (ws <= 32 ? 16 : (ws <= 48 ? 10 : (ws <= 66 ? 8 : 6)));
-    var nSec = spec.mode === 'block' ? 1 : clamp(Math.round(Number(o.sections) || defaultSec), 1, 25);
     var colorKey = COLOR_PALETTES[o.color] ? o.color : 'white';
     var conn = o.connection === 'bottom50' ? 'bottom50' : 'side';
     var cutaway = !!o.cutaway;
+    var minSecForConn = (spec.mode !== 'block' && conn === 'bottom50' && ws < 76) ? Math.ceil(76 / ws) : 1;
+    var nSec = spec.mode === 'block' ? 1 : clamp(Math.round(Number(o.sections) || defaultSec), minSecForConn, 25);
 
     var bundle = getBlenderBundle();
     if (!bundle || !bundle.idToGeom || !bundle.geoms) {
@@ -354,6 +355,7 @@
     var colRadius = (meta.colRadius !== undefined) ? meta.colRadius : 0.016;
     var pxL = (spec.mode === 'block' && meta.portLeftX !== undefined) ? meta.portLeftX : (-L * 0.5);
     var pxR = (spec.mode === 'block' && meta.portRightX !== undefined) ? meta.portRightX : (L * 0.5);
+    var hbx = 0.0;
 
     var wSec = (spec.W_sec_mm || 80) * 0.001;
     var wBase = (spec.widthBaseMm || 0) * 0.001;
@@ -527,8 +529,9 @@
       addHwMesh(THREE, hwGrp, hw, 'plug_body', posScale, mats.chrome, [pxR + outOff, portY, portBotZ], 0, 'plug_br');
 
       // Bottom 50mm H-Block + 2 painted G1/2" drop stems bridging z=-0.002 .. portBotZ+0.002 (0.00mm air gap!)
+      var hbxMin = pxL + 0.032, hbxMax = pxR - 0.032;
       var rawHbx = (spec.mode === 'block') ? 0.0 : Math.max(0.0, pxR - Math.min(0.080, wSec));
-      var hbx = clamp(rawHbx, pxL + 0.032, pxR - 0.032);
+      hbx = (hbxMin >= hbxMax) ? 0.0 : clamp(rawHbx, hbxMin, hbxMax);
       addHwMesh(THREE, hwGrp, hw, 'hblock_50', posScale, mats.chrome, [hbx, portY, 0], 0, 'hblock_50');
       var dropH = Math.max(0.008, portBotZ + 0.004);
       var dropGeo = getCachedCylGeoZ(THREE, 0.0125, dropH);
@@ -633,7 +636,7 @@
     };
 
     var ports = conn === 'bottom50'
-      ? { in: [0.025, portY, -0.055], out: [-0.025, portY, -0.055], H_c_mm: 50 }
+      ? { in: [hbx + 0.025, portY, -0.055], out: [hbx - 0.025, portY, -0.055], H_c_mm: 50 }
       : { in: [pxL, portY, portTopZ], out: [pxL, portY, portBotZ], H_c_mm: spec.H_c_mm };
 
     rootGrp.userData.spec = spec;
