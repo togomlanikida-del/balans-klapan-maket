@@ -438,11 +438,13 @@
     }
     var isLight = STATE.theme === 'light';
     var yF = minY - 0.002;
+    var pedGeo = new THREE.CircleGeometry(span, 48);
+    pedGeo.rotateX(-Math.PI / 2);
     var ped = new THREE.Mesh(
-      new THREE.CylinderGeometry(span, span * 1.02, 0.008, 48),
+      pedGeo,
       new THREE.MeshStandardMaterial({ color: isLight ? 0xBAC3CF : 0x0f172a, roughness: 0.90, metalness: 0.05 })
     );
-    ped.position.y = yF - 0.004;
+    ped.position.y = yF - 0.001;
     ped.receiveShadow = true;
     floorGroup.add(ped);
     var grid = new THREE.GridHelper(span * 2.1, 20, isLight ? 0x9aa4b4 : 0x334155, isLight ? 0xaab4c4 : 0x1e293b);

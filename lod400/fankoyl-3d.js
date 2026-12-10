@@ -515,15 +515,42 @@
         blowerGroup.add(fUnit);
       });
 
-      // Single Central / Offset Motor (always 1 motor per spec)
+      function addPipeSeg(parent, p1, p2, r, mat, name, role) {
+        var dir = new THREE.Vector3().subVectors(p2, p1);
+        var len = dir.length();
+        if (len < 0.0005) return null;
+        var cyl = new THREE.CylinderGeometry(r, r, len, 12);
+        var m = addMesh(parent, cyl, mat, name, role || 'copper_link', false);
+        m.position.copy(p1).add(p2).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        return m;
+      }
+
+      // Single Central / Offset Motor (1:1 unstretched motor) + Continuous Steel Drive Shaft + Mount Cradles
+      var minFanX = fanOffsets[0] - 0.078;
+      var maxFanX = fanOffsets[fanOffsets.length - 1] + 0.078;
+      var motorX = fanQty === 1 ? 0.112 : (fanQty === 2 ? 0.0 : -fanOffsets[2] * 0.50);
+      var shaftMinX = Math.min(minFanX, motorX - 0.055);
+      var shaftMaxX = Math.max(maxFanX, motorX + 0.055);
+      addPipeSeg(blowerGroup,
+        new THREE.Vector3(shaftMinX, 0, 0),
+        new THREE.Vector3(shaftMaxX, 0, 0),
+        0.0055, mats.wheelSteel, 'continuous_drive_shaft', 'shaft');
+
+      fanOffsets.forEach(function (fx, idx) {
+        // Volute bottom support foot anchoring cleanly to chassis floor (0.0 mm gap)
+        var footH = 0.098;
+        var vFoot = addMesh(blowerGroup, new THREE.BoxGeometry(0.145, footH, 0.012), mats.galvanized, 'volute_support_' + idx, 'chassis', false);
+        vFoot.position.set(fx, -footH * 0.5 - 0.004, -0.042);
+      });
+
       if (geoMotor) {
-        var motorX = fanQty === 1 ? 0.115 : (fanQty === 2 ? 0.0 : -fanOffsets[2] * 0.5);
         var motorMesh = addMesh(blowerGroup, geoMotor, mats.motorBody, 'fan_motor_0', 'motor', true);
         motorMesh.position.set(motorX, 0, 0);
-        if (fanQty === 3) motorMesh.scale.x = 1.85;
-        else if (fanQty === 2) motorMesh.scale.x = 1.45;
-        else motorMesh.scale.x = 0.72;
+        motorMesh.scale.x = 0.72; // natural compact AC/DC motor body without stretching
         motorMesh.userData.isMotor = true;
+        var cradle = addMesh(blowerGroup, new THREE.BoxGeometry(0.088, 0.068, 0.052), mats.galvanized, 'motor_mount_cradle', 'chassis', false);
+        cradle.position.set(motorX, -0.066, 0);
       }
 
       // -----------------------------------------------------------
@@ -616,6 +643,9 @@
       panGroup.position.set(0, panY + ex * 0.04, -0.004 + ex * 0.05);
       unitGroup.add(panGroup);
 
+      var outerWallX = -sideSign * ((chassis === 'H3' ? chW : L) * 0.5);
+      var panEndX = -sideSign * (chW * 0.5 - 0.018);
+
       var geoVPan = getGeo('v_drain_pan');
       if (geoVPan) {
         var vPan = addMesh(panGroup, geoVPan, mats.puFoam, 'v_drain_pan', 'drain_pan', true);
@@ -623,61 +653,107 @@
       }
       var geoDrainStub = getGeo('drain_stub_185');
       if (geoDrainStub) {
+        var drainZ = (-D * 0.5 + portF) * 0.25;
+        var drainY = -0.006;
+        // Seal pan side collar at panEndX & run continuous Ø18.5 mm pipe to outerWallX
+        var panCollar = addMesh(panGroup, new THREE.CylinderGeometry(0.013, 0.013, 0.014, 16), mats.puFoam, 'drain_pan_collar', 'drain', false);
+        panCollar.rotation.z = Math.PI / 2;
+        panCollar.position.set(panEndX, drainY, drainZ);
+        if (Math.abs(outerWallX - panEndX) > 0.015) {
+          addPipeSeg(panGroup,
+            new THREE.Vector3(panEndX, drainY, drainZ),
+            new THREE.Vector3(outerWallX, drainY, drainZ),
+            0.00925, mats.drainPipe, 'drain_extension_pipe', 'drain');
+          // Rubber grommet at cased outer wall
+          var gromD = addMesh(panGroup, new THREE.CylinderGeometry(0.014, 0.014, 0.010, 16), mats.darkRecess, 'drain_wall_grommet', 'drain', false);
+          gromD.rotation.z = Math.PI / 2;
+          gromD.position.set(outerWallX, drainY, drainZ);
+        }
         var drainPort = addMesh(panGroup, geoDrainStub, mats.drainPipe, 'drain_stub_185', 'drain', true);
-        var drainZ = -D * 0.5 + portF;
-        drainPort.position.set(-sideSign * (chW * 0.5 - 0.018), -0.006, drainZ * 0.25);
+        drainPort.position.set(outerWallX + sideSign * 0.004, drainY, drainZ);
         if (sideSign < 0) drainPort.rotation.y = Math.PI;
       }
 
       // -----------------------------------------------------------
       // 5. WATER PORTS (Z_in = 247 mm, Z_out = 277 mm, 2-pipe G3/4 vs 4-pipe RC3/4 + RC1/2)
+      //    + 0.0 mm Copper Feeder Pipes directly from Coil Headers to Outer Ports!
       // -----------------------------------------------------------
       var portsGroup = new THREE.Group();
       portsGroup.name = 'HydraulicPorts';
       unitGroup.add(portsGroup);
 
+      coilGroup.updateMatrix();
+      function hdrToUnit(lx, ly, lz) {
+        return new THREE.Vector3(lx, ly, lz).applyMatrix4(coilGroup.matrix);
+      }
+      function connectHeaderToPort(hdrPt, portPt, radius, mat, tag) {
+        var midX = hdrPt.x - sideSign * 0.026;
+        var pElbow = new THREE.Vector3(midX, portPt.y, portPt.z);
+        var pHdrY = new THREE.Vector3(midX, hdrPt.y, hdrPt.z);
+        addPipeSeg(portsGroup, hdrPt, pHdrY, radius, mat, 'feeder_a_' + tag, 'copper_link');
+        addPipeSeg(portsGroup, pHdrY, pElbow, radius, mat, 'feeder_b_' + tag, 'copper_link');
+        addPipeSeg(portsGroup, pElbow, portPt, radius, mat, 'feeder_c_' + tag, 'copper_link');
+        [pHdrY, pElbow].forEach(function (ep, ei) {
+          var el = addMesh(portsGroup, new THREE.SphereGeometry(radius * 1.15, 10, 10), mat, 'feeder_elbow_' + tag + '_' + ei, 'copper_link', false);
+          el.position.copy(ep);
+        });
+      }
+
       var geoG34 = getGeo('brass_port_g34');
       var geoRC12 = getGeo('brass_port_rc12');
-      var portX = -sideSign * (chW * 0.5 + 0.008);
+      var portX = outerWallX; // exits cleanly at the exterior side wall (never traps 3-way valve inside panel!)
       var portZ = -D * 0.5 + portF; // exact F = 93 / 102 mm from rear!
       var yIn = Math.min(H - 0.09, 0.247);  // Z_in = 247 mm
       var yOut = Math.min(H - 0.06, 0.277); // Z_out = 277 mm
 
       function placePort(geo, name, y, z, colMat) {
         if (!geo) return null;
+        if (chassis !== 'H3') {
+          // Black rubber pass-through grommet on H1/H2 outer wall
+          var grom = addMesh(portsGroup, new THREE.CylinderGeometry(0.018, 0.018, 0.010, 16), mats.darkRecess, name + '_grommet', 'port_ring', false);
+          grom.rotation.z = Math.PI / 2;
+          grom.position.set(portX, y, z);
+        }
         var p = addMesh(portsGroup, geo, mats.brass, name, 'port', true);
-        p.position.set(portX, y, z);
+        p.position.set(portX - sideSign * 0.002, y, z);
         if (sideSign < 0) p.rotation.y = Math.PI;
         p.userData.isWaterPort = true;
         // Color indicator ring
         var ring = addMesh(portsGroup, new THREE.CylinderGeometry(0.015, 0.015, 0.006, 16), colMat, name + '_ring', 'port_ring', false);
         ring.rotation.z = Math.PI / 2;
-        ring.position.set(portX - sideSign * 0.012, y, z);
+        ring.position.set(portX - sideSign * 0.014, y, z);
         return p;
       }
 
-      // Always 2 cold ports (G3/4" or RC3/4")
+      // Always 2 cold ports (G3/4" or RC3/4") + feeder tubes from coldHdr
       placePort(geoG34, 'port_cold_in', yIn, portZ, mats.pipeCold);
       placePort(geoG34, 'port_cold_out', yOut, portZ + 0.022, mats.pipeCold);
-      // 4-pipe adds 2 hot ports (RC1/2") -> total 4 water ports!
+      connectHeaderToPort(hdrToUnit(hdrX, -coilH * 0.22, -0.006), new THREE.Vector3(portX, yIn, portZ), 0.0064, mats.copper, 'cold_in');
+      connectHeaderToPort(hdrToUnit(hdrX, coilH * 0.24, -0.006), new THREE.Vector3(portX, yOut, portZ + 0.022), 0.0064, mats.copper, 'cold_out');
+
+      // 4-pipe adds 2 hot ports (RC1/2") + feeder tubes from hotHdr -> total 4 water ports!
       if (pipes === 4) {
         placePort(geoRC12 || geoG34, 'port_hot_in', yOut + 0.042, portZ - 0.018, mats.pipeHot);
         placePort(geoRC12 || geoG34, 'port_hot_out', yOut + 0.072, portZ - 0.018, mats.pipeHot);
+        connectHeaderToPort(hdrToUnit(hdrX, -coilH * 0.12, 0.022), new THREE.Vector3(portX, yOut + 0.042, portZ - 0.018), 0.0048, mats.pipeHot, 'hot_in');
+        connectHeaderToPort(hdrToUnit(hdrX, coilH * 0.26, 0.022), new THREE.Vector3(portX, yOut + 0.072, portZ - 0.018), 0.0048, mats.pipeHot, 'hot_out');
       }
 
-      // Optional 3-Way Mixing Valve Assembly
+      // Optional 3-Way Mixing Valve Assembly (mounted outside outerWallX so zero casing collision!)
       if (showValve) {
         var geoVBody = getGeo('valve_3way_brass');
         var geoVAct = getGeo('valve_actuator');
-        var valveBaseX = portX - sideSign * (chassis === 'H3' ? 0.088 : 0.145);
+        var portTipX = portX - sideSign * 0.044;
+        var valveBaseX = portTipX - sideSign * 0.048;
         function addValveSet(yPos, zPos, tag, pipeMat) {
           var vGrp = new THREE.Group();
           vGrp.name = 'Valve3Way_' + tag;
           vGrp.position.set(valveBaseX, yPos, zPos);
-          // Connecting brass pipe segment from unit port to 3-way valve
-          var link = addMesh(vGrp, new THREE.CylinderGeometry(0.010, 0.010, Math.abs(valveBaseX - portX), 12), pipeMat, 'valve_link_' + tag, 'valve', false);
+          // Connecting brass pipe segment from outer port tip to 3-way valve (never intersects casing!)
+          var linkLen = Math.abs(valveBaseX - portTipX) + 0.006;
+          var link = addMesh(vGrp, new THREE.CylinderGeometry(0.010, 0.010, linkLen, 12), pipeMat, 'valve_link_' + tag, 'valve', false);
           link.rotation.z = Math.PI / 2;
-          link.position.set((portX - valveBaseX) * 0.5, 0, 0);
+          link.position.set((portTipX - valveBaseX) * 0.5, 0, 0);
           if (geoVBody) addMesh(vGrp, geoVBody, mats.brass, 'valve_body_' + tag, 'valve', true);
           if (geoVAct) addMesh(vGrp, geoVAct, mats.actuatorWhite, 'valve_act_' + tag, 'valve', true);
           portsGroup.add(vGrp);
@@ -736,10 +812,16 @@
         botSkirt.position.set(0, 0.002, backZ + mainD * 0.5);
         botSkirt.userData.isCoreBody = true;
 
-        // Rear steel frame plate
+        // Rear steel frame plate + rear wall-mounting brackets & nameplate (visible in 360° back view!)
         var backWall = addMesh(unitGroup, new THREE.BoxGeometry(L - 0.006, H - 0.02, 0.003), (xray || cutaway) ? mats.casingWhite : mats.galvanized, 'casing_back', 'body', false);
         backWall.position.set(0, H * 0.5, backZ + 0.0015);
         backWall.userData.isCoreBody = true;
+        for (var wb = -1; wb <= 1; wb += 2) {
+          var wBrk = addMesh(unitGroup, new THREE.BoxGeometry(0.042, 0.072, 0.006), mats.galvanized, 'wall_hang_bracket_' + (wb < 0 ? 'L' : 'R'), 'bracket', false);
+          wBrk.position.set(wb * (L * 0.5 - 0.085), H - 0.068, backZ - 0.002);
+        }
+        var nameplate = addMesh(unitGroup, new THREE.BoxGeometry(0.110, 0.062, 0.002), mats.aluSilver, 'rear_nameplate', 'label', false);
+        nameplate.position.set(0, H * 0.55, backZ - 0.001);
 
         // Left & Right Metal End Panels (with cutaway support)
         for (var exS = -1; exS <= 1; exS += 2) {
@@ -940,9 +1022,10 @@
         ctrlGroup.name = 'WiredControllerGroup';
         var geoKjrBody = getGeo('kjr_body');
         var geoKjrScr = getGeo('kjr_screen');
-        var ctrlX = sideSign * (L * 0.5 + eboxThick + 0.14);
-        var ctrlY = Math.max(0.24, H * 0.55);
-        var ctrlZ = -D * 0.5 + 0.012;
+        var wallExitX = sideSign * ((chassis === 'H3' ? chW : L) * 0.5);
+        var ctrlX = wallExitX + sideSign * 0.22;
+        var ctrlY = Math.max(0.24, H * 0.42);
+        var ctrlZ = -0.014;
         ctrlGroup.position.set(ctrlX, ctrlY, ctrlZ);
         if (geoKjrBody) {
           addMesh(ctrlGroup, geoKjrBody, mats.casingWhite, 'kjr_controller_body', 'controller', true);
@@ -952,10 +1035,14 @@
           var kMat = kTex ? new THREE.MeshBasicMaterial({ map: kTex }) : mats.darkRecess;
           addMesh(ctrlGroup, geoKjrScr, kMat, 'kjr_controller_screen', 'controller', true);
         }
-        // Control cable linking e-box to KJR controller
-        var wire = addMesh(ctrlGroup, new THREE.CylinderGeometry(0.0025, 0.0025, 0.16, 8), mats.darkRecess, 'kjr_signal_wire', 'controller', false);
-        wire.rotation.z = Math.PI / 2;
-        wire.position.set(-sideSign * 0.08, -0.02, 0);
+        // Continuous control cable from e-box through side grommet straight into KJR controller (0.0 mm gap)
+        var wireStartLocal = new THREE.Vector3(eboxX - ctrlX, (H * 0.36) - ctrlY, 0);
+        var wireMidLocal = new THREE.Vector3(wallExitX - ctrlX, 0, 0);
+        addPipeSeg(ctrlGroup, wireStartLocal, wireMidLocal, 0.0025, mats.darkRecess, 'kjr_inner_wire', 'controller');
+        addPipeSeg(ctrlGroup, wireMidLocal, new THREE.Vector3(-sideSign * 0.055, 0, 0), 0.0025, mats.darkRecess, 'kjr_signal_wire', 'controller');
+        var gromW = addMesh(ctrlGroup, new THREE.CylinderGeometry(0.007, 0.007, 0.008, 12), mats.darkRecess, 'kjr_wall_grommet', 'controller', false);
+        gromW.rotation.z = Math.PI / 2;
+        gromW.position.copy(wireMidLocal);
         unitGroup.add(ctrlGroup);
       }
 
