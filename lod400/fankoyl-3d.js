@@ -247,10 +247,17 @@
           side: THREE.DoubleSide
         }),
         darkRecess: new THREE.MeshStandardMaterial({
-          color: 0x1e293b, roughness: 0.80, metalness: 0.15
+          color: 0x090d16, roughness: 0.90, metalness: 0.08
+        }),
+        louverBladeMat: new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0, roughness: 0.42, metalness: 0.08,
+          transparent: shellTrans, opacity: xrayMode ? 0.25 : 1.0, depthWrite: !shellTrans
+        }),
+        seamLine: new THREE.MeshStandardMaterial({
+          color: 0x94a3b8, roughness: 0.70, metalness: 0.15
         }),
         oporaGrey: new THREE.MeshStandardMaterial({
-          color: 0xdbe1e8, roughness: 0.46, metalness: 0.06
+          color: 0xf4f6fa, roughness: 0.36, metalness: 0.06
         }),
         copper: new THREE.MeshStandardMaterial({
           color: 0xd47a46, roughness: 0.28, metalness: 0.88
@@ -355,7 +362,7 @@
       var portF = (PORT_F[size] || 93) / 1000.0;
       var fanQty = FAN_QTY[size] || 2;
       var eboxThick = (isDC ? 71 : 39) / 1000.0;
-      var oporaH = (chassis === 'H2' && showOpora) ? 0.095 : 0.0;
+      var oporaH = (chassis === 'H2' && showOpora) ? 0.090 : 0.0;
 
       var mats = createMats(xray);
       var root = new THREE.Group();
@@ -388,10 +395,12 @@
       var wallT = 0.002;
 
       if (chassis === 'H3') {
-        // Exact H3 Uncased Galvanized Chassis matching step_347_shot_3.png
-        // Rear panel (core bbox)
-        var backMesh = addMesh(chassisGroup, new THREE.BoxGeometry(L, H, wallT), cutaway ? mats.galvShell : mats.galvanized, 'h3_back_plate', 'body', false);
-        backMesh.position.set(0, H * 0.5, -D * 0.5 + wallT * 0.5);
+        // Exact H3 Uncased Galvanized Chassis matching mdkh3_ref.png
+        // Rear panel (in ceiling+cutaway mode, cut away right 62% so 3 blowers & R4 coil are clearly visible!)
+        var h3BackW = (cutaway && mount === 'ceiling') ? L * 0.36 : L;
+        var h3BackX = (cutaway && mount === 'ceiling') ? -L * 0.32 : 0;
+        var backMesh = addMesh(chassisGroup, new THREE.BoxGeometry(h3BackW, H, wallT), cutaway ? mats.galvShell : mats.galvanized, 'h3_back_plate', 'body', false);
+        backMesh.position.set(h3BackX, H * 0.5, -D * 0.5 + wallT * 0.5);
         backMesh.userData.isCoreBody = true;
 
         // Side walls
@@ -452,17 +461,21 @@
         }
       }
 
-      // Fan horizontal deck plate separating coil zone & fan scroll zone
-      var fanDeckY = H * 0.52;
+      // Fan horizontal deck plate separating LOWER fan zone & UPPER coil zone (Рисунок 4-2 / 4-3)
+      var fanDeckY = Math.min(0.220, H * 0.43);
       var fanDeck = addMesh(chassisGroup, new THREE.BoxGeometry(chW - 0.006, 0.003, chD * 0.76), mats.galvanized, 'fan_deck_plate', 'chassis', false);
       fanDeck.position.set(0, fanDeckY, -0.008);
 
+      // Washable bottom polyamide mesh filter at intake (all chassis in lower zone)
+      var filtBot = addMesh(chassisGroup, new THREE.BoxGeometry(chW - 0.024, 0.004, 0.132), mats.darkRecess, 'bottom_mesh_filter', 'filter', false);
+      filtBot.position.set(0, 0.014 - ex * 0.085, 0.012 + ex * 0.09);
+
       // -----------------------------------------------------------
-      // 2. CENTRIFUGAL BLOWERS (1 / 2 / 3) + DUAL-SHAFT MOTOR (1)
+      // 2. LOWER ZONE: CENTRIFUGAL BLOWERS (1 / 2 / 3) + MOTOR (1) -> blows UP!
       // -----------------------------------------------------------
       var blowerGroup = new THREE.Group();
       blowerGroup.name = 'BlowerAssembly';
-      blowerGroup.position.set(0, fanDeckY + 0.084 + ex * 0.14, -0.014 + ex * 0.06);
+      blowerGroup.position.set(0, 0.114 - ex * 0.015, -0.014 + ex * 0.07);
       unitGroup.add(blowerGroup);
 
       var geoVolute = getGeo('volute_shell');
@@ -511,19 +524,18 @@
       }
 
       // -----------------------------------------------------------
-      // 3. INCLINED Cu-Al HEAT EXCHANGER COIL (`rows = 3 | 4`, Ø7.94 mm)
+      // 3. UPPER ZONE: INCLINED Cu-Al HEAT EXCHANGER COIL (`rows = 3 | 4`, Ø7.94 mm)
       // -----------------------------------------------------------
       var coilGroup = new THREE.Group();
       coilGroup.name = 'HeatExchangerCoil';
-      // Inclined in lower front intake zone
+      // Inclined in UPPER heat-exchange zone above blowers (Рисунок 4-2 / 4-3)
       var coilSpanX = chW - 0.068;
-      var coilCenterY = H * 0.27;
-      var coilZ = 0.008;
-      coilGroup.position.set(0, coilCenterY + ex * 0.02, coilZ + ex * 0.085);
-      coilGroup.rotation.x = -0.34; // ~19.5° lean like Fig 4-2 / 4-3
+      var coilH = H * 0.43;
+      var coilCenterY = Math.max(fanDeckY + coilH * 0.5 + 0.025, H * 0.65);
+      var coilZ = -0.004;
+      coilGroup.position.set(0, coilCenterY + ex * 0.09, coilZ + ex * 0.08);
+      coilGroup.rotation.x = -0.35; // inclined like Fig 4-2 / 4-3 / mdkh3_ref.png
       unitGroup.add(coilGroup);
-
-      var coilH = H * 0.42;
       var rowPitch = 0.019;
       var coilThick = rows * rowPitch;
       var tubePitchY = 0.021;
@@ -593,23 +605,24 @@
       }
 
       // -----------------------------------------------------------
-      // 4. V-SHAPED PU-INSULATED DRAIN PAN + Ø18.5 mm DRAIN STUB
+      // 4. V-SHAPED PU-INSULATED DRAIN PAN cradling bottom edge of UPPER coil + Ø18.5 mm DRAIN STUB
       // -----------------------------------------------------------
       var panGroup = new THREE.Group();
       panGroup.name = 'DrainPanGroup';
-      panGroup.position.set(0, 0.044 - ex * 0.065, -0.012);
+      var panY = Math.max(fanDeckY + 0.006, coilCenterY - coilH * 0.47 - 0.014);
+      panGroup.position.set(0, panY + ex * 0.04, -0.004 + ex * 0.05);
       unitGroup.add(panGroup);
 
       var geoVPan = getGeo('v_drain_pan');
       if (geoVPan) {
         var vPan = addMesh(panGroup, geoVPan, mats.puFoam, 'v_drain_pan', 'drain_pan', true);
-        vPan.scale.x = chW - 0.036;
+        vPan.scale.set(chW - 0.036, 0.85, 0.72); // stays safely inside front panel!
       }
       var geoDrainStub = getGeo('drain_stub_185');
       if (geoDrainStub) {
         var drainPort = addMesh(panGroup, geoDrainStub, mats.drainPipe, 'drain_stub_185', 'drain', true);
         var drainZ = -D * 0.5 + portF;
-        drainPort.position.set(-sideSign * (chW * 0.5 - 0.018), -0.002, drainZ * 0.35);
+        drainPort.position.set(-sideSign * (chW * 0.5 - 0.018), -0.006, drainZ * 0.25);
         if (sideSign < 0) drainPort.rotation.y = Math.PI;
       }
 
@@ -706,13 +719,13 @@
       }
 
       // -----------------------------------------------------------
-      // 7. CASED OUTER SHELL (`H1` & `H2`: rounded R42/R38 corners, top ABS bezel, 5-louver, grille/smooth, Opora)
+      // 7. CASED OUTER SHELL (`H1` & `H2`: rounded R44 corners, top ABS bezel, 5-louver dark cavity, centered H1 grille, Opora)
       // -----------------------------------------------------------
       if (chassis === 'H1' || chassis === 'H2') {
-        var R_corn = chassis === 'H1' ? 0.042 : 0.038;
+        var R_corn = 0.044;
         var frontZ = D * 0.5;
         var backZ = -D * 0.5;
-        var mainD = chassis === 'H1' ? (D - 0.011) : D; // H1 upper body 200 mm, lower grille +11 mm = 211 mm!
+        var mainD = chassis === 'H1' ? (D - 0.011) : D; // H1 upper body 200 mm, lower center grille +11 mm = 211 mm!
         var upperFrontZ = backZ + mainD;
 
         // Bottom steel base frame strip (reaches Y = 0.000 exactly)
@@ -737,18 +750,14 @@
             sideP.material = new THREE.MeshStandardMaterial({ color: 0xf4f6f9, transparent: true, opacity: 0.14, depthWrite: false });
           }
 
-          // Large rounded corner columns from Blender (`R = 42 / 38 mm`)
+          // Large rounded vertical corner columns from Blender (`R = 44 mm`, matches mdkh1_ref & mdkh2_ref)
           var geoCorner = getGeo(chassis === 'H1' ? 'h1_corner_col' : 'h2_corner_col');
           if (geoCorner) {
-            var cH = H - 0.012;
+            var cH = H - 0.006;
             var col = addMesh(unitGroup, geoCorner, (cutaway && exS > 0) ? sideP.material : mats.casingWhite, 'casing_corner_' + (exS < 0 ? 'L' : 'R'), 'body', true);
             col.scale.y = cH;
-            // Blender corner is in +X,+Y quarter -> Three.js +X,-Z. Rotate so +X/+Z front-right or -X/+Z front-left
-            col.rotation.y = exS > 0 ? Math.PI * 0.5 : 0;
-            // Note: Blender corner (+X, +Y_B) -> Three (+X, -Z_T). At rotY=0 it goes +X, -Z (back-right).
-            // At rotY=-PI/2 it goes +Z, +X (front-right)! At rotY=PI it goes -X, +Z (front-left)!
             col.rotation.y = exS > 0 ? -Math.PI * 0.5 : Math.PI;
-            col.position.set(exS * (L * 0.5 - R_corn + ex * 0.09), cH * 0.5 + 0.004, upperFrontZ - R_corn + ex * 0.12);
+            col.position.set(exS * (L * 0.5 - R_corn + ex * 0.09), cH * 0.5 + 0.003, upperFrontZ - R_corn + ex * 0.12);
             col.userData.isCoreBody = true;
           }
         }
@@ -761,51 +770,66 @@
 
         var flatW = L - 2 * R_corn;
         if (chassis === 'H1') {
-          // Upper smooth white panel (H = 260..H-16 mm)
-          var upperH1 = H - 0.235;
+          // Full-height smooth white front panel behind/around centered intake grille (`mdkh1_ref.png`)
+          var h1FullH = H - 0.028;
           var fpW = cutaway ? flatW * 0.42 : flatW;
           var fpX = cutaway ? -flatW * 0.29 : 0;
-          var upPanel = addMesh(frontGroup, new THREE.BoxGeometry(fpW, upperH1, 0.004), mats.casingWhite, 'h1_front_upper', 'body', false);
-          upPanel.position.set(fpX, 0.222 + upperH1 * 0.5, upperFrontZ - 0.002);
+          var upPanel = addMesh(frontGroup, new THREE.BoxGeometry(fpW, h1FullH, 0.004), mats.casingWhite, 'h1_front_upper', 'body', false);
+          upPanel.position.set(fpX, 0.016 + h1FullH * 0.5, upperFrontZ - 0.002);
           upPanel.userData.isCoreBody = true;
 
-          // Lower protruding intake grille assembly (H = 216 mm, depth reaches exact `frontZ = D/2` -> 211 mm!)
-          var grH = 0.214;
-          var grBoxW = cutaway ? flatW * 0.42 : (L - 0.036);
-          var grBoxX = cutaway ? -flatW * 0.29 : 0;
-          // Recessed dark intake plenum behind louvers (contrasting black shadow slot)
-          var grBack = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW - 0.012, grH - 0.014, 0.006), mats.darkRecess, 'h1_grille_backing', 'grille', false);
-          grBack.position.set(grBoxX, 0.008 + grH * 0.5, frontZ - 0.0115);
+          // Subtle horizontal top seam shadow under ABS bezel
+          var seamFront = addMesh(frontGroup, new THREE.BoxGeometry(fpW, 0.002, 0.003), mats.seamLine, 'h1_top_seam', 'seam', false);
+          seamFront.position.set(fpX, H - 0.020, upperFrontZ - 0.0005);
 
-          // 2 columns x 13 horizontal slat blades matching `step_347_shot_1.png`!
-          var colW = cutaway ? (grBoxW - 0.02) : ((grBoxW - 0.056) * 0.5);
+          // CENTERED lower protruding intake grille assembly (~58% width, 20% smooth white wings each side!)
+          // Protrudes +11 mm forward so D = 211.00 mm exact!
+          var grH = 0.205;
+          var grFullW = L * 0.58;
+          var grBoxW = cutaway ? Math.min(grFullW * 0.52, fpW - 0.04) : grFullW;
+          var grBoxX = cutaway ? (fpX + 0.02) : 0;
+          var grY0 = 0.022;
+
+          // Deep dark intake cavity behind slats
+          var grBack = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW - 0.020, grH - 0.020, 0.006), mats.darkRecess, 'h1_grille_backing', 'grille', false);
+          grBack.position.set(grBoxX, grY0 + grH * 0.5, upperFrontZ - 0.001);
+
+          // Outer molded grille bezel (Top, Bottom, Left, Right, Center Mullion -> +11 mm forward to frontZ)
+          var bezelDepth = 0.013;
+          var bezelZ = frontZ - bezelDepth * 0.5;
+          var grTopBar = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW, 0.010, bezelDepth), mats.absTop, 'h1_grille_top_bar', 'body', false);
+          grTopBar.position.set(grBoxX, grY0 + grH - 0.005, bezelZ);
+          grTopBar.userData.isCoreBody = true;
+          var grBotBar = addMesh(frontGroup, new THREE.BoxGeometry(grBoxW, 0.010, bezelDepth), mats.absTop, 'h1_grille_bot_bar', 'body', false);
+          grBotBar.position.set(grBoxX, grY0 + 0.005, bezelZ);
+          grBotBar.userData.isCoreBody = true;
+          for (var gb = -1; gb <= 1; gb += 2) {
+            var sideBar = addMesh(frontGroup, new THREE.BoxGeometry(0.012, grH, bezelDepth), mats.absTop, gb < 0 ? 'h1_grille_frame_L' : 'h1_grille_frame_R', 'body', false);
+            sideBar.position.set(grBoxX + gb * (grBoxW * 0.5 - 0.006), grY0 + grH * 0.5, bezelZ);
+            sideBar.userData.isCoreBody = true;
+          }
+          if (!cutaway) {
+            var midPost = addMesh(frontGroup, new THREE.BoxGeometry(0.012, grH - 0.016, bezelDepth), mats.absTop, 'h1_grille_frame_M', 'body', false);
+            midPost.position.set(0, grY0 + grH * 0.5, bezelZ);
+            midPost.userData.isCoreBody = true;
+          }
+
+          // 2 columns x 13 horizontal slat blades matching `mdkh1_ref.png`!
+          var colW = cutaway ? (grBoxW - 0.028) : ((grBoxW - 0.044) * 0.5);
           var nCols = cutaway ? 1 : 2;
           var slatGeo = new THREE.BoxGeometry(colW, 0.0036, 0.009);
           for (var gc = 0; gc < nCols; gc++) {
-            var gx = cutaway ? grBoxX : ((gc === 0 ? -1 : 1) * (colW * 0.5 + 0.010));
+            var gx = cutaway ? grBoxX : ((gc === 0 ? -1 : 1) * (colW * 0.5 + 0.007));
             for (var gr = 0; gr < 13; gr++) {
-              var gy = 0.024 + gr * 0.0145;
+              var gy = grY0 + 0.018 + gr * ((grH - 0.036) / 12);
               var slat = addMesh(frontGroup, slatGeo, mats.casingWhite, 'h1_grille_slat_' + gc + '_' + gr, 'grille', true);
               slat.position.set(gx, gy, frontZ - 0.0052);
               slat.rotation.x = 0.16;
               slat.userData.isCoreBody = true;
             }
           }
-          // Outer protruding frame posts around H1 grille
-          var sidePostGeo = new THREE.BoxGeometry(0.018, grH, 0.014);
-          var leftPost = addMesh(frontGroup, sidePostGeo, mats.casingWhite, 'h1_grille_frame_L', 'body', false);
-          leftPost.position.set(-grBoxW * 0.5 + 0.009, 0.008 + grH * 0.5, frontZ - 0.007);
-          leftPost.userData.isCoreBody = true;
-          if (!cutaway) {
-            var midPost = addMesh(frontGroup, sidePostGeo, mats.casingWhite, 'h1_grille_frame_M', 'body', false);
-            midPost.position.set(0, 0.008 + grH * 0.5, frontZ - 0.007);
-            midPost.userData.isCoreBody = true;
-            var rightPost = addMesh(frontGroup, sidePostGeo, mats.casingWhite, 'h1_grille_frame_R', 'body', false);
-            rightPost.position.set(grBoxW * 0.5 - 0.009, 0.008 + grH * 0.5, frontZ - 0.007);
-            rightPost.userData.isCoreBody = true;
-          }
         } else {
-          // H2 Full Smooth Front Panel (`step_347_shot_2.png`) with bottom intake slot
+          // H2 Full Smooth Front Panel (`mdkh2_ref.png`) with bottom intake slot
           var h2H = H - 0.044;
           var fp2W = cutaway ? flatW * 0.42 : flatW;
           var fp2X = cutaway ? -flatW * 0.29 : 0;
@@ -813,13 +837,13 @@
           h2Panel.position.set(fp2X, 0.032 + h2H * 0.5, frontZ - 0.0025);
           h2Panel.userData.isCoreBody = true;
 
+          // Subtle horizontal top seam shadow under ABS bezel
+          var seamH2 = addMesh(frontGroup, new THREE.BoxGeometry(fp2W, 0.002, 0.003), mats.seamLine, 'h2_top_seam', 'seam', false);
+          seamH2.position.set(fp2X, H - 0.020, frontZ - 0.001);
+
           // Subtle horizontal bottom lip fold
           var botLip = addMesh(frontGroup, new THREE.BoxGeometry(fp2W, 0.004, 0.028), mats.casingWhite, 'h2_bottom_lip', 'body', false);
           botLip.position.set(fp2X, 0.032, frontZ - 0.014);
-
-          // Extractable bottom Polyamide Net Filter (`Fig 4-1`)
-          var filt = addMesh(unitGroup, new THREE.BoxGeometry(chW - 0.02, 0.004, 0.135), mats.darkRecess, 'bottom_mesh_filter', 'filter', false);
-          filt.position.set(0, 0.016 - ex * 0.09, 0.015 + ex * 0.09);
         }
 
         // Brand Emblem Plaque upper-left (`MDV` / `Midea` / hidden if generic)
@@ -827,53 +851,59 @@
         if (brandTex) {
           var bMat = new THREE.MeshBasicMaterial({ map: brandTex, transparent: true });
           var bPlane = addMesh(frontGroup, new THREE.PlaneGeometry(0.088, 0.022), bMat, 'brand_emblem', 'brand', false);
-          bPlane.position.set(-L * 0.5 + 0.088, H - 0.072, upperFrontZ + 0.0012);
+          bPlane.position.set(-L * 0.5 + 0.095, H - 0.068, upperFrontZ + 0.0014);
         }
 
-        // Top ABS Bezel Assembly (2 side access flaps + recessed center 5-blade louver)
+        // Top ABS Bezel Assembly (2 side access flaps + recessed center 5-blade louver over deep dark cavity)
         var topGroup = new THREE.Group();
         topGroup.name = 'TopABSBezel';
         topGroup.position.set(0, H - 0.016 + ex * 0.13, 0);
         unitGroup.add(topGroup);
 
         var topBezelD = mainD - 0.006;
-        var louverLen = L - 0.255;
+        var louverLen = L - 0.245;
         var geoFlap = getGeo('top_flap_lid');
         var geoLouver = getGeo('louver_blade');
 
-        // Left & Right top side shoulders + hinged access flap lids
+        // Left & Right top side shoulders + hinged access flap lids (trimmed safely inside R44 corner arc!)
         for (var ts = -1; ts <= 1; ts += 2) {
           if (cutaway && ts > 0) continue;
-          var shoulder = addMesh(topGroup, new THREE.BoxGeometry(0.112, 0.014, topBezelD), mats.absTop, 'top_shoulder_' + (ts < 0 ? 'L' : 'R'), 'top_abs', false);
-          shoulder.position.set(ts * (L * 0.5 - 0.058), 0.007, backZ + mainD * 0.5);
+          var shDepth = topBezelD - 0.028;
+          var shoulder = addMesh(topGroup, new THREE.BoxGeometry(0.088, 0.014, shDepth), mats.absTop, 'top_shoulder_' + (ts < 0 ? 'L' : 'R'), 'top_abs', false);
+          shoulder.position.set(ts * (L * 0.5 - 0.068), 0.007, backZ + shDepth * 0.5 + 0.004);
           shoulder.userData.isCoreBody = true;
           if (geoFlap) {
             var lid = addMesh(topGroup, geoFlap, mats.casingWhite, 'top_flap_lid_' + (ts < 0 ? 'L' : 'R'), 'top_abs', true);
-            lid.position.set(ts * (L * 0.5 - 0.058), 0.011, backZ + mainD * 0.5 + 0.005);
+            lid.scale.set(0.84, 1.0, 0.88);
+            lid.position.set(ts * (L * 0.5 - 0.068), 0.011, backZ + shDepth * 0.5 + 0.004);
             lid.userData.isCoreBody = true;
           }
+          // Vertical seam groove between side flap & center outlet louver
+          var vSeam = addMesh(topGroup, new THREE.BoxGeometry(0.002, 0.008, shDepth), mats.seamLine, 'top_seam_' + (ts < 0 ? 'L' : 'R'), 'seam', false);
+          vSeam.position.set(ts * (louverLen * 0.5 + 0.002), 0.013, backZ + shDepth * 0.5 + 0.004);
         }
 
-        // Center outlet tray frame (front/back ABS rails + recessed dark cavity)
-        var trayW = cutaway ? louverLen * 0.45 : louverLen;
-        var trayX = cutaway ? -louverLen * 0.275 : 0;
-        var fRail = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.016, 0.028), mats.absTop, 'top_front_rail', 'top_abs', false);
-        fRail.position.set(trayX, 0.008, upperFrontZ - 0.016);
+        // Center outlet tray frame (front/back ABS rails + deep black contrast cavity)
+        var trayW = cutaway ? louverLen * 0.44 : louverLen;
+        var trayX = cutaway ? -louverLen * 0.28 : 0;
+        var fRail = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.016, 0.026), mats.absTop, 'top_front_rail', 'top_abs', false);
+        fRail.position.set(trayX, 0.008, upperFrontZ - 0.015);
         fRail.userData.isCoreBody = true;
-        var bRail = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.016, 0.028), mats.absTop, 'top_rear_rail', 'top_abs', false);
-        bRail.position.set(trayX, 0.008, backZ + 0.016);
+        var bRail = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.016, 0.026), mats.absTop, 'top_rear_rail', 'top_abs', false);
+        bRail.position.set(trayX, 0.008, backZ + 0.015);
         bRail.userData.isCoreBody = true;
-        var cavity = addMesh(topGroup, new THREE.BoxGeometry(trayW, 0.004, topBezelD - 0.056), mats.darkRecess, 'top_outlet_cavity', 'top_abs', false);
+        // Deep dark recessed plenum box right below blades so louver slots pop crisply
+        var cavity = addMesh(topGroup, new THREE.BoxGeometry(trayW - 0.006, 0.006, topBezelD - 0.054), mats.darkRecess, 'top_outlet_cavity', 'top_abs', false);
         cavity.position.set(trayX, -0.002, backZ + mainD * 0.5);
 
         // 5-blade Concave Louvers (`louver_blade` from Blender!)
         if (geoLouver) {
           for (var li = 0; li < 5; li++) {
             var lz = backZ + 0.036 + li * ((topBezelD - 0.072) / 4);
-            var blade = addMesh(topGroup, geoLouver, mats.absTop, 'top_louver_blade_' + li, 'louver', true);
-            blade.scale.x = trayW - 0.012;
-            blade.position.set(trayX, 0.009 + ex * 0.045, lz);
-            blade.rotation.x = -0.22;
+            var blade = addMesh(topGroup, geoLouver, mats.louverBladeMat, 'top_louver_blade_' + li, 'louver', true);
+            blade.scale.set(trayW - 0.012, 1.0, 0.74);
+            blade.position.set(trayX, 0.010 + ex * 0.045, lz);
+            blade.rotation.x = -0.34;
             blade.userData.isLouver = true;
           }
         }
@@ -881,19 +911,18 @@
         var nRibs = cutaway ? 2 : 5;
         for (var ri = 0; ri < nRibs; ri++) {
           var rx = trayX - trayW * 0.38 + (ri / Math.max(1, nRibs - 1)) * (trayW * 0.76);
-          var rib = addMesh(topGroup, new THREE.BoxGeometry(0.008, 0.012, topBezelD - 0.052), mats.absTop, 'top_louver_rib_' + ri, 'louver', false);
-          rib.position.set(rx, 0.006, backZ + mainD * 0.5);
+          var rib = addMesh(topGroup, new THREE.BoxGeometry(0.007, 0.010, topBezelD - 0.052), mats.absTop, 'top_louver_rib_' + ri, 'louver', false);
+          rib.position.set(rx, 0.004, backZ + mainD * 0.5);
         }
 
-        // H2 Removable Curved Floor Feet (`Опора`, Рисунок 5-3 / step_347_shot_2.png)
+        // H2 Thick Rounded ABS Floor Feet (`Опора`, mdkh2_ref.png / Рисунок 5-3: ~95x196x90mm)
         if (showOpora && chassis === 'H2') {
           var geoOpora = getGeo('opora_foot');
           if (geoOpora) {
             for (var ox = -1; ox <= 1; ox += 2) {
               var foot = addMesh(mountGroup, geoOpora, mats.oporaGrey, 'opora_foot_' + (ox < 0 ? 'L' : 'R'), 'opora', true);
-              // Rotate PI around Y so Blender +Y contour faces +Z (front)
-              foot.rotation.y = Math.PI;
-              foot.position.set(ox * (L * 0.5 - 0.032), 0, -D * 0.5);
+              if (ox > 0) foot.scale.x = -1;
+              foot.position.set(ox * (L * 0.5 - 0.0475), 0, -0.002);
               foot.userData.isOpora = true;
             }
           }
