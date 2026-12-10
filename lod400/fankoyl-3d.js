@@ -67,8 +67,12 @@
   var PORT_F = { 150: 93, 250: 93, 350: 93, 500: 93, 700: 93, 800: 102 };
   var FAN_QTY = { 150: 1, 250: 2, 350: 2, 500: 2, 700: 3, 800: 3 };
 
+  function isPosNum(v) {
+    return typeof v === 'number' && isFinite(v) && v > 0;
+  }
+
   function normalizeModel(rawModel) {
-    if (rawModel && typeof rawModel === 'object' && rawModel.L && rawModel.H && rawModel.D) {
+    if (rawModel && typeof rawModel === 'object' && isPosNum(rawModel.L) && isPosNum(rawModel.H) && isPosNum(rawModel.D)) {
       return rawModel;
     }
     return {
@@ -557,7 +561,7 @@
         var rMat = isHotZone ? mats.pipeHot : mats.copper;
         for (var ti = 0; ti < nTubeRowsY; ti++) {
           var tY = -(nTubeRowsY - 1) * 0.5 * tubePitchY + ti * tubePitchY;
-          var tMesh = addMesh(coilGroup, tubeGeo, rMat, 'coil_tube_r' + rIdx + '_' + ti, 'coil_tube', true);
+          var tMesh = addMesh(coilGroup, tubeGeo, rMat, 'coil_tube_r' + rIdx + '_' + ti, 'coil_tube', rIdx > 0 || ti > 0);
           tMesh.position.set(0, tY, rZ);
           tMesh.userData.coilRow = rIdx;
           tMesh.userData.isHotRow = isHotZone;
