@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — 8 Brend · 34 Seriya Radiator Kranlari 1:1 3D CAD Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 58%, #020617 100%);
+      --panel: rgba(15, 23, 42, 0.92);
+      --card: rgba(30, 41, 59, 0.78);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --input-bg: #0f172a;
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+    }
+    html[data-theme="light"] {
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 68%, #cbd5e1 100%);
+      --panel: rgba(255, 255, 255, 0.94);
+      --card: rgba(241, 245, 249, 0.92);
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --input-bg: #ffffff;
+      --btn-bg: #f8fafc;
+      --btn-hover: #e2e8f0;
+      --shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 310px 1fr 340px;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .badge {
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .topbar h1 { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
+    .topbar p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    aside.panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      padding: 10px;
+      overflow-y: auto;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    aside.panel.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    main.viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      overflow: hidden;
+    }
+    #canvas-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    #canvas-wrap:active { cursor: grabbing; }
+
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 11px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .cam-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100% - 16px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 7px;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+    .sec-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); border-color: var(--accent); }
+    .btn.on { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn.good.on { background: var(--good); border-color: var(--good); color: #ffffff; }
+    .btn.warn.on { background: var(--warn); border-color: var(--warn); color: #ffffff; }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .brand-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+    .brand-pills .btn { padding: 4px 7px; font-size: 11px; }
+
+    .valve-list { display: flex; flex-direction: column; gap: 5px; }
+    .vcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .vcard:hover { border-color: var(--accent); }
+    .vcard.on { border-color: var(--accent); background: var(--accent-bg); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .vcard-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; }
+    .vcard-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .vtag {
+      font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 999px;
+      background: var(--btn-bg); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .vtag.afc { color: var(--warn); border-color: var(--warn); }
+    .vtag.hb { color: var(--good); border-color: var(--good); }
+    .vcard.on .vtag { color: var(--accent); border-color: var(--accent); }
+
+    .ctrl-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .range-row { display: flex; align-items: center; gap: 8px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 0; }
+    .val-pill {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      min-width: 52px;
+      text-align: center;
+      font-size: 11.5px;
+    }
+    .inp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .field input {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .calc-res {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .calc-res strong { color: var(--accent); }
+    .status-ok { color: var(--good); font-weight: 700; }
+    .status-warn { color: var(--warn); font-weight: 700; }
+    .status-bad { color: var(--danger); font-weight: 700; }
+
+    .ref-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      max-height: 170px;
+      overflow: hidden;
+    }
+    .ref-card img { max-width: 100%; max-height: 156px; object-fit: contain; display: block; }
+
+    .spec-grid { display: flex; flex-direction: column; gap: 4px; }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 11.5px;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-k { color: var(--muted); }
+    .spec-v { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .search-inp {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      main.viewport { min-height: 310px; height: 310px; order: 1; }
+      .cam-bar { bottom: 8px; padding: 3px 5px; gap: 3px; flex-wrap: nowrap; overflow-x: auto; max-width: calc(100% - 12px); }
+      .cam-bar .btn { padding: 3px 6px; font-size: 10.5px; }
+      .hud-overlay { top: 8px; left: 8px; right: 8px; gap: 4px; }
+      aside.panel.right { order: 2; border-left: none; border-top: 1px solid var(--border); max-height: none; }
+      aside.panel.left { order: 3; border-right: none; border-top: 1px solid var(--border); max-height: none; }
+      header.topbar { order: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-box">
+        <span class="badge ok">1:1 CAD · LOD400</span>
+        <div>
+          <h1>HVAC PRO — 8 Brend · 34 Seriya Radiator Kranlari</h1>
+          <p id="lbl-sub">Blender 4.2.9 LTS · Zavod pasporti mm gabaritlari · Jonli Kv/AFC nastroyka va ichki kesim</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn" id="btn-all-brands" onclick="toggleAllEight()">8 Brend Sahnada</button>
+        <button type="button" class="btn" id="btn-pipe" onclick="togglePipe()">Truba Ulanishi</button>
+        <button type="button" class="btn" id="btn-detail" onclick="toggleDetail()">Fine CAD</button>
+        <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">Yorug' tema</button>
+      </div>
+    </header>
+
+    <aside class="panel left">
+      <div>
+        <div class="sec-title"><span>Brendlar (8 ta)</span><span id="lbl-count">34 seriya</span></div>
+        <div class="brand-pills" id="brand-pills"></div>
+      </div>
+      <input type="search" class="search-inp" id="inp-search" placeholder="Seriya qidirish (RA-N, Eclipse, TS-90-V)..." oninput="onSearchInput(this.value)">
+      <div class="valve-list" id="valve-list"></div>
+    </aside>
+
+    <main class="viewport">
+      <div id="canvas-wrap"></div>
+      <div class="hud-overlay">
+        <div class="hud-pill" id="hud-info">Yuklanmoqda...</div>
+        <div class="hud-pill" id="hud-dims">—</div>
+      </div>
+      <div class="cam-bar">
+        <button type="button" class="btn on" data-cam="iso" onclick="setCamPreset('iso')">35° Iso</button>
+        <button type="button" class="btn" data-cam="front" onclick="setCamPreset('front')">Old</button>
+        <button type="button" class="btn" data-cam="side" onclick="setCamPreset('side')">Yon</button>
+        <button type="button" class="btn" data-cam="top" onclick="setCamPreset('top')">Tepa</button>
+        <button type="button" class="btn" data-cam="macro" onclick="setCamPreset('macro')">Makro</button>
+        <button type="button" class="btn" id="cam-auto" onclick="toggleAutoRotate()">360°</button>
+      </div>
+    </main>
+
+    <aside class="panel right">
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Ko'rinish rejimi</span><span id="lbl-head-thread">—</span></div>
+        <div class="chip-grid" id="mode-chips">
+          <button type="button" class="btn on" data-mode="head" onclick="setHeadMode('head')">Termogolovka</button>
+          <button type="button" class="btn" data-mode="cap" onclick="setHeadMode('cap')">Himoya qalpog'i</button>
+          <button type="button" class="btn" data-mode="preset" onclick="setHeadMode('preset')">Nastroyka shkalasi</button>
+          <button type="button" class="btn warn" data-mode="cutaway" onclick="setHeadMode('cutaway')">Ichki kesim</button>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Shakl va Diametr (DN)</span></div>
+        <div class="chip-grid" id="shape-chips"></div>
+        <div class="chip-grid" id="dn-chips"></div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Gidravlik Hisob → Jonli 3D Nastroyka</span></div>
+        <div class="inp-grid">
+          <div class="field">
+            <label for="inp-dp">ΔP bosim (kPa)</label>
+            <input type="number" id="inp-dp" min="0.5" max="60" step="0.5" value="10" oninput="onHydrInput()">
+          </div>
+          <div class="field">
+            <label for="inp-flow">Sarf G (kg/soat)</label>
+            <input type="number" id="inp-flow" min="5" max="400" step="5" value="85" oninput="onHydrInput()">
+          </div>
+        </div>
+        <div class="range-row">
+          <input type="range" id="inp-setting" min="1" max="7" step="0.5" value="4" oninput="onManualSetting(this.value)">
+          <span class="val-pill" id="val-setting">4.0</span>
+        </div>
+        <div class="calc-res" id="calc-res">—</div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Zavod katalog surati</span><span id="lbl-art">—</span></div>
+        <div class="ref-card"><img id="ref-img" alt="Zavod surati"></div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Zavod mm Pasporti (1:1)</span></div>
+        <div class="spec-grid" id="live-specs"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="three_r128.min.js"></script>
+  <script src="lod400/radiator-kranlar-hisob.js"></script>
+  <script src="lod400/radiator-kranlar-blender-meshes.js"></script>
+  <script src="lod400/radiator-kranlar-3d.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const T = window.THREE;
+      const HISOB = window.HVAC_RAD_KRANLAR;
+      const K3D = window.HvacRadiatorKranlar3D;
+      const api = K3D.create(T);
+      const wrap = document.getElementById('canvas-wrap');
+
+      const SHAPE_LABELS = {
+        burchak: 'Burchak (90°)',
+        togri: "To'g'ri (180°)",
+        osevoy: 'Osevoy (Yon)',
+        hblok: 'H-Blok (50 mm)'
+      };
+
+      const STATE = {
+        brand: 'all',
+        search: '',
+        seriesId: 'dan_ran',
+        shape: 'burchak',
+        dn: 'DN15',
+        headMode: 'head',
+        setting: 4.0,
+        dpKpa: 10.0,
+        flowKgH: 85.0,
+        detail: 'fine',
+        pipeView: false,
+        allEight: false,
+        theme: 'dark',
+        autoRotate: false
+      };
+
+      // Three.js scene setup
+      const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = T.sRGBEncoding;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.localClippingEnabled = true;
+      wrap.appendChild(renderer.domElement);
+
+      const scene = new T.Scene();
+      const camera = new T.PerspectiveCamera(34, 1, 0.005, 10);
+
+      // Studio environment via PMREM (high-contrast softbox reflections for satin nickel & brass)
+      if (T.PMREMGenerator) {
+        const pmrem = new T.PMREMGenerator(renderer);
+        const envSc = new T.Scene();
+        envSc.background = new T.Color(0x0f172a);
+        const mkBox = (col, x, y, z, sx, sy, sz) => {
+          const m = new T.Mesh(new T.BoxGeometry(sx, sy, sz), new T.MeshBasicMaterial({ color: col }));
+          m.position.set(x, y, z);
+          envSc.add(m);
+        };
+        mkBox(0xffffff, -4, 5, 4, 2.8, 3.2, 0.8);
+        mkBox(0xe2e8f0, 5, 4, -3, 2.2, 3.8, 0.8);
+        mkBox(0x93c5fd, -2, -3, 5, 4.0, 0.8, 1.0);
+        mkBox(0x1e293b, 0, -5, 0, 12, 1, 12);
+        scene.environment = pmrem.fromScene(envSc, 0.03).texture;
+        pmrem.dispose();
+      }
+
+      const keyL = new T.DirectionalLight(0xfffaf0, 1.15);
+      keyL.position.set(-0.4, 0.65, 0.55);
+      keyL.castShadow = true;
+      keyL.shadow.mapSize.set(1024, 1024);
+      scene.add(keyL);
+      const fillL = new T.DirectionalLight(0xe0f2fe, 0.55);
+      fillL.position.set(0.5, 0.3, -0.5);
+      scene.add(fillL);
+      scene.add(new T.HemisphereLight(0xe2e8f0, 0x1e293b, 0.32));
+
+      const modelRoot = new T.Group();
+      scene.add(modelRoot);
+
+      const floorGroup = new T.Group();
+      scene.add(floorGroup);
+      function rebuildFloor() {
+        while (floorGroup.children.length) floorGroup.remove(floorGroup.children[0]);
+        const grid = new T.GridHelper(0.6, 24,
+          STATE.theme === 'dark' ? 0x334155 : 0x94a3b8,
+          STATE.theme === 'dark' ? 0x1e293b : 0xcbd5e1);
+        grid.position.y = -0.065;
+        floorGroup.add(grid);
+      }
+      rebuildFloor();
+
+      // Orbit camera
+      const orbit = { theta: -0.68, phi: 1.12, dist: 0.22, target: new T.Vector3(0, 0.025, 0) };
+      let dragging = false, lastX = 0, lastY = 0, needsRender = true;
+      function updateCamera() {
+        const sp = Math.sin(orbit.phi);
+        camera.position.set(
+          orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
+          orbit.target.y + orbit.dist * Math.cos(orbit.phi),
+          orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.target);
+      }
+      function requestRender() { needsRender = true; }
+
+      wrap.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; wrap.setPointerCapture(e.pointerId); });
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        orbit.theta -= (e.clientX - lastX) * 0.008;
+        orbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, orbit.phi - (e.clientY - lastY) * 0.008));
+        lastX = e.clientX; lastY = e.clientY;
+        updateCamera(); requestRender();
+      });
+      wrap.addEventListener('pointerup', () => { dragging = false; });
+      wrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        orbit.dist = Math.max(0.06, Math.min(1.5, orbit.dist * (1 + e.deltaY * 0.001)));
+        updateCamera(); requestRender();
+      }, { passive: false });
+
+      let activeBuilt = null;
+
+      function clearModelRoot() {
+        while (modelRoot.children.length) {
+          const ch = modelRoot.children[0];
+          modelRoot.remove(ch);
+          K3D.disposeObject(ch);
+        }
+        activeBuilt = null;
+      }
+
+      function addPipeStubs(built) {
+        if (!STATE.pipeView || !built || !built.ports) return;
+        const pMat = new T.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.55 });
+        const radMat = new T.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.32, metalness: 0.20 });
+        const makeStub = (pos, dir, mat, len, r) => {
+          const g = new T.CylinderGeometry(r, r, len, 20);
+          const m = new T.Mesh(g, mat);
+          const vDir = new T.Vector3(dir[0], dir[1], dir[2]).normalize();
+          m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), vDir);
+          m.position.set(pos[0] + vDir.x * len * 0.5, pos[1] + vDir.y * len * 0.5, pos[2] + vDir.z * len * 0.5);
+          modelRoot.add(m);
+        };
+        if (built.ports.in && built.ports.inDir) makeStub(built.ports.in, built.ports.inDir, pMat, 0.045, 0.009);
+        if (built.ports.out && built.ports.outDir) makeStub(built.ports.out, built.ports.outDir, radMat, 0.040, 0.011);
+      }
+
+      function rebuildScene(keepCam) {
+        clearModelRoot();
+        const catalog = api.listCatalog();
+        if (STATE.allEight) {
+          const reps = ['herz_ts90v', 'imi_eclipse', 'ivar_harmonia', 'rbm_3563_afc',
+                        'gia_db', 'dan_radv', 'far_1618_1638', 'itap_894_897'];
+          reps.forEach((sid, idx) => {
+            const b = api.buildValve({
+              seriesId: sid, shape: 'burchak', dn: 'DN15',
+              headMode: STATE.headMode, setting: STATE.setting, detail: STATE.detail
+            });
+            b.object.position.x = (idx - 3.5) * 0.105;
+            modelRoot.add(b.object);
+          });
+          if (!keepCam) {
+            orbit.target.set(0, 0.032, 0);
+            orbit.theta = 0.0; orbit.phi = 1.24; orbit.dist = 1.38;
+            updateCamera();
+          }
+          document.getElementById('hud-info').textContent = '8 ta brend vakili yonma-yon (DN15 Burchak)';
+          document.getElementById('hud-dims').textContent = '1:1 masshtab (0.105 m qadam)';
+        } else {
+          const sInfo = HISOB.SERIES_MAP[STATE.seriesId] || HISOB.SERIES[0];
+          const bCat = catalog.find(x => x.id === STATE.seriesId) || catalog[0];
+          if (!bCat.shapes.includes(STATE.shape)) STATE.shape = bCat.shapes[0];
+          const dns = bCat.dnsByShape[STATE.shape] || ['DN15'];
+          if (!dns.includes(STATE.dn)) STATE.dn = dns.includes('DN15') ? 'DN15' : dns[0];
+
+          activeBuilt = api.buildValve({
+            seriesId: STATE.seriesId,
+            shape: STATE.shape,
+            dn: STATE.dn,
+            headMode: STATE.headMode,
+            setting: STATE.setting,
+            detail: STATE.detail
+          });
+          modelRoot.add(activeBuilt.object);
+          addPipeStubs(activeBuilt);
+
+          if (!keepCam) {
+            const isMobile = window.innerWidth <= 980;
+            orbit.target.set(0, STATE.shape === 'hblok' ? 0.005 : (STATE.headMode === 'head' ? 0.040 : 0.015), 0);
+            orbit.theta = -0.68; orbit.phi = 1.12;
+            const baseDist = STATE.headMode === 'preset' ? 0.145 : (STATE.headMode === 'head' ? 0.275 : 0.22);
+            orbit.dist = isMobile ? baseDist * 1.10 : baseDist;
+            updateCamera();
+          }
+          const d = activeBuilt.dimensionsMm;
+          document.getElementById('hud-info').textContent = `${sInfo.name} · ${SHAPE_LABELS[STATE.shape]} · ${STATE.dn}`;
+          document.getElementById('hud-dims').textContent = `${d.x} × ${d.y} × ${d.z} mm`;
+        }
+        renderRightPanel();
+        runHydraulicCalc(false);
+        requestRender();
+      }
+
+      function renderBrandPills() {
+        const box = document.getElementById('brand-pills');
+        const list = [{ id: 'all', shortName: 'Barchasi (34)' }].concat(
+          HISOB.BRANDS.map(b => ({ id: b.id, shortName: b.shortName.replace(' (Etalon)', '') }))
+        );
+        box.innerHTML = list.map(b =>
+          `<button type="button" class="btn${STATE.brand === b.id ? ' on' : ''}" data-brand="${b.id}" onclick="selectBrand('${b.id}')">${b.shortName}</button>`
+        ).join('');
+      }
+
+      function renderValveList() {
+        const box = document.getElementById('valve-list');
+        const q = STATE.search.trim().toLowerCase();
+        const items = HISOB.SERIES.filter(s => {
+          if (STATE.brand !== 'all' && s.brand !== STATE.brand) return false;
+          if (q && !(s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.brand.toLowerCase().includes(q))) return false;
+          return true;
+        });
+        document.getElementById('lbl-count').textContent = items.length + ' seriya';
+        box.innerHTML = items.map(s => {
+          const on = !STATE.allEight && STATE.seriesId === s.id;
+          const tagCls = s.mode === 'afc' ? 'vtag afc' : (s.role === 'hblock_50mm' ? 'vtag hb' : 'vtag');
+          const tagTxt = s.mode === 'afc' ? 'AFC ΔP' : (s.role === 'hblock_50mm' ? '50mm H' : (s.role === 'return_lockshield' ? 'Obratka' : 'Kv'));
+          return `<button type="button" class="vcard${on ? ' on' : ''}" data-series="${s.id}" onclick="selectSeries('${s.id}')">
+            <div class="vcard-top"><span>${s.name}</span><span class="${tagCls}">${tagTxt}</span></div>
+            <div class="vcard-sub">${s.categoryLabel} · ${s.headThread}</div>
+          </button>`;
+        }).join('');
+      }
+
+      function renderRightPanel() {
+        const sHisob = HISOB.SERIES_MAP[STATE.seriesId];
+        const bCat = api.listCatalog().find(x => x.id === STATE.seriesId);
+        if (!sHisob || !bCat) return;
+
+        document.getElementById('lbl-head-thread').textContent = sHisob.headThread;
+        document.querySelectorAll('#mode-chips .btn').forEach(btn => {
+          btn.classList.toggle('on', btn.getAttribute('data-mode') === STATE.headMode);
+        });
+
+        document.getElementById('shape-chips').innerHTML = bCat.shapes.map(sh =>
+          `<button type="button" class="btn${STATE.shape === sh ? ' on' : ''}" data-shape="${sh}" onclick="selectShape('${sh}')">${SHAPE_LABELS[sh] || sh}</button>`
+        ).join('');
+
+        const dns = bCat.dnsByShape[STATE.shape] || ['DN15'];
+        document.getElementById('dn-chips').innerHTML = dns.map(dn =>
+          `<button type="button" class="btn${STATE.dn === dn ? ' on' : ''}" data-dn="${dn}" onclick="selectDN('${dn}')">${dn}</button>`
+        ).join('');
+
+        const bundle = api.getBundle().series[STATE.seriesId];
+        const rng = (bundle && bundle.presetRange) || [1, 6];
+        const sl = document.getElementById('inp-setting');
+        sl.min = rng[0]; sl.max = rng[1]; sl.step = 0.5;
+        sl.value = Math.max(rng[0], Math.min(rng[1], STATE.setting));
+        document.getElementById('val-setting').textContent = Number(sl.value).toFixed(1);
+
+        // Zavod reference image
+        const imgEl = document.getElementById('ref-img');
+        imgEl.src = 'assets/kran_ref/' + STATE.seriesId + '.png';
+
+        // Passport mm table
+        const cd = (activeBuilt && activeBuilt.catalogDimsMm) || {};
+        document.getElementById('lbl-art').textContent = cd.art || '—';
+        const rows = [];
+        if (cd.cc) rows.push(['Markazlararo (H-blok)', cd.cc.toFixed(1) + ' mm']);
+        if (cd.L1) rows.push(['L1 (markaz/korpus)', cd.L1 + ' mm']);
+        if (cd.L2) rows.push(['L2 (sgon uchi)', cd.L2 + ' mm']);
+        if (cd.L_tot) rows.push(['Kenglik (L_tot)', cd.L_tot + ' mm']);
+        if (cd.H1) rows.push(['H1 (boshcha o\'rindig\'i)', cd.H1 + ' mm']);
+        if (cd.H_body) rows.push(['Korpus balandligi', cd.H_body + ' mm']);
+        if (cd.sw1) rows.push(['Kalit SW1 / SW2', cd.sw1 + ' / ' + cd.sw2 + ' mm']);
+        rows.push(['PN / Tmax', sHisob.pn + ' bar · ' + sHisob.tMax + ' °C']);
+        rows.push(['Boshcha ulanishi', sHisob.headThread]);
+        if (activeBuilt) {
+          const d = activeBuilt.dimensionsMm;
+          rows.push(['3D Gabarit (X×Y×Z)', `${d.x} × ${d.y} × ${d.z} mm`]);
+        }
+        document.getElementById('live-specs').innerHTML = rows.map(r =>
+          `<div class="spec-row"><span class="spec-k">${r[0]}</span><span class="spec-v">${r[1]}</span></div>`
+        ).join('');
+      }
+
+      function runHydraulicCalc(applyTo3D) {
+        const dp = Math.max(0.5, parseFloat(document.getElementById('inp-dp').value) || 10);
+        const g = Math.max(5, parseFloat(document.getElementById('inp-flow').value) || 85);
+        STATE.dpKpa = dp;
+        STATE.flowKgH = g;
+
+        const res = HISOB.calcValve({
+          seriesId: STATE.seriesId,
+          dn: STATE.dn,
+          dpKpa: dp,
+          gKgH: g,
+          shape: STATE.shape
+        });
+        const box = document.getElementById('calc-res');
+        if (!res || !res.ok) {
+          box.innerHTML = `<span class="status-bad">${(res && res.error) || 'Hisob diapazonidan tashqari'}</span>`;
+          return;
+        }
+        const sInfo = res.series || HISOB.SERIES_MAP[STATE.seriesId] || {};
+        const setVal = Number(res.settingValue);
+        if (applyTo3D && Number.isFinite(setVal)) {
+          STATE.setting = setVal;
+          document.getElementById('inp-setting').value = setVal;
+          document.getElementById('val-setting').textContent = setVal.toFixed(1);
+          if (activeBuilt && activeBuilt.object.userData.setSetting) {
+            activeBuilt.object.userData.setSetting(setVal);
+            requestRender();
+          }
+        }
+        const stCls = res.status === 'ok' ? 'status-ok' : ((res.status === 'noise' || res.status === 'low_dp') ? 'status-warn' : 'status-bad');
+        const stTxt = res.status === 'ok' ? (res.statusText || 'Mos (0.5 qadam)') : (res.statusText || 'Chegara');
+        const gLhVal = res.afcFlowLh || (res.flow && res.flow.gLh) || g;
+        const extra = sInfo.mode === 'afc'
+          ? `Sarf: <strong>${Math.round(gLhVal)} l/soat</strong> · ΔP min: ${res.dpMinReq || sInfo.dpMin || 10} kPa`
+          : (res.kvPicked != null
+              ? `Kv_ker: <strong>${(res.kvReq || 0).toFixed(3)}</strong> · Kv_tanl: <strong>${Number(res.kvPicked).toFixed(3)}</strong>`
+              : `Kv_ker: <strong>${(res.kvReq || 0).toFixed(3)}</strong> · Kvs: <strong>${Number(res.kvs || 0).toFixed(3)}</strong>`);
+        const dpShow = res.dpActualKpa != null ? res.dpActualKpa : dp;
+        box.innerHTML = `<div class="${stCls}">${stTxt}</div>
+          <div>Tavsiya nastroyka: <strong>${res.settingLabel || '—'}</strong></div>
+          <div>${extra}</div>
+          <div>Haqiqiy ΔP: <strong>${Number(dpShow).toFixed(2)} kPa</strong></div>`;
+      }
+
+      // Global handlers
+      window.selectBrand = function (b) { STATE.brand = b; renderBrandPills(); renderValveList(); };
+      window.onSearchInput = function (v) { STATE.search = v; renderValveList(); };
+      window.selectSeries = function (sid) {
+        STATE.allEight = false;
+        document.getElementById('btn-all-brands').classList.remove('on');
+        STATE.seriesId = sid;
+        const b = api.getBundle().series[sid];
+        if (b) STATE.setting = b.defaultSetting || 3.0;
+        renderValveList();
+        rebuildScene(false);
+      };
+      window.selectShape = function (sh) { STATE.shape = sh; rebuildScene(false); };
+      window.selectDN = function (dn) { STATE.dn = dn; rebuildScene(true); };
+      window.setHeadMode = function (md) {
+        STATE.headMode = md;
+        if (activeBuilt && activeBuilt.object.userData.setHeadMode && !STATE.allEight) {
+          activeBuilt.object.userData.setHeadMode(md);
+          renderRightPanel();
+          requestRender();
+        } else {
+          rebuildScene(false);
+        }
+      };
+      window.onHydrInput = function () { runHydraulicCalc(true); };
+      window.onManualSetting = function (v) {
+        STATE.setting = parseFloat(v);
+        document.getElementById('val-setting').textContent = STATE.setting.toFixed(1);
+        if (activeBuilt && activeBuilt.object.userData.setSetting) {
+          activeBuilt.object.userData.setSetting(STATE.setting);
+          requestRender();
+        }
+      };
+      window.toggleAllEight = function () {
+        STATE.allEight = !STATE.allEight;
+        if (STATE.allEight) STATE.headMode = 'head';
+        document.getElementById('btn-all-brands').classList.toggle('on', STATE.allEight);
+        renderValveList();
+        rebuildScene(false);
+      };
+      window.togglePipe = function () {
+        STATE.pipeView = !STATE.pipeView;
+        document.getElementById('btn-pipe').classList.toggle('on', STATE.pipeView);
+        rebuildScene(true);
+      };
+      window.toggleDetail = function () {
+        STATE.detail = (STATE.detail === 'fine') ? 'coarse' : 'fine';
+        const btn = document.getElementById('btn-detail');
+        btn.textContent = STATE.detail === 'fine' ? 'Fine CAD' : 'Coarse CAD';
+        btn.classList.toggle('on', STATE.detail === 'coarse');
+        rebuildScene(true);
+      };
+      window.toggleTheme = function () {
+        STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', STATE.theme);
+        document.getElementById('btn-theme').textContent = STATE.theme === 'dark' ? "Yorug' tema" : "Qorong'u tema";
+        rebuildFloor();
+        requestRender();
+      };
+      window.setCamPreset = function (p) {
+        document.querySelectorAll('.cam-bar [data-cam]').forEach(b => b.classList.toggle('on', b.getAttribute('data-cam') === p));
+        if (p === 'iso') { orbit.theta = -0.68; orbit.phi = 1.12; orbit.dist = STATE.headMode === 'head' ? 0.275 : 0.22; }
+        else if (p === 'front') { orbit.theta = 0.0; orbit.phi = 1.48; orbit.dist = STATE.headMode === 'head' ? 0.265 : 0.21; }
+        else if (p === 'side') { orbit.theta = 1.57; orbit.phi = 1.48; orbit.dist = STATE.headMode === 'head' ? 0.265 : 0.21; }
+        else if (p === 'top') { orbit.theta = 0.0; orbit.phi = 0.16; orbit.dist = 0.24; }
+        else if (p === 'macro') { orbit.theta = -0.55; orbit.phi = 1.18; orbit.dist = 0.125; }
+        updateCamera(); requestRender();
+      };
+      window.toggleAutoRotate = function () {
+        STATE.autoRotate = !STATE.autoRotate;
+        document.getElementById('cam-auto').classList.toggle('on', STATE.autoRotate);
+        requestRender();
+      };
+
+      function resize() {
+        const r = wrap.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        camera.aspect = r.width / r.height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(r.width, r.height, false);
+        requestRender();
+      }
+      window.addEventListener('resize', resize);
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (STATE.autoRotate && !dragging) {
+          orbit.theta += 0.008;
+          updateCamera();
+          needsRender = true;
+        }
+        if (needsRender) {
+          needsRender = false;
+          renderer.render(scene, camera);
+        }
+      }
+
+      window.__KRAN_3D_MAKET__ = {
+        getState: () => Object.assign({}, STATE, { dims: activeBuilt ? activeBuilt.dimensionsMm : null }),
+        selectBrand: window.selectBrand,
+        selectSeries: window.selectSeries,
+        selectShape: window.selectShape,
+        selectDN: window.selectDN,
+        setHeadMode: window.setHeadMode,
+        setHydraulic: (dp, g) => {
+          document.getElementById('inp-dp').value = dp;
+          document.getElementById('inp-flow').value = g;
+          window.onHydrInput();
+        },
+        setTheme: (t) => { if (STATE.theme !== t) window.toggleTheme(); },
+        setCamPreset: window.setCamPreset,
+        renderNow: () => { resize(); renderer.render(scene, camera); }
+      };
+
+      renderBrandPills();
+      renderValveList();
+      resize();
+      rebuildScene(false);
+      tick();
+    })();
+  </script>
+</body>
+</html>
