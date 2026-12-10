@@ -407,13 +407,13 @@
         <div class="calc-res" id="calc-res">—</div>
       </div>
 
-      <div class="ctrl-box">
+      <div class="ctrl-box" id="ref-box">
         <div class="sec-title"><span>Zavod katalog surati</span><span id="lbl-art">—</span></div>
         <div class="ref-card"><img id="ref-img" alt="Zavod surati"></div>
       </div>
 
       <div class="ctrl-box">
-        <div class="sec-title"><span>Zavod mm Pasporti (1:1)</span></div>
+        <div class="sec-title"><span id="specs-title">Zavod mm Pasporti (1:1)</span></div>
         <div class="spec-grid" id="live-specs"></div>
       </div>
     </aside>
@@ -580,16 +580,17 @@
               seriesId: sid, shape: 'burchak', dn: 'DN15',
               headMode: STATE.headMode, setting: STATE.setting, detail: STATE.detail
             });
-            b.object.position.x = (idx - 3.5) * 0.105;
+            const spacing = 0.088;
+            b.object.position.x = (idx - 3.5) * spacing;
             modelRoot.add(b.object);
           });
           if (!keepCam) {
             orbit.target.set(0, 0.032, 0);
-            orbit.theta = 0.0; orbit.phi = 1.24; orbit.dist = 1.38;
+            orbit.theta = 0.0; orbit.phi = 1.24; orbit.dist = window.innerWidth <= 980 ? 1.85 : 1.62;
             updateCamera();
           }
           document.getElementById('hud-info').textContent = '8 ta brend vakili yonma-yon (DN15 Burchak)';
-          document.getElementById('hud-dims').textContent = '1:1 masshtab (0.105 m qadam)';
+          document.getElementById('hud-dims').textContent = '1:1 masshtab (0.088 m qadam)';
         } else {
           const sInfo = HISOB.SERIES_MAP[STATE.seriesId] || HISOB.SERIES[0];
           const bCat = catalog.find(x => x.id === STATE.seriesId) || catalog[0];
@@ -621,7 +622,7 @@
           document.getElementById('hud-dims').textContent = `${d.x} × ${d.y} × ${d.z} mm`;
         }
         renderRightPanel();
-        runHydraulicCalc(false);
+        runHydraulicCalc(!STATE.allEight);
         requestRender();
       }
 
@@ -656,6 +657,23 @@
       }
 
       function renderRightPanel() {
+        const refBox = document.getElementById('ref-box');
+        const specsTitle = document.getElementById('specs-title');
+        if (STATE.allEight) {
+          if (refBox) refBox.style.display = 'none';
+          if (specsTitle) specsTitle.textContent = '8 ta brend vakili (1:1 masshtab)';
+          document.getElementById('lbl-head-thread').textContent = 'Barcha brendlar';
+          const repIds = ['herz_ts90v', 'imi_eclipse', 'ivar_harmonia', 'rbm_3563_afc',
+                          'gia_db', 'dan_radv', 'far_1618_1638', 'itap_894_897'];
+          document.getElementById('live-specs').innerHTML = repIds.map((sid, idx) => {
+            const s = HISOB.SERIES_MAP[sid];
+            return `<div class="spec-row"><span class="spec-k">#${idx + 1} · ${s ? s.name : sid}</span><span class="spec-v">${s ? s.headThread : 'DN15'}</span></div>`;
+          }).join('');
+          return;
+        }
+        if (refBox) refBox.style.display = '';
+        if (specsTitle) specsTitle.textContent = 'Zavod mm Pasporti (1:1)';
+
         const sHisob = HISOB.SERIES_MAP[STATE.seriesId];
         const bCat = api.listCatalog().find(x => x.id === STATE.seriesId);
         if (!sHisob || !bCat) return;
@@ -708,8 +726,10 @@
       }
 
       function runHydraulicCalc(applyTo3D) {
-        const dp = Math.max(0.5, parseFloat(document.getElementById('inp-dp').value) || 10);
-        const g = Math.max(5, parseFloat(document.getElementById('inp-flow').value) || 85);
+        const dpRaw = parseFloat(String(document.getElementById('inp-dp').value || '').replace(',', '.'));
+        const gRaw = parseFloat(String(document.getElementById('inp-flow').value || '').replace(',', '.'));
+        const dp = Number.isFinite(dpRaw) ? dpRaw : 0;
+        const g = Number.isFinite(gRaw) ? gRaw : 0;
         STATE.dpKpa = dp;
         STATE.flowKgH = g;
 

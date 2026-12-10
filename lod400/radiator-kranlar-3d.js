@@ -390,7 +390,8 @@
     };
 
     const applySetting = (val) => {
-      const sv = clamp(Number(val) || setting, rng[0], rng[1]);
+      const rawV = (val === null || val === undefined || val === '') ? NaN : Number(val);
+      const sv = clamp(Number.isFinite(rawV) ? rawV : setting, rng[0], rng[1]);
       setting = sv;
       const frac = (rng[1] > rng[0]) ? (sv - rng[0]) / (rng[1] - rng[0]) : 0.5;
       const ang = frac * Math.PI * 1.65;
