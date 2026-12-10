@@ -420,7 +420,7 @@
       <div class="top-actions">
         <button type="button" class="btn on" id="btn-dims" onclick="toggleDims()">📏 O'lcham chiziqlari</button>
         <button type="button" class="btn" id="btn-cut" onclick="toggleCutaway()">✂️ Kesim</button>
-        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=14">🧮 Pasport Hisobi</a>
+        <a class="btn" id="btn-hisob-link" href="radiator_hisob_maket.html?v=15">🧮 Pasport Hisobi</a>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">☀️ Yorug' tema</button>
       </div>
     </header>
@@ -504,7 +504,7 @@
         <div class="sec-title"><span>Zavod Original Rasmi ↔ 1:1 3D</span><span class="ok-txt">1:1 Mos</span></div>
         <div class="ref-card">
           <div class="ref-img-wrap">
-            <img id="ref-img" src="assets/rad_ref/akfa_classic500.webp?v=14" alt="Zavod original rasmi">
+            <img id="ref-img" src="assets/rad_ref/akfa_classic500.webp?v=15" alt="Zavod original rasmi">
           </div>
           <div class="ref-cap" id="ref-cap">Rasmiy zavod katalogi asosida 1:1 tayyorlangan</div>
         </div>
@@ -529,9 +529,9 @@
     </aside>
   </div>
 
-  <script src="three_r128.min.js?v=14"></script>
-  <script src="lod400/radiator-blender-meshes.js?v=14"></script>
-  <script src="lod400/radiatorlar-3d.js?v=14"></script>
+  <script src="three_r128.min.js?v=15"></script>
+  <script src="lod400/radiator-blender-meshes.js?v=15"></script>
+  <script src="lod400/radiatorlar-3d.js?v=15"></script>
   <script>
     (function () {
       'use strict';
@@ -542,7 +542,7 @@
       // Adapt link when deployed on GitHub Pages
       var hisobLink = document.getElementById('btn-hisob-link');
       if (location.hostname.indexOf('github.io') >= 0) {
-        hisobLink.setAttribute('href', 'radiator.html?v=14');
+        hisobLink.setAttribute('href', 'radiator.html?v=15');
       }
 
       var qs = new URLSearchParams(location.search || '');
@@ -908,7 +908,7 @@
 
         // Reference photo + caption (v4 cache-busted)
         var refImg = document.getElementById('ref-img');
-        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=14';
+        refImg.src = 'assets/rad_ref/' + (spec.refImg || 'akfa_classic500.webp') + '?v=15';
         refImg.alt = spec.brend + ' ' + spec.nom;
         document.getElementById('ref-cap').textContent =
           spec.brend + ' · ' + spec.nom + ' (' + spec.material + ') — Zavod rasmiy surati';
