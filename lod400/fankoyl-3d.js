@@ -907,7 +907,7 @@
             var gx = cutaway ? grBoxX : ((gc === 0 ? -1 : 1) * (colW * 0.5 + 0.009));
             for (var gr = 0; gr < 13; gr++) {
               var gy = grY0 + 0.022 + gr * ((grH - 0.044) / 12);
-              var slat = addMesh(frontGroup, slatGeo, mats.casingWhite, 'h1_grille_slat_' + gc + '_' + gr, 'grille', true);
+              var slat = addMesh(frontGroup, slatGeo, mats.casingWhite, 'h1_grille_slat_' + gc + '_' + gr, 'grille', gc > 0 || gr > 0);
               slat.position.set(gx, gy, frontZ - 0.0058);
               slat.rotation.x = 0.06;
               slat.userData.isCoreBody = true;
