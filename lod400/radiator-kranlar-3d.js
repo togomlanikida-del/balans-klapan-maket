@@ -259,6 +259,28 @@
   // ---------------------------------------------------------------------------
   // ASOSIY KRAN YASASH (34 SERIYA x BARCHA SHAKLLAR x BARCHA DN)
   // ---------------------------------------------------------------------------
+  function computeVisibleBounds(THREE, rootGrp) {
+    rootGrp.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    const walk = (node) => {
+      if (!node || !node.visible) return;
+      if (node.isMesh && node.geometry) {
+        if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+        if (node.geometry.boundingBox && !node.geometry.boundingBox.isEmpty()) {
+          const b = node.geometry.boundingBox.clone();
+          b.applyMatrix4(node.matrixWorld);
+          box.union(b);
+        }
+      }
+      if (node.children && node.children.length) {
+        for (let i = 0; i < node.children.length; i++) walk(node.children[i]);
+      }
+    };
+    walk(rootGrp);
+    if (box.isEmpty()) return new THREE.Box3(new THREE.Vector3(), new THREE.Vector3());
+    return box;
+  }
+
   function buildValveCore(THREE, opts) {
     const bundle = getMeshesBundle();
     if (!bundle || !bundle.series) {
@@ -375,18 +397,42 @@
         m.material.needsUpdate = true;
       });
       internalMeshes.forEach(m => {
+        m.visible = !!active;
         if (!m.material) return;
         m.material.clippingPlanes = null;
         m.material.needsUpdate = true;
       });
     };
 
+    let currentHeadMode = headMode || 'head';
+    let isCutawayForced = cutaway;
+
+    const refreshDims = () => {
+      const bbox = computeVisibleBounds(THREE, rootGrp);
+      const sz = new THREE.Vector3();
+      bbox.getSize(sz);
+      const d = {
+        x: Math.round(sz.x * 10000) / 10,
+        y: Math.round(sz.y * 10000) / 10,
+        z: Math.round(sz.z * 10000) / 10,
+        minY: Math.round(bbox.min.y * 10000) / 10,
+        maxY: Math.round(bbox.max.y * 10000) / 10,
+        minZ: Math.round(bbox.min.z * 10000) / 10,
+        maxZ: Math.round(bbox.max.z * 10000) / 10
+      };
+      rootGrp.dimensionsMm = d;
+      rootGrp.userData.dims = d;
+      return d;
+    };
+
     const applyHeadMode = (mode) => {
       const md = mode || 'head';
+      currentHeadMode = md;
       const isLock = (sNode.role === 'return_lockshield');
       headGrp.visible = (md === 'head');
       capGrp.visible = (md === 'cap') && !isLock;
-      applyCutaway(md === 'cutaway' || cutaway);
+      applyCutaway(md === 'cutaway' || isCutawayForced);
+      return refreshDims();
     };
 
     const applySetting = (val) => {
@@ -415,44 +461,31 @@
     };
 
     applySetting(setting);
-    applyHeadMode(headMode);
-    if (cutaway) applyCutaway(true);
-
-    rootGrp.updateMatrixWorld(true);
-    const bbox = new THREE.Box3().setFromObject(rootGrp);
-    const sz = new THREE.Vector3();
-    bbox.getSize(sz);
-    const dimensionsMm = {
-      x: Math.round(sz.x * 10000) / 10,
-      y: Math.round(sz.y * 10000) / 10,
-      z: Math.round(sz.z * 10000) / 10,
-      minY: Math.round(bbox.min.y * 10000) / 10,
-      maxY: Math.round(bbox.max.y * 10000) / 10,
-      minZ: Math.round(bbox.min.z * 10000) / 10,
-      maxZ: Math.round(bbox.max.z * 10000) / 10
-    };
+    const dimensionsMm = applyHeadMode(headMode);
 
     const meta = cfg.meta || {};
     const ports = meta.ports || { in: [0, 0, -0.04], out: [0, 0, 0.04], inDir: [0, 0, -1], outDir: [0, 0, 1] };
 
     rootGrp.ports = ports;
     rootGrp.spec = Object.assign({}, sNode, meta.dimensionsMm || {}, { shape, dn: dnKey });
-    rootGrp.dimensionsMm = dimensionsMm;
     rootGrp.userData.ports = ports;
     rootGrp.userData.spec = rootGrp.spec;
-    rootGrp.userData.dims = dimensionsMm;
     rootGrp.userData.setSetting = applySetting;
     rootGrp.userData.setHeadMode = applyHeadMode;
-    rootGrp.userData.setCutaway = (on) => applyCutaway(!!on);
+    rootGrp.userData.setCutaway = (on) => {
+      isCutawayForced = !!on;
+      return applyHeadMode(currentHeadMode);
+    };
 
-    return {
+    const result = {
       object: rootGrp,
       group: rootGrp,
       ports: ports,
       spec: rootGrp.spec,
-      dimensionsMm: dimensionsMm,
+      get dimensionsMm() { return rootGrp.dimensionsMm; },
       catalogDimsMm: meta.dimensionsMm || {}
     };
+    return result;
   }
 
   function disposeObject(root) {

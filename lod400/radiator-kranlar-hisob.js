@@ -1,9 +1,8 @@
 /* ==========================================================================
-   HVAC PRO — 7 BREND + ETALON HERZ RADIATOR KRANLARI PASPORT BAZASI VA GIDRAVLIK DVIGATEL
+   HVAC PRO — 7 BREND · 30 SERIYA RADIATOR KRANLARI PASPORT BAZASI VA GIDRAVLIK DVIGATEL
    Fayl: lod400/radiator-kranlar-hisob.js
-   Moslik: index.html (VLV, valveSet, RAD_DP_MAX_KPA=20, I351, I419, MAG_C=4.1868)
    Manbalar: Rasmiy zavod pasportlari va texnik kataloglar (IMI Heimeier, IVAR,
-             RBM, Giacomini, Danfoss, FAR, ITAP, HERZ).
+             RBM, Giacomini, Danfoss, FAR, ITAP).
    ========================================================================== */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -93,15 +92,6 @@
      ======================================================================== */
   var BRANDS = [
     {
-      id: 'herz',
-      name: 'HERZ Armaturen',
-      country: 'Avstriya',
-      shortName: 'HERZ (Etalon)',
-      headThread: 'M28×1.5 (ba’zi seriyalarda M30×1.5)',
-      isBaseline: true,
-      note: 'HVAC PRO asosiy ilovasidagi joriy etalon baza (index.html:27348-27354 VLV).'
-    },
-    {
       id: 'imi',
       name: 'IMI Hydronic (Heimeier)',
       country: 'Germaniya',
@@ -170,130 +160,6 @@
   // g: [[kv, pozitsiya_yoki_aylanish], ...] — index.html VLV bilan 100% mos format
   // afcSteps: [[l_soat, pozitsiya, dpMinKpa], ...] — AFC dinamik kranlar uchun
   var SERIES = [
-    // ======================= 0. HERZ (ETALON) =======================
-    {
-      id: 'herz_ts90v',
-      brand: 'herz',
-      name: 'HERZ TS-90-V',
-      role: 'supply_trv_preset',
-      categoryLabel: 'Podacha TRV (prednastroykali)',
-      mode: 'kv',
-      settingUnit: 'pozitsiya',
-      headThread: 'M28×1.5',
-      wrench: 'SW 6 mm / HERZ maxsus kalit',
-      pn: 10,
-      tMax: 120,
-      dpMin: 2,
-      dpMaxNoise: 20,
-      dpMaxCatalog: 60,
-      pairReturnId: 'herz_rl5',
-      shapes: {
-        burchak: '1 7724 xx (burchakli)',
-        togri: '1 7723 xx (to‘g‘ri)',
-        osevoy: '1 7758 xx (osevoy)'
-      },
-      dns: {
-        DN10: {
-          kvs: 1.1, ab: 0.5, xpNote: 'Xp=2K (index.html VLV.ts90)',
-          g: [[0.02,0.5],[0.03,1],[0.04,1.5],[0.05,2],[0.07,2.5],[0.09,3],[0.12,3.5],[0.15,4],[0.175,4.5],[0.2,5],[0.225,5.5],[0.25,6],[0.285,6.5],[0.32,7],[0.36,7.5],[0.4,8],[0.475,8.5],[0.55,9]]
-        },
-        DN15: {
-          kvs: 1.1, ab: 0.5, xpNote: 'Xp=2K (index.html VLV.ts90)',
-          g: [[0.02,0.5],[0.03,1],[0.04,1.5],[0.05,2],[0.07,2.5],[0.09,3],[0.12,3.5],[0.15,4],[0.175,4.5],[0.2,5],[0.225,5.5],[0.25,6],[0.285,6.5],[0.32,7],[0.36,7.5],[0.4,8],[0.475,8.5],[0.55,9]]
-        }
-      },
-      sourceDoc: 'HERZ TS-90-V Datasheet (Art. 7723 V - 7759 V, p.5)',
-      sourcePdf: 'zavod_pdf/herz_ts90v.pdf',
-      sourcePage: 5,
-      sourceUrl: 'https://www.herz.at'
-    },
-    {
-      id: 'herz_ts98v',
-      brand: 'herz',
-      name: 'HERZ TS-98-V',
-      role: 'supply_trv_preset',
-      categoryLabel: 'Podacha TRV (prednastroykali)',
-      mode: 'kv',
-      settingUnit: 'pozitsiya',
-      headThread: 'M28×1.5',
-      wrench: 'HERZ TS-98-V sozlash kaliti',
-      pn: 10,
-      tMax: 120,
-      dpMin: 2,
-      dpMaxNoise: 20,
-      dpMaxCatalog: 60,
-      pairReturnId: 'herz_rl5',
-      shapes: {
-        burchak: '1 7624 xx (burchakli)',
-        togri: '1 7623 xx (to‘g‘ri)'
-      },
-      dns: {
-        DN15: {
-          kvs: 1.1, ab: 0.5, xpNote: 'Xp=2K (index.html VLV.ts98)',
-          g: [[0.07,0.5],[0.14,1],[0.22,1.5],[0.3,2],[0.36,2.5],[0.42,3],[0.46,3.5],[0.5,4],[0.515,4.5],[0.53,5],[0.54,5.5],[0.55,6]]
-        }
-      },
-      sourceDoc: 'HERZ TS-98-V Datasheet (Art. 7623 VD - 7723 VD, p.5)',
-      sourcePdf: 'zavod_pdf/herz_ts98v.pdf',
-      sourcePage: 5,
-      sourceUrl: 'https://www.herz.at'
-    },
-    {
-      id: 'herz_tsfv',
-      brand: 'herz',
-      name: 'HERZ TS-FV',
-      role: 'supply_trv_preset',
-      categoryLabel: 'Podacha TRV (kam sarfli)',
-      mode: 'kv',
-      settingUnit: 'pozitsiya',
-      headThread: 'M28×1.5',
-      wrench: 'HERZ sozlash kaliti',
-      pn: 10,
-      tMax: 120,
-      dpMin: 2,
-      dpMaxNoise: 20,
-      dpMaxCatalog: 60,
-      pairReturnId: 'herz_rl5',
-      shapes: { burchak: '1 7744 xx (burchakli)', togri: '1 7743 xx (to‘g‘ri)' },
-      dns: {
-        DN15: {
-          kvs: 0.39, ab: 0.5, xpNote: 'Xp=2K (index.html VLV.tsfv)',
-          g: [[0.01,0.5],[0.019,1],[0.028,1.5],[0.042,2],[0.06,2.5],[0.09,3],[0.13,3.5],[0.17,4],[0.22,4.5],[0.26,5],[0.28,5.5],[0.3,6]]
-        }
-      },
-      sourceDoc: 'HERZ TS-FV Datasheet (Art. 7523 FV - 7528 FV, p.5)',
-      sourcePdf: 'zavod_pdf/herz_tsfv.pdf',
-      sourcePage: 5,
-      sourceUrl: 'https://www.herz.at'
-    },
-    {
-      id: 'herz_rl5',
-      brand: 'herz',
-      name: 'HERZ RL-5',
-      role: 'return_lockshield',
-      categoryLabel: 'Obratka (Lockshield)',
-      mode: 'kv',
-      settingUnit: 'aylanish',
-      headThread: '— (obratka)',
-      wrench: 'SW 6 mm shestigrannik',
-      pn: 10,
-      tMax: 120,
-      dpMin: 1,
-      dpMaxNoise: 30,
-      dpMaxCatalog: 100,
-      shapes: { burchak: '1 3724 xx (burchakli)', togri: '1 3723 xx (to‘g‘ri)' },
-      dns: {
-        DN15: {
-          kvs: 1.5, ab: 1.0, xpNote: 'index.html VLV.rl5 (aylanishlar)',
-          g: [[0.05,0.25],[0.12,0.5],[0.17,0.75],[0.23,1],[0.44,2],[0.6,3],[0.8,4],[1.0,5],[1.16,6],[1.26,7],[1.32,8],[1.38,9],[1.5,10]]
-        }
-      },
-      sourceDoc: 'HERZ RL-5 Datasheet (Art. 3923 - 3924, p.4-5)',
-      sourcePdf: 'zavod_pdf/herz_rl5.pdf',
-      sourcePage: 5,
-      sourceUrl: 'https://www.herz.at'
-    },
-
     // ======================= 1. IMI HEIMEIER =======================
     {
       id: 'imi_vexact2',
@@ -1916,30 +1782,6 @@
   // Har bir grafikning haqiqiy o'q chegaralari (L,T,R,B) va dekada ankorlari
   // =========================================================================
   var NOMO_CALIB = {
-    'zavod_img/crop_herz_ts90v.png': {
-      natW: 1665, natH: 2441,
-      charts: {
-        def: { label: 'HERZ TS-90-V (DN10/DN15)', L: 261, T: 491, R: 1460, B: 2084, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 261, xv0: 1, x1: 1460, xv1: 1000, y0: 2084, yv0: 0.01, y1: 491, yv1: 100, bx: [1, 1000], by: [0.01, 100] }
-      }
-    },
-    'zavod_img/crop_herz_ts98v.png': {
-      natW: 1706, natH: 2441,
-      charts: {
-        def: { label: 'HERZ TS-98-V (DN15)', L: 250, T: 503, R: 1371, B: 2175, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 250, xv0: 10, x1: 1371, xv1: 1000, y0: 2175, yv0: 0.1, y1: 503, yv1: 100, bx: [10, 1000], by: [0.1, 100] }
-      }
-    },
-    'zavod_img/crop_herz_tsfv.png': {
-      natW: 1587, natH: 2300,
-      charts: {
-        def: { label: 'HERZ TS-FV (DN15)', L: 326, T: 463, R: 1270, B: 1725, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 326, xv0: 1, x1: 1270, xv1: 1000, y0: 1725, yv0: 0.01, y1: 463, yv1: 100, bx: [1, 1000], by: [0.01, 100] }
-      }
-    },
-    'zavod_img/crop_herz_rl5.png': {
-      natW: 1547, natH: 2216,
-      charts: {
-        def: { label: 'HERZ RL-5 (3924, 90° burilgan o‘q)', L: 216, T: 299, R: 1347, B: 1062, xRole: 'dp', yRole: 'flow', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 216, xv0: 100, x1: 1347, xv1: 0.01, y0: 1062, yv0: 10, y1: 299, yv1: 5000, bx: [0.01, 100], by: [10, 5000] }
-      }
-    },
     'zavod_img/crop_imi_vexact2.png': {
       natW: 1785, natH: 1739,
       charts: {

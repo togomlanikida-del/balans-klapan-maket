@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — 8 Brend · 34 Seriya Radiator Kranlari 1:1 3D CAD Studio</title>
+  <title>HVAC PRO — 7 Brend · 30 Seriya Radiator Kranlari 1:1 3D CAD Studio</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -188,7 +188,7 @@
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: border-color 0.12s, background-color 0.12s;
       white-space: nowrap;
     }
     .btn:hover { background: var(--btn-hover); border-color: var(--accent); }
@@ -334,12 +334,12 @@
       <div class="brand-box">
         <span class="badge ok">1:1 CAD · LOD400</span>
         <div>
-          <h1>HVAC PRO — 8 Brend · 34 Seriya Radiator Kranlari</h1>
+          <h1>HVAC PRO — 7 Brend · 30 Seriya Radiator Kranlari</h1>
           <p id="lbl-sub">Blender 4.2.9 LTS · Zavod pasporti mm gabaritlari · Jonli Kv/AFC nastroyka va ichki kesim</p>
         </div>
       </div>
       <div class="top-actions">
-        <button type="button" class="btn" id="btn-all-brands" onclick="toggleAllEight()">8 Brend Sahnada</button>
+        <button type="button" class="btn" id="btn-all-brands" onclick="toggleAllEight()">7 Brend Sahnada</button>
         <button type="button" class="btn" id="btn-pipe" onclick="togglePipe()">Truba Ulanishi</button>
         <button type="button" class="btn" id="btn-detail" onclick="toggleDetail()">Fine CAD</button>
         <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">Yorug' tema</button>
@@ -348,10 +348,10 @@
 
     <aside class="panel left">
       <div>
-        <div class="sec-title"><span>Brendlar (8 ta)</span><span id="lbl-count">34 seriya</span></div>
+        <div class="sec-title"><span>Brendlar (7 ta)</span><span id="lbl-count">30 seriya</span></div>
         <div class="brand-pills" id="brand-pills"></div>
       </div>
-      <input type="search" class="search-inp" id="inp-search" placeholder="Seriya qidirish (RA-N, Eclipse, TS-90-V)..." oninput="onSearchInput(this.value)">
+      <input type="search" class="search-inp" id="inp-search" placeholder="Seriya qidirish (RA-N, Eclipse, R401)..." oninput="onSearchInput(this.value)">
       <div class="valve-list" id="valve-list"></div>
     </aside>
 
@@ -456,8 +456,9 @@
         autoRotate: false
       };
 
-      // Three.js scene setup
-      const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      // Three.js scene setup (alpha: true so light/dark CSS studio gradient shows cleanly)
+      const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setClearColor(0x000000, 0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputEncoding = T.sRGBEncoding;
       renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -493,7 +494,7 @@
       keyL.castShadow = true;
       keyL.shadow.mapSize.set(1024, 1024);
       scene.add(keyL);
-      const fillL = new T.DirectionalLight(0xe0f2fe, 0.55);
+      const fillL = new T.DirectionalLight(0xf8fafc, 0.55);
       fillL.position.set(0.5, 0.3, -0.5);
       scene.add(fillL);
       scene.add(new T.HemisphereLight(0xe2e8f0, 0x1e293b, 0.32));
@@ -573,24 +574,24 @@
         clearModelRoot();
         const catalog = api.listCatalog();
         if (STATE.allEight) {
-          const reps = ['herz_ts90v', 'imi_eclipse', 'ivar_harmonia', 'rbm_3563_afc',
+          const reps = ['imi_eclipse', 'ivar_harmonia', 'rbm_3563_afc',
                         'gia_db', 'dan_radv', 'far_1618_1638', 'itap_894_897'];
           reps.forEach((sid, idx) => {
             const b = api.buildValve({
               seriesId: sid, shape: 'burchak', dn: 'DN15',
               headMode: STATE.headMode, setting: STATE.setting, detail: STATE.detail
             });
-            const spacing = 0.088;
-            b.object.position.x = (idx - 3.5) * spacing;
+            const spacing = 0.095;
+            b.object.position.x = (idx - 3.0) * spacing;
             modelRoot.add(b.object);
           });
           if (!keepCam) {
             orbit.target.set(0, 0.032, 0);
-            orbit.theta = 0.0; orbit.phi = 1.24; orbit.dist = window.innerWidth <= 980 ? 1.85 : 1.62;
+            orbit.theta = 0.0; orbit.phi = 1.24; orbit.dist = window.innerWidth <= 980 ? 1.75 : 1.50;
             updateCamera();
           }
-          document.getElementById('hud-info').textContent = '8 ta brend vakili yonma-yon (DN15 Burchak)';
-          document.getElementById('hud-dims').textContent = '1:1 masshtab (0.088 m qadam)';
+          document.getElementById('hud-info').textContent = '7 ta brend vakili yonma-yon (DN15 Burchak)';
+          document.getElementById('hud-dims').textContent = '1:1 masshtab (0.095 m qadam)';
         } else {
           const sInfo = HISOB.SERIES_MAP[STATE.seriesId] || HISOB.SERIES[0];
           const bCat = catalog.find(x => x.id === STATE.seriesId) || catalog[0];
@@ -628,7 +629,7 @@
 
       function renderBrandPills() {
         const box = document.getElementById('brand-pills');
-        const list = [{ id: 'all', shortName: 'Barchasi (34)' }].concat(
+        const list = [{ id: 'all', shortName: 'Barchasi (30)' }].concat(
           HISOB.BRANDS.map(b => ({ id: b.id, shortName: b.shortName.replace(' (Etalon)', '') }))
         );
         box.innerHTML = list.map(b =>
@@ -661,9 +662,9 @@
         const specsTitle = document.getElementById('specs-title');
         if (STATE.allEight) {
           if (refBox) refBox.style.display = 'none';
-          if (specsTitle) specsTitle.textContent = '8 ta brend vakili (1:1 masshtab)';
+          if (specsTitle) specsTitle.textContent = '7 ta brend vakili (1:1 masshtab)';
           document.getElementById('lbl-head-thread').textContent = 'Barcha brendlar';
-          const repIds = ['herz_ts90v', 'imi_eclipse', 'ivar_harmonia', 'rbm_3563_afc',
+          const repIds = ['imi_eclipse', 'ivar_harmonia', 'rbm_3563_afc',
                           'gia_db', 'dan_radv', 'far_1618_1638', 'itap_894_897'];
           document.getElementById('live-specs').innerHTML = repIds.map((sid, idx) => {
             const s = HISOB.SERIES_MAP[sid];
@@ -788,7 +789,8 @@
       window.setHeadMode = function (md) {
         STATE.headMode = md;
         if (activeBuilt && activeBuilt.object.userData.setHeadMode && !STATE.allEight) {
-          activeBuilt.object.userData.setHeadMode(md);
+          const d = activeBuilt.object.userData.setHeadMode(md) || activeBuilt.dimensionsMm;
+          if (d) document.getElementById('hud-dims').textContent = `${d.x} × ${d.y} × ${d.z} mm`;
           renderRightPanel();
           requestRender();
         } else {
