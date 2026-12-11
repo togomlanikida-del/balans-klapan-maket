@@ -709,9 +709,7 @@
         const clampedVal = Math.max(rng[0], Math.min(rng[1], Number(STATE.setting) || rng[0]));
         STATE.setting = clampedVal;
         sl.value = clampedVal;
-        document.getElementById('val-setting').textContent = (stepVal < 0.5 && Math.abs(clampedVal * 2 - Math.round(clampedVal * 2)) > 1e-4)
-          ? clampedVal.toFixed(2)
-          : clampedVal.toFixed(1);
+        document.getElementById('val-setting').textContent = formatSettingText(clampedVal, stepVal);
 
         // Zavod reference image
         const imgEl = document.getElementById('ref-img');
@@ -739,6 +737,14 @@
         ).join('');
       }
 
+      function formatSettingText(val, step) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return '—';
+        return (Number(step) < 0.5 && Math.abs(num * 2 - Math.round(num * 2)) > 1e-4)
+          ? num.toFixed(2)
+          : num.toFixed(1);
+      }
+
       function runHydraulicCalc(applyTo3D) {
         const dpRaw = parseFloat(String(document.getElementById('inp-dp').value || '').replace(',', '.'));
         const gRaw = parseFloat(String(document.getElementById('inp-flow').value || '').replace(',', '.'));
@@ -764,11 +770,8 @@
         if (applyTo3D && Number.isFinite(setVal)) {
           STATE.setting = setVal;
           const slEl = document.getElementById('inp-setting');
-          const slStep = parseFloat(slEl.step || '0.5');
           slEl.value = setVal;
-          document.getElementById('val-setting').textContent = (slStep < 0.5 && Math.abs(setVal * 2 - Math.round(setVal * 2)) > 1e-4)
-            ? setVal.toFixed(2)
-            : setVal.toFixed(1);
+          document.getElementById('val-setting').textContent = formatSettingText(setVal, slEl.step || 0.5);
           if (activeBuilt && activeBuilt.object.userData.setSetting) {
             activeBuilt.object.userData.setSetting(setVal);
             requestRender();
@@ -817,7 +820,8 @@
       window.onHydrInput = function () { runHydraulicCalc(true); };
       window.onManualSetting = function (v) {
         STATE.setting = parseFloat(v);
-        document.getElementById('val-setting').textContent = STATE.setting.toFixed(1);
+        const slStep = document.getElementById('inp-setting').step || 0.5;
+        document.getElementById('val-setting').textContent = formatSettingText(STATE.setting, slStep);
         if (activeBuilt && activeBuilt.object.userData.setSetting) {
           activeBuilt.object.userData.setSetting(STATE.setting);
           requestRender();
