@@ -296,7 +296,7 @@
     const detail = (o.detail === 'coarse') ? 'coarse' : 'fine';
     const partsData = cfg[detail] || cfg.fine;
     const headMode = o.headMode || (o.cutaway ? 'cutaway' : 'head'); // 'head'|'cap'|'preset'|'cutaway'
-    const cutaway = !!(o.cutaway || o.isCutaway || headMode === 'cutaway');
+    const cutaway = !!(o.cutaway || o.isCutaway);
     const rng = sNode.presetRange || [1, 6];
     let setting = Number(o.setting);
     if (!Number.isFinite(setting)) setting = sNode.defaultSetting || rng[0];
@@ -458,7 +458,10 @@
     const dimensionsMm = applyHeadMode(headMode);
 
     const meta = cfg.meta || {};
-    const ports = meta.ports || { in: [0, 0, -0.04], out: [0, 0, 0.04], inDir: [0, 0, -1], outDir: [0, 0, 1] };
+    const ports = Object.assign(
+      shape === 'hblok' ? { inDir: [0, -1, 0], outDir: [0, 1, 0] } : {},
+      meta.ports || { in: [0, 0, -0.04], out: [0, 0, 0.04], inDir: [0, 0, -1], outDir: [0, 0, 1] }
+    );
 
     rootGrp.ports = ports;
     rootGrp.spec = Object.assign({}, sNode, meta.dimensionsMm || {}, { shape, dn: dnKey });

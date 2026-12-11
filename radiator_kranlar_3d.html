@@ -561,13 +561,16 @@
         const makeStub = (pos, dir, mat, len, r) => {
           const g = new T.CylinderGeometry(r, r, len, 20);
           const m = new T.Mesh(g, mat);
+          m.name = 'pipe_stub';
           const vDir = new T.Vector3(dir[0], dir[1], dir[2]).normalize();
           m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), vDir);
           m.position.set(pos[0] + vDir.x * len * 0.5, pos[1] + vDir.y * len * 0.5, pos[2] + vDir.z * len * 0.5);
           modelRoot.add(m);
         };
-        if (built.ports.in && built.ports.inDir) makeStub(built.ports.in, built.ports.inDir, pMat, 0.045, 0.009);
-        if (built.ports.out && built.ports.outDir) makeStub(built.ports.out, built.ports.outDir, radMat, 0.040, 0.011);
+        const inDir = built.ports.inDir || [0, -1, 0];
+        const outDir = built.ports.outDir || (STATE.shape === 'hblok' ? [0, 1, 0] : [0, 0, 1]);
+        [built.ports.in, built.ports.in2].filter(Boolean).forEach(pt => makeStub(pt, inDir, pMat, 0.045, 0.009));
+        [built.ports.out, built.ports.out2].filter(Boolean).forEach(pt => makeStub(pt, outDir, radMat, 0.040, 0.011));
       }
 
       function rebuildScene(keepCam) {
@@ -701,9 +704,14 @@
         const bundle = api.getBundle().series[STATE.seriesId];
         const rng = (bundle && bundle.presetRange) || [1, 6];
         const sl = document.getElementById('inp-setting');
-        sl.min = rng[0]; sl.max = rng[1]; sl.step = 0.5;
-        sl.value = Math.max(rng[0], Math.min(rng[1], STATE.setting));
-        document.getElementById('val-setting').textContent = Number(sl.value).toFixed(1);
+        const stepVal = (Math.abs(rng[0] * 2 - Math.round(rng[0] * 2)) > 1e-4) ? 0.25 : 0.5;
+        sl.min = rng[0]; sl.max = rng[1]; sl.step = stepVal;
+        const clampedVal = Math.max(rng[0], Math.min(rng[1], Number(STATE.setting) || rng[0]));
+        STATE.setting = clampedVal;
+        sl.value = clampedVal;
+        document.getElementById('val-setting').textContent = (stepVal < 0.5 && Math.abs(clampedVal * 2 - Math.round(clampedVal * 2)) > 1e-4)
+          ? clampedVal.toFixed(2)
+          : clampedVal.toFixed(1);
 
         // Zavod reference image
         const imgEl = document.getElementById('ref-img');
@@ -755,8 +763,12 @@
         const setVal = Number(res.settingValue);
         if (applyTo3D && Number.isFinite(setVal)) {
           STATE.setting = setVal;
-          document.getElementById('inp-setting').value = setVal;
-          document.getElementById('val-setting').textContent = setVal.toFixed(1);
+          const slEl = document.getElementById('inp-setting');
+          const slStep = parseFloat(slEl.step || '0.5');
+          slEl.value = setVal;
+          document.getElementById('val-setting').textContent = (slStep < 0.5 && Math.abs(setVal * 2 - Math.round(setVal * 2)) > 1e-4)
+            ? setVal.toFixed(2)
+            : setVal.toFixed(1);
           if (activeBuilt && activeBuilt.object.userData.setSetting) {
             activeBuilt.object.userData.setSetting(setVal);
             requestRender();
@@ -876,7 +888,18 @@
       }
 
       window.__KRAN_3D_MAKET__ = {
-        getState: () => Object.assign({}, STATE, { dims: activeBuilt ? activeBuilt.dimensionsMm : null }),
+        getState: () => {
+          let pipeStubCount = 0, internalVisibleCount = 0, clippedMeshCount = 0;
+          modelRoot.traverse(o => {
+            if (o.name === 'pipe_stub') pipeStubCount++;
+            if (o.name && o.name.indexOf('internal_') === 0 && o.visible) internalVisibleCount++;
+            if (o.isMesh && o.visible && o.material && o.material.clippingPlanes && o.material.clippingPlanes.length > 0) clippedMeshCount++;
+          });
+          return Object.assign({}, STATE, {
+            dims: activeBuilt ? activeBuilt.dimensionsMm : null,
+            pipeStubCount, internalVisibleCount, clippedMeshCount
+          });
+        },
         selectBrand: window.selectBrand,
         selectSeries: window.selectSeries,
         selectShape: window.selectShape,
