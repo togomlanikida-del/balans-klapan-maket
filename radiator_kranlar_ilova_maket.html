@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVAC PRO — Radiator Kranlari (8 Brend · 34 Seriya) Ilova Maketi</title>
+<style>
+/* ============================================================
+   HVAC PRO — YAGONA DIZAYN TIZIMI (tvp_theme.css + _app_css.css + ui2)
+   ============================================================ */
+:root{
+  --tvp-navy:#16306F;
+  --tvp-navy-800:#0E2149;
+  --tvp-navy-600:#20428E;
+  --tvp-navy-300:#8FB0F2;
+  --tvp-red:#E2412A;
+  --tvp-red-300:#FF7C66;
+  --tvp-blue:#2E7DD1;
+  --tvp-blue-300:#6FB2F7;
+  --font:Inter,"Inter var",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-display:24px; --lh-display:30px;
+  --fs-h1:20px;      --lh-h1:26px;
+  --fs-h2:17px;      --lh-h2:23px;
+  --fs-body:14.5px;  --lh-body:21px;
+  --fs-sm:13px;      --lh-sm:19px;
+  --fs-xs:11.5px;    --lh-xs:16px;
+  --r:8px; --r-sm:4px; --r-lg:12px; --r-pill:999px;
+  --shadow:0 2px 8px rgba(22,48,111,.10);
+  --dur:160ms; --ease:cubic-bezier(.2,.6,.3,1);
+  --page-max:1440px;
+}
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --surface-alt:#EDF1F8;
+  --surface-sunken:#E4EAF5;
+  --border:#D3DCEC;
+  --border-strong:#B7C4DC;
+  --divider:#E3E8F1;
+  --text:#0F1B33;
+  --text-muted:#54637E;
+  --muted:#54637E;
+  --text-invert:#FFFFFF;
+  --primary:#16306F;
+  --primary-hover:#20428E;
+  --primary-on:#FFFFFF;
+  --primary-soft:#E8EDF8;
+  --primary-border:#B4C3E2;
+  --accent:#16306F;
+  --heat:#C9351F;
+  --heat-on:#FFFFFF;
+  --heat-line:#E2412A;
+  --heat-soft:#FDECE8;
+  --heat-border:#F3B7AB;
+  --supply:#C9351F;
+  --supply-line:#E2412A;
+  --return:#1F5FA8;
+  --return-line:#2E7DD1;
+  --success:#0E7A57; --success-soft:#E2F4EE; --success-border:#A8DCC9; --good:#0E7A57;
+  --warning:#8A5A00; --warning-soft:#FBF2DF; --warning-border:#E7D2A0; --warm:#8A5A00; --warm-bd:#E7D2A0;
+  --danger:#B3271A;  --danger-soft:#FCEBE8;  --danger-border:#EFB3A8;
+  --table-head:#E9EEF7;
+  --table-zebra:#F7F9FD;
+  --table-border:#D3DCEC;
+  --canvas-bg:#F7F9FC;
+  --canvas-grid:#DCE4F0;
+  --scene-bg:#EEF2F9;
+  --scrim:rgba(15,27,51,.48);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#080E1C;
+  --surface:#101A2E;
+  --surface-alt:#17223A;
+  --surface-sunken:#0B1424;
+  --border:#293654;
+  --border-strong:#3B4C71;
+  --divider:#16325A;
+  --text:#E9EFFA;
+  --text-muted:#A0B0CC;
+  --muted:#A0B0CC;
+  --text-invert:#0F1B33;
+  --primary:#8FB0F2;
+  --primary-hover:#A9C3F7;
+  --primary-on:#0E2149;
+  --primary-soft:rgba(143,176,242,.14);
+  --primary-border:rgba(143,176,242,.42);
+  --accent:#8FB0F2;
+  --heat:#FF7C66;
+  --heat-on:#3A0D05;
+  --heat-line:#FF6B52;
+  --heat-soft:rgba(255,124,102,.14);
+  --heat-border:rgba(255,124,102,.42);
+  --supply:#FF8B76;
+  --supply-line:#FF6B52;
+  --return:#7CBAF8;
+  --return-line:#5AA8F2;
+  --success:#5FD3AA; --success-soft:rgba(95,211,170,.13); --success-border:rgba(95,211,170,.38); --good:#5FD3AA;
+  --warning:#F2C471; --warning-soft:rgba(242,196,113,.13); --warning-border:rgba(242,196,113,.36); --warm:#F2C471; --warm-bd:rgba(242,196,113,.36);
+  --danger:#FF9282;  --danger-soft:rgba(255,146,130,.13);  --danger-border:rgba(255,146,130,.38);
+  --table-head:#1B2740;
+  --table-zebra:#131E33;
+  --table-border:#293654;
+  --canvas-bg:#0B1424;
+  --canvas-grid:#1B2740;
+  --scene-bg:#0B1424;
+  --scrim:rgba(3,7,16,.62);
+  --shadow:0 2px 8px rgba(0,0,0,.36);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45;overflow-x:hidden;max-width:100vw;}
+button,input,select,textarea{font-family:inherit;}
+select option,select optgroup{background:var(--surface);color:var(--text);}
+table,input,output,.num,.tot,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--r-sm);}
+
+/* ===== YUQORI MAKET PANELI ===== */
+.mk-topbar{
+  position:sticky;top:0;z-index:80;
+  background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow);
+  padding:8px 14px;
+}
+.mk-topbar-in{
+  max-width:var(--page-max);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.mk-brand{display:flex;align-items:center;gap:10px;min-width:0;}
+.mk-logo-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--tvp-navy);color:#fff;font-weight:800;font-size:12px;letter-spacing:.03em;
+  padding:5px 10px;border-radius:6px;white-space:nowrap;
+}
+[data-theme="dark"] .mk-logo-badge{background:var(--primary);color:var(--primary-on);}
+.mk-brand-t{font-size:14.5px;font-weight:700;line-height:1.25;}
+.mk-brand-s{font-size:11.5px;color:var(--text-muted);}
+.mk-mode-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.mk-mode-btn{
+  min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--border-strong);
+  background:var(--surface-alt);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:all var(--dur) var(--ease);white-space:nowrap;
+}
+.mk-mode-btn:hover{border-color:var(--primary-border);background:var(--primary-soft);}
+.mk-mode-btn.on{background:var(--primary);color:var(--primary-on);border-color:var(--primary);}
+.mk-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.mk-theme-btn{
+  min-height:36px;padding:6px 11px;border-radius:8px;border:1px solid var(--border-strong);
+  background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.mk-theme-btn:hover{border-color:var(--primary-border);background:var(--primary-soft);}
+
+/* ===== ASOSIY KONTEYNER ===== */
+.mk-wrap{max-width:var(--page-max);margin:0 auto;padding:14px 16px 36px;}
+
+/* ===== DESKTOP ILOVA QOBIG'I (CHAP NAV + ISHCHI OYNA) ===== */
+.app-desk{display:grid;grid-template-columns:236px minmax(0,1fr);gap:14px;align-items:start;}
+.app-nav{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px;box-shadow:var(--shadow);position:sticky;top:68px;
+}
+.app-nav-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);padding:4px 8px 8px;}
+.app-nav-item{
+  width:100%;text-align:left;padding:9px 10px;border-radius:7px;border:1px solid transparent;
+  background:transparent;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;
+}
+.app-nav-item:hover{background:var(--surface-alt);}
+.app-nav-item.on{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary);}
+.app-nav-sep{height:1px;background:var(--border);margin:8px 4px;}
+.app-nav-meta{font-size:11.5px;color:var(--text-muted);padding:6px 8px;background:var(--surface-alt);border-radius:6px;line-height:1.45;}
+.app-main{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;box-shadow:var(--shadow);min-width:0;overflow-x:hidden;
+}
+
+/* Mobil ekranlarda Desktop nav tepaga gorizontal tab bo'ladi */
+@media (max-width:960px){
+  .app-desk{grid-template-columns:minmax(0,1fr);}
+  .app-nav{position:static;display:flex;gap:6px;flex-wrap:wrap;padding:8px;}
+  .app-nav-h,.app-nav-sep,.app-nav-meta{display:none;}
+  .app-nav-item{width:auto;flex:1 1 auto;justify-content:center;margin-bottom:0;padding:8px 10px;font-size:12px;}
+}
+@media (max-width:480px){
+  .mk-wrap{padding:10px 8px 28px;}
+  .app-main{padding:11px;}
+  .mk-topbar{padding:8px 10px;}
+}
+
+/* ===== ILOVA PRIMITIVLARI (_app_css.css dan 1:1) ===== */
+.sec{font-size:18px;font-weight:700;margin:0 0 12px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.lbl{font-size:12.5px;font-weight:600;color:var(--text-muted);margin:8px 0 4px;}
+.card{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;min-width:0;}
+.card-w{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;min-width:0;}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+@media (max-width:640px){
+  .row2,.row3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid3{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:420px){
+  .row2,.grid2{grid-template-columns:minmax(0,1fr);}
+}
+.inp,input[type="text"],input[type="number"],select{
+  width:100%;font-size:13.5px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--r);
+  background:var(--surface);color:var(--text);min-height:36px;
+}
+.tb{
+  font-size:12.5px;padding:8px 10px;border-radius:var(--r);border:1px solid var(--border-strong);
+  background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all var(--dur) var(--ease);
+}
+.tb:hover{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary);}
+.tb.on{background:var(--primary-soft);border:2px solid var(--primary);color:var(--primary);}
+.pb{
+  padding:7px 12px;border-radius:var(--r);border:1px solid var(--border-strong);background:var(--surface);
+  color:var(--primary);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.pb:hover{background:var(--primary-soft);border-color:var(--primary-border);}
+.pb.primary{background:var(--primary);color:var(--primary-on);border-color:var(--primary);}
+.pb.tonal{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary);}
+.note{font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.45;}
+.warn{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning-border);border-radius:var(--r);padding:9px 12px;font-size:12.5px;margin-top:8px;}
+.danger-box{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger-border);border-radius:var(--r);padding:9px 12px;font-size:12.5px;margin-top:8px;}
+.ok{background:var(--success-soft);border:1px solid var(--success-border);border-radius:var(--r);padding:9px 12px;color:var(--success);font-weight:600;font-size:13px;}
+.res{background:var(--success-soft);border:1px solid var(--success-border);border-radius:var(--r);padding:10px 12px;margin-top:8px;}
+.r{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;}
+.tot{font-size:14px;font-weight:700;border-top:1px solid var(--success-border);margin-top:5px;padding-top:6px;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-pill);font-size:11px;font-weight:700;white-space:nowrap;}
+.pill.ok{background:var(--success-soft);color:var(--success);border:1px solid var(--success-border);}
+.pill.warn{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning-border);}
+.pill.bad{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger-border);}
+.pill.info{background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary-border);}
+
+/* ===== 1-EKRAN: KRAN ARMATURA KARTASI + 3D PREVYUSI ===== */
+.arm-card{
+  background:var(--surface);border:1.5px solid var(--primary-border);border-radius:10px;
+  padding:14px;margin:10px 0 14px;box-shadow:var(--shadow);
+}
+.arm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.arm-title{font-size:15px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.arm-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,0.95fr);gap:14px;align-items:stretch;}
+@media (max-width:1020px){.arm-grid{grid-template-columns:minmax(0,1fr);}}
+.brand-grid8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;}
+@media (max-width:600px){.brand-grid8{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.brand-pill{
+  padding:7px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-alt);
+  color:var(--text);cursor:pointer;text-align:left;transition:all var(--dur) var(--ease);
+}
+.brand-pill:hover{border-color:var(--primary-border);background:var(--primary-soft);}
+.brand-pill.on{background:var(--primary);color:var(--primary-on);border-color:var(--primary);}
+.brand-pill .bp-name{font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.brand-pill .bp-sub{font-size:10.5px;opacity:.82;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.series-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.schip{
+  padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-alt);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+}
+.schip.on{background:var(--primary-soft);border:1.5px solid var(--primary);color:var(--primary);}
+.tag-afc{font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning-border);}
+.tag-std{font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary-border);}
+
+/* 3D Preview Box */
+.k3d-box{
+  position:relative;border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%, #e2e8f0 0%, #cbd5e1 65%, #b8c5d8 100%);
+  min-height:290px;display:flex;flex-direction:column;
+}
+[data-theme="dark"] .k3d-box{
+  background:radial-gradient(circle at 50% 38%, #1e293b 0%, #0f172a 65%, #060b16 100%);
+}
+.k3d-canvas-slot{position:relative;flex:1;min-height:240px;width:100%;touch-action:none;cursor:grab;}
+.k3d-canvas-slot:active{cursor:grabbing;}
+.k3d-canvas-slot canvas{display:block;width:100%;height:100%;}
+.k3d-hud-top{
+  position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;
+  pointer-events:none;flex-wrap:wrap;z-index:3;
+}
+.k3d-pill{
+  pointer-events:auto;background:var(--surface);border:1px solid var(--border);border-radius:7px;
+  padding:4px 8px;font-size:11px;font-weight:600;color:var(--text);box-shadow:var(--shadow);
+}
+.k3d-bar{
+  display:flex;gap:5px;flex-wrap:wrap;padding:7px 8px;background:var(--surface-alt);
+  border-top:1px solid var(--border);align-items:center;justify-content:space-between;
+}
+.k3d-bar .tb{padding:4px 8px;font-size:11.5px;min-height:28px;}
+
+/* Xona kartalari */
+.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+@media (max-width:900px){.room-grid{grid-template-columns:minmax(0,1fr);}}
+.room-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;}
+.room-card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.room-ovr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:12px;}
+.room-ovr select{width:auto;min-width:110px;padding:3px 7px;min-height:29px;font-size:12px;}
+
+/* ===== 2-EKRAN: 16-USTUNLI HTAB JADVAL + NOMOGRAMMA & 3D INSPEKTOR ===== */
+.tscroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--table-border);border-radius:var(--r);margin-top:8px;}
+table.htab{width:100%;border-collapse:collapse;font-size:12px;background:var(--surface);min-width:1020px;}
+table.htab th,table.htab td{border-bottom:1px solid var(--table-border);border-right:1px solid var(--table-border);padding:6px 6px;text-align:right;vertical-align:middle;}
+table.htab th:last-child,table.htab td:last-child{border-right:none;}
+table.htab th{background:var(--table-head);color:var(--text);font-weight:700;text-align:center;white-space:nowrap;}
+table.htab td:first-child,table.htab th:first-child{text-align:left;position:sticky;left:0;z-index:2;background:inherit;}
+table.htab thead th:first-child{background:var(--table-head);z-index:3;}
+table.htab tbody tr:nth-child(even){background:var(--table-zebra);}
+table.htab tbody tr:nth-child(odd){background:var(--surface);}
+table.htab tbody tr.sel-row td{background:var(--primary-soft) !important;box-shadow:inset 0 2px 0 var(--primary-border),inset 0 -2px 0 var(--primary-border);}
+table.htab tbody tr{cursor:pointer;}
+table.htab input.h-inp{
+  width:60px;min-height:28px;padding:2px 5px;font-size:12px;text-align:right;border:1px solid var(--border-strong);border-radius:5px;
+}
+table.htab select.h-sel{
+  width:auto;min-width:72px;min-height:28px;padding:2px 4px;font-size:11.5px;border:1px solid var(--border-strong);border-radius:5px;
+}
+.n-cell-btn{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4px 8px;border-radius:6px;border:1px solid var(--primary-border);background:var(--primary-soft);
+  color:var(--primary);font-weight:700;font-size:12px;cursor:pointer;min-width:68px;transition:transform .12s;
+}
+.n-cell-btn:hover{transform:translateY(-1px);border-color:var(--primary);}
+.n-cell-btn.warn{background:var(--warning-soft);border-color:var(--warning-border);color:var(--warning);}
+.n-cell-btn.bad{background:var(--danger-soft);border-color:var(--danger-border);color:var(--danger);}
+.n-cell-sub{font-size:10px;font-weight:500;color:var(--text-muted);}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0;}
+@media (max-width:760px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.kpi-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;}
+.kpi-l{font-size:11.5px;color:var(--text-muted);font-weight:600;}
+.kpi-v{font-size:18px;font-weight:700;margin-top:2px;}
+.kpi-s{font-size:11px;color:var(--text-muted);margin-top:2px;}
+
+/* Inspector 2-column (Nomogram + 3D Valve) */
+.insp-card{
+  margin-top:14px;background:var(--surface);border:1.5px solid var(--primary-border);border-radius:10px;
+  padding:14px;box-shadow:var(--shadow);
+}
+.insp-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,0.85fr);gap:14px;align-items:start;}
+@media (max-width:980px){.insp-grid{grid-template-columns:minmax(0,1fr);}}
+.zavod-img-box{background:#FFFFFF;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;overflow:hidden;}
+.zavod-stage{position:relative;display:inline-block;max-width:100%;vertical-align:top;line-height:0;}
+.zavod-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:460px;cursor:zoom-in;}
+.nomo-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+.nomo-hud{position:absolute;inset:0;pointer-events:none;overflow:visible;}
+.nomo-ring{position:absolute;width:11px;height:11px;border-radius:50%;border:1.5px solid #0052FF;background:transparent;box-shadow:0 0 0 1.5px rgba(255,255,255,0.92);transform:translate(-50%,-50%);pointer-events:none;}
+.nomo-ring.warn{border-color:#D97706;}
+.nomo-ring.sec{width:9px;height:9px;border:1.3px solid #0D9488;box-shadow:0 0 0 1.3px rgba(255,255,255,0.90);}
+.nomo-callout-pill{position:absolute;padding:2px 7px;border-radius:5px;background:rgba(15,23,42,0.90);color:#FFFFFF;border:1px solid #0052FF;font-size:11px;line-height:15px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);pointer-events:none;z-index:2;}
+.nomo-callout-pill.warn{border-color:#D97706;}
+
+/* ===== 3-EKRAN: 3D RADIATOR UZELI (TRASSA 3D) ===== */
+.uzel3d-wrap{
+  position:relative;height:520px;background:var(--scene-bg);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+@media (max-width:640px){.uzel3d-wrap{height:410px;}}
+.uzel-cam-bar{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:6;
+  display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:5px 7px;box-shadow:var(--shadow);
+}
+.uzel-pasport{
+  position:absolute;right:10px;top:10px;z-index:7;width:258px;max-width:calc(100% - 20px);max-height:calc(100% - 76px);
+  overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;font-size:12px;color:var(--text);box-shadow:0 6px 22px rgba(0,0,0,.22);
+}
+.uzel-pasport .fmt-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);}
+.uzel-pasport .fmt-row:last-child{border-bottom:none;}
+
+/* ===== 4-EKRAN: SMETA ===== */
+table.smeta-tbl{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--surface);min-width:640px;}
+table.smeta-tbl th,table.smeta-tbl td{border-bottom:1px solid var(--table-border);border-right:1px solid var(--table-border);padding:7px 9px;text-align:left;}
+table.smeta-tbl th{background:var(--table-head);font-weight:700;text-align:center;}
+table.smeta-tbl tbody tr:nth-child(even){background:var(--table-zebra);}
+
+/* ===== TEZKOR HISOB REJIMI ===== */
+.tezkor-shell{max-width:1100px;margin:0 auto;}
+
+/* ===== MOBIL UI2 (390px) REJIMI ===== */
+.ui2-stage{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.ui2-phone-frame{
+  width:100%;max-width:390px;min-height:740px;background:var(--bg);
+  border:2px solid var(--border-strong);border-radius:26px;overflow:hidden;
+  box-shadow:0 16px 44px rgba(15,27,51,.18);position:relative;display:flex;flex-direction:column;
+}
+@media (max-width:440px){
+  .ui2-phone-frame{max-width:100%;border:none;border-radius:0;box-shadow:none;min-height:calc(100vh - 110px);}
+}
+.u2-appbar{
+  height:52px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--divider);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
+}
+.u2-appbar-t{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.u2-body{flex:1;overflow-y:auto;padding:12px 12px 76px;position:relative;}
+.u2-ans{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;}
+.u2-ans-l{font-size:12.5px;color:var(--text-muted);font-weight:500;}
+.u2-ans-n{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px;}
+.u2-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;}
+.u2-tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;min-width:0;}
+.u2-tile-l{font-size:11.5px;color:var(--text-muted);}
+.u2-tile-v{font-size:16px;font-weight:700;margin-top:2px;overflow-wrap:anywhere;}
+.u2-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;}
+.u2-chips::-webkit-scrollbar{display:none;}
+.u2-chip{
+  flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.u2-chip.on{background:var(--primary-soft);border:2px solid var(--primary);color:var(--primary);}
+.u2-list{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;}
+.u2-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:58px;
+  padding:9px 12px;border:0;border-top:1px solid var(--divider);background:transparent;text-align:left;color:var(--text);cursor:pointer;
+}
+.u2-row:first-child{border-top:0;}
+.u2-row:hover{background:var(--surface-alt);}
+.u2-row-m{flex:1;min-width:0;}
+.u2-row-t{font-size:14px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.u2-row-meta{font-size:11.5px;color:var(--text-muted);display:block;}
+.u2-row-r{text-align:right;flex-shrink:0;}
+.u2-row-r b{font-size:14px;display:block;color:var(--primary);}
+.u2-tbw{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;}
+table.u2-tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;}
+table.u2-tb th{background:var(--surface-alt);color:var(--text-muted);font-size:11px;font-weight:600;padding:7px 4px;text-align:center;border-bottom:1px solid var(--divider);}
+table.u2-tb th:first-child{text-align:left;padding-left:10px;width:34%;}
+table.u2-tb td{padding:9px 4px;border-top:1px solid var(--divider);text-align:center;vertical-align:middle;overflow-wrap:anywhere;}
+table.u2-tb td:first-child{text-align:left;padding-left:10px;font-weight:600;}
+table.u2-tb tr{cursor:pointer;}
+.u2-bnav{
+  position:absolute;bottom:0;left:0;right:0;height:58px;background:var(--surface);
+  border-top:1px solid var(--divider);display:grid;grid-template-columns:repeat(4,1fr);z-index:5;
+}
+.u2-bnav-b{
+  border:0;background:transparent;color:var(--text-muted);font-size:11px;font-weight:600;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;
+}
+.u2-bnav-b.on{color:var(--primary);}
+
+/* Bottom-Sheet (Mobil UI2 ichida) */
+.u2-scrim{position:absolute;inset:0;background:var(--scrim);z-index:20;}
+.u2-sheet{
+  position:absolute;left:0;right:0;bottom:0;max-height:84%;background:var(--surface);
+  border-top-left-radius:18px;border-top-right-radius:18px;z-index:21;display:flex;flex-direction:column;
+  box-shadow:0 -8px 30px rgba(0,0,0,.28);
+}
+.u2-sheet-h{
+  padding:10px 14px;border-bottom:1px solid var(--divider);display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.u2-sheet-body{padding:12px;overflow-y:auto;overflow-x:hidden;}
+
+/* Zoom Modal */
+.zmodal{position:fixed;inset:0;z-index:9999;background:rgba(8,14,28,.82);display:flex;align-items:center;justify-content:center;padding:16px;}
+.zmodal[hidden]{display:none;}
+.zmodal-box{background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;max-width:1220px;max-height:92vh;width:100%;display:flex;flex-direction:column;overflow:hidden;}
+.zmodal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-alt);}
+.zmodal-body{padding:12px;overflow:auto;background:#FFFFFF;text-align:center;}
+.zmodal-body .zavod-stage img{max-height:78vh;cursor:default;}
+</style>
+</head>
+<body>
+
+<header class="mk-topbar">
+  <div class="mk-topbar-in">
+    <div class="mk-brand">
+      <span class="mk-logo-badge">HVAC PRO</span>
+      <div>
+        <div class="mk-brand-t">Radiator Kranlari — Ilovadagi 1:1 Ko‘rinish Maketi</div>
+        <div class="mk-brand-s" id="mkSubInfo">8 ta brend · 34 seriya · 2 qavatli 7 xonali demo loyiha</div>
+      </div>
+    </div>
+    <div class="mk-mode-pills" role="tablist" aria-label="Ilova rejimlari">
+      <button type="button" class="mk-mode-btn on" data-rejim="desktop" onclick="setRejim('desktop')">🖥 Loyiha (Desktop)</button>
+      <button type="button" class="mk-mode-btn" data-rejim="tezkor" onclick="setRejim('tezkor')">⚡ Tezkor hisob</button>
+      <button type="button" class="mk-mode-btn" data-rejim="ui2" onclick="setRejim('ui2')">📱 Mobil UI2 (390px)</button>
+    </div>
+    <div class="mk-actions">
+      <button type="button" class="mk-theme-btn" id="btnTheme" onclick="toggleTheme()">🌙 Qorong‘u</button>
+    </div>
+  </div>
+</header>
+
+<main class="mk-wrap" id="appRoot"></main>
+
+<div id="zavodModal" class="zmodal" hidden role="dialog" aria-modal="true" aria-label="Zavod nomogrammasi">
+  <div class="zmodal-box">
+    <div class="zmodal-top">
+      <b id="zmodalTitle">Zavod Pasport Nomogrammasi</b>
+      <button type="button" class="pb" id="zmodalClose" onclick="closeZoomModal()">✕ Yopish</button>
+    </div>
+    <div class="zmodal-body">
+      <div class="zavod-stage">
+        <img id="zmodalImg" src="" alt="Zavod pasport nomogrammasi">
+        <svg id="zmodalOverlay" class="nomo-overlay" viewBox="0 0 100 100" hidden></svg>
+        <div id="zmodalHud" class="nomo-hud" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="three_r128.min.js"></script>
+<script src="lod400/hvac-lod400.js"></script>
+<script src="lod400/radiator-kranlar-hisob.js"></script>
+<script src="lod400/radiator-kranlar-blender-meshes.js"></script>
+<script src="lod400/radiator-kranlar-3d.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const T = window.THREE;
+  const API = window.HVAC_RAD_KRANLAR;
+  const K3D = window.HvacRadiatorKranlar3D;
+  const L4 = window.HvacLOD400;
+
+  if (!API || !T) {
+    document.getElementById('appRoot').innerHTML = '<div class="danger-box"><b>Xatolik:</b> <code>three_r128.min.js</code> yoki <code>lod400/radiator-kranlar-hisob.js</code> yuklanmadi.</div>';
+    return;
+  }
+
+  // =========================================================================
+  // 1. HERZ VA 7 YANGI BREND MOSLIGI (AGAR YUKLANGAN BAZADA HERZ YO'Q BO'LSA HAM)
+  // =========================================================================
+  (function ensureAll8Brands() {
+    if (!API.BRAND_MAP.herz) {
+      const herzBrand = {
+        id: 'herz', name: 'HERZ Armaturen', country: 'Avstriya', shortName: 'HERZ (standart)',
+        headThread: 'M28×1.5', isBaseline: true,
+        note: 'HVAC PRO asosiy ilovasidagi joriy standart baza (TS-90-V / TS-98-V / TS-FV / RL-5 / HERZ-3000).'
+      };
+      API.BRANDS.unshift(herzBrand);
+      API.BRAND_MAP.herz = herzBrand;
+      const herzSeries = [
+        {
+          id: 'herz_ts90v', brand: 'herz', name: 'HERZ TS-90-V', role: 'supply_trv_preset',
+          categoryLabel: 'Podacha TRV (prednastroykali)', mode: 'kv', settingUnit: 'pozitsiya',
+          headThread: 'M28×1.5', wrench: 'SW 6 mm / HERZ maxsus kalit', pn: 10, tMax: 120,
+          dpMin: 2, dpMaxNoise: 20, dpMaxCatalog: 60, pairReturnId: 'herz_rl5',
+          shapes: { burchak: '1 7724 xx (burchakli)', togri: '1 7723 xx (to‘g‘ri)', osevoy: '1 7758 xx (osevoy)' },
+          dns: {
+            DN10: { kvs: 1.1, ab: 0.5, xpNote: 'Xp=2K (VLV.ts90)', g: [[0.02,0.5],[0.03,1],[0.04,1.5],[0.05,2],[0.07,2.5],[0.09,3],[0.12,3.5],[0.15,4],[0.175,4.5],[0.2,5],[0.225,5.5],[0.25,6],[0.285,6.5],[0.32,7],[0.36,7.5],[0.4,8],[0.475,8.5],[0.55,9]] },
+            DN15: { kvs: 1.1, ab: 0.5, xpNote: 'Xp=2K (VLV.ts90)', g: [[0.02,0.5],[0.03,1],[0.04,1.5],[0.05,2],[0.07,2.5],[0.09,3],[0.12,3.5],[0.15,4],[0.175,4.5],[0.2,5],[0.225,5.5],[0.25,6],[0.285,6.5],[0.32,7],[0.36,7.5],[0.4,8],[0.475,8.5],[0.55,9]] }
+          },
+          sourceDoc: 'HERZ TS-90-V Datasheet (p.5)', sourcePdf: 'zavod_pdf/herz_ts90v.pdf', sourcePage: 5
+        },
+        {
+          id: 'herz_ts98v', brand: 'herz', name: 'HERZ TS-98-V', role: 'supply_trv_preset',
+          categoryLabel: 'Podacha TRV (prednastroykali)', mode: 'kv', settingUnit: 'pozitsiya',
+          headThread: 'M28×1.5', wrench: 'HERZ TS-98-V sozlash kaliti', pn: 10, tMax: 120,
+          dpMin: 2, dpMaxNoise: 20, dpMaxCatalog: 60, pairReturnId: 'herz_rl5',
+          shapes: { burchak: '1 7624 xx (burchakli)', togri: '1 7623 xx (to‘g‘ri)' },
+          dns: { DN15: { kvs: 1.1, ab: 0.5, xpNote: 'Xp=2K (VLV.ts98)', g: [[0.07,0.5],[0.14,1],[0.22,1.5],[0.3,2],[0.36,2.5],[0.42,3],[0.46,3.5],[0.5,4],[0.515,4.5],[0.53,5],[0.54,5.5],[0.55,6]] } },
+          sourceDoc: 'HERZ TS-98-V Datasheet (p.5)', sourcePdf: 'zavod_pdf/herz_ts98v.pdf', sourcePage: 5
+        },
+        {
+          id: 'herz_tsfv', brand: 'herz', name: 'HERZ TS-FV', role: 'supply_trv_preset',
+          categoryLabel: 'Podacha TRV (kam sarfli)', mode: 'kv', settingUnit: 'pozitsiya',
+          headThread: 'M28×1.5', wrench: 'HERZ sozlash kaliti', pn: 10, tMax: 120,
+          dpMin: 2, dpMaxNoise: 20, dpMaxCatalog: 60, pairReturnId: 'herz_rl5',
+          shapes: { burchak: '1 7744 xx (burchakli)', togri: '1 7743 xx (to‘g‘ri)' },
+          dns: { DN15: { kvs: 0.39, ab: 0.5, xpNote: 'Xp=2K (VLV.tsfv)', g: [[0.01,0.5],[0.019,1],[0.028,1.5],[0.042,2],[0.06,2.5],[0.09,3],[0.13,3.5],[0.17,4],[0.22,4.5],[0.26,5],[0.28,5.5],[0.3,6]] } },
+          sourceDoc: 'HERZ TS-FV Datasheet (p.5)', sourcePdf: 'zavod_pdf/herz_tsfv.pdf', sourcePage: 5
+        },
+        {
+          id: 'herz_rl5', brand: 'herz', name: 'HERZ RL-5', role: 'return_lockshield',
+          categoryLabel: 'Obratka (Lockshield)', mode: 'kv', settingUnit: 'aylanish',
+          headThread: '— (obratka)', wrench: 'SW 6 mm shestigrannik', pn: 10, tMax: 120,
+          dpMin: 1, dpMaxNoise: 30, dpMaxCatalog: 100,
+          shapes: { burchak: '1 3724 xx (burchakli)', togri: '1 3723 xx (to‘g‘ri)' },
+          dns: { DN15: { kvs: 1.5, ab: 1.0, xpNote: 'VLV.rl5 (aylanishlar)', g: [[0.05,0.25],[0.12,0.5],[0.17,0.75],[0.23,1],[0.44,2],[0.6,3],[0.8,4],[1.0,5],[1.16,6],[1.26,7],[1.32,8],[1.38,9],[1.5,10]] } },
+          sourceDoc: 'HERZ RL-5 Datasheet (p.5)', sourcePdf: 'zavod_pdf/herz_rl5.pdf', sourcePage: 5
+        }
+      ];
+      herzSeries.forEach(s => { API.SERIES.unshift(s); API.SERIES_MAP[s.id] = s; });
+      Object.assign(API.NOMO_CALIB, {
+        'zavod_img/crop_herz_ts90v.png': { natW: 1665, natH: 2441, charts: { def: { label: 'HERZ TS-90-V (DN10/DN15)', L: 261, T: 491, R: 1460, B: 2084, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 261, xv0: 1, x1: 1460, xv1: 1000, y0: 2084, yv0: 0.01, y1: 491, yv1: 100, bx: [1, 1000], by: [0.01, 100] } } },
+        'zavod_img/crop_herz_ts98v.png': { natW: 1706, natH: 2441, charts: { def: { label: 'HERZ TS-98-V (DN15)', L: 250, T: 503, R: 1371, B: 2175, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 250, xv0: 10, x1: 1371, xv1: 1000, y0: 2175, yv0: 0.1, y1: 503, yv1: 100, bx: [10, 1000], by: [0.1, 100] } } },
+        'zavod_img/crop_herz_tsfv.png': { natW: 1587, natH: 2300, charts: { def: { label: 'HERZ TS-FV (DN15)', L: 326, T: 463, R: 1270, B: 1725, xRole: 'flow', yRole: 'dp', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 326, xv0: 1, x1: 1270, xv1: 1000, y0: 1725, yv0: 0.01, y1: 463, yv1: 100, bx: [1, 1000], by: [0.01, 100] } } },
+        'zavod_img/crop_herz_rl5.png': { natW: 1547, natH: 2216, charts: { def: { label: 'HERZ RL-5 (3924)', L: 216, T: 299, R: 1347, B: 1062, xRole: 'dp', yRole: 'flow', flowUnit: 'kgh', xScale: 'log', yScale: 'log', x0: 216, xv0: 100, x1: 1347, xv1: 0.01, y0: 1062, yv0: 10, y1: 299, yv1: 5000, bx: [0.01, 100], by: [10, 5000] } } }
+      });
+    }
+    // HERZ 3000 50 mm H-blok (VK ulanish uchun to'liq 8-brend qamrovi)
+    if (!API.SERIES_MAP.herz_hblock_3000) {
+      const h3000 = {
+        id: 'herz_hblock_3000', brand: 'herz', name: 'HERZ-3000 (50 mm H-blok)', role: 'hblock_50mm',
+        categoryLabel: '50 mm H-blok (VK)', mode: 'kv', settingUnit: 'pozitsiya',
+        headThread: 'M28×1.5 (VK insert)', wrench: 'SW 30 mm (H-blok) + HERZ kalit', pn: 10, tMax: 110,
+        dpMin: 2, dpMaxNoise: 20, dpMaxCatalog: 60,
+        shapes: { hblok: '1 3766 31 (50 mm burchak/to‘g‘ri)' },
+        dns: {
+          DN15: {
+            kvs: 1.1, ab: 0.5, xpNote: 'VK TS-90-V insert + HERZ-3000',
+            g: [[0.02,0.5],[0.03,1],[0.04,1.5],[0.05,2],[0.07,2.5],[0.09,3],[0.12,3.5],[0.15,4],[0.175,4.5],[0.2,5],[0.225,5.5],[0.25,6],[0.285,6.5],[0.32,7],[0.36,7.5],[0.4,8],[0.475,8.5],[0.55,9]]
+          }
+        },
+        sourceDoc: 'HERZ TS-90-V / HERZ-3000 Datasheet', sourcePdf: 'zavod_pdf/herz_ts90v.pdf', sourcePage: 5,
+        _nomoImgFallback: 'zavod_img/crop_herz_ts90v.png'
+      };
+      API.SERIES.push(h3000);
+      API.SERIES_MAP.herz_hblock_3000 = h3000;
+      const origResImg = API.resolveSourceImg;
+      API.resolveSourceImg = function (seriesId, dn) {
+        if (seriesId === 'herz_hblock_3000') return 'zavod_img/crop_herz_ts90v.png';
+        return origResImg(seriesId, dn);
+      };
+      const origNomo = API.calcNomoPoint;
+      API.calcNomoPoint = function (seriesId, dn, shape, dpKpa, gKgH, settingVal) {
+        if (seriesId === 'herz_hblock_3000') return origNomo('herz_ts90v', dn, 'burchak', dpKpa, gKgH, settingVal);
+        return origNomo(seriesId, dn, shape, dpKpa, gKgH, settingVal);
+      };
+    }
+  })();
+
+  const BRAND_ORDER = ['herz', 'danfoss', 'imi', 'giacomini', 'ivar', 'rbm', 'far', 'itap'];
+  const BRAND_HEADS = {
+    herz:      { name: 'HERZ Classic 1 7260 06', art: '1 7260 06', thread: 'M28×1.5' },
+    danfoss:   { name: 'Danfoss RA 2990 / RAE', art: '013G2990', thread: 'RA Click' },
+    imi:       { name: 'IMI Heimeier K', art: '6000-00.500', thread: 'M30×1.5' },
+    giacomini: { name: 'Giacomini R470X001', art: 'R470X001', thread: 'Clip-Clap' },
+    ivar:      { name: 'IVAR T 5000', art: '500100', thread: 'M30×1.5' },
+    rbm:       { name: 'RBM TL10', art: '08360000', thread: 'M30×1.5' },
+    far:       { name: 'FAR Art. 1827', art: 'FA 1827', thread: 'M30×1.5' },
+    itap:      { name: 'ITAP Art. 891T', art: '891T', thread: 'M30×1.5' }
+  };
+  const SHAPE_LABELS = {
+    burchak: 'Burchakli 90°',
+    togri: 'To‘g‘ri 180°',
+    osevoy: 'Osevoy',
+    hblok: 'Pastdan 50 mm (VK)'
+  };
+
+  // =========================================================================
+  // 2. ILOVA GIDRAVLIKA KONSTANTALARI (index.html:24059 bilan 1:1)
+  // =========================================================================
+  const MAG_C = 4.1868;
+  const MAG_KRAN = 0.6;
+  const MAG_ZAX = 1.1;
+  const MAG_VMIN = 0.1, MAG_VMAX = 0.6, MAG_VSMALL = 0.55, MAG_RMAX = 20;
+  const MAG_TYPES = {
+    'PPR': {
+      pipes: [['20×3.4',0.0132,-2.5820,1.7157],['25×4.2',0.0166,-3.0596,1.7284],['32×5.4',0.0212,-3.5320,1.7244],['40×6.7',0.0266,-4.0505,1.7277],['50×8.4',0.0332,-4.4553,1.7195]],
+      rho: 1000, nu: 1.0e-6, k: 7e-6
+    },
+    'Metallopolimer': {
+      pipes: [['16×2',0.012,-2.4665,1.6950],['20×2',0.016,-3.0375,1.6950],['26×3',0.020,-3.4020,1.6950],['32×3',0.026,-3.8858,1.6950],['40×3.5',0.033,-4.4128,1.6950]],
+      rho: 992.2, nu: 6.58e-7, k: 7e-6
+    }
+  };
+  function magCalc(G, d, tip) {
+    const T = MAG_TYPES[tip] || MAG_TYPES.PPR;
+    const A = Math.PI * d * d / 4;
+    const v = G / (T.rho * A);
+    const p = T.pipes.find(x => Math.abs(x[1] - d) < 1e-9);
+    const mm = p ? Math.pow(10, p[2] + p[3] * Math.log10(Math.max(G, 1e-9) * 3600)) : 5;
+    return { v, R: mm * 10, mm };
+  }
+  function magPick(G, tip) {
+    const P = (MAG_TYPES[tip] || MAG_TYPES.PPR).pipes;
+    const vlim = nm => parseFloat(nm) <= 40 ? MAG_VSMALL : MAG_VMAX;
+    for (const [nm, d] of P) {
+      const r = magCalc(G, d, tip);
+      if (r.v <= vlim(nm) && r.v >= MAG_VMIN && Math.round(r.mm) <= MAG_RMAX) return { nm, d, ...r };
+    }
+    for (const [nm, d] of P) {
+      const r = magCalc(G, d, tip);
+      if (r.v <= vlim(nm) && Math.round(r.mm) <= MAG_RMAX) return { nm, d, ...r };
+    }
+    const [nm, d] = P[P.length - 1];
+    return { nm, d, ...magCalc(G, d, tip), over: true };
+  }
+  function rhSeg(B, E, L, tip, dT, qol) {
+    const DIV = MAG_C * dT / 3.6;
+    const Gkgs = B / (MAG_C * dT);
+    const P = (MAG_TYPES[tip] || MAG_TYPES.PPR).pipes;
+    const pa = magPick(Gkgs, tip);
+    const pq = qol ? P.find(x => x[0] === qol) : null;
+    const p = pq ? Object.assign({ nm: pq[0], d: pq[1] }, magCalc(Gkgs, pq[1], tip)) : pa;
+    if (pq) p.over = p.v > (parseFloat(p.nm) <= 40 ? MAG_VSMALL : MAG_VMAX);
+    const R = Math.round(L * p.mm);
+    const K = Math.round(R * 1.3);
+    const Fm3 = E / DIV;
+    return {
+      B, Gm3: B / DIV, Gls: (B / DIV) * 1000 / 3600,
+      E, Fm3, Fls: Fm3 * 1000 / 3600,
+      dn: p.nm, over: !!p.over, L, dP: p.mm, R, K,
+      kgh: Fm3 * 1000, qolda: !!pq, dnAuto: pa.nm, rOrt: Math.round(p.mm) > MAG_RMAX
+    };
+  }
+
+  // =========================================================================
+  // 3. DEMO LOYIHA: 2 QAVAT · 7 XONA
+  // =========================================================================
+  const INITIAL_ROOMS = [
+    { id: 'r1', floor: '1-qavat', name: 'Mehmonxona',       area: 32, ti: 21, qKw: 2.40, winW: 1.8, L: 8.5, Lray: 14.0, dnMan: '', radType: '', ptype: '22', ph: 500, pl: 1800, secs: 14, vEl: 10, shapeOvr: '', dnOvr: '', dpMan: null, gMan: null },
+    { id: 'r2', floor: '1-qavat', name: 'Yotoqxona',        area: 18, ti: 21, qKw: 1.45, winW: 1.4, L: 9.0, Lray: 16.5, dnMan: '', radType: '', ptype: '22', ph: 500, pl: 1200, secs: 10, vEl: 8,  shapeOvr: '', dnOvr: '', dpMan: null, gMan: null },
+    { id: 'r3', floor: '1-qavat', name: 'Bolalar xonasi',   area: 16, ti: 22, qKw: 1.25, winW: 1.4, L: 9.5, Lray: 18.0, dnMan: '', radType: '', ptype: '22', ph: 500, pl: 1100, secs: 9,  vEl: 8,  shapeOvr: '', dnOvr: '', dpMan: null, gMan: null },
+    { id: 'r4', floor: '1-qavat', name: 'Oshxona',          area: 15, ti: 20, qKw: 1.15, winW: 1.2, L: 7.5, Lray: 13.0, dnMan: '', radType: '', ptype: '22', ph: 500, pl: 1000, secs: 8,  vEl: 6,  shapeOvr: '', dnOvr: '', dpMan: null, gMan: null },
+    { id: 'r5', floor: '1-qavat', name: 'Kabinet',          area: 12, ti: 20, qKw: 0.85, winW: 1.2, L: 11.0, Lray: 20.0, dnMan: '', radType: '', ptype: '22', ph: 500, pl: 800,  secs: 6,  vEl: 6,  shapeOvr: '', dnOvr: '', dpMan: null, gMan: null },
+    { id: 'r6', floor: '2-qavat', name: '2-qavat Yotoqxona',area: 20, ti: 21, qKw: 1.60, winW: 1.5, L: 12.5, Lray: 22.0, dnMan: '', radType: '', ptype: '22', ph: 500, pl: 1400, secs: 11, vEl: 8,  shapeOvr: '', dnOvr: '', dpMan: null, gMan: null },
+    { id: 'r7', floor: '2-qavat', name: '2-qavat Hol',      area: 14, ti: 20, qKw: 0.95, winW: 1.0, L: 14.0, Lray: 24.5, dnMan: '', radType: '', ptype: '22', ph: 500, pl: 900,  secs: 7,  vEl: 6,  shapeOvr: '', dnOvr: '', dpMan: null, gMan: null }
+  ];
+
+  // =========================================================================
+  // 4. SINGLE SOURCE OF TRUTH (STATE & setState)
+  // =========================================================================
+  const STATE = {
+    theme: 'light',
+    rejim: 'desktop',       // 'desktop' | 'tezkor' | 'ui2'
+    deskTab: 'rad',         // 'rad' | 'radg' | 'uzel3d' | 'smeta'
+    ui2Tab: 'rad',          // 'rad' | 'radg' | 'uzel3d' | 'smeta'
+    tSup: 75,
+    tRet: 65,
+    radType: 'panel',       // 'panel' | 'seksiya' | 'vertikal' | 'konvektor'
+    radPtype: '22',
+    seksiyaMax: 15,
+    // Armatura tanlovi (8 brend)
+    brandId: 'herz',
+    connType: 'side',       // 'side' (Yon/Diagonal) | 'vk50' (Pastdan 50 mm VK)
+    supplySeriesId: 'herz_ts90v',
+    returnSeriesId: 'herz_rl5',
+    hblockSeriesId: 'herz_hblock_3000',
+    shape: 'burchak',       // 'burchak' | 'togri' | 'osevoy'
+    dn: 'DN15',
+    xpMode: '2K',           // '2K' | '1K'
+    // Gidravlika
+    scheme: 'ikkiquvurli',  // 'ikkiquvurli' | 'luchevoy'
+    pipeTip: 'PPR',
+    selectedRowIdx: 0,
+    showOverlay: true,
+    // 3D ko'rinish boshqaruvi
+    headMode: 'head',       // 'head' | 'cap' | 'preset' | 'cutaway'
+    uzelRoomIdx: 0,
+    uzelCam: 'umumiy',      // 'umumiy' | 'podacha' | 'obratka' | 'kesim'
+    uzelAuto: false,
+    uzelPasportOpen: true,
+    tzFlowOn: true,
+    // Tezkor hisob
+    tezkorSelectedIdx: 0,
+    tezkorModalOpen: false,
+    // Mobil UI2
+    ui2SheetRoomIdx: null,
+    ui23dMode: 'head',
+    rooms: INITIAL_ROOMS.map(r => Object.assign({}, r))
+  };
+
+  function getBrandSeriesByRole(brandId) {
+    const all = API.SERIES.filter(s => s.brand === brandId);
+    const supply = all.filter(s => s.role && (s.role.indexOf('supply_') === 0));
+    const ret = all.filter(s => s.role === 'return_lockshield');
+    const hb = all.filter(s => s.role === 'hblock_50mm');
+    return { all, supply, ret, hb };
+  }
+
+  function getActiveSeries(room) {
+    const ovrShape = room && room.shapeOvr ? room.shapeOvr : '';
+    const isVk = ovrShape === 'hblok' || (!ovrShape && STATE.connType === 'vk50');
+    const sid = isVk ? STATE.hblockSeriesId : STATE.supplySeriesId;
+    const S = API.SERIES_MAP[sid] || API.SERIES[0];
+    const shape = isVk ? 'hblok' : (ovrShape && S.shapes[ovrShape] ? ovrShape : (S.shapes[STATE.shape] ? STATE.shape : Object.keys(S.shapes)[0]));
+    const dnReq = (room && room.dnOvr) ? room.dnOvr : STATE.dn;
+    const dn = S.dns[dnReq] ? dnReq : (S.dns.DN15 ? 'DN15' : Object.keys(S.dns)[0]);
+    const retS = isVk ? null : (API.SERIES_MAP[STATE.returnSeriesId] || (S.pairReturnId ? API.SERIES_MAP[S.pairReturnId] : null));
+    return { S, retS, shape, dn, isVk, head: BRAND_HEADS[S.brand] || BRAND_HEADS.herz };
+  }
+
+  function syncValveSelectionOnBrand() {
+    const grp = getBrandSeriesByRole(STATE.brandId);
+    if (!grp.supply.some(s => s.id === STATE.supplySeriesId) && grp.supply.length) {
+      STATE.supplySeriesId = grp.supply[0].id;
+    }
+    const sup = API.SERIES_MAP[STATE.supplySeriesId];
+    if (sup && sup.pairReturnId && API.SERIES_MAP[sup.pairReturnId]) {
+      STATE.returnSeriesId = sup.pairReturnId;
+    } else if (grp.ret.length && !grp.ret.some(s => s.id === STATE.returnSeriesId)) {
+      STATE.returnSeriesId = grp.ret[0].id;
+    }
+    if (grp.hb.length && !grp.hb.some(s => s.id === STATE.hblockSeriesId)) {
+      STATE.hblockSeriesId = grp.hb[0].id;
+    }
+    if (STATE.connType === 'side' && sup) {
+      const shKeys = Object.keys(sup.shapes || {});
+      if (shKeys.length && !sup.shapes[STATE.shape]) STATE.shape = shKeys[0];
+      if (!sup.dns[STATE.dn]) STATE.dn = sup.dns.DN15 ? 'DN15' : Object.keys(sup.dns)[0];
+    }
+  }
+
+  function setState(patch, opts) {
+    Object.assign(STATE, patch || {});
+    if (patch && patch.brandId) {
+      syncValveSelectionOnBrand();
+    } else if (patch && patch.supplySeriesId) {
+      const s = API.SERIES_MAP[STATE.supplySeriesId];
+      if (s) {
+        STATE.brandId = s.brand;
+        if (s.pairReturnId && API.SERIES_MAP[s.pairReturnId]) STATE.returnSeriesId = s.pairReturnId;
+        if (!s.shapes[STATE.shape]) STATE.shape = Object.keys(s.shapes)[0];
+        if (!s.dns[STATE.dn]) STATE.dn = s.dns.DN15 ? 'DN15' : Object.keys(s.dns)[0];
+      }
+    } else if (patch && patch.hblockSeriesId) {
+      const hb = API.SERIES_MAP[STATE.hblockSeriesId];
+      if (hb) STATE.brandId = hb.brand;
+    }
+    if (STATE.connType === 'vk50') STATE.dn = 'DN15';
+
+    document.documentElement.setAttribute('data-theme', STATE.theme);
+    const btnTheme = document.getElementById('btnTheme');
+    if (btnTheme) btnTheme.textContent = STATE.theme === 'dark' ? '☀ Yorug‘' : '🌙 Qorong‘u';
+    document.querySelectorAll('.mk-mode-btn').forEach(b => {
+      b.classList.toggle('on', b.getAttribute('data-rejim') === STATE.rejim);
+    });
+    if (!opts || !opts.skipRender) render();
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // =========================================================================
+  // 5. GIDRAVLIKA HISOB DVIGATELI (16 USTUNLI HTAB + LUCHEVOY + TEZKOR)
+  // =========================================================================
+  function computeHydraulics() {
+    const t1 = Number(STATE.tSup) || 75;
+    const t2 = Number(STATE.tRet) || 65;
+    const dT = Math.max(1, t1 - t2);
+    const tip = STATE.scheme === 'luchevoy' ? 'Metallopolimer' : (STATE.pipeTip || 'PPR');
+    const rooms = STATE.rooms;
+    const n = rooms.length;
+    const isLuch = STATE.scheme === 'luchevoy';
+
+    // Cumulative downstream Q (ikki quvurlida: 1-uchastka hamma yukni tashiydi)
+    const cumQ = new Array(n).fill(0);
+    if (isLuch) {
+      for (let i = 0; i < n; i++) cumQ[i] = rooms[i].qKw;
+    } else {
+      let acc = 0;
+      for (let i = n - 1; i >= 0; i--) {
+        acc += rooms[i].qKw;
+        cumQ[i] = +acc.toFixed(2);
+      }
+    }
+
+    const segs = [];
+    let sumK = 0;
+    for (let i = 0; i < n; i++) {
+      const rm = rooms[i];
+      const lenUse = isLuch ? rm.Lray : rm.L;
+      const seg = rhSeg(cumQ[i], rm.qKw, lenUse, tip, dT, rm.dnMan || '');
+      segs.push(seg);
+      if (!isLuch) sumK += seg.K;
+    }
+    if (isLuch) {
+      sumK = segs.reduce((mx, s) => Math.max(mx, s.K), 0) + 420; // magistral K=420 mm
+    }
+
+    const Hh = sumK / 1000 + MAG_KRAN;
+    const Hpump = +(Hh * MAG_ZAX).toFixed(2);
+    const Qpump = +(cumQ[0] ? (isLuch ? rooms.reduce((a, r) => a + r.qKw, 0) : cumQ[0]) / (MAG_C * dT / 3.6) : 0).toFixed(3);
+
+    let mVal = (sumK / 1000 + MAG_KRAN) * 10; // kPa at first radiator
+    const maxK_luch = isLuch ? segs.reduce((mx, s) => Math.max(mx, s.K), 0) : 0;
+
+    const rows = rooms.map((rm, idx) => {
+      const seg = segs[idx];
+      let dpAuto;
+      if (isLuch) {
+        dpAuto = +((maxK_luch - seg.K) / 100 + MAG_KRAN * 10).toFixed(2);
+      } else {
+        dpAuto = +Math.max(1.5, mVal).toFixed(2);
+        mVal -= seg.K / 100;
+      }
+      const dpUse = (rm.dpMan != null && Number.isFinite(+rm.dpMan) && +rm.dpMan > 0) ? +rm.dpMan : dpAuto;
+      const gAuto = +seg.kgh.toFixed(1);
+      const gUse = (rm.gMan != null && Number.isFinite(+rm.gMan) && +rm.gMan > 0) ? +rm.gMan : gAuto;
+      const active = getActiveSeries(rm);
+      const S = active.S;
+      const calc = API.calcValve({
+        seriesId: S.id,
+        dn: active.dn,
+        shape: active.shape,
+        dpKpa: dpUse,
+        gKgH: gUse,
+        xpMode: STATE.xpMode
+      });
+
+      // Obratka sozlamasi izohi
+      let obratkaText = 'T.O. (ochiq)';
+      if (active.isVk) {
+        obratkaText = 'H-blok: ochiq';
+      } else if (S.mode === 'fixed_kv_return_bal') {
+        if (calc.returnValveResult) {
+          obratkaText = calc.returnValveResult.turns + ' ayl. (SW 6)';
+        } else if (calc.status === 'open') {
+          obratkaText = 'T.O. (yetmadi)';
+        } else {
+          obratkaText = 'Balanslash';
+        }
+      } else if (active.retS) {
+        obratkaText = active.retS.name.replace(/^[A-Z]+\s+/, '') + ': T.O.';
+      }
+
+      return {
+        idx, rm, seg, active, dpAuto, dpUse, gAuto, gUse, calc, obratkaText
+      };
+    });
+
+    const warnNoise = rows.filter(r => r.calc && r.calc.noiseWarn).length;
+    const warnIssue = rows.filter(r => !r.calc || !r.calc.ok || r.calc.status === 'small' || r.calc.status === 'open' || r.calc.status === 'low_dp').length;
+
+    return { t1, t2, dT, tip, isLuch, sumK, Hh: +Hh.toFixed(2), Hpump, Qpump, rows, warnNoise, warnIssue };
+  }
+
+  function radDimText(rm) {
+    const rt = rm.radType || STATE.radType;
+    if (rt === 'panel') return `Panel Tip ${rm.ptype || STATE.radPtype} · ${rm.ph}×${rm.pl} mm`;
+    if (rt === 'seksiya') return `Qovurg‘ali · 500 mm · ${rm.secs} seksiya`;
+    if (rt === 'vertikal') return `Vertikal T3 · 1800 mm · ${rm.vEl} el.`;
+    return `Konvektor QK 190 · ${rm.pl} mm`;
+  }
+
+  function statusPill(calc) {
+    if (!calc || !calc.ok) return '<span class="pill bad">Xato</span>';
+    if (calc.status === 'small') return '<span class="pill bad">kichik</span>';
+    if (calc.status === 'open') return '<span class="pill warn">ochiq (' + calc.shortfallPct + '% kam)</span>';
+    if (calc.status === 'low_dp') return '<span class="pill warn">ΔP past</span>';
+    if (calc.noiseWarn || calc.status === 'noise') return '<span class="pill bad">Shovqin &gt;' + calc.dpNoiseLimit + ' kPa</span>';
+    return '<span class="pill ok">Sozlandi</span>';
+  }
+
+  // =========================================================================
+  // 6. ZAVOD NOMOGRAMMA SVG (#0052FF KOBALT L-CHIZIQ) VA HUD
+  // =========================================================================
+  const ZOOM_META = {};
+  function buildOverlaySvgContent(pt, secPt) {
+    if (!pt || !pt.ok || pt.noGrid) return '';
+    const px = pt.px, py = pt.py;
+    const boxX = Math.min(pt.L, pt.R), boxY = Math.min(pt.T, pt.B);
+    const boxW = Math.abs(pt.R - pt.L), boxH = Math.abs(pt.B - pt.T);
+    const colorMain = pt.inBounds ? '#0052FF' : '#D97706';
+    let svg = '';
+    svg += `<rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" fill="none" stroke="${colorMain}" stroke-opacity="0.22" stroke-width="0.9" vector-effect="non-scaling-stroke"/>`;
+    if (secPt && secPt.ok && !secPt.noGrid) {
+      svg += `<line class="nomo-sec-h" x1="${boxX}" y1="${secPt.py}" x2="${secPt.px}" y2="${secPt.py}" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`;
+      svg += `<line class="nomo-sec-h-fg" x1="${boxX}" y1="${secPt.py}" x2="${secPt.px}" y2="${secPt.py}" stroke="#0D9488" stroke-width="1.0" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>`;
+    }
+    svg += `<line class="nomo-h-bg" x1="${boxX}" y1="${py}" x2="${px}" y2="${py}" stroke="#ffffff" stroke-opacity="0.88" stroke-width="2.2" vector-effect="non-scaling-stroke"/>`;
+    svg += `<line class="nomo-v-bg" x1="${px}" y1="${boxY + boxH}" x2="${px}" y2="${py}" stroke="#ffffff" stroke-opacity="0.88" stroke-width="2.2" vector-effect="non-scaling-stroke"/>`;
+    svg += `<line class="nomo-h-fg" x1="${boxX}" y1="${py}" x2="${px}" y2="${py}" stroke="${colorMain}" stroke-width="1.25" vector-effect="non-scaling-stroke"/>`;
+    svg += `<line class="nomo-v-fg" x1="${px}" y1="${boxY + boxH}" x2="${px}" y2="${py}" stroke="${colorMain}" stroke-width="1.25" vector-effect="non-scaling-stroke"/>`;
+    svg += `<line class="nomo-h-ext" x1="${px}" y1="${py}" x2="${boxX + boxW}" y2="${py}" stroke="${colorMain}" stroke-opacity="0.45" stroke-width="0.7" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+    svg += `<line class="nomo-v-ext" x1="${px}" y1="${py}" x2="${px}" y2="${boxY}" stroke="${colorMain}" stroke-opacity="0.45" stroke-width="0.7" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+    const rDot = +(Math.max(pt.natW, pt.natH) * 0.0024).toFixed(2);
+    svg += `<circle cx="${boxX}" cy="${py}" r="${rDot}" fill="${colorMain}" stroke="#ffffff" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    svg += `<circle cx="${px}" cy="${boxY + boxH}" r="${rDot}" fill="${colorMain}" stroke="#ffffff" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    return svg;
+  }
+
+  function buildOverlayHudHtml(pt, calloutText, secPt) {
+    if (!pt || !pt.ok || pt.noGrid) return '';
+    const lp = (pt.px / pt.natW * 100).toFixed(3);
+    const tp = (pt.py / pt.natH * 100).toFixed(3);
+    const cls = pt.inBounds ? '' : ' warn';
+    let h = '';
+    if (secPt && secPt.ok && !secPt.noGrid) {
+      const sl = (secPt.px / secPt.natW * 100).toFixed(3);
+      const st = (secPt.py / secPt.natH * 100).toFixed(3);
+      h += `<div class="nomo-ring sec" style="left:${sl}%;top:${st}%;" title="-2K nuqtasi"></div>`;
+    }
+    h += `<div class="nomo-ring${cls}" data-px="${pt.px}" data-py="${pt.py}" style="left:${lp}%;top:${tp}%;"></div>`;
+    if (calloutText) {
+      const boxX = Math.min(pt.L, pt.R), boxY = Math.min(pt.T, pt.B);
+      const boxW = Math.abs(pt.R - pt.L), boxH = Math.abs(pt.B - pt.T);
+      const rightSide = pt.px <= boxX + boxW * 0.42;
+      const above = pt.py >= boxY + boxH * 0.22;
+      const xOff = rightSide ? 'translate(8px,' : 'translate(calc(-100% - 8px),';
+      const yOff = above ? 'calc(-100% - 8px))' : '8px)';
+      h += `<div class="nomo-callout-pill${cls}" style="left:${lp}%;top:${tp}%;transform:${xOff}${yOff};">${esc(calloutText)}</div>`;
+    }
+    return h;
+  }
+
+  function buildNomogramHtml(S, dn, shape, dpPlot, gPlot, calc, zoomKey) {
+    // Agar fixed_kv_return_bal bo'lsa va juft obratka grafiki mavjud bo'lsa, obratkani ham ko'rsatamiz yoki asosiy grafni
+    const isFixedPair = S.mode === 'fixed_kv_return_bal' && S.pairReturnId && API.SERIES_MAP[S.pairReturnId];
+    const targetS = (isFixedPair && calc && calc.returnValveResult) ? API.SERIES_MAP[S.pairReturnId] : S;
+    const dnUse = targetS.dns[dn] ? dn : Object.keys(targetS.dns)[0];
+    const dpDraw = (isFixedPair && calc && calc.returnValveResult) ? calc.returnValveResult.dpObrKpa : dpPlot;
+    const setDraw = calc ? calc.settingValue : null;
+    const imgSrc = API.resolveSourceImg(targetS.id, dnUse);
+    const pt = STATE.showOverlay ? API.calcNomoPoint(targetS.id, dnUse, shape, dpDraw, gPlot, setDraw) : null;
+    const callout = calc && calc.ok ? `${dpDraw.toFixed(2)} kPa · ${gPlot.toFixed(1)} kg/soat → ${calc.settingLabel}` : '';
+    ZOOM_META[zoomKey] = {
+      src: imgSrc,
+      title: `${targetS.name} (${dnUse}) — Zavod pasport nomogrammasi`,
+      pt: (pt && pt.ok && !pt.noGrid && STATE.showOverlay) ? pt : null,
+      callout
+    };
+    let h = `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+      <div style="font-size:12.5px;font-weight:700;">📐 ${esc(targetS.name)} (${esc(dnUse)}) <span style="font-weight:500;color:var(--text-muted);">· ${esc(targetS.sourceDoc)}</span></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="pb" onclick="toggleNomoOverlay()">${STATE.showOverlay ? '📐 Chiziq: Yoqiq' : '📐 Chiziq: O‘chiq'}</button>
+        <button type="button" class="pb" onclick="openZoomModal('${esc(zoomKey)}')">🔍 Kattalashtirish</button>
+      </div>
+    </div>`;
+    if (pt && pt.noGrid) {
+      h += `<div class="note" style="margin-bottom:6px;">ℹ ${esc(pt.reason)}</div>`;
+    } else if (pt && pt.ok && !pt.inBounds) {
+      h += `<div class="warn" style="margin:0 0 6px;">⚠ ${esc(pt.outReason)}</div>`;
+    }
+    h += `<div class="zavod-img-box"><div class="zavod-stage">
+      <img class="zavod-nomo-img" src="${esc(imgSrc)}" alt="${esc(targetS.name)} nomogrammasi" onclick="openZoomModal('${esc(zoomKey)}')">`;
+    if (STATE.showOverlay && pt && pt.ok && !pt.noGrid) {
+      h += `<svg class="nomo-overlay" viewBox="0 0 ${pt.natW} ${pt.natH}" data-nomo-series="${esc(targetS.id)}" data-px="${pt.px}" data-py="${pt.py}">${buildOverlaySvgContent(pt, null)}</svg>`;
+      h += `<div class="nomo-hud">${buildOverlayHudHtml(pt, callout, null)}</div>`;
+    }
+    h += `</div></div>`;
+    return h;
+  }
+
+  window.openZoomModal = function (key) {
+    const meta = ZOOM_META[key];
+    const m = document.getElementById('zavodModal');
+    const im = document.getElementById('zmodalImg');
+    const ov = document.getElementById('zmodalOverlay');
+    const hud = document.getElementById('zmodalHud');
+    const tt = document.getElementById('zmodalTitle');
+    if (!m || !im || !meta) return;
+    tt.textContent = meta.title;
+    ov.innerHTML = ''; ov.hidden = true;
+    hud.innerHTML = ''; hud.hidden = true;
+    const apply = () => {
+      if (meta.pt && meta.pt.ok && !meta.pt.noGrid && STATE.showOverlay) {
+        ov.setAttribute('viewBox', `0 0 ${meta.pt.natW} ${meta.pt.natH}`);
+        ov.innerHTML = buildOverlaySvgContent(meta.pt, null);
+        ov.hidden = false;
+        hud.innerHTML = buildOverlayHudHtml(meta.pt, meta.callout, null);
+        hud.hidden = false;
+      }
+    };
+    im.onload = apply;
+    im.src = meta.src;
+    if (im.complete && im.naturalWidth > 0) apply();
+    m.hidden = false;
+  };
+  window.closeZoomModal = function () {
+    const m = document.getElementById('zavodModal');
+    if (m) m.hidden = true;
+  };
+
+  // =========================================================================
+  // 7. YAGONA 3D ENGINE MENEJERI (1 TA AKTIV WEBGL KONTEKST — XOTIRA TOZA)
+  // =========================================================================
+  const K3DMgr = (function () {
+    let renderer = null, scene = null, camera = null, root = null, flowGroup = null, raf = 0;
+    let slotEl = null, resizeObs = null, drag = false, lx = 0, ly = 0, needsDraw = true;
+    let orbit = { theta: -0.68, phi: 1.12, dist: 0.28, target: new T.Vector3(0, 0.025, 0), zUp: false };
+    let currentBuiltValve = null;
+    let currentViewCfg = null;
+    let autoRot = false;
+    let k3dApi = null;
+    let l4Api = null;
+    let lastFlowPts = [];
+
+    function ensureApis() {
+      if (!k3dApi && K3D && window.HvacRadiatorKranBlenderMeshes) {
+        k3dApi = K3D.create(T);
+      }
+      if (!l4Api && L4) {
+        l4Api = L4.create(T);
+      }
+    }
+
+    function disposeTree(obj) {
+      if (!obj) return;
+      if (k3dApi && typeof k3dApi.disposeObject === 'function') {
+        try { k3dApi.disposeObject(obj); } catch (_) {}
+      }
+      if (l4Api && typeof l4Api.disposeObject === 'function') {
+        try { l4Api.disposeObject(obj); } catch (_) {}
+      }
+      if (obj.parent) obj.parent.remove(obj);
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      const sp = Math.sin(orbit.phi);
+      if (orbit.zUp) {
+        camera.up.set(0, 0, 1);
+        camera.position.set(
+          orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
+          orbit.target.y - orbit.dist * sp * Math.cos(orbit.theta),
+          orbit.target.z + orbit.dist * Math.cos(orbit.phi)
+        );
+      } else {
+        camera.up.set(0, 1, 0);
+        camera.position.set(
+          orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
+          orbit.target.y + orbit.dist * Math.cos(orbit.phi),
+          orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
+        );
+      }
+      camera.lookAt(orbit.target);
+    }
+
+    function ensureRenderer(el) {
+      ensureApis();
+      if (!renderer) {
+        renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputEncoding = T.sRGBEncoding;
+        renderer.toneMapping = T.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+        renderer.shadowMap.enabled = true;
+        renderer.localClippingEnabled = true;
+
+        scene = new T.Scene();
+        camera = new T.PerspectiveCamera(34, 1, 0.005, 15);
+        if (T.PMREMGenerator) {
+          const pmrem = new T.PMREMGenerator(renderer);
+          const envSc = new T.Scene();
+          envSc.background = new T.Color(0x1e293b);
+          const addSoft = (col, x, y, z, sx, sy, sz) => {
+            const m = new T.Mesh(new T.BoxGeometry(sx, sy, sz), new T.MeshBasicMaterial({ color: col }));
+            m.position.set(x, y, z); envSc.add(m);
+          };
+          addSoft(0xffffff, -4, 5, 4, 2.8, 3.2, 0.8);
+          addSoft(0xe2e8f0, 5, 4, -3, 2.2, 3.8, 0.8);
+          addSoft(0x93c5fd, -2, -3, 5, 4.0, 0.8, 1.0);
+          scene.environment = pmrem.fromScene(envSc, 0.03).texture;
+          pmrem.dispose();
+        }
+        const keyL = new T.DirectionalLight(0xfffaf0, 1.15);
+        keyL.position.set(-0.7, -0.9, 1.2);
+        keyL.castShadow = true;
+        scene.add(keyL);
+        const fillL = new T.DirectionalLight(0xf8fafc, 0.55);
+        fillL.position.set(0.8, 0.6, 0.7);
+        scene.add(fillL);
+        scene.add(new T.HemisphereLight(0xe2e8f0, 0x334155, 0.38));
+
+        root = new T.Group();
+        scene.add(root);
+        flowGroup = new T.Group();
+        scene.add(flowGroup);
+
+        const dom = renderer.domElement;
+        dom.addEventListener('pointerdown', e => {
+          drag = true; lx = e.clientX; ly = e.clientY;
+          try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        dom.addEventListener('pointermove', e => {
+          if (!drag) return;
+          orbit.theta += (orbit.zUp ? -1 : -1) * (e.clientX - lx) * 0.008;
+          orbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, orbit.phi - (e.clientY - ly) * 0.008));
+          lx = e.clientX; ly = e.clientY;
+          updateCam(); needsDraw = true;
+        });
+        dom.addEventListener('pointerup', () => { drag = false; });
+        dom.addEventListener('wheel', e => {
+          e.preventDefault();
+          orbit.dist = Math.max(0.07, Math.min(2.8, orbit.dist * (1 + e.deltaY * 0.001)));
+          updateCam(); needsDraw = true;
+        }, { passive: false });
+      }
+      if (slotEl !== el) {
+        if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
+        slotEl = el;
+        while (el.firstChild) el.removeChild(el.firstChild);
+        el.appendChild(renderer.domElement);
+        resize();
+        if (typeof ResizeObserver !== 'undefined') {
+          resizeObs = new ResizeObserver(() => resize());
+          resizeObs.observe(el);
+        }
+      }
+      if (!raf) tick();
+    }
+
+    function resize() {
+      if (!slotEl || !renderer || !camera) return;
+      const r = slotEl.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      camera.aspect = r.width / r.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(r.width, r.height, false);
+      needsDraw = true;
+    }
+
+    function clearScene() {
+      currentBuiltValve = null;
+      lastFlowPts = [];
+      if (root) {
+        while (root.children.length) disposeTree(root.children[0]);
+      }
+      if (flowGroup) {
+        while (flowGroup.children.length) {
+          const ch = flowGroup.children[0];
+          flowGroup.remove(ch);
+          if (ch.geometry) ch.geometry.dispose();
+          if (ch.material) ch.material.dispose();
+        }
+      }
+    }
+
+    // HERZ uchun single-valve inspector 3D model (HvacLOD400 bazasida, burchak/osevoy/hblok/kesim bilan)
+    function buildHerzSingleValve(seriesId, shape, headMode, settingVal) {
+      const grp = new T.Group();
+      const sType = shape === 'osevoy' ? 'herz_axial' : (shape === 'hblok' ? 'hblock' : 'herz_angle');
+      const v = l4Api.buildValve({ type: sType, d: 15, head: headMode === 'head', detail: 'fine' });
+      // HvacLOD400 Z-up, shuning uchun burchak/osevoy ni Y-up kran sahnasiga buramiz
+      v.object.rotation.x = shape === 'hblok' ? -Math.PI / 2 : 0;
+      const nkl = new T.MeshStandardMaterial({ color: 0xc2cbd6, roughness: 0.28, metalness: 0.80, side: T.DoubleSide });
+      const brs = new T.MeshStandardMaterial({ color: 0xd6a638, roughness: 0.20, metalness: 0.82, side: T.DoubleSide });
+      const redM = new T.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.04, side: T.DoubleSide });
+      const wht = new T.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.32, metalness: 0.02, side: T.DoubleSide });
+
+      const cutPlane = new T.Plane(new T.Vector3(1, 0, 0), 0.0001);
+      const isCut = headMode === 'cutaway';
+
+      if (shape === 'hblok') {
+        grp.add(v.object);
+      } else {
+        // HERZ TS-90-V / TS-98-V / TS-FV / RL-5 detallashgan korpusi (Y-up)
+        const isRet = seriesId === 'herz_rl5';
+        const body = new T.Mesh(new T.CylinderGeometry(0.013, 0.013, 0.044, 24), nkl);
+        body.rotation.z = Math.PI / 2;
+        const neck = new T.Mesh(new T.CylinderGeometry(0.0125, 0.0125, 0.028, 24), nkl);
+        neck.position.set(0, shape === 'togri' ? 0.018 : 0.016, 0);
+        const inCyl = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.028, 24), nkl);
+        if (shape === 'togri') {
+          inCyl.rotation.z = Math.PI / 2; inCyl.position.set(-0.022, 0, 0);
+        } else {
+          inCyl.position.set(0, -0.020, 0);
+        }
+        const spud = new T.Mesh(new T.CylinderGeometry(0.0095, 0.011, 0.024, 24), brs);
+        spud.rotation.z = Math.PI / 2; spud.position.set(0.028, 0, 0);
+        const nut = new T.Mesh(new T.CylinderGeometry(0.017, 0.017, 0.012, 6), nkl);
+        nut.rotation.z = Math.PI / 2; nut.position.set(0.016, 0, 0);
+        const ring = new T.Mesh(new T.CylinderGeometry(0.010, 0.010, 0.006, 20), isRet ? brs : redM);
+        ring.position.set(0, 0.032, 0);
+        ring.name = 'preset_ring';
+        const pin = new T.Mesh(new T.CylinderGeometry(0.0016, 0.0016, 0.010, 12), nkl);
+        pin.position.set(0, 0.038, 0);
+
+        [body, neck, inCyl, spud, nut, ring, pin].forEach(m => {
+          if (isCut) m.material.clippingPlanes = [cutPlane];
+          grp.add(m);
+        });
+
+        if (isCut) {
+          const seat = new T.Mesh(new T.CylinderGeometry(0.007, 0.007, 0.016, 18), brs);
+          seat.position.set(0, 0.004, 0);
+          grp.add(seat);
+        }
+
+        if (headMode === 'head' && !isRet) {
+          const hd = new T.Mesh(new T.CylinderGeometry(0.021, 0.018, 0.068, 24), wht);
+          hd.position.set(0, 0.068, 0);
+          const hNut = new T.Mesh(new T.CylinderGeometry(0.0155, 0.0155, 0.010, 20), new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.3 }));
+          hNut.position.set(0, 0.036, 0);
+          grp.add(hd, hNut);
+        } else if (headMode === 'cap' || (isRet && headMode === 'head')) {
+          const cp = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.018, isRet ? 6 : 20), isRet ? new T.MeshStandardMaterial({ color: 0x1e293b }) : wht);
+          cp.position.set(0, 0.038, 0);
+          grp.add(cp);
+        }
+        if (shape === 'osevoy') grp.rotation.z = 0.0;
+      }
+      grp.userData.setSetting = (val) => {
+        const pr = grp.getObjectByName('preset_ring');
+        if (pr) pr.rotation.y = (Number(val) || 3) * 0.5;
+      };
+      grp.userData.setSetting(settingVal);
+      return { object: grp };
+    }
+
+    // 7 yangi brend kranini Z-up radiator portiga aniq qo'yish (0 mm gap)
+    function mountBrandValveOnRadiatorPort(radTargetPos, inwardDir, pipeDir, seriesId, shape, dn, headMode, settingVal) {
+      const built = k3dApi.buildValve({ seriesId, shape, dn, headMode, setting: settingVal, detail: 'fine' });
+      const obj = built.object;
+      const outDirLocal = new T.Vector3(...(built.ports.outDir || [0, 0, 1])).normalize();
+      const inDirLocal = new T.Vector3(...(built.ports.inDir || [0, -1, 0])).normalize();
+      const targetOut = inwardDir.clone().normalize();
+
+      // 1-qadam: outDirLocal -> targetOut
+      const q1 = new T.Quaternion().setFromUnitVectors(outDirLocal, targetOut);
+      // 2-qadam: inDirLocal ni pipeDir ga yaqinlashtirish (targetOut o'qi bo'ylab burish)
+      if (shape !== 'togri') {
+        const curIn = inDirLocal.clone().applyQuaternion(q1);
+        const curProj = curIn.clone().addScaledVector(targetOut, -curIn.dot(targetOut));
+        const tgtProj = pipeDir.clone().addScaledVector(targetOut, -pipeDir.dot(targetOut));
+        if (curProj.lengthSq() > 1e-6 && tgtProj.lengthSq() > 1e-6) {
+          curProj.normalize(); tgtProj.normalize();
+          const ang = Math.acos(Math.max(-1, Math.min(1, curProj.dot(tgtProj))));
+          const cross = new T.Vector3().crossVectors(curProj, tgtProj);
+          const sign = cross.dot(targetOut) >= 0 ? 1 : -1;
+          const q2 = new T.Quaternion().setFromAxisAngle(targetOut, sign * ang);
+          q1.premultiply(q2);
+        }
+      }
+      obj.quaternion.copy(q1);
+      // out portini radTargetPos ga tushiramiz
+      const outLocal = new T.Vector3(...(built.ports.out || [0, 0, 0.055]));
+      if (shape === 'hblok' && built.ports.out2) {
+        outLocal.add(new T.Vector3(...built.ports.out2)).multiplyScalar(0.5);
+      }
+      const outWorldOff = outLocal.clone().applyQuaternion(q1);
+      obj.position.copy(radTargetPos).sub(outWorldOff);
+
+      // Haqiqiy kirish trubasining jahon koordinatasi
+      const inLocal = new T.Vector3(...(built.ports.in || [0, -0.028, 0]));
+      const inWorld = inLocal.clone().applyQuaternion(q1).add(obj.position);
+      let in2World = null;
+      if (built.ports.in2) {
+        in2World = new T.Vector3(...built.ports.in2).applyQuaternion(q1).add(obj.position);
+      }
+      return { built, obj, inWorld, in2World };
+    }
+
+    function buildSingleValveScene(cfg) {
+      clearScene();
+      orbit.zUp = false;
+      const isHerz = cfg.brandId === 'herz' || (cfg.seriesId && cfg.seriesId.indexOf('herz_') === 0);
+      if (isHerz || !k3dApi) {
+        currentBuiltValve = buildHerzSingleValve(cfg.seriesId, cfg.shape, cfg.headMode, cfg.setting);
+      } else {
+        currentBuiltValve = k3dApi.buildValve({
+          seriesId: cfg.seriesId,
+          shape: cfg.shape,
+          dn: cfg.dn,
+          headMode: cfg.headMode,
+          setting: cfg.setting,
+          detail: 'fine'
+        });
+      }
+      root.add(currentBuiltValve.object);
+
+      const grid = new T.GridHelper(0.36, 16, STATE.theme === 'dark' ? 0x334155 : 0x94a3b8, STATE.theme === 'dark' ? 0x1e293b : 0xcbd5e1);
+      grid.position.y = -0.055;
+      root.add(grid);
+
+      orbit.target.set(0, cfg.shape === 'hblok' ? 0.006 : (cfg.headMode === 'head' ? 0.036 : 0.016), 0);
+      orbit.theta = -0.68; orbit.phi = 1.12;
+      orbit.dist = cfg.headMode === 'preset' ? 0.145 : (cfg.headMode === 'head' ? 0.255 : 0.205);
+      updateCam();
+      needsDraw = true;
+    }
+
+    function buildRoomAssemblyScene(cfg) {
+      clearScene();
+      orbit.zUp = true;
+      const rm = cfg.room;
+      const rt = rm.radType || STATE.radType;
+      const fam = rt === 'seksiya' ? 'section' : (rt === 'vertikal' ? 'vertical' : 'panel');
+      const active = getActiveSeries(rm);
+      const isVk = active.isVk;
+      const isHerz = active.S.brand === 'herz';
+
+      const sizeObj = fam === 'panel'
+        ? { h: rm.ph || 500, L: rm.pl || 1000, type: rm.ptype || STATE.radPtype || '22' }
+        : (fam === 'section' ? { h: 500, sections: rm.secs || 10 } : { h: 1800, el: rm.vEl || 8, series: 'T3' });
+
+      const radCfg = {
+        family: fam,
+        size: sizeObj,
+        connection: isVk ? 'bottomVK' : 'diagonal',
+        valves: isVk ? 'hblock' : (active.shape === 'osevoy' ? 'herz_axial' : 'herz_angle'),
+        mount: 'wall',
+        head: cfg.headMode === 'head',
+        detail: 'fine'
+      };
+      const rad = l4Api.buildRadiator(radCfg);
+      root.add(rad.object);
+
+      // Xona burchagi devor va pol (haqiqiy montaj muhiti)
+      const dm = rad.dims;
+      const wallY = 0.088;
+      const floorZ = -0.100;
+      const wallMat = new T.MeshStandardMaterial({ color: STATE.theme === 'dark' ? 0x1e293b : 0xe2e8f0, roughness: 0.85, metalness: 0.02 });
+      const floorMat = new T.MeshStandardMaterial({ color: STATE.theme === 'dark' ? 0x0f172a : 0xcbd5e1, roughness: 0.78, metalness: 0.05 });
+
+      const backWall = new T.Mesh(new T.BoxGeometry(Math.max(1.6, dm.L + 0.75), 0.03, Math.max(1.05, dm.H + 0.55)), wallMat);
+      backWall.position.set(0, wallY + 0.015, Math.max(1.05, dm.H + 0.55) / 2 + floorZ);
+      backWall.receiveShadow = true;
+      root.add(backWall);
+
+      const floorMesh = new T.Mesh(new T.BoxGeometry(Math.max(1.8, dm.L + 0.9), 0.9, 0.02), floorMat);
+      floorMesh.position.set(0, -0.35 + wallY, floorZ - 0.01);
+      floorMesh.receiveShadow = true;
+      root.add(floorMesh);
+
+      const pSupply = rad.ports[0].pos;
+      const pReturn = rad.ports[1].pos;
+      const supMat = new T.MeshStandardMaterial({ color: 0xe2412a, roughness: 0.35, metalness: 0.25 });
+      const retMat = new T.MeshStandardMaterial({ color: 0x2e7dd1, roughness: 0.35, metalness: 0.25 });
+      const chrMat = new T.MeshStandardMaterial({ color: 0xd4dce6, roughness: 0.18, metalness: 0.85 });
+
+      let supAnchor, retAnchor;
+      if (isHerz || !k3dApi) {
+        supAnchor = new T.Vector3(pSupply[0], wallY, pSupply[2]);
+        retAnchor = new T.Vector3(pReturn[0], wallY, pReturn[2]);
+      } else {
+        // HERZ valve/head/rozetka qismlarini olib tashlab, tanlangan 7 brendning 1:1 Blender kranlarini qo'yamiz
+        const toRem = [];
+        rad.object.traverse(ch => {
+          const nm = (ch.userData && ch.userData.partName) || '';
+          const role = (ch.userData && ch.userData.role) || '';
+          if (role === 'valve' || role === 'head' || nm === 'wall_rozetka') toRem.push(ch);
+        });
+        toRem.forEach(ch => { if (ch.parent) ch.parent.remove(ch); });
+
+        const futOff = fam === 'section' ? 0.0095 : (fam === 'vertical' ? 0.00425 : 0.003);
+        const hL = dm.L / 2;
+        const topHubZ = fam === 'vertical' ? (dm.H - 0.0335) : (0.040 + dm.cd);
+        const botHubZ = fam === 'vertical' ? 0.0335 : 0.040;
+
+        if (isVk) {
+          const midX = (pSupply[0] + pReturn[0]) / 2;
+          const hbMount = mountBrandValveOnRadiatorPort(
+            new T.Vector3(midX, 0, 0),
+            new T.Vector3(0, 0, 1),
+            new T.Vector3(0, 0, -1),
+            active.S.id, 'hblok', 'DN15', cfg.headMode, cfg.setting
+          );
+          root.add(hbMount.obj);
+          supAnchor = hbMount.in2World || new T.Vector3(pSupply[0], 0, -0.05);
+          retAnchor = hbMount.inWorld || new T.Vector3(pReturn[0], 0, -0.05);
+        } else {
+          // Podacha chap tepa (-X)
+          const supMount = mountBrandValveOnRadiatorPort(
+            new T.Vector3(-(hL + futOff), 0, topHubZ),
+            new T.Vector3(1, 0, 0),
+            new T.Vector3(0, 1, 0),
+            active.S.id, active.shape, active.dn, cfg.headMode, cfg.setting
+          );
+          root.add(supMount.obj);
+          currentBuiltValve = supMount.built;
+          supAnchor = supMount.inWorld;
+
+          // Obratka o'ng past (+X)
+          const retId = active.retS ? active.retS.id : 'imi_regutec';
+          const retShape = active.shape === 'togri' ? 'togri' : 'burchak';
+          const retMount = mountBrandValveOnRadiatorPort(
+            new T.Vector3(hL + futOff, 0, botHubZ),
+            new T.Vector3(-1, 0, 0),
+            new T.Vector3(0, 1, 0),
+            retId, retShape, active.dn, 'cap', cfg.retSetting || 2.5
+          );
+          root.add(retMount.obj);
+          retAnchor = retMount.inWorld;
+        }
+      }
+
+      // Devor / pol trubalari + xrom rozetkalar
+      const mkPipe = (a, b, mat, r) => {
+        const dir = b.clone().sub(a);
+        const len = dir.length();
+        if (len < 0.004) return;
+        const g = new T.CylinderGeometry(r || 0.0085, r || 0.0085, len, 16);
+        const m = new T.Mesh(g, mat);
+        m.position.copy(a).addScaledVector(dir, 0.5);
+        m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+        root.add(m);
+      };
+      const mkRosette = (pos, isFloor) => {
+        const g = new T.CylinderGeometry(0.026, 0.028, 0.006, 24);
+        const m = new T.Mesh(g, chrMat);
+        if (!isFloor) m.rotation.x = 0;
+        else m.rotation.x = Math.PI / 2;
+        m.position.copy(pos);
+        root.add(m);
+      };
+
+      if (isVk) {
+        const sFloor = new T.Vector3(supAnchor.x, supAnchor.y, floorZ);
+        const rFloor = new T.Vector3(retAnchor.x, retAnchor.y, floorZ);
+        mkPipe(supAnchor, sFloor, supMat, 0.008);
+        mkPipe(retAnchor, rFloor, retMat, 0.008);
+        mkRosette(new T.Vector3(supAnchor.x, supAnchor.y, floorZ + 0.003), true);
+        mkRosette(new T.Vector3(retAnchor.x, retAnchor.y, floorZ + 0.003), true);
+        lastFlowPts = [
+          [sFloor, supAnchor],
+          [supAnchor, new T.Vector3(supAnchor.x, 0, dm.H * 0.8)],
+          [new T.Vector3(retAnchor.x, 0, dm.H * 0.2), retAnchor],
+          [retAnchor, rFloor]
+        ];
+      } else {
+        const sWall = new T.Vector3(supAnchor.x, wallY, supAnchor.z);
+        const rWall = new T.Vector3(retAnchor.x, wallY, retAnchor.z);
+        if (!isHerz) {
+          mkPipe(supAnchor, sWall, chrMat, 0.0095);
+          mkPipe(retAnchor, rWall, chrMat, 0.0095);
+          mkRosette(new T.Vector3(sWall.x, wallY - 0.003, sWall.z), false);
+          mkRosette(new T.Vector3(rWall.x, wallY - 0.003, rWall.z), false);
+        }
+        // Devordan polga tushuvchi podacha/obratka trubalar
+        const sDrop = new T.Vector3(sWall.x, wallY - 0.012, floorZ);
+        const rDrop = new T.Vector3(rWall.x, wallY - 0.012, floorZ);
+        mkPipe(new T.Vector3(sWall.x, wallY - 0.012, sWall.z), sDrop, supMat, 0.008);
+        mkPipe(new T.Vector3(rWall.x, wallY - 0.012, rWall.z), rDrop, retMat, 0.008);
+        lastFlowPts = [
+          [sDrop, new T.Vector3(sWall.x, wallY - 0.012, sWall.z)],
+          [new T.Vector3(sWall.x, wallY - 0.012, sWall.z), new T.Vector3(-(dm.L / 2), 0, pSupply[2])],
+          [new T.Vector3(-(dm.L / 2), 0, pSupply[2]), new T.Vector3(dm.L / 2, 0, pReturn[2])],
+          [new T.Vector3(dm.L / 2, 0, pReturn[2]), rDrop]
+        ];
+      }
+
+      // Kamera fokusi
+      const cam = cfg.camPreset || 'umumiy';
+      if (cam === 'podacha') {
+        orbit.target.set(isVk ? (pSupply[0] + pReturn[0]) / 2 : -dm.L / 2 - 0.02, 0, isVk ? 0.02 : (0.04 + dm.cd));
+        orbit.theta = -0.55; orbit.phi = 1.15; orbit.dist = 0.34;
+      } else if (cam === 'obratka') {
+        orbit.target.set(isVk ? (pSupply[0] + pReturn[0]) / 2 : dm.L / 2 + 0.02, 0, isVk ? 0.02 : 0.04);
+        orbit.theta = 0.55; orbit.phi = 1.15; orbit.dist = 0.34;
+      } else if (cam === 'kesim') {
+        orbit.target.set(isVk ? (pSupply[0] + pReturn[0]) / 2 : -dm.L / 2 - 0.03, 0, isVk ? 0.01 : (0.04 + dm.cd));
+        orbit.theta = -0.68; orbit.phi = 1.12; orbit.dist = 0.24;
+      } else {
+        orbit.target.set(0.18, 0, dm.H * 0.48);
+        orbit.theta = -0.35; orbit.phi = 1.24; orbit.dist = Math.max(1.22, dm.L * 1.22);
+      }
+      updateCam();
+      needsDraw = true;
+    }
+
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      if (!slotEl || !renderer || !slotEl.isConnected) return;
+      if (autoRot && !drag) {
+        orbit.theta += 0.008;
+        updateCam();
+        needsDraw = true;
+      }
+      if (currentViewCfg && currentViewCfg.mode === 'room' && STATE.tzFlowOn && lastFlowPts.length && flowGroup) {
+        if (!flowGroup.children.length) {
+          const sp = new T.SphereGeometry(0.011, 10, 8);
+          lastFlowPts.forEach((seg, si) => {
+            const m = new T.MeshBasicMaterial({ color: si < 2 ? 0xff3b1f : 0x2e7dd1 });
+            for (let k = 0; k < 3; k++) {
+              const dot = new T.Mesh(sp, m);
+              dot.userData = { seg, k };
+              flowGroup.add(dot);
+            }
+          });
+        }
+        const t = (now || 0) * 0.00055;
+        flowGroup.children.forEach(dot => {
+          const { seg, k } = dot.userData;
+          const u = (t + k / 3) % 1;
+          dot.position.lerpVectors(seg[0], seg[1], u);
+        });
+        needsDraw = true;
+      }
+      if (needsDraw) {
+        needsDraw = false;
+        renderer.render(scene, camera);
+      }
+    }
+
+    function mount(el, cfg) {
+      if (!el) return;
+      ensureRenderer(el);
+      currentViewCfg = cfg;
+      autoRot = !!cfg.autoRotate;
+      if (cfg.mode === 'room') buildRoomAssemblyScene(cfg);
+      else buildSingleValveScene(cfg);
+    }
+
+    return {
+      mount,
+      setAutoRotate: on => { autoRot = !!on; needsDraw = true; },
+      renderNow: () => { resize(); if (renderer && scene && camera) renderer.render(scene, camera); },
+      hasWebGL: () => !!(renderer && renderer.domElement)
+    };
+  })();
+
+  function render3DPreviewMarkup(slotId, label, subLabel, headMode, isUzel) {
+    return `<div class="k3d-box">
+      <div class="k3d-canvas-slot" id="${slotId}"></div>
+      <div class="k3d-hud-top">
+        <span class="k3d-pill">${esc(label)}</span>
+        <span class="k3d-pill" style="color:var(--primary);">${esc(subLabel)}</span>
+      </div>
+      <div class="k3d-bar">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="tb ${headMode === 'head' ? 'on' : ''}" onclick="setHeadMode3D('head')">Termogolovka</button>
+          <button type="button" class="tb ${headMode === 'cap' ? 'on' : ''}" onclick="setHeadMode3D('cap')">Himoya qalpog‘i</button>
+          <button type="button" class="tb ${headMode === 'preset' ? 'on' : ''}" onclick="setHeadMode3D('preset')">Nastroyka</button>
+          <button type="button" class="tb ${headMode === 'cutaway' ? 'on' : ''}" onclick="setHeadMode3D('cutaway')">Ichki kesim</button>
+        </div>
+        ${isUzel ? '' : `<button type="button" class="tb ${STATE.uzelAuto ? 'on' : ''}" onclick="toggleAuto3D()">360°</button>`}
+      </div>
+    </div>`;
+  }
+
+  // =========================================================================
+  // 8. 8-BREND ARMATURA TANLASH BLOKI (1-EKRAN & TEZKOR & UI2)
+  // =========================================================================
+  function renderBrandPillsHtml() {
+    return `<div class="brand-grid8">${BRAND_ORDER.map(bid => {
+      const b = API.BRAND_MAP[bid];
+      if (!b) return '';
+      const on = STATE.brandId === bid;
+      return `<button type="button" class="brand-pill${on ? ' on' : ''}" data-brand-btn="${bid}" onclick="setState({brandId:'${bid}'})">
+        <div class="bp-name"><span>${esc(b.shortName.replace(' (Etalon)', '').replace(' (standart)', ''))}</span>${bid === 'herz' ? '<span style="font-size:10px;opacity:.85;">standart</span>' : ''}</div>
+        <div class="bp-sub">${esc(b.country)} · ${esc(b.headThread.split(' ')[0])}</div>
+      </button>`;
+    }).join('')}</div>`;
+  }
+
+  function renderValveControlsHtml() {
+    const grp = getBrandSeriesByRole(STATE.brandId);
+    const active = getActiveSeries(null);
+    const isVk = STATE.connType === 'vk50';
+    const shapes = isVk ? ['hblok'] : Object.keys(active.S.shapes || { burchak: 1, togri: 1 });
+    const dns = Object.keys(active.S.dns || { DN15: 1 });
+    const head = BRAND_HEADS[STATE.brandId] || BRAND_HEADS.herz;
+
+    let h = `<div class="lbl" style="margin-top:0;">Brend (8 ta: standart HERZ + 7 ta zavod pasporti)</div>`;
+    h += renderBrandPillsHtml();
+
+    h += `<div class="lbl">Ulanish turi</div><div class="grid2" style="margin-bottom:8px;">
+      <button type="button" class="tb ${!isVk ? 'on' : ''}" data-conn="side" onclick="setState({connType:'side'})">Yon / Diagonal (TRV + Obratka)</button>
+      <button type="button" class="tb ${isVk ? 'on' : ''}" data-conn="vk50" onclick="setState({connType:'vk50'})">Pastdan 50 mm (VK H-blok)</button>
+    </div>`;
+
+    if (!isVk) {
+      h += `<div class="lbl">Podacha TRV seriyasi</div><div class="series-chips">`;
+      grp.supply.forEach(s => {
+        const on = s.id === STATE.supplySeriesId;
+        const badge = s.mode === 'afc' ? '<span class="tag-afc">AFC</span>' : (s.mode === 'fixed_kv_return_bal' ? '<span class="tag-std">Kv fix</span>' : '<span class="tag-std">Kv</span>');
+        h += `<button type="button" class="schip${on ? ' on' : ''}" data-series-btn="${s.id}" onclick="setState({supplySeriesId:'${s.id}'})">${esc(s.name)} ${badge}</button>`;
+      });
+      h += `</div>`;
+
+      h += `<div class="row2" style="margin-bottom:8px;">
+        <div><div class="lbl" style="margin-top:0;">Kran shakli</div><div style="display:flex;gap:5px;flex-wrap:wrap;">`;
+      shapes.forEach(sh => {
+        h += `<button type="button" class="tb ${STATE.shape === sh ? 'on' : ''}" style="padding:6px 9px;font-size:12px;" data-shape-btn="${sh}" onclick="setState({shape:'${sh}'})">${esc(SHAPE_LABELS[sh] || sh)}</button>`;
+      });
+      h += `</div></div><div><div class="lbl" style="margin-top:0;">Diametr (DN)</div><div style="display:flex;gap:5px;flex-wrap:wrap;">`;
+      dns.forEach(d => {
+        h += `<button type="button" class="tb ${STATE.dn === d ? 'on' : ''}" style="padding:6px 9px;font-size:12px;" data-dn-btn="${d}" onclick="setState({dn:'${d}'})">${d}</button>`;
+      });
+      h += `</div></div></div>`;
+
+      h += `<div class="row2">
+        <div class="card" style="margin:0;padding:8px 10px;">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;">Termogolovka</div>
+          <div style="font-weight:700;font-size:12.5px;">${esc(head.name)}</div>
+          <div style="font-size:11px;color:var(--text-muted);">Rezba: ${esc(head.thread)} · Art. ${esc(head.art)}</div>
+        </div>
+        <div class="card" style="margin:0;padding:8px 10px;">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;">Obratka (Lockshield)</div>
+          <div style="font-weight:700;font-size:12.5px;">${active.retS ? esc(active.retS.name) : '—'}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${active.retS ? esc(active.retS.shapes[active.shape] || Object.values(active.retS.shapes)[0]) : ''}</div>
+        </div>
+      </div>`;
+    } else {
+      h += `<div class="lbl">50 mm H-blok (Binokl) seriyasi</div><div class="series-chips">`;
+      grp.hb.forEach(s => {
+        const on = s.id === STATE.hblockSeriesId;
+        h += `<button type="button" class="schip${on ? ' on' : ''}" data-series-btn="${s.id}" onclick="setState({hblockSeriesId:'${s.id}'})">${esc(s.name)} <span class="tag-std">50 mm</span></button>`;
+      });
+      h += `</div>`;
+      h += `<div class="card" style="margin:0;padding:8px 10px;">
+        <div style="font-size:11px;color:var(--text-muted);font-weight:600;">VK to‘plami</div>
+        <div style="font-weight:700;font-size:12.5px;">${esc(active.S.name)} + ${esc(head.name)}</div>
+        <div style="font-size:11px;color:var(--text-muted);">Art. ${esc(active.S.shapes.hblok)} · Eurokonus G 3/4" · Markazlararo 50 mm</div>
+      </div>`;
+    }
+    return h;
+  }
+
+  // =========================================================================
+  // 9. DESKTOP EKRAN 1: «RADIATOR» (index.html:26150 radSozlama + xona kartalari)
+  // =========================================================================
+  function renderDesktopRad(hyd) {
+    const tAvg = ((Number(STATE.tSup) || 75) + (Number(STATE.tRet) || 65)) / 2;
+    let h = `<div class="sec"><span>Radiator</span><span style="font-size:12px;font-weight:600;color:var(--text-muted);">Jami quvvat: ${(STATE.rooms.reduce((a, r) => a + r.qKw, 0)).toFixed(2)} kVt · 7 ta xona</span></div>`;
+
+    h += `<div class="lbl">Kontur harorati</div>
+    <div class="row2">
+      <div><div class="lbl" style="font-size:12px;">Podacha (borish), °C</div><input type="number" min="40" max="95" value="${STATE.tSup}" oninput="setState({tSup:+this.value||75})"></div>
+      <div><div class="lbl" style="font-size:12px;">Obratka (qaytish), °C</div><input type="number" min="30" max="85" value="${STATE.tRet}" oninput="setState({tRet:+this.value||65})"></div>
+    </div>
+    ${STATE.tRet >= STATE.tSup ? '<div class="warn">Obratka podachadan kichik bo‘lishi kerak.</div>' : `<div class="note">O‘rtacha suv harorati: <b>${tAvg.toFixed(1)}°C</b> (Δt = ${hyd.dT}°C).</div>`}`;
+
+    h += `<div class="lbl" style="margin-top:10px;">Umumiy radiator turi (hamma xonaga)</div>
+    <div class="grid4" style="margin-bottom:10px;">
+      ${[['panel','Panel'],['seksiya','Qovurg‘ali'],['vertikal','Vertikal'],['konvektor','Konvektor']].map(([id, l]) =>
+        `<button type="button" class="tb ${STATE.radType === id ? 'on' : ''}" onclick="setState({radType:'${id}'})">${l}</button>`
+      ).join('')}
+    </div>`;
+
+    if (STATE.radType === 'panel') {
+      h += `<div class="grid3" style="margin-bottom:10px;">
+        ${[['11','Tip 11','1 panel · 1 qanot'],['22','Tip 22','2 panel · 2 qanot'],['33','Tip 33','3 panel · 3 qanot']].map(([id, t, sub]) =>
+          `<button type="button" class="tb ${STATE.radPtype === id ? 'on' : ''}" style="flex-direction:column;gap:2px;" onclick="setState({radPtype:'${id}'})"><b>${t}</b><span style="font-size:11px;opacity:.8;">${sub}</span></button>`
+        ).join('')}
+      </div>`;
+    }
+
+    // Asosiy yangilik: Radiator kranlari (Armatura) kartasi + jonli 1:1 3D Uzel Prevyusi
+    const active = getActiveSeries(null);
+    const art = active.S.shapes[active.shape] || Object.values(active.S.shapes)[0];
+    h += `<section class="arm-card">
+      <div class="arm-head">
+        <div class="arm-title">🔧 Radiator kranlari (Armatura) <span class="pill info">${esc(API.BRAND_MAP[STATE.brandId].shortName)}</span></div>
+        <div style="font-size:12px;color:var(--text-muted);">Artikul: <b>${esc(art)}</b></div>
+      </div>
+      <div class="arm-grid">
+        <div>${renderValveControlsHtml()}</div>
+        <div>${render3DPreviewMarkup('k3dSlotRad', active.S.name, `${SHAPE_LABELS[active.shape]} · ${active.dn}`, STATE.headMode, false)}</div>
+      </div>
+    </section>`;
+
+    // 7 xona kartalari (individual shakl/DN override bilan)
+    h += `<div class="lbl" style="margin-top:14px;">Xonalar bo‘yicha radiatorlar va individual kran tanlovi (${STATE.rooms.length} xona)</div>`;
+    h += `<div class="room-grid">`;
+    hyd.rows.forEach((row, idx) => {
+      const rm = row.rm;
+      const a = row.active;
+      h += `<div class="room-card" data-room-card="${idx}">
+        <div class="room-card-h">
+          <div><b>${esc(rm.name)}</b> <span style="font-size:12px;color:var(--text-muted);">(${esc(rm.floor)} · ${rm.area} m²)</span></div>
+          <span class="pill info">${(rm.qKw * 1000).toFixed(0)} W · ${row.gUse.toFixed(1)} kg/soat</span>
+        </div>
+        <div style="font-size:12.5px;"><b>${esc(radDimText(rm))}</b> · Deraza eni: ${rm.winW} m</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+          Kran: <b>${esc(a.S.name)}</b> (${esc(SHAPE_LABELS[a.shape])} · ${a.dn}) → <b>N = ${esc(row.calc.settingLabel)}</b>
+        </div>
+        <div class="room-ovr">
+          <span style="color:var(--text-muted);font-weight:600;">Xona override:</span>
+          <select aria-label="${esc(rm.name)} shakli" onchange="setRoomOverride(${idx},'shapeOvr',this.value)">
+            <option value="" ${!rm.shapeOvr ? 'selected' : ''}>Shakl: Umumiy</option>
+            <option value="burchak" ${rm.shapeOvr === 'burchak' ? 'selected' : ''}>Burchakli 90°</option>
+            <option value="togri" ${rm.shapeOvr === 'togri' ? 'selected' : ''}>To‘g‘ri 180°</option>
+            <option value="osevoy" ${rm.shapeOvr === 'osevoy' ? 'selected' : ''}>Osevoy</option>
+            <option value="hblok" ${rm.shapeOvr === 'hblok' ? 'selected' : ''}>Pastdan 50 mm (VK)</option>
+          </select>
+          <select aria-label="${esc(rm.name)} diametri" onchange="setRoomOverride(${idx},'dnOvr',this.value)">
+            <option value="" ${!rm.dnOvr ? 'selected' : ''}>DN: Umumiy</option>
+            <option value="DN10" ${rm.dnOvr === 'DN10' ? 'selected' : ''}>DN10</option>
+            <option value="DN15" ${rm.dnOvr === 'DN15' ? 'selected' : ''}>DN15</option>
+            <option value="DN20" ${rm.dnOvr === 'DN20' ? 'selected' : ''}>DN20</option>
+          </select>
+          <select aria-label="${esc(rm.name)} radiator turi" onchange="setRoomOverride(${idx},'radType',this.value)">
+            <option value="" ${!rm.radType ? 'selected' : ''}>Rad: Umumiy</option>
+            <option value="panel" ${rm.radType === 'panel' ? 'selected' : ''}>Panel</option>
+            <option value="seksiya" ${rm.radType === 'seksiya' ? 'selected' : ''}>Qovurg‘ali</option>
+            <option value="vertikal" ${rm.radType === 'vertikal' ? 'selected' : ''}>Vertikal</option>
+          </select>
+        </div>
+      </div>`;
+    });
+    h += `</div>`;
+    return h;
+  }
+
+  // =========================================================================
+  // 10. DESKTOP EKRAN 2: «RAD. GIDRAVLIKA» (16-USTUNLI HTAB + NOMOGRAMMA + 3D)
+  // =========================================================================
+  function renderDesktopRadg(hyd) {
+    const active = getActiveSeries(null);
+    const isAfc = active.S.mode === 'afc';
+    const selIdx = Math.min(STATE.selectedRowIdx, hyd.rows.length - 1);
+    const selRow = hyd.rows[selIdx];
+
+    let h = `<div class="sec">
+      <span>Rad. gidravlika</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="pb ${!hyd.isLuch ? 'primary' : ''}" onclick="setState({scheme:'ikkiquvurli'})">Ikki quvurli (vetka)</button>
+        <button type="button" class="pb ${hyd.isLuch ? 'primary' : ''}" onclick="setState({scheme:'luchevoy'})">Luchevoy (kollektor)</button>
+      </div>
+    </div>`;
+
+    // Faol kran juftligi va Xp / AFC paneli
+    h += `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Brend / Kran:</span>
+        <select style="width:auto;min-width:140px;" aria-label="Brend tanlash" onchange="setState({brandId:this.value})">
+          ${BRAND_ORDER.map(bid => `<option value="${bid}" ${bid === STATE.brandId ? 'selected' : ''}>${esc(API.BRAND_MAP[bid].shortName)}</option>`).join('')}
+        </select>
+        <select style="width:auto;min-width:190px;" aria-label="Seriya tanlash" onchange="setSeriesAny(this.value)">
+          ${(() => {
+            const g = getBrandSeriesByRole(STATE.brandId);
+            const list = STATE.connType === 'vk50' ? g.hb : g.supply;
+            return list.map(s => `<option value="${s.id}" ${s.id === active.S.id ? 'selected' : ''}>${esc(s.name)}${s.mode === 'afc' ? ' (AFC)' : ''}</option>`).join('');
+          })()}
+        </select>
+        <select style="width:auto;min-width:86px;" aria-label="DN tanlash" onchange="setState({dn:this.value})">
+          ${Object.keys(active.S.dns).map(d => `<option value="${d}" ${d === STATE.dn ? 'selected' : ''}>${d}</option>`).join('')}
+        </select>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        ${isAfc
+          ? `<span class="pill warn">AFC Avto-oqim (ΔP = ${active.S.dpMin}..${active.S.dpMaxNoise} kPa)</span>`
+          : `<span style="font-size:12px;color:var(--text-muted);font-weight:600;">Proporsional zona:</span>
+             <button type="button" class="tb ${STATE.xpMode === '2K' ? 'on' : ''}" style="padding:4px 9px;" onclick="setState({xpMode:'2K'})">Xp = 2K</button>
+             <button type="button" class="tb ${STATE.xpMode === '1K' ? 'on' : ''}" style="padding:4px 9px;" onclick="setState({xpMode:'1K'})">Xp = 1K</button>`}
+      </div>
+    </div>`;
+
+    h += `<div class="kpi-strip">
+      <div class="kpi-box"><div class="kpi-l">Nasos napori H (+10% zaxira)</div><div class="kpi-v" style="color:var(--primary);">${hyd.Hpump.toFixed(2)} m</div><div class="kpi-s">Hisobiy: ${hyd.Hh.toFixed(2)} m · ΣK = ${hyd.sumK} mm</div></div>
+      <div class="kpi-box"><div class="kpi-l">Nasos suv sarfi Q</div><div class="kpi-v">${hyd.Qpump.toFixed(3)} m³/soat</div><div class="kpi-s">${(hyd.Qpump * 1000).toFixed(0)} kg/soat · Δt = ${hyd.dT}°C</div></div>
+      <div class="kpi-box"><div class="kpi-l">Shovqin nazorati (&gt;${active.S.dpMaxNoise || 20} kPa)</div><div class="kpi-v" style="color:${hyd.warnNoise ? 'var(--danger)' : 'var(--success)'};">${hyd.warnNoise} ta</div><div class="kpi-s">${hyd.warnNoise ? 'Diametrni oshiring!' : 'Barcha kranlar tinch ✓'}</div></div>
+      <div class="kpi-box"><div class="kpi-l">Ochiq / Kichik / ΔP past</div><div class="kpi-v" style="color:${hyd.warnIssue ? 'var(--warning)' : 'var(--success)'};">${hyd.warnIssue} ta</div><div class="kpi-s">I419 qoidasi faol</div></div>
+    </div>`;
+
+    if (hyd.warnNoise > 0) {
+      h += `<div class="danger-box"><b>⚠ ${hyd.warnNoise} ta kran nuqtasida ΔP &gt; ${active.S.dpMaxNoise || 20} kPa!</b> Klapan shovqin qiladi — truba diametrini oshiring yoki bosimni pasaytiring.</div>`;
+    }
+
+    // 16-USTUNLI HTAB JADVAL (index.html:27544 1:1)
+    const pipes = (MAG_TYPES[hyd.tip] || MAG_TYPES.PPR).pipes;
+    h += `<div class="tscroll"><table class="htab" id="htabMain">
+      <thead><tr>
+        <th>№<div style="font-weight:400;font-size:9px;color:var(--muted);">Xona</div></th>
+        <th>Q<div style="font-weight:400;font-size:9px;color:var(--muted);">kVt</div></th>
+        <th>G<div style="font-weight:400;font-size:9px;color:var(--muted);">m³/soat</div></th>
+        <th>G<div style="font-weight:400;font-size:9px;color:var(--muted);">l/s</div></th>
+        <th>Qr<div style="font-weight:400;font-size:9px;color:var(--muted);">kVt</div></th>
+        <th>Gr<div style="font-weight:400;font-size:9px;color:var(--muted);">m³/soat</div></th>
+        <th>Gr<div style="font-weight:400;font-size:9px;color:var(--muted);">l/s</div></th>
+        <th>dn<div style="font-weight:400;font-size:9px;color:var(--muted);">mm</div></th>
+        <th>L<div style="font-weight:400;font-size:9px;color:var(--muted);">m</div></th>
+        <th>dP<div style="font-weight:400;font-size:9px;color:var(--muted);">mm/m</div></th>
+        <th>R<div style="font-weight:400;font-size:9px;color:var(--muted);">mm</div></th>
+        <th>K<div style="font-weight:400;font-size:9px;color:var(--muted);">mm</div></th>
+        <th>kPa<div style="font-weight:400;font-size:9px;color:var(--muted);">bosim</div></th>
+        <th>kg/soat<div style="font-weight:400;font-size:9px;color:var(--muted);">sarf</div></th>
+        <th style="min-width:94px;">N<div style="font-weight:400;font-size:9px;color:var(--muted);">${esc(active.S.name.replace(/^[A-Z]+\s+/, ''))}</div></th>
+        <th>Obratka<div style="font-weight:400;font-size:9px;color:var(--muted);">sozlama</div></th>
+      </tr></thead><tbody>`;
+
+    hyd.rows.forEach((row, idx) => {
+      const s = row.seg;
+      const c = row.calc;
+      const isSel = idx === selIdx;
+      const nCls = (!c || !c.ok || c.status === 'small' || c.noiseWarn) ? ' bad' : ((c.status === 'open' || c.status === 'low_dp') ? ' warn' : '');
+      const lenVal = hyd.isLuch ? row.rm.Lray : row.rm.L;
+      h += `<tr data-htab-row="${idx}" class="${isSel ? 'sel-row' : ''}" onclick="selectHydRow(${idx})">
+        <td><b>${idx + 1}</b> · ${esc(row.rm.name)}</td>
+        <td>${s.B.toFixed(2)}</td>
+        <td>${s.Gm3.toFixed(3)}</td>
+        <td>${s.Gls.toFixed(3)}</td>
+        <td>${s.E.toFixed(2)}</td>
+        <td>${s.Fm3.toFixed(3)}</td>
+        <td>${s.Fls.toFixed(3)}</td>
+        <td onclick="event.stopPropagation()">
+          <select class="h-sel" aria-label="${esc(row.rm.name)} dn" onchange="setRowField(${idx},'dnMan',this.value)">
+            <option value="" ${!row.rm.dnMan ? 'selected' : ''}>${parseFloat(s.dnAuto)} (avto)</option>
+            ${pipes.map(p => `<option value="${p[0]}" ${row.rm.dnMan === p[0] ? 'selected' : ''}>${p[0]}</option>`).join('')}
+          </select>
+        </td>
+        <td onclick="event.stopPropagation()"><input class="h-inp" type="number" step="0.5" min="0.5" aria-label="${esc(row.rm.name)} L" value="${lenVal}" onchange="setRowLen(${idx},this.value)"></td>
+        <td style="${s.rOrt ? 'color:var(--warning);font-weight:700;' : ''}">${s.dP.toFixed(1)}</td>
+        <td>${s.R}</td>
+        <td>${s.K}</td>
+        <td onclick="event.stopPropagation()" style="${row.calc && row.calc.noiseWarn ? 'color:var(--danger);font-weight:700;' : ''}"><input class="h-inp" type="number" step="0.1" min="0.1" aria-label="${esc(row.rm.name)} kPa" value="${row.dpUse.toFixed(2)}" onchange="setRowField(${idx},'dpMan',+this.value)"></td>
+        <td onclick="event.stopPropagation()"><input class="h-inp" type="number" step="1" min="1" aria-label="${esc(row.rm.name)} kg/soat" value="${row.gUse.toFixed(1)}" onchange="setRowField(${idx},'gMan',+this.value)"></td>
+        <td style="text-align:center;">
+          <button type="button" class="n-cell-btn${nCls}" data-n-cell="${idx}" onclick="event.stopPropagation();selectHydRow(${idx})">
+            <span>${esc(c && c.ok ? c.settingLabel : '—')}</span>
+            ${c && c.settingInterp != null && c.settingValue != null && Math.abs(c.settingInterp - c.settingValue) > 1e-3 ? `<span class="n-cell-sub">aniq: ${c.settingInterp}</span>` : ''}
+          </button>
+        </td>
+        <td style="text-align:left;font-size:11.5px;">${esc(row.obratkaText)}</td>
+      </tr>`;
+    });
+    h += `</tbody></table></div>`;
+
+    // Qator ichidagi «Pasport Nomogramma + 1:1 3D Nastroyka» inspektori
+    if (selRow) {
+      const c = selRow.calc;
+      const a = selRow.active;
+      const montajLine = c && c.ok
+        ? (a.S.mode === 'fixed_kv_return_bal'
+            ? `Podacha ${a.S.name} (Kv=${c.kvPicked || '—'}) · Obratka: ${selRow.obratkaText}`
+            : `Podacha N = ${c.settingLabel} · Obratka: ${selRow.obratkaText}`)
+        : '—';
+
+      h += `<section class="insp-card" id="hydInspector">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <b style="font-size:15px;">🔍 Pasport Nomogramma + 1:1 3D Nastroyka — #${selIdx + 1} ${esc(selRow.rm.name)}</b>
+            <div style="font-size:12px;color:var(--text-muted);">ΔP = <b>${selRow.dpUse.toFixed(2)} kPa</b> · G = <b>${selRow.gUse.toFixed(1)} kg/soat</b> · Kerakli Kv = <b>${c && c.kvReq ? c.kvReq.toFixed(3) : '—'}</b></div>
+          </div>
+          ${statusPill(c)}
+        </div>
+        <div class="insp-grid">
+          <div>${buildNomogramHtml(a.S, a.dn, a.shape, selRow.dpUse, selRow.gUse, c, 'hyd_sel')}</div>
+          <div>
+            ${render3DPreviewMarkup('k3dSlotHyd', a.S.name, `N = ${c && c.ok ? c.settingLabel : '—'}`, STATE.headMode, false)}
+            <div class="res" style="margin-top:10px;">
+              <div style="font-weight:700;font-size:12.5px;margin-bottom:4px;">🛠 Montajchi uchun aniq ko‘rsatma</div>
+              <div style="font-size:13px;font-weight:700;color:var(--primary);">${esc(montajLine)}</div>
+              <div style="font-size:12px;margin-top:4px;">${esc(c && c.guide ? c.guide : '')}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">Kalit: <b>${esc(a.S.wrench)}</b> · Art. <b>${esc(c && c.articleText ? c.articleText : '')}</b></div>
+            </div>
+          </div>
+        </div>
+      </section>`;
+    }
+    return h;
+  }
+
+  // =========================================================================
+  // 11. DESKTOP EKRAN 3: «3D RADIATOR UZELI (TRASSA 3D)»
+  // =========================================================================
+  function renderDesktopUzel3d(hyd) {
+    const rIdx = Math.min(STATE.uzelRoomIdx, hyd.rows.length - 1);
+    const row = hyd.rows[rIdx];
+    const a = row.active;
+    const c = row.calc;
+    const art = a.S.shapes[a.shape] || Object.values(a.S.shapes)[0];
+
+    let h = `<div class="sec">
+      <span>3D Radiator Uzeli (Trassa 3D)</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <select style="width:auto;min-width:170px;" aria-label="Xonani tanlang" onchange="setState({uzelRoomIdx:+this.value})">
+          ${hyd.rows.map((r, i) => `<option value="${i}" ${i === rIdx ? 'selected' : ''}>${i + 1}. ${esc(r.rm.name)} (${(r.rm.qKw * 1000).toFixed(0)} W)</option>`).join('')}
+        </select>
+        <button type="button" class="pb ${STATE.uzelPasportOpen ? 'primary' : ''}" onclick="setState({uzelPasportOpen:!STATE.uzelPasportOpen})">ℹ Tizim qanday ishlaydi</button>
+      </div>
+    </div>`;
+
+    h += `<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:9px 12px;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Brend:</span>
+        ${BRAND_ORDER.map(bid => `<button type="button" class="tb ${STATE.brandId === bid ? 'on' : ''}" style="padding:4px 8px;font-size:11.5px;" onclick="setState({brandId:'${bid}'})">${esc(API.BRAND_MAP[bid].shortName.replace(' (standart)', ''))}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="tb ${!a.isVk ? 'on' : ''}" style="padding:4px 9px;font-size:11.5px;" onclick="setState({connType:'side'})">Yon / Diagonal</button>
+        <button type="button" class="tb ${a.isVk ? 'on' : ''}" style="padding:4px 9px;font-size:11.5px;" onclick="setState({connType:'vk50'})">Pastdan 50 mm VK</button>
+      </div>
+    </div>`;
+
+    h += `<div class="uzel3d-wrap">
+      <div class="k3d-canvas-slot" id="k3dSlotUzel" style="height:100%;" onclick="if(!STATE.uzelPasportOpen)setState({uzelPasportOpen:true})"></div>
+      <div class="k3d-hud-top">
+        <span class="k3d-pill">${esc(row.rm.name)} · ${esc(radDimText(row.rm))}</span>
+        <span class="k3d-pill" style="color:var(--primary);">${esc(a.S.name)} · N = ${esc(c && c.ok ? c.settingLabel : '—')}</span>
+      </div>
+      <div class="uzel-cam-bar">
+        <button type="button" class="tb ${STATE.uzelCam === 'umumiy' ? 'on' : ''}" onclick="setUzelCam('umumiy')">Umumiy uzel</button>
+        <button type="button" class="tb ${STATE.uzelCam === 'podacha' ? 'on' : ''}" onclick="setUzelCam('podacha')">Podacha TRV</button>
+        <button type="button" class="tb ${STATE.uzelCam === 'obratka' ? 'on' : ''}" onclick="setUzelCam('obratka')">Obratka krani</button>
+        <button type="button" class="tb ${STATE.uzelCam === 'kesim' ? 'on' : ''}" onclick="setUzelCam('kesim')">Ichki kesim</button>
+        <button type="button" class="tb ${STATE.tzFlowOn ? 'on' : ''}" onclick="setState({tzFlowOn:!STATE.tzFlowOn})">Oqim ●</button>
+      </div>`;
+
+    if (STATE.uzelPasportOpen) {
+      h += `<div class="uzel-pasport" id="l4pasPop">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b style="color:var(--primary);">Tizim qanday ishlaydi — Pasport</b>
+          <button type="button" class="pb" style="padding:2px 7px;min-height:24px;" onclick="setState({uzelPasportOpen:false})">✕</button>
+        </div>
+        <div class="fmt-row"><span style="color:var(--muted);">Xona / Qavat</span><b>${esc(row.rm.name)} (${esc(row.rm.floor)})</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">Radiator</span><b>${esc(radDimText(row.rm))}</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">Quvvat / Sarf</span><b>${(row.rm.qKw * 1000).toFixed(0)} W · ${row.gUse.toFixed(1)} kg/soat</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">ΔP bosim farqi</span><b>${row.dpUse.toFixed(2)} kPa</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">Podacha TRV</span><b>${esc(a.S.name)} (${a.dn})</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">Artikul</span><b>${esc(art)}</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">Termogolovka</span><b>${esc(a.head.name)} (${esc(a.head.thread)})</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">Sozlash (N)</span><b style="color:var(--primary);">${esc(c && c.ok ? c.settingLabel : '—')}</b></div>
+        <div class="fmt-row"><span style="color:var(--muted);">Obratka krani</span><b>${esc(row.obratkaText)}</b></div>
+        <div class="note" style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--border);">
+          <span style="color:var(--supply);font-weight:700;">● Podacha (${STATE.tSup}°C)</span> → TRV klapan oqimni <b>${esc(c && c.ok ? c.settingLabel : '—')}</b> da cheklaydi → radiator issiqlik beradi → <span style="color:var(--return);font-weight:700;">● Obratka (${STATE.tRet}°C)</span> balanslash orqali qaytadi.
+        </div>
+      </div>`;
+    }
+    h += `</div>`;
+    return h;
+  }
+
+  // =========================================================================
+  // 12. DESKTOP EKRAN 4: «SMETA VA MONTAJCHI VEDOMOSTI»
+  // =========================================================================
+  function renderDesktopSmeta(hyd) {
+    // Kranlarni artikul + DN bo'yicha jamlaymiz
+    const aggMap = {};
+    const addAgg = (key, row) => {
+      if (!aggMap[key]) aggMap[key] = Object.assign({ qty: 0 }, row);
+      aggMap[key].qty++;
+    };
+
+    hyd.rows.forEach(r => {
+      const a = r.active;
+      const bName = API.BRAND_MAP[a.S.brand].shortName;
+      const art = a.S.shapes[a.shape] || Object.values(a.S.shapes)[0];
+      addAgg(`sup|${a.S.id}|${a.shape}|${a.dn}`, {
+        role: a.isVk ? '50 mm H-blok (Binokl)' : 'Podacha TRV krani',
+        brand: bName, model: a.S.name + ' (' + SHAPE_LABELS[a.shape] + ')', dn: a.dn, art
+      });
+      addAgg(`head|${a.S.brand}`, {
+        role: 'Termostatik golovka',
+        brand: bName, model: a.head.name, dn: a.head.thread, art: a.head.art
+      });
+      if (!a.isVk && a.retS) {
+        const rShape = a.shape === 'togri' ? 'togri' : 'burchak';
+        const rArt = a.retS.shapes[rShape] || Object.values(a.retS.shapes)[0];
+        addAgg(`ret|${a.retS.id}|${rShape}|${a.dn}`, {
+          role: 'Obratka krani (Lockshield)',
+          brand: bName, model: a.retS.name + ' (' + SHAPE_LABELS[rShape] + ')', dn: a.dn, art: rArt
+        });
+      }
+    });
+
+    const bomRows = Object.values(aggMap);
+    let h = `<div class="sec"><span>Smeta va Montajchi Vedomosti</span><span class="pill info">${hyd.rows.length} ta radiator to‘plami</span></div>`;
+    h += `<div class="lbl">1. Materiallar Smetasi — Radiator Armaturasi (Artikul va DN bilan)</div>`;
+    h += `<div class="tscroll"><table class="smeta-tbl">
+      <thead><tr><th>№</th><th>Pozitsiya</th><th>Brend</th><th>Model / Shakl</th><th>DN / Rezba</th><th>Zavod Artikuli (Art.)</th><th>Soni</th></tr></thead><tbody>`;
+    bomRows.forEach((b, i) => {
+      h += `<tr>
+        <td style="text-align:center;">${i + 1}</td>
+        <td><b>${esc(b.role)}</b></td>
+        <td>${esc(b.brand)}</td>
+        <td>${esc(b.model)}</td>
+        <td style="text-align:center;">${esc(b.dn)}</td>
+        <td><code>${esc(b.art)}</code></td>
+        <td style="text-align:center;"><b>${b.qty} dona</b></td>
+      </tr>`;
+    });
+    h += `<tr><td style="text-align:center;">${bomRows.length + 1}</td><td>Mayevskiy krani + Tiqin G1/2"</td><td>Standart</td><td>To‘plam (har radiatorga)</td><td style="text-align:center;">G1/2"</td><td><code>49 3590</code></td><td style="text-align:center;"><b>${hyd.rows.length} to‘plam</b></td></tr>`;
+    h += `</tbody></table></div>`;
+
+    h += `<div class="lbl" style="margin-top:16px;">2. Montajchi uchun radiator kranlarini sozlash vedomosti</div>`;
+    h += `<div class="tscroll"><table class="smeta-tbl">
+      <thead><tr><th>№</th><th>Qavat · Xona</th><th>Radiator</th><th>Kran brendi · Seriya</th><th>Art.</th><th>DN</th><th>G (kg/soat)</th><th>ΔP (kPa)</th><th>Podacha (N)</th><th>Obratka</th><th>Asbob / Kalit</th></tr></thead><tbody>`;
+    hyd.rows.forEach((r, i) => {
+      const a = r.active;
+      const c = r.calc;
+      const art = a.S.shapes[a.shape] || Object.values(a.S.shapes)[0];
+      h += `<tr>
+        <td style="text-align:center;">${i + 1}</td>
+        <td><b>${esc(r.rm.floor)}</b> · ${esc(r.rm.name)}</td>
+        <td>${esc(radDimText(r.rm))}</td>
+        <td>${esc(API.BRAND_MAP[a.S.brand].shortName)} · ${esc(a.S.name)}</td>
+        <td><code>${esc(art)}</code></td>
+        <td style="text-align:center;">${a.dn}</td>
+        <td style="text-align:right;">${r.gUse.toFixed(1)}</td>
+        <td style="text-align:right;">${r.dpUse.toFixed(2)}</td>
+        <td style="text-align:center;"><b style="color:var(--primary);">${esc(c && c.ok ? c.settingLabel : '—')}</b></td>
+        <td>${esc(r.obratkaText)}</td>
+        <td style="font-size:11.5px;">${esc(a.S.wrench)}</td>
+      </tr>`;
+    });
+    h += `</tbody></table></div>`;
+    return h;
+  }
+
+  // =========================================================================
+  // 13. REJIM 2: ⚡ TEZKOR HISOB (ui2/tezkor.js uslubida)
+  // =========================================================================
+  function renderTezkor(hyd) {
+    const active = getActiveSeries(null);
+    const selIdx = Math.min(STATE.tezkorSelectedIdx, hyd.rows.length - 1);
+    const selRow = hyd.rows[selIdx];
+
+    let h = `<div class="tezkor-shell"><div class="app-main">
+      <div class="sec"><span>⚡ Tezkor hisob — Gidravlikani hisoblash</span><span class="pill info">ui2/tezkor.js 1:1</span></div>
+      <div class="card">
+        <div class="grid4" style="margin-bottom:8px;">
+          <div><div class="lbl" style="margin-top:0;">Truba turi</div>
+            <select onchange="setState({pipeTip:this.value})">
+              <option value="PPR" ${STATE.pipeTip === 'PPR' ? 'selected' : ''}>PPR</option>
+              <option value="Metallopolimer" ${STATE.pipeTip === 'Metallopolimer' ? 'selected' : ''}>Metallopolimer</option>
+            </select>
+          </div>
+          <div><div class="lbl" style="margin-top:0;">Podacha, °C</div><input type="number" value="${STATE.tSup}" oninput="setState({tSup:+this.value||75})"></div>
+          <div><div class="lbl" style="margin-top:0;">Obratka, °C</div><input type="number" value="${STATE.tRet}" oninput="setState({tRet:+this.value||65})"></div>
+          <div><div class="lbl" style="margin-top:0;">Harorat farqi</div><div class="ok" style="padding:7px;">Δt = <b>${hyd.dT} °C</b></div></div>
+        </div>
+        <div class="row2">
+          <div><div class="lbl" style="margin-top:0;">Kran brendi (8 brend)</div>
+            <select onchange="setState({brandId:this.value})">
+              ${BRAND_ORDER.map(bid => `<option value="${bid}" ${bid === STATE.brandId ? 'selected' : ''}>${esc(API.BRAND_MAP[bid].shortName)}</option>`).join('')}
+            </select>
+          </div>
+          <div><div class="lbl" style="margin-top:0;">Kran seriyasi</div>
+            <select onchange="setSeriesAny(this.value)">
+              ${(() => {
+                const g = getBrandSeriesByRole(STATE.brandId);
+                return g.supply.concat(g.hb).map(s => `<option value="${s.id}" ${s.id === active.S.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+              })()}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="tscroll"><table class="htab">
+        <thead><tr>
+          <th>Uch</th><th>Q kVt</th><th>G m³/soat</th><th>Qr kVt</th><th>dn</th><th>L m</th><th>K mm</th><th>kPa</th><th>kg/soat</th>
+          <th>N (${esc(active.S.name.replace(/^[A-Z]+\s+/, ''))})</th><th>Holat</th>
+        </tr></thead><tbody>`;
+
+    hyd.rows.forEach((row, idx) => {
+      const s = row.seg;
+      const c = row.calc;
+      h += `<tr class="${idx === selIdx ? 'sel-row' : ''}" onclick="setState({tezkorSelectedIdx:${idx},tezkorModalOpen:true})">
+        <td><b>Uch ${idx + 1}</b> · ${esc(row.rm.name)}</td>
+        <td>${s.B.toFixed(2)}</td>
+        <td>${s.Gm3.toFixed(3)}</td>
+        <td onclick="event.stopPropagation()"><input class="h-inp" type="number" step="0.05" min="0.1" value="${row.rm.qKw}" onchange="setRowField(${idx},'qKw',+this.value)"></td>
+        <td>${parseFloat(s.dn)}</td>
+        <td onclick="event.stopPropagation()"><input class="h-inp" type="number" step="0.5" min="0.5" value="${row.rm.L}" onchange="setRowField(${idx},'L',+this.value)"></td>
+        <td>${s.K}</td>
+        <td>${row.dpUse.toFixed(2)}</td>
+        <td>${row.gUse.toFixed(1)}</td>
+        <td style="text-align:center;"><button type="button" class="n-cell-btn" onclick="event.stopPropagation();setState({tezkorSelectedIdx:${idx},tezkorModalOpen:true})">${esc(c && c.ok ? c.settingLabel : '—')}</button></td>
+        <td style="text-align:center;">${statusPill(c)}</td>
+      </tr>`;
+    });
+    h += `</tbody></table></div>
+
+      <div class="res" style="text-align:center;margin-top:12px;">
+        <div class="lbl" style="margin:0 0 4px;">Nasos parametrlari</div>
+        <div style="font-size:18px;font-weight:700;color:var(--good);">H = ${hyd.Hpump.toFixed(2)} m · Q = ${hyd.Qpump.toFixed(3)} m³/soat</div>
+      </div>`;
+
+    if (selRow) {
+      const c = selRow.calc;
+      const a = selRow.active;
+      h += `<section class="insp-card" style="margin-top:12px;">
+        <div class="arm-head">
+          <b>📐 Uch ${selIdx + 1} (${esc(selRow.rm.name)}) — Zavod Nomogrammasi + 1:1 3D Kran</b>
+          <span class="pill info">${esc(a.S.name)} · N = ${esc(c && c.ok ? c.settingLabel : '—')}</span>
+        </div>
+        <div class="insp-grid">
+          <div>${buildNomogramHtml(a.S, a.dn, a.shape, selRow.dpUse, selRow.gUse, c, 'tezkor_sel')}</div>
+          <div>${render3DPreviewMarkup('k3dSlotTezkor', a.S.name, `N = ${c && c.ok ? c.settingLabel : '—'}`, STATE.headMode, false)}</div>
+        </div>
+      </section>`;
+    }
+    h += `</div></div>`;
+    return h;
+  }
+
+  // =========================================================================
+  // 14. REJIM 3: 📱 MOBIL UI2 (390px) + BOTTOM-SHEET
+  // =========================================================================
+  function renderMobileUi2(hyd) {
+    const active = getActiveSeries(null);
+    const tab = STATE.ui2Tab;
+    const totalKw = STATE.rooms.reduce((a, r) => a + r.qKw, 0).toFixed(2);
+    const titles = { rad: 'Radiator', radg: 'Rad. gidravlika', uzel3d: '3D Uzel', smeta: 'Smeta' };
+
+    let body = '';
+    if (tab === 'rad' || tab === 'radg') {
+      body += `<div class="u2-ans">
+        <div class="u2-ans-l">${tab === 'rad' ? 'Radiatorlar quvvati' : 'H — nasos napori'}</div>
+        <div class="u2-ans-n">${tab === 'rad' ? totalKw + ' kW' : hyd.Hpump.toFixed(2) + ' m'}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${tab === 'rad' ? `${hyd.rows.length} ta xona · ${STATE.tSup}/${STATE.tRet}°C` : `Q = ${hyd.Qpump.toFixed(3)} m³/soat · ${hyd.isLuch ? 'Luchevoy' : 'Ikki quvurli'}`}</div>
+      </div>`;
+
+      // Brend chiplari (scrollsiz ketma-ket 8 ta brend)
+      body += `<div class="u2-chips" aria-label="Brendlar">`;
+      BRAND_ORDER.forEach(bid => {
+        const b = API.BRAND_MAP[bid];
+        body += `<button type="button" class="u2-chip${STATE.brandId === bid ? ' on' : ''}" data-u2-brand="${bid}" onclick="setState({brandId:'${bid}'})">${esc(b.shortName.replace(' (standart)', ''))}</button>`;
+      });
+      body += `</div>`;
+
+      body += `<div class="u2-tiles">
+        <div class="u2-tile"><div class="u2-tile-l">Podacha seriya</div><div class="u2-tile-v" style="font-size:13.5px;">${esc(active.S.name)}</div></div>
+        <div class="u2-tile"><div class="u2-tile-l">Obratka / Shovqin</div><div class="u2-tile-v" style="font-size:13.5px;">${hyd.warnNoise ? hyd.warnNoise + ' ta >20 kPa' : 'Tinch ✓'}</div></div>
+      </div>`;
+
+      if (tab === 'rad') {
+        body += `<div class="u2-list">`;
+        hyd.rows.forEach((r, idx) => {
+          body += `<button type="button" class="u2-row" data-u2-row="${idx}" onclick="openUi2Sheet(${idx})">
+            <span class="u2-row-m"><span class="u2-row-t">${esc(r.rm.name)}</span><span class="u2-row-meta">${esc(radDimText(r.rm))} · ${r.dpUse.toFixed(1)} kPa</span></span>
+            <span class="u2-row-r"><b>${esc(r.calc && r.calc.ok ? r.calc.settingLabel : '—')}</b>${statusPill(r.calc)}</span>
+          </button>`;
+        });
+        body += `</div>`;
+      } else {
+        body += `<div class="u2-tbw"><table class="u2-tb">
+          <thead><tr><th>Xona</th><th>kPa</th><th>kg/h</th><th>N</th><th>Holat</th></tr></thead><tbody>`;
+        hyd.rows.forEach((r, idx) => {
+          body += `<tr data-u2-row="${idx}" onclick="openUi2Sheet(${idx})">
+            <td>${esc(r.rm.name)}</td>
+            <td>${r.dpUse.toFixed(1)}</td>
+            <td>${r.gUse.toFixed(0)}</td>
+            <td><b style="color:var(--primary);">${esc(r.calc && r.calc.ok ? r.calc.settingLabel : '—')}</b></td>
+            <td>${r.calc && r.calc.noiseWarn ? '<span class="pill bad">Shovqin</span>' : (r.calc && r.calc.status === 'open' ? '<span class="pill warn">ochiq</span>' : '<span class="pill ok">OK</span>')}</td>
+          </tr>`;
+        });
+        body += `</tbody></table></div>`;
+      }
+    } else if (tab === 'uzel3d') {
+      const rIdx = Math.min(STATE.uzelRoomIdx, hyd.rows.length - 1);
+      const row = hyd.rows[rIdx];
+      body += `<div class="u2-chips">
+        ${hyd.rows.map((r, i) => `<button type="button" class="u2-chip${i === rIdx ? ' on' : ''}" onclick="setState({uzelRoomIdx:${i}})">${esc(r.rm.name)}</button>`).join('')}
+      </div>`;
+      body += `<div class="uzel3d-wrap" style="height:340px;"><div class="k3d-canvas-slot" id="k3dSlotUi2Uzel" style="height:100%;"></div>
+        <div class="uzel-cam-bar">
+          <button type="button" class="tb ${STATE.uzelCam === 'umumiy' ? 'on' : ''}" onclick="setUzelCam('umumiy')">Umumiy</button>
+          <button type="button" class="tb ${STATE.uzelCam === 'podacha' ? 'on' : ''}" onclick="setUzelCam('podacha')">TRV</button>
+          <button type="button" class="tb ${STATE.uzelCam === 'obratka' ? 'on' : ''}" onclick="setUzelCam('obratka')">Obratka</button>
+        </div>
+      </div>`;
+      body += `<div class="u2-ans" style="margin-top:10px;"><div class="u2-ans-l">${esc(row.active.S.name)}</div><div style="font-size:14px;font-weight:700;margin-top:3px;">N = ${esc(row.calc && row.calc.ok ? row.calc.settingLabel : '—')} · ${esc(row.obratkaText)}</div></div>`;
+    } else {
+      body += `<div class="u2-ans"><div class="u2-ans-l">Armatura Smetasi (${esc(API.BRAND_MAP[STATE.brandId].shortName)})</div><div class="u2-ans-n">${hyd.rows.length} to‘plam</div></div>`;
+      body += `<div class="u2-list">`;
+      hyd.rows.forEach((r, idx) => {
+        body += `<button type="button" class="u2-row" onclick="openUi2Sheet(${idx})">
+          <span class="u2-row-m"><span class="u2-row-t">${esc(r.rm.name)}</span><span class="u2-row-meta">${esc(r.active.S.name)} (${r.active.dn})</span></span>
+          <span class="u2-row-r"><b>${esc(r.calc && r.calc.ok ? r.calc.settingLabel : '—')}</b><span style="font-size:11px;color:var(--text-muted);">${esc(r.obratkaText)}</span></span>
+        </button>`;
+      });
+      body += `</div>`;
+    }
+
+    // Bottom Sheet (Nomogramma + 1:1 3D kran)
+    let sheetHtml = '';
+    if (STATE.ui2SheetRoomIdx != null && hyd.rows[STATE.ui2SheetRoomIdx]) {
+      const sr = hyd.rows[STATE.ui2SheetRoomIdx];
+      const a = sr.active;
+      const c = sr.calc;
+      sheetHtml = `<div class="u2-scrim" onclick="closeUi2Sheet()"></div>
+        <div class="u2-sheet" id="u2sheet" role="dialog" aria-modal="true" aria-label="Xona kran tafsiloti">
+          <div class="u2-sheet-h">
+            <b>${esc(sr.rm.name)} · ${esc(a.S.name)}</b>
+            <button type="button" class="pb" style="padding:4px 9px;min-height:30px;" onclick="closeUi2Sheet()">✕</button>
+          </div>
+          <div class="u2-sheet-body">
+            <div class="u2-tiles">
+              <div class="u2-tile"><div class="u2-tile-l">ΔP · Sarf</div><div class="u2-tile-v" style="font-size:13px;">${sr.dpUse.toFixed(1)} kPa · ${sr.gUse.toFixed(1)} kg/soat</div></div>
+              <div class="u2-tile"><div class="u2-tile-l">Nastroyka</div><div class="u2-tile-v" style="font-size:13.5px;color:var(--primary);">${esc(c && c.ok ? c.settingLabel : '—')}</div></div>
+            </div>
+            <div style="margin-bottom:10px;">${buildNomogramHtml(a.S, a.dn, a.shape, sr.dpUse, sr.gUse, c, 'ui2_sheet')}</div>
+            <div>${render3DPreviewMarkup('k3dSlotUi2Sheet', a.S.name, `N = ${c && c.ok ? c.settingLabel : '—'}`, STATE.headMode, false)}</div>
+          </div>
+        </div>`;
+    }
+
+    return `<div class="ui2-stage">
+      <div class="ui2-phone-frame" id="ui2Phone">
+        <div class="u2-appbar">
+          <span class="u2-appbar-t">HVAC PRO · ${esc(titles[tab])}</span>
+          <span class="pill info">${esc(API.BRAND_MAP[STATE.brandId].shortName.replace(' (standart)', ''))}</span>
+        </div>
+        <div class="u2-body">${body}</div>
+        <nav class="u2-bnav" aria-label="Mobil navigatsiya">
+          <button type="button" class="u2-bnav-b${tab === 'rad' ? ' on' : ''}" onclick="setState({ui2Tab:'rad',ui2SheetRoomIdx:null})"><span>♨</span><span>Radiator</span></button>
+          <button type="button" class="u2-bnav-b${tab === 'radg' ? ' on' : ''}" onclick="setState({ui2Tab:'radg',ui2SheetRoomIdx:null})"><span>💧</span><span>Gidravlika</span></button>
+          <button type="button" class="u2-bnav-b${tab === 'uzel3d' ? ' on' : ''}" onclick="setState({ui2Tab:'uzel3d',ui2SheetRoomIdx:null})"><span>🧊</span><span>3D Uzel</span></button>
+          <button type="button" class="u2-bnav-b${tab === 'smeta' ? ' on' : ''}" onclick="setState({ui2Tab:'smeta',ui2SheetRoomIdx:null})"><span>📋</span><span>Smeta</span></button>
+        </nav>
+        ${sheetHtml}
+      </div>
+    </div>`;
+  }
+
+  // =========================================================================
+  // 15. ASOSIY RENDER VA 3D MOUNT
+  // =========================================================================
+  let lastHyd = null;
+
+  function render() {
+    lastHyd = computeHydraulics();
+    const rootEl = document.getElementById('appRoot');
+    const subEl = document.getElementById('mkSubInfo');
+    const act = getActiveSeries(null);
+    if (subEl) {
+      subEl.textContent = `Faol brend: ${API.BRAND_MAP[STATE.brandId].shortName} · ${act.S.name} · 2 qavat · 7 xona · H = ${lastHyd.Hpump.toFixed(2)} m`;
+    }
+
+    if (STATE.rejim === 'tezkor') {
+      rootEl.innerHTML = renderTezkor(lastHyd);
+      const sr = lastHyd.rows[Math.min(STATE.tezkorSelectedIdx, lastHyd.rows.length - 1)];
+      const slot = document.getElementById('k3dSlotTezkor');
+      if (slot && sr) {
+        K3DMgr.mount(slot, {
+          mode: 'valve', brandId: sr.active.S.brand, seriesId: sr.active.S.id,
+          shape: sr.active.shape, dn: sr.active.dn, headMode: STATE.headMode,
+          setting: sr.calc && sr.calc.settingValue ? sr.calc.settingValue : 3.5, autoRotate: STATE.uzelAuto
+        });
+      }
+      return;
+    }
+
+    if (STATE.rejim === 'ui2') {
+      rootEl.innerHTML = renderMobileUi2(lastHyd);
+      const sheetSlot = document.getElementById('k3dSlotUi2Sheet');
+      if (sheetSlot && STATE.ui2SheetRoomIdx != null && lastHyd.rows[STATE.ui2SheetRoomIdx]) {
+        const sr = lastHyd.rows[STATE.ui2SheetRoomIdx];
+        K3DMgr.mount(sheetSlot, {
+          mode: 'valve', brandId: sr.active.S.brand, seriesId: sr.active.S.id,
+          shape: sr.active.shape, dn: sr.active.dn, headMode: STATE.headMode,
+          setting: sr.calc && sr.calc.settingValue ? sr.calc.settingValue : 3.5, autoRotate: STATE.uzelAuto
+        });
+      } else {
+        const uzelSlot = document.getElementById('k3dSlotUi2Uzel');
+        if (uzelSlot) {
+          const r = lastHyd.rows[Math.min(STATE.uzelRoomIdx, lastHyd.rows.length - 1)];
+          K3DMgr.mount(uzelSlot, {
+            mode: 'room', room: r.rm, headMode: STATE.headMode,
+            camPreset: STATE.uzelCam, setting: r.calc && r.calc.settingValue ? r.calc.settingValue : 3.5,
+            autoRotate: STATE.uzelAuto
+          });
+        }
+      }
+      return;
+    }
+
+    // Desktop rejimi (4 ekran)
+    const dt = STATE.deskTab;
+    const navItems = [
+      ['rad',    '1. Radiator',          `${lastHyd.rows.length} xona`],
+      ['radg',   '2. Rad. gidravlika',   `H=${lastHyd.Hpump.toFixed(1)}m`],
+      ['uzel3d', '3. 3D Radiator Uzeli', 'Trassa 3D'],
+      ['smeta',  '4. Smeta & Vedomost',  'Art. + N']
+    ];
+    let deskBody = '';
+    if (dt === 'rad') deskBody = renderDesktopRad(lastHyd);
+    else if (dt === 'radg') deskBody = renderDesktopRadg(lastHyd);
+    else if (dt === 'uzel3d') deskBody = renderDesktopUzel3d(lastHyd);
+    else deskBody = renderDesktopSmeta(lastHyd);
+
+    rootEl.innerHTML = `<div class="app-desk">
+      <aside class="app-nav" aria-label="Ilova bo‘limlari">
+        <div class="app-nav-h">HVAC PRO · Loyiha</div>
+        ${navItems.map(([id, lbl, badge]) =>
+          `<button type="button" class="app-nav-item${dt === id ? ' on' : ''}" data-desk-tab="${id}" onclick="setState({deskTab:'${id}'})"><span>${lbl}</span><span style="font-size:11px;opacity:.75;">${badge}</span></button>`
+        ).join('')}
+        <div class="app-nav-sep"></div>
+        <div class="app-nav-meta">
+          <div><b>Brend:</b> ${esc(API.BRAND_MAP[STATE.brandId].shortName)}</div>
+          <div><b>Podacha:</b> ${esc(act.S.name)}</div>
+          <div><b>Obratka:</b> ${act.isVk ? 'H-blok 50 mm' : esc(act.retS ? act.retS.name : '—')}</div>
+          <div><b>Harorat:</b> ${STATE.tSup}/${STATE.tRet}°C</div>
+        </div>
+      </aside>
+      <section class="app-main">${deskBody}</section>
+    </div>`;
+
+    // Tegishli 3D oynani yuklash
+    if (dt === 'rad') {
+      const slot = document.getElementById('k3dSlotRad');
+      const r0 = lastHyd.rows[0];
+      if (slot && r0) {
+        K3DMgr.mount(slot, {
+          mode: 'room', room: r0.rm, headMode: STATE.headMode,
+          camPreset: 'podacha', setting: r0.calc && r0.calc.settingValue ? r0.calc.settingValue : 3.5,
+          autoRotate: STATE.uzelAuto
+        });
+      }
+    } else if (dt === 'radg') {
+      const slot = document.getElementById('k3dSlotHyd');
+      const sr = lastHyd.rows[Math.min(STATE.selectedRowIdx, lastHyd.rows.length - 1)];
+      if (slot && sr) {
+        K3DMgr.mount(slot, {
+          mode: 'valve', brandId: sr.active.S.brand, seriesId: sr.active.S.id,
+          shape: sr.active.shape, dn: sr.active.dn, headMode: STATE.headMode,
+          setting: sr.calc && sr.calc.settingValue ? sr.calc.settingValue : 3.5, autoRotate: STATE.uzelAuto
+        });
+      }
+    } else if (dt === 'uzel3d') {
+      const slot = document.getElementById('k3dSlotUzel');
+      const sr = lastHyd.rows[Math.min(STATE.uzelRoomIdx, lastHyd.rows.length - 1)];
+      if (slot && sr) {
+        K3DMgr.mount(slot, {
+          mode: 'room', room: sr.rm, headMode: STATE.headMode,
+          camPreset: STATE.uzelCam, setting: sr.calc && sr.calc.settingValue ? sr.calc.settingValue : 3.5,
+          autoRotate: STATE.uzelAuto
+        });
+      }
+    }
+  }
+
+  // =========================================================================
+  // 16. GLOBAL HANDLERLAR VA TEST HOOK
+  // =========================================================================
+  window.setState = setState;
+  window.setRejim = r => setState({ rejim: r, ui2SheetRoomIdx: null });
+  window.toggleTheme = () => setState({ theme: STATE.theme === 'light' ? 'dark' : 'light' });
+  window.setSeriesAny = sid => {
+    const s = API.SERIES_MAP[sid];
+    if (!s) return;
+    if (s.role === 'hblock_50mm') setState({ connType: 'vk50', hblockSeriesId: sid, brandId: s.brand });
+    else setState({ connType: 'side', supplySeriesId: sid, brandId: s.brand });
+  };
+  window.setRoomOverride = (idx, field, val) => {
+    if (!STATE.rooms[idx]) return;
+    STATE.rooms[idx][field] = val;
+    setState({});
+  };
+  window.selectHydRow = idx => setState({ selectedRowIdx: idx });
+  window.setRowField = (idx, field, val) => {
+    if (!STATE.rooms[idx]) return;
+    STATE.rooms[idx][field] = val === '' ? (field === 'dnMan' ? '' : null) : val;
+    if (field === 'dnMan') STATE.rooms[idx].dpMan = null;
+    setState({ selectedRowIdx: idx });
+  };
+  window.setRowLen = (idx, val) => {
+    const v = Math.max(0.5, +val || 1);
+    if (!STATE.rooms[idx]) return;
+    if (STATE.scheme === 'luchevoy') STATE.rooms[idx].Lray = v;
+    else STATE.rooms[idx].L = v;
+    STATE.rooms[idx].dpMan = null;
+    setState({ selectedRowIdx: idx });
+  };
+  window.toggleNomoOverlay = () => setState({ showOverlay: !STATE.showOverlay });
+  window.setHeadMode3D = md => setState({ headMode: md });
+  window.toggleAuto3D = () => setState({ uzelAuto: !STATE.uzelAuto });
+  window.setUzelCam = cam => {
+    const patch = { uzelCam: cam };
+    if (cam === 'kesim') patch.headMode = 'cutaway';
+    else if (STATE.headMode === 'cutaway') patch.headMode = 'head';
+    setState(patch);
+  };
+  window.openUi2Sheet = idx => setState({ ui2SheetRoomIdx: idx });
+  window.closeUi2Sheet = () => setState({ ui2SheetRoomIdx: null });
+
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') window.closeZoomModal(); });
+
+  window.__ILOVA_MAKET__ = {
+    getState: () => Object.assign({}, STATE),
+    getHydraulics: () => lastHyd,
+    getBrands: () => BRAND_ORDER.slice(),
+    setState,
+    hasWebGL: () => K3DMgr.hasWebGL(),
+    render3DNow: () => K3DMgr.renderNow()
+  };
+
+  setState({});
+})();
+</script>
+</body>
+</html>
