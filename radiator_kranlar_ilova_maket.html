@@ -173,56 +173,49 @@
     margin: 0 !important;
   }
 
-  /* ===== ULTRA-CLEAN TOP ACTIVE VALVE BLOCK (3 ITEMS ONLY) ===== */
-  .valve-hero-btn {
-    width: 100%;
-    text-align: left;
-    background: var(--mk-surface);
-    border: 1.5px solid var(--mk-border);
-    border-radius: var(--mk-radius);
-    padding: 10px 14px;
-    margin-bottom: 12px;
-    box-shadow: var(--mk-shadow);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+  /* ===== CLICKABLE N / <KRAN> TABLE HEADER TRIGGER ===== */
+  table.htab th.th-valve-col {
+    padding: 3px 5px;
+    background: var(--mk-surface-2);
+  }
+  .th-valve-btn {
+    border: 1px solid var(--mk-accent-border);
+    background: var(--mk-accent-soft);
+    color: var(--mk-text);
+    border-radius: 7px;
+    padding: 4px 9px;
     cursor: pointer;
-    transition: border-color .15s ease, box-shadow .15s ease, transform .12s ease;
-  }
-  .valve-hero-btn:hover {
-    border-color: var(--mk-accent);
-    box-shadow: 0 4px 16px rgba(37, 99, 235, .12);
-    transform: translateY(-1px);
-  }
-  .valve-hero-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
-  .valve-photo-box {
-    width: 68px;
-    height: 68px;
-    border-radius: 10px;
-    background: #FFFFFF;
-    border: 1px solid var(--mk-border);
-    padding: 5px;
-    display: flex;
+    display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+    width: 100%;
+    min-width: 78px;
+    transition: all .15s ease;
   }
-  .valve-photo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .valve-hero-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .valve-brand-blue { font-size: 12px; font-weight: 700; color: var(--mk-accent); }
-  .valve-title-bold { font-size: 15.5px; font-weight: 800; color: var(--mk-text); }
-  .valve-switch-hint {
+  .th-valve-btn:hover {
+    background: var(--mk-accent);
+    border-color: var(--mk-accent);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, .25);
+  }
+  .th-valve-btn:hover .th-n-top,
+  .th-valve-btn:hover .th-n-sub { color: #FFFFFF; }
+  .th-n-top { font-size: 11.5px; font-weight: 800; color: var(--mk-text); line-height: 1.1; }
+  .th-n-sub { font-size: 10.5px; font-weight: 700; color: var(--mk-accent); line-height: 1.2; margin-top: 2px; white-space: nowrap; }
+  .mobil-n-trigger {
     border: 1px solid var(--mk-accent-border);
     background: var(--mk-accent-soft);
     color: var(--mk-accent);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 7px 14px;
-    border-radius: 9px;
-    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
   }
+  .mobil-n-trigger:hover { background: var(--mk-accent); color: #fff; border-color: var(--mk-accent); }
 
   /* ===== VETKA & CLEAN HTAB ===== */
   .vetka-card {
@@ -295,8 +288,6 @@
     border-top: 2px solid var(--mk-border-strong);
     border-bottom: 0;
   }
-  .th-n-top { font-size: 11.5px; font-weight: 800; color: var(--mk-text); line-height: 1.1; }
-  .th-n-sub { font-size: 10px; font-weight: 600; color: var(--mk-muted); line-height: 1.15; margin-top: 2px; }
   .n-val-plain {
     font-weight: 800;
     font-size: 12.5px;
@@ -1010,20 +1001,9 @@
     setTxt('tezkorTotalVal', data.totalQ.toFixed(2) + ' kVt · ' + Math.round(data.totalKgh) + ' kg/soat');
   }
 
-  // Only 3 items inside top valve block: Photo + Blue Brand Name + Bold Valve Name
-  function buildValveHeroBtn(S) {
-    return (
-      '<button type="button" class="valve-hero-btn" id="heroValveBtn" onclick="openPicker()">' +
-        '<div class="valve-hero-left">' +
-          '<div class="valve-photo-box"><img src="' + REAL_PHOTOS[S.id] + '" alt="' + valveName(S) + '"></div>' +
-          '<div class="valve-hero-meta">' +
-            '<div class="valve-brand-blue">' + brandLabel(S.brand) + '</div>' +
-            '<div class="valve-title-bold">' + valveName(S) + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<span class="valve-switch-hint">Kran almashtirish</span>' +
-      '</button>'
-    );
+  // Shared clickable table header cell: N / <Kran nomi> ▾
+  function buildValveTh(S) {
+    return '<th class="th-valve-col"><button type="button" class="th-valve-btn" id="thValveTriggerBtn" onclick="openPicker()"><span class="th-n-top">N</span><span class="th-n-sub" id="thValveSub">' + valveShort(S) + ' ▾</span></button></th>';
   }
 
   function renderDesktopGidravlika(data) {
@@ -1072,8 +1052,6 @@
         '</div>' +
       '</div>' +
 
-      buildValveHeroBtn(data.series) +
-
       '<section class="vetka-card">' +
         '<div class="vetka-hd">' +
           '<div class="vetka-title">' +
@@ -1099,7 +1077,7 @@
                 '<th>K</th>' +
                 '<th>kPa</th>' +
                 '<th>kg/soat</th>' +
-                '<th><div class="th-n-top">N</div><div class="th-n-sub" id="thValveSub">' + valveShort(data.series) + '</div></th>' +
+                buildValveTh(data.series) +
               '</tr>' +
             '</thead>' +
             '<tbody>' + rowsHtml + '</tbody>' +
@@ -1119,7 +1097,6 @@
       '<section class="pump-card" aria-label="Nasos parametrlari">' +
         '<div class="pump-box"><div class="pump-k">Nasos parametrlari (Talab bosimi H)</div><div class="pump-v" id="pumpHeadVal">' + data.pumpHeadKpa.toFixed(1) + ' kPa (' + (data.pumpHeadKpa / 9.81).toFixed(2) + ' m)</div></div>' +
         '<div class="pump-box"><div class="pump-k">Jami aylanma suv sarfi (G)</div><div class="pump-v" id="pumpFlowVal">' + (data.totalKgh / 978).toFixed(2) + ' m³/soat (' + Math.round(data.totalKgh) + ' kg/soat)</div></div>' +
-        '<div class="pump-box"><div class="pump-k">Tanlangan radiator krani</div><div class="pump-v">' + valveName(data.series) + '</div></div>' +
       '</section>'
     );
   }
@@ -1149,7 +1126,6 @@
           '<select class="hvac-select" onchange="setAppState({tempMode:this.value})">' + tempOpts + '</select>' +
         '</div>' +
       '</div>' +
-      buildValveHeroBtn(data.series) +
       '<section class="vetka-card">' +
         '<div class="vetka-hd">' +
           '<div class="vetka-title">Gidravlikani hisoblash jadvali</div>' +
@@ -1163,7 +1139,7 @@
                 '<th>Suv sarfi</th>' +
                 '<th>Quvur / Uzunlik</th>' +
                 '<th>ΔP (kPa)</th>' +
-                '<th><div class="th-n-top">N</div><div class="th-n-sub" id="thValveSub">' + valveShort(data.series) + '</div></th>' +
+                buildValveTh(data.series) +
               '</tr>' +
             '</thead>' +
             '<tbody>' + rowsHtml + '</tbody>' +
@@ -1173,7 +1149,6 @@
       '<section class="pump-card">' +
         '<div class="pump-box"><div class="pump-k">Tavsiya etilgan nasos bosimi</div><div class="pump-v" id="tezkorHeadVal">' + data.pumpHeadKpa.toFixed(1) + ' kPa</div></div>' +
         '<div class="pump-box"><div class="pump-k">Umumiy issiqlik / suv sarfi</div><div class="pump-v" id="tezkorTotalVal">' + data.totalQ.toFixed(2) + ' kVt · ' + Math.round(data.totalKgh) + ' kg/soat</div></div>' +
-        '<div class="pump-box"><div class="pump-k">Tanlangan radiator krani</div><div class="pump-v">' + valveName(data.series) + '</div></div>' +
       '</section>'
     );
   }
@@ -1204,17 +1179,12 @@
             '</div>' +
           '</div>' +
           '<div class="mobil-body">' +
-            '<button type="button" class="mobil-kran-btn" id="mobilOpenPickerBtn" onclick="openPicker()">' +
-              '<div class="mobil-kran-img"><img src="' + REAL_PHOTOS[S.id] + '" alt="' + valveName(S) + '"></div>' +
-              '<div style="flex:1 1 auto;min-width:0">' +
-                '<div style="font-size:11px;font-weight:700;color:var(--mk-accent)">' + brandLabel(S.brand) + '</div>' +
-                '<div style="font-size:13.5px;font-weight:800;color:var(--mk-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + valveName(S) + '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 2px;gap:6px">' +
+              '<div>' +
+                '<div style="font-size:12px;font-weight:700">Vetka 1 · 7 ta radiator</div>' +
+                '<div style="font-size:11px;color:var(--mk-muted)">Nasos: <b>' + data.pumpHeadKpa.toFixed(1) + ' kPa</b></div>' +
               '</div>' +
-              '<span style="font-size:11.5px;font-weight:700;color:var(--mk-accent)">O‘zgartirish ›</span>' +
-            '</button>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 2px">' +
-              '<span style="font-size:12px;font-weight:700">Vetka 1 · 7 ta radiator</span>' +
-              '<span style="font-size:11px;color:var(--mk-muted)">Nasos: <b>' + data.pumpHeadKpa.toFixed(1) + ' kPa</b></span>' +
+              '<button type="button" class="mobil-n-trigger" id="thValveTriggerBtnMobil" onclick="openPicker()">N · <span id="thValveSubMobil">' + valveShort(S) + '</span> ▾</button>' +
             '</div>' +
             cardsHtml +
             '<div class="pump-box" style="margin-top:2px">' +
