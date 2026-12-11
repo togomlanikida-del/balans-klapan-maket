@@ -460,12 +460,12 @@
           }
         }
       } else {
-        // Internal chassis inside H1 / H2
-        var inBack = addMesh(chassisGroup, new THREE.BoxGeometry(chW, chH * 0.85, wallT), mats.galvanized, 'inner_chassis_back', 'chassis', false);
-        inBack.position.set(0, chY0 + chH * 0.45, -D * 0.5 + 0.012);
+        // Internal chassis inside H1 / H2 (full core height so coil & air vent sit strictly inside with 0 protrusion!)
+        var inBack = addMesh(chassisGroup, new THREE.BoxGeometry(chW, chH * 0.94, wallT), mats.galvanized, 'inner_chassis_back', 'chassis', false);
+        inBack.position.set(0, chY0 + chH * 0.47, -D * 0.5 + 0.012);
         for (var isx = -1; isx <= 1; isx += 2) {
-          var inSide = addMesh(chassisGroup, new THREE.BoxGeometry(wallT, chH * 0.82, chD * 0.78), mats.galvanized, isx < 0 ? 'inner_side_L' : 'inner_side_R', 'chassis', false);
-          inSide.position.set(isx * chW * 0.5, chY0 + chH * 0.43, -0.006);
+          var inSide = addMesh(chassisGroup, new THREE.BoxGeometry(wallT, chH * 0.94, chD * 0.80), mats.galvanized, isx < 0 ? 'inner_side_L' : 'inner_side_R', 'chassis', false);
+          inSide.position.set(isx * chW * 0.5, chY0 + chH * 0.47, -0.006);
         }
       }
 
@@ -565,7 +565,7 @@
       var coilGroup = new THREE.Group();
       coilGroup.name = 'HeatExchangerCoil';
       // Inclined in UPPER heat-exchange zone above blowers (Рисунок 4-2 / 4-3)
-      var coilSpanX = chW - 0.068;
+      var coilSpanX = chW - 0.084;
       var coilH = H * 0.43;
       var coilCenterY = Math.max(fanDeckY + coilH * 0.5 + 0.025, H * 0.65);
       var coilZ = -0.004;
@@ -623,20 +623,22 @@
         }
       }
 
-      // Brass Header Manifolds + Air Vent + Drain Plug on Piping Side (-sideSign * coilSpanX/2)
-      var hdrX = -sideSign * (coilSpanX * 0.5 + 0.018);
-      var coldHdr = addMesh(coilGroup, new THREE.CylinderGeometry(0.011, 0.011, coilH * 0.88, 16), mats.brass, 'coil_cold_header', 'coil_header', false);
-      coldHdr.position.set(hdrX, 0, -0.006);
+      // Brass Header Manifolds + Air Vent + Drain Plug on Piping Side (strictly clear of portWallX & V-pan!)
+      var hdrX = -sideSign * (coilSpanX * 0.5 + 0.014);
+      var hdrLen = coilH * 0.62;
+      var hdrOffY = 0.024;
+      var coldHdr = addMesh(coilGroup, new THREE.CylinderGeometry(0.0105, 0.0105, hdrLen, 16), mats.brass, 'coil_cold_header', 'coil_header', false);
+      coldHdr.position.set(hdrX, hdrOffY, -0.006);
       if (pipes === 4) {
-        var hotHdr = addMesh(coilGroup, new THREE.CylinderGeometry(0.0085, 0.0085, coilH * 0.72, 14), mats.brass, 'coil_hot_header', 'coil_header', false);
-        hotHdr.position.set(hdrX, 0.01, 0.022);
+        var hotHdr = addMesh(coilGroup, new THREE.CylinderGeometry(0.0082, 0.0082, coilH * 0.58, 14), mats.brass, 'coil_hot_header', 'coil_header', false);
+        hotHdr.position.set(hdrX, hdrOffY + 0.004, 0.022);
       }
       var geoVent = getGeo('air_vent_plug');
       if (geoVent) {
         var ventTop = addMesh(coilGroup, geoVent, mats.brass, 'coil_air_vent', 'valve', true);
-        ventTop.position.set(hdrX, coilH * 0.44 + 0.004, -0.006);
+        ventTop.position.set(hdrX, hdrOffY + hdrLen * 0.5, -0.006);
         var drainBot = addMesh(coilGroup, geoVent, mats.brass, 'coil_drain_plug', 'valve', true);
-        drainBot.position.set(hdrX, -coilH * 0.44 - 0.004, -0.006);
+        drainBot.position.set(hdrX, hdrOffY - hdrLen * 0.5, -0.006);
         drainBot.rotation.x = Math.PI;
       }
 
@@ -744,37 +746,81 @@
       // Always 2 cold ports (G3/4" external or Rc3/4" internal) + feeder tubes from coldHdr
       placePort(coldGeo, 'port_cold_in', yColdIn, zCold, mats.pipeCold, 0.0132);
       placePort(coldGeo, 'port_cold_out', yColdOut, zCold, mats.pipeCold, 0.0132);
-      connectHeaderToPort(hdrToUnit(hdrX, -coilH * 0.22, -0.006), new THREE.Vector3(portX, yColdIn, zCold), 0.0064, mats.copper, 'cold_in');
-      connectHeaderToPort(hdrToUnit(hdrX, coilH * 0.24, -0.006), new THREE.Vector3(portX, yColdOut, zCold), 0.0064, mats.copper, 'cold_out');
+      connectHeaderToPort(hdrToUnit(hdrX, hdrOffY - hdrLen * 0.28, -0.006), new THREE.Vector3(portX, yColdIn, zCold), 0.0064, mats.copper, 'cold_in');
+      connectHeaderToPort(hdrToUnit(hdrX, hdrOffY + hdrLen * 0.28, -0.006), new THREE.Vector3(portX, yColdOut, zCold), 0.0064, mats.copper, 'cold_out');
 
       // 4-pipe adds 2 hot ports (Rc1/2" internal) + feeder tubes from hotHdr -> total 4 water ports!
       if (pipes === 4) {
         placePort(hotGeo, 'port_hot_in', yHotIn, zHot, mats.pipeHot, 0.0116);
         placePort(hotGeo, 'port_hot_out', yHotOut, zHot, mats.pipeHot, 0.0116);
-        connectHeaderToPort(hdrToUnit(hdrX, -coilH * 0.12, 0.022), new THREE.Vector3(portX, yHotIn, zHot), 0.0048, mats.pipeHot, 'hot_in');
-        connectHeaderToPort(hdrToUnit(hdrX, coilH * 0.26, 0.022), new THREE.Vector3(portX, yHotOut, zHot), 0.0048, mats.pipeHot, 'hot_out');
+        connectHeaderToPort(hdrToUnit(hdrX, hdrOffY - hdrLen * 0.16, 0.022), new THREE.Vector3(portX, yHotIn, zHot), 0.0048, mats.pipeHot, 'hot_in');
+        connectHeaderToPort(hdrToUnit(hdrX, hdrOffY + hdrLen * 0.26, 0.022), new THREE.Vector3(portX, yHotOut, zHot), 0.0048, mats.pipeHot, 'hot_out');
       }
 
-      // Optional 3-Way Mixing Valve Assembly (sits inside 128mm side bay on H1/H2 or outside on H3 -> ZERO casing collision!)
+      // Optional 3-Way Mixing Valve Assembly (Midea P.14 Fig 5-16: open-bore T-valve + sealed bypass loop -> return T-tee + cable!)
       if (showValve) {
         var geoVBody = getGeo('valve_3way_brass');
+        var geoVTee = getGeo('valve_tee_brass');
         var geoVAct = getGeo('valve_actuator');
         var portTipX = portX - sideSign * 0.036;
         var valveBaseX = portX - sideSign * 0.078;
-        function addValveSet(yPos, zPos, tag, pipeMat) {
+        var eboxTermX = sideSign * (chW * 0.5 + 0.005);
+        function addValveSet(yInPos, yOutPos, zPos, zBypassOff, bypDrop, rPipe, tag, pipeMat) {
           var vGrp = new THREE.Group();
           vGrp.name = 'Valve3Way_' + tag;
-          vGrp.position.set(valveBaseX, yPos, zPos);
+          vGrp.position.set(valveBaseX, yInPos, zPos);
+
+          // 1. Supply line connection from port_in -> valve AB port + Valve body + Actuator
           var linkLen = Math.abs(valveBaseX - portTipX) + 0.008;
-          var link = addMesh(vGrp, new THREE.CylinderGeometry(0.009, 0.009, linkLen, 14), pipeMat, 'valve_link_' + tag, 'valve', false);
-          link.rotation.z = Math.PI / 2;
-          link.position.set((portTipX - valveBaseX) * 0.5, 0, 0);
+          var linkIn = addMesh(vGrp, new THREE.CylinderGeometry(0.009, 0.009, linkLen, 14), pipeMat, 'valve_link_' + tag, 'valve', false);
+          linkIn.rotation.z = Math.PI / 2;
+          linkIn.position.set((portTipX - valveBaseX) * 0.5, 0, 0);
           if (geoVBody) addMesh(vGrp, geoVBody, mats.brass, 'valve_body_' + tag, 'valve', true);
-          if (geoVAct) addMesh(vGrp, geoVAct, mats.actuatorWhite, 'valve_act_' + tag, 'valve', true);
+          if (geoVAct) {
+            var act = addMesh(vGrp, geoVAct, mats.actuatorWhite, 'valve_act_' + tag, 'valve', true);
+            if (sideSign < 0) act.rotation.y = Math.PI; // keep cable gland pointing inward (+X / -X toward chassis)
+          }
+
+          // 2. Return line pipe nipple + Open-Bore Brass Return T-Tee (`valve_tee_brass`) at yOutPos
+          var dyOut = yOutPos - yInPos;
+          var linkRet = addMesh(vGrp, new THREE.CylinderGeometry(0.009, 0.009, linkLen, 14), pipeMat, 'valve_ret_link_' + tag, 'valve', false);
+          linkRet.rotation.z = Math.PI / 2;
+          linkRet.position.set((portTipX - valveBaseX) * 0.5, dyOut, 0);
+          if (geoVTee) {
+            var rTee = addMesh(vGrp, geoVTee, mats.brass, 'valve_tee_' + tag, 'valve', true);
+            rTee.position.set(0, dyOut, 0);
+            if (zBypassOff > 0) rTee.rotation.x = Math.PI; // point bypass branch socket straight toward +Z / -Z loop!
+          }
+
+          // 3. Sealed Bypass Copper Tube Loop: Port B (-Y down) -> knee -> riser -> Return T-Tee (`B` socket)!
+          var pB0 = new THREE.Vector3(0, -0.032, 0);
+          var pB1 = new THREE.Vector3(0, -bypDrop, 0);
+          var pB2 = new THREE.Vector3(0, -bypDrop, zBypassOff);
+          var pB3 = new THREE.Vector3(0, dyOut, zBypassOff);
+          var pB4 = new THREE.Vector3(0, dyOut, zBypassOff > 0 ? 0.022 : -0.022);
+          addPipeSeg(vGrp, pB0, pB1, rPipe, mats.copper, 'valve_bypass_drop_' + tag, 'valve');
+          addPipeSeg(vGrp, pB1, pB2, rPipe, mats.copper, 'valve_bypass_horz1_' + tag, 'valve');
+          addPipeSeg(vGrp, pB2, pB3, rPipe, mats.copper, 'valve_bypass_riser_' + tag, 'valve');
+          addPipeSeg(vGrp, pB3, pB4, rPipe, mats.copper, 'valve_bypass_horz2_' + tag, 'valve');
+          [pB1, pB2, pB3].forEach(function (kp, ki) {
+            var kEl = addMesh(vGrp, new THREE.SphereGeometry(rPipe * 1.15, 10, 10), mats.copper, 'valve_bypass_elbow_' + tag + '_' + ki, 'valve', false);
+            kEl.position.copy(kp);
+          });
+
+          // 4. Actuator control cable routed cleanly to rear channel -> ElectricBoxGroup!
+          var cableP0 = new THREE.Vector3(sideSign * 0.036, 0.054, 0);
+          var cableP1 = new THREE.Vector3(portX - valveBaseX, 0.054, -0.012);
+          var cableZRear = (-D * 0.5 + 0.024) - zPos;
+          var cableP2 = new THREE.Vector3(portX - valveBaseX - sideSign * 0.012, (H * 0.36) - yInPos, cableZRear);
+          var cableP3 = new THREE.Vector3(eboxTermX - valveBaseX, (H * 0.36) - yInPos, cableZRear);
+          addPipeSeg(vGrp, cableP0, cableP1, 0.0020, mats.darkRecess, 'valve_cable_a_' + tag, 'valve');
+          addPipeSeg(vGrp, cableP1, cableP2, 0.0020, mats.darkRecess, 'valve_cable_b_' + tag, 'valve');
+          addPipeSeg(vGrp, cableP2, cableP3, 0.0020, mats.darkRecess, 'valve_cable_c_' + tag, 'valve');
+
           portsGroup.add(vGrp);
         }
-        addValveSet(yColdIn, zCold, 'cold', mats.pipeCold);
-        if (pipes === 4) addValveSet(yHotIn, zHot, 'hot', mats.pipeHot);
+        addValveSet(yColdIn, yColdOut, zCold, 0.032, 0.048, 0.0064, 'cold', mats.pipeCold);
+        if (pipes === 4) addValveSet(yHotIn, yHotOut, zHot, -0.032, 0.042, 0.0052, 'hot', mats.pipeHot);
       }
 
       // -----------------------------------------------------------
