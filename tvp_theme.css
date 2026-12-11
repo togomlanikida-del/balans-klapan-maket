@@ -1,0 +1,234 @@
+/* ============================================================
+   HVAC PRO — YAGONA DIZAYN TIZIMI (design tokens)
+   Manba fayl: tvp_theme.css
+   Bu fayl build_theme.cjs orqali index.html va barcha maketlarga
+   TVP-THEME-START / TVP-THEME-END belgilari orasiga avtomatik
+   joylanadi. Ranglarni FAQAT shu yerda o'zgartiring.
+   ============================================================ */
+
+/* ---------- 1. BREND PALITRASI (o'zgarmas) ---------- */
+:root{
+  --tvp-navy:#16306F;        /* asosiy brend rangi */
+  --tvp-navy-800:#0E2149;
+  --tvp-navy-600:#20428E;
+  --tvp-navy-300:#8FB0F2;    /* to'q temada matn/aksent uchun */
+  --tvp-red:#E2412A;         /* issiqlik / podacha (borish) */
+  --tvp-red-300:#FF7C66;
+  --tvp-blue:#2E7DD1;        /* obratka (qaytish) / suv */
+  --tvp-blue-300:#6FB2F7;
+  --tvp-teal:#12B5AC;        /* FAQAT ventilyatsiya moduli uchun — boshqa joyda ishlatilmaydi */
+
+  /* ---------- 2. TIPOGRAFIKA ---------- */
+  --font:Inter,"Inter var",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-display:24px; --lh-display:30px;
+  --fs-h1:20px;      --lh-h1:26px;
+  --fs-h2:17px;      --lh-h2:23px;
+  --fs-body:15px;    --lh-body:22px;
+  --fs-sm:13px;      --lh-sm:19px;
+  --fs-xs:11.5px;    --lh-xs:16px;
+  --fw-reg:400; --fw-med:500; --fw-semi:600; --fw-bold:700;
+
+  /* ---------- 3. RADIUS (faqat 8 va 4) ---------- */
+  --r:8px; --r-sm:4px; --r-pill:999px;
+
+  /* ---------- 4. SOYA (chegara: bittadan qattiqroq soya yo'q) ---------- */
+  --shadow:0 2px 8px rgba(22,48,111,.10);
+  --shadow-none:none;
+
+  /* ---------- 5. MASOFA ---------- */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+
+  /* ---------- 6. HARAKAT ---------- */
+  --dur:160ms; --ease:cubic-bezier(.2,.6,.3,1);
+
+  /* ---------- 7. O'LCHAM ---------- */
+  --tap:44px;              /* mobil uchun minimal bosish maydoni */
+  --page-max:1440px;       /* web sahifa maksimal kengligi */
+  --nav-w:248px;           /* chap navigatsiya kengligi */
+}
+
+/* ---------- 8. YORUG' TEMA (default) ---------- */
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --surface-alt:#EDF1F8;
+  --surface-sunken:#E4EAF5;
+  --border:#D3DCEC;
+  --border-strong:#B7C4DC;
+  --text:#0F1B33;           /* #FFFFFF ustida 16.4:1 */
+  --text-muted:#54637E;     /* #FFFFFF ustida 6.6:1 */
+  --text-invert:#FFFFFF;
+
+  --primary:#16306F;
+  --primary-hover:#20428E;
+  --primary-on:#FFFFFF;
+  --primary-soft:#E8EDF8;
+  --primary-border:#B4C3E2;
+
+  --heat:#C9351F;         /* issiqlik aksenti — oq matn ustida 5.23:1 (WCAG AA) */
+  --heat-on:#FFFFFF;
+  --heat-line:#E2412A;    /* faqat chizma/ikonka uchun brend qizili (matn emas) */
+  --heat-soft:#FDECE8;
+  --heat-border:#F3B7AB;
+
+  --supply:#C9351F;         /* podacha (borish) — matn/chiziq */
+  --supply-line:#E2412A;    /* chizmadagi quvur rangi */
+  --return:#1F5FA8;         /* obratka (qaytish) — matn */
+  --return-line:#2E7DD1;
+
+  --success:#0E7A57; --success-soft:#E2F4EE; --success-border:#A8DCC9;
+  --wall-mat:#6D3FC4;        /* o'z materiali berilgan devor (yashil = issiqlik yo'qotmaydigan, band) */
+  --warning:#8A5A00; --warning-soft:#FBF2DF; --warning-border:#E7D2A0;
+  --danger:#B3271A;  --danger-soft:#FCEBE8;  --danger-border:#EFB3A8;
+
+  --table-head:#E9EEF7;
+  --table-zebra:#F7F9FD;
+  /* ★ I318 · «Jadval — issiq pol»: qavat sarlavhasi va «qavat jami» satri.
+     Bobur aka tanlagan ko'rinish (maket bilan bir xil rang). */
+  --jad-qavat-fon:#F4E7DE;
+  --jad-qavat-matn:#A2542B;
+  --jad-qavat-chiziq:#C9885E;
+  --jad-jami-fon:#E3EDF1;
+  --jad-jami-chiziq:#2F5D70;
+  --table-border:#D3DCEC;
+
+  --canvas-bg:#F7F9FC;      /* chizma maydoni foni */
+  --canvas-grid:#DCE4F0;    /* setka */
+  --canvas-grid-major:#C3CFE4;
+  --canvas-wall:#334463;
+  --scrim:rgba(15,27,51,.44);
+  --scene-bg:#EEF2F9;       /* 3D sahna foni */
+  --scene-floor:#DCE3EF;
+  --scene-wall:#9DAFCC;
+}
+
+/* ---------- 9. TO'Q TEMA ---------- */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#080E1C;
+  --surface:#101A2E;
+  --surface-alt:#17223A;
+  --surface-sunken:#0B1424;
+  --border:#293654;
+  --border-strong:#3B4C71;
+  --text:#E9EFFA;           /* #101A2E ustida 14.1:1 */
+  --text-muted:#A0B0CC;     /* #101A2E ustida 7.4:1 */
+  --text-invert:#0F1B33;
+
+  --primary:#8FB0F2;
+  --primary-hover:#A9C3F7;
+  --primary-on:#0E2149;
+  --primary-soft:rgba(143,176,242,.14);
+  --primary-border:rgba(143,176,242,.42);
+
+  --heat:#FF7C66;
+  --heat-on:#3A0D05;
+  --heat-line:#FF6B52;
+  --heat-soft:rgba(255,124,102,.14);
+  --heat-border:rgba(255,124,102,.42);
+
+  --supply:#FF8B76;
+  --supply-line:#FF6B52;
+  --return:#7CBAF8;
+  --return-line:#5AA8F2;
+
+  --success:#5FD3AA; --success-soft:rgba(95,211,170,.13); --success-border:rgba(95,211,170,.38);
+  --wall-mat:#B08BFF;        /* to'q temada yorug'roq siyohrang */
+  --warning:#F2C471; --warning-soft:rgba(242,196,113,.13); --warning-border:rgba(242,196,113,.36);
+  --danger:#FF9282;  --danger-soft:rgba(255,146,130,.13);  --danger-border:rgba(255,146,130,.38);
+
+  --table-head:#1B2740;
+  --table-zebra:#131E33;
+  /* ★ I318 · qorong'i mavzuda o'sha ranglarning juftlari */
+  --jad-qavat-fon:#33221A;
+  --jad-qavat-matn:#D98F61;
+  --jad-qavat-chiziq:#8A5433;
+  --jad-jami-fon:#1E2E36;
+  --jad-jami-chiziq:#7FB6CD;
+  --table-border:#293654;
+
+  --canvas-bg:#0B1424;
+  --canvas-grid:#1B2740;
+  --canvas-grid-major:#263554;
+  --canvas-wall:#B9C8E4;
+  --scrim:rgba(3,7,16,.62);
+  --scene-bg:#0B1424;
+  --scene-floor:#16223A;
+  --scene-wall:#8FA3C6;
+
+  --shadow:0 2px 8px rgba(0,0,0,.36);
+}
+
+/* ---------- 10. ASOS ---------- */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:var(--font);}
+body{background:var(--bg);color:var(--text);}
+select option,select optgroup{background-color:var(--surface);color:var(--text);}
+/* barcha raqamlar bir xil kenglikda — jadval ustunlari tekis turadi */
+table,input,output,.num,.tot,.r b,td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--r-sm);}
+
+/* ---------- 11. UMUMIY PRIMITIVLAR ---------- */
+.tvp-icon{width:24px;height:24px;stroke:currentColor;stroke-width:1.5;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle;}
+.tvp-icon-sm{width:20px;height:20px;}
+
+/* Bitta ekranda BITTA asosiy tugma (CTA) */
+.tvp-cta{display:block;width:100%;min-height:var(--tap);padding:12px 20px;border:none;
+  border-radius:var(--r);background:var(--primary);color:var(--primary-on);
+  font-family:var(--font);font-size:var(--fs-body);font-weight:var(--fw-semi);
+  cursor:pointer;box-shadow:var(--shadow);transition:background var(--dur) var(--ease);}
+.tvp-cta:hover{background:var(--primary-hover);}
+.tvp-cta:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;}
+
+/* Ikkilamchi tugma */
+.tvp-btn{min-height:36px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--r);
+  background:var(--surface);color:var(--primary);font-family:var(--font);
+  font-size:var(--fs-sm);font-weight:var(--fw-med);cursor:pointer;}
+.tvp-btn:hover{border-color:var(--primary-border);background:var(--primary-soft);}
+
+/* Brend jadvali */
+.tvp-table{width:100%;border-collapse:collapse;font-size:var(--fs-xs);
+  background:var(--surface);border-radius:var(--r);overflow:hidden;}
+.tvp-table th,.tvp-table td{border:1px solid var(--table-border);padding:8px 10px;text-align:right;}
+.tvp-table th{background:var(--table-head);color:var(--text);font-weight:var(--fw-semi);}
+.tvp-table tbody tr:nth-child(even) td{background:var(--table-zebra);}
+.tvp-table td:first-child,.tvp-table th:first-child{text-align:left;}
+
+/* Podacha / obratka — semantik ranglar (hech qachon almashmaydi) */
+.tvp-supply{color:var(--supply);}
+.tvp-return{color:var(--return);}
+
+/* Pastdan chiquvchi varaq (mobil) */
+.tvp-sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--surface);
+  border-top:1px solid var(--border);border-radius:var(--r) var(--r) 0 0;
+  box-shadow:var(--shadow);padding:var(--sp-4);max-height:76vh;overflow:auto;
+  transform:translateY(100%);transition:transform var(--dur) var(--ease);}
+.tvp-sheet.on{transform:translateY(0);}
+.tvp-sheet .grip{width:36px;height:4px;border-radius:var(--r-sm);background:var(--border-strong);
+  margin:0 auto var(--sp-3);}
+.tvp-scrim{position:fixed;inset:0;z-index:59;background:var(--scrim);
+  opacity:0;pointer-events:none;transition:opacity var(--dur) var(--ease);}
+.tvp-scrim.on{opacity:1;pointer-events:auto;}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+/* ---------- 12. ESKI NOMLAR BILAN MOSLIK (legacy alias) ----------
+   Ilovada allaqachon ishlatilgan o'zgaruvchi nomlari yangi tokenlarga
+   yo'naltiriladi. Shu tufayli mavjud mantiq/hisob-kitob umuman
+   o'zgarmaydi — faqat ranglar bitta manbadan keladi. */
+:root{
+  --accent:var(--primary);
+  --accent-bg:var(--primary-soft);
+  --accent-bd:var(--primary-border);
+  --good:var(--success);
+  --good-bg:var(--success-soft);
+  --good-bd:var(--success-border);
+  --warm:var(--warning);
+  --warm-bg:var(--warning-soft);
+  --warm-bd:var(--warning-border);
+  --muted:var(--text-muted);
+  --card:var(--surface);
+}
+/* ============================================================ */
