@@ -303,8 +303,8 @@
     color: var(--mk-text);
     white-space: nowrap;
   }
-  .n-val-plain.warn { color: var(--mk-warn-text); }
-  .n-val-plain.err { color: var(--mk-err-text); }
+  .n-val-plain.mk-warn { color: var(--mk-warn-text); }
+  .n-val-plain.mk-err { color: var(--mk-err-text); }
 
   .room-cell { display: flex; align-items: center; gap: 6px; }
   .fl-chip {
@@ -937,8 +937,8 @@
   }
 
   function formatPlainCls(calc) {
-    if (!calc || !calc.ok || calc.status === 'small' || calc.status === 'noise') return 'n-val-plain err';
-    if (calc.status === 'open' || calc.status === 'low_dp') return 'n-val-plain warn';
+    if (!calc || !calc.ok || calc.status === 'small' || calc.status === 'noise') return 'n-val-plain mk-err';
+    if (calc.status === 'open' || calc.status === 'low_dp') return 'n-val-plain mk-warn';
     return 'n-val-plain';
   }
 
