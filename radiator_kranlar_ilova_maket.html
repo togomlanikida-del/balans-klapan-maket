@@ -1681,8 +1681,8 @@ table.u2-tb tr{cursor:pointer;}
 
     h += `<div class="lbl">Kontur harorati</div>
     <div class="row2">
-      <div><div class="lbl" style="font-size:12px;">Podacha (borish), °C</div><input type="number" min="40" max="95" value="${STATE.tSup}" oninput="setState({tSup:+this.value||75})"></div>
-      <div><div class="lbl" style="font-size:12px;">Obratka (qaytish), °C</div><input type="number" min="30" max="85" value="${STATE.tRet}" oninput="setState({tRet:+this.value||65})"></div>
+      <div><div class="lbl" style="font-size:12px;">Podacha (borish), °C</div><input id="inpRadSup" type="number" min="25" max="110" value="${STATE.tSup}" onchange="setState({tSup:Math.max(25,Math.min(110,+this.value||75))})"></div>
+      <div><div class="lbl" style="font-size:12px;">Obratka (qaytish), °C</div><input id="inpRadRet" type="number" min="15" max="100" value="${STATE.tRet}" onchange="setState({tRet:Math.max(15,Math.min(100,+this.value||65))})"></div>
     </div>
     ${STATE.tRet >= STATE.tSup ? '<div class="warn">Obratka podachadan kichik bo‘lishi kerak.</div>' : `<div class="note">O‘rtacha suv harorati: <b>${tAvg.toFixed(1)}°C</b> (Δt = ${hyd.dT}°C).</div>`}`;
 
@@ -1942,7 +1942,7 @@ table.u2-tb tr{cursor:pointer;}
       <div class="k3d-canvas-slot" id="k3dSlotUzel" style="height:100%;" onclick="if(!STATE.uzelPasportOpen)setState({uzelPasportOpen:true})"></div>
       <div class="k3d-hud-top">
         <span class="k3d-pill">${esc(row.rm.name)} · ${esc(radDimText(row.rm))}</span>
-        <span class="k3d-pill" style="color:var(--primary);">${esc(a.S.name)} · N = ${esc(c && c.ok ? c.settingLabel : '—')}</span>
+        ${STATE.uzelPasportOpen ? '' : `<span class="k3d-pill" style="color:var(--primary);">${esc(a.S.name)} · N = ${esc(c && c.ok ? c.settingLabel : '—')}</span>`}
       </div>
       <div class="uzel-cam-bar">
         <button type="button" class="tb ${STATE.uzelCam === 'umumiy' ? 'on' : ''}" onclick="setUzelCam('umumiy')">Umumiy uzel</button>
@@ -2071,8 +2071,8 @@ table.u2-tb tr{cursor:pointer;}
               <option value="Metallopolimer" ${STATE.pipeTip === 'Metallopolimer' ? 'selected' : ''}>Metallopolimer</option>
             </select>
           </div>
-          <div><div class="lbl" style="margin-top:0;">Podacha, °C</div><input type="number" value="${STATE.tSup}" oninput="setState({tSup:+this.value||75})"></div>
-          <div><div class="lbl" style="margin-top:0;">Obratka, °C</div><input type="number" value="${STATE.tRet}" oninput="setState({tRet:+this.value||65})"></div>
+          <div><div class="lbl" style="margin-top:0;">Podacha, °C</div><input id="inpTezSup" type="number" min="25" max="110" value="${STATE.tSup}" onchange="setState({tSup:Math.max(25,Math.min(110,+this.value||75))})"></div>
+          <div><div class="lbl" style="margin-top:0;">Obratka, °C</div><input id="inpTezRet" type="number" min="15" max="100" value="${STATE.tRet}" onchange="setState({tRet:Math.max(15,Math.min(100,+this.value||65))})"></div>
           <div><div class="lbl" style="margin-top:0;">Harorat farqi</div><div class="ok" style="padding:7px;">Δt = <b>${hyd.dT} °C</b></div></div>
         </div>
         <div class="row2">
@@ -2397,8 +2397,16 @@ table.u2-tb tr{cursor:pointer;}
   window.selectHydRow = idx => setState({ selectedRowIdx: idx });
   window.setRowField = (idx, field, val) => {
     if (!STATE.rooms[idx]) return;
-    STATE.rooms[idx][field] = val === '' ? (field === 'dnMan' ? '' : null) : val;
-    if (field === 'dnMan') STATE.rooms[idx].dpMan = null;
+    if (field === 'dnMan') {
+      STATE.rooms[idx].dnMan = val || '';
+      STATE.rooms[idx].dpMan = null;
+    } else if (field === 'qKw') {
+      const qv = Number(val);
+      STATE.rooms[idx].qKw = (Number.isFinite(qv) && qv > 0) ? Math.max(0.05, qv) : 0.1;
+    } else {
+      const nv = Number(val);
+      STATE.rooms[idx][field] = (val === '' || !Number.isFinite(nv) || nv <= 0) ? null : nv;
+    }
     setState({ selectedRowIdx: idx });
   };
   window.setRowLen = (idx, val) => {
