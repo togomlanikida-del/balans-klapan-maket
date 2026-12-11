@@ -399,17 +399,22 @@
 
       if (chassis === 'H3') {
         // Exact H3 Uncased Galvanized Chassis matching mdkh3_ref.png
-        // Rear panel (in ceiling+cutaway mode, cut away right 62% so 3 blowers & R4 coil are clearly visible!)
+        // Rear panel (in ceiling+cutaway mode, cut away piping-side 64% so blowers & R4 coil are clearly visible!)
+        var cutSideSign = -sideSign;
         var h3BackW = (cutaway && mount === 'ceiling') ? L * 0.36 : L;
-        var h3BackX = (cutaway && mount === 'ceiling') ? -L * 0.32 : 0;
-        var backMesh = addMesh(chassisGroup, new THREE.BoxGeometry(h3BackW, H, wallT), cutaway ? mats.galvShell : mats.galvanized, 'h3_back_plate', 'body', false);
+        var h3BackX = (cutaway && mount === 'ceiling') ? (sideSign * L * 0.32) : 0;
+        var backMesh = addMesh(chassisGroup, new THREE.BoxGeometry(h3BackW, H, wallT), (xray || (cutaway && mount === 'ceiling')) ? mats.galvShell : mats.galvanized, 'h3_back_plate', 'body', false);
         backMesh.position.set(h3BackX, H * 0.5, -D * 0.5 + wallT * 0.5);
         backMesh.userData.isCoreBody = true;
 
         // Side walls
         for (var sx = -1; sx <= 1; sx += 2) {
           var sideH = H;
-          var sw = addMesh(chassisGroup, new THREE.BoxGeometry(wallT, sideH, D), (cutaway && sx > 0) ? mats.galvShell : mats.galvanized, sx < 0 ? 'h3_side_L' : 'h3_side_R', 'body', false);
+          var isH3Cut = cutaway && sx === cutSideSign;
+          var swMat = isH3Cut
+            ? new THREE.MeshStandardMaterial({ color: 0xbac2cb, map: galvTex, roughness: 0.42, metalness: 0.72, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide })
+            : (xray ? mats.galvShell : mats.galvanized);
+          var sw = addMesh(chassisGroup, new THREE.BoxGeometry(wallT, sideH, D), swMat, sx < 0 ? 'h3_side_L' : 'h3_side_R', 'body', false);
           sw.position.set(sx * (L * 0.5 - wallT * 0.5), sideH * 0.5, 0);
           sw.userData.isCoreBody = true;
         }
@@ -504,7 +509,8 @@
         if (geoVolute) {
           var vShell = addMesh(fUnit, geoVolute, xray ? mats.voluteDark : mats.voluteDark, 'volute_' + idx, 'blower', true);
           vShell.rotation.y = Math.PI; // discharge points upward + slightly forward (+Z)
-          if (cutaway && idx === fanOffsets.length - 1) {
+          var cutVolIdx = (-sideSign) < 0 ? 0 : (fanOffsets.length - 1);
+          if (cutaway && idx === cutVolIdx) {
             vShell.material = mats.galvShell;
           }
         }
@@ -810,6 +816,7 @@
       // 7. CASED OUTER SHELL (`H1` & `H2`: rounded R44 corners, top ABS bezel, 5-louver dark cavity, centered H1 grille, Opora)
       // -----------------------------------------------------------
       if (chassis === 'H1' || chassis === 'H2') {
+        var cutSideSign = -sideSign; // ALWAYS cut open piping side (-sideSign) so ports/drain/valve appear immediately!
         var R_corn = 0.044;
         var frontZ = D * 0.5;
         var backZ = -D * 0.5;
@@ -818,34 +825,52 @@
         var topBezelH = 0.018;
         var shellH = H - topBezelH;
 
-        // Bottom base frame strip (matches pearl-white casing without overhanging metal lip)
-        var botSkirt = addMesh(unitGroup, new THREE.BoxGeometry(L - 0.16, 0.004, mainD - 0.012), mats.casingWhite, 'casing_bottom_skirt', 'body', false);
+        // Bottom & Rear galvanized core plates span ONLY `chW` (leaving BOTH 128 mm side bays 100% OPEN from rear & bottom!)
+        var botSkirt = addMesh(unitGroup, new THREE.BoxGeometry(chW, 0.004, mainD - 0.012), mats.casingWhite, 'casing_bottom_skirt', 'body', false);
         botSkirt.position.set(0, 0.002, backZ + mainD * 0.5);
         botSkirt.userData.isCoreBody = true;
 
-        // Rear steel frame plate + rear wall-mounting brackets, nameplate & piping knock-out plate (Fig. 10.4.7)
-        var backWall = addMesh(unitGroup, new THREE.BoxGeometry(L - 0.006, shellH, 0.003), (xray || cutaway) ? mats.casingWhite : mats.galvanized, 'casing_back', 'body', false);
+        var backWall = addMesh(unitGroup, new THREE.BoxGeometry(chW, shellH, 0.003), (xray || cutaway) ? mats.casingWhite : mats.galvanized, 'casing_back', 'body', false);
         backWall.position.set(0, shellH * 0.5, backZ + 0.0015);
         backWall.userData.isCoreBody = true;
-        var koPlate = addMesh(unitGroup, new THREE.BoxGeometry(0.092, 0.240, 0.003), mats.aluSilver, 'rear_knockout_plate', 'body', false);
-        koPlate.position.set(-sideSign * (chW * 0.5 + 0.062), Math.min(shellH * 0.55, 0.285), backZ + 0.0015);
-        koPlate.userData.isCoreBody = true;
         for (var wb = -1; wb <= 1; wb += 2) {
           var wBrk = addMesh(unitGroup, new THREE.BoxGeometry(0.042, 0.072, 0.006), mats.galvanized, 'wall_hang_bracket_' + (wb < 0 ? 'L' : 'R'), 'bracket', false);
-          wBrk.position.set(wb * (L * 0.5 - 0.085), shellH - 0.050, backZ - 0.002);
+          wBrk.position.set(wb * (chW * 0.5 - 0.032), shellH - 0.050, backZ - 0.002);
         }
         var nameplate = addMesh(unitGroup, new THREE.BoxGeometry(0.110, 0.062, 0.002), mats.aluSilver, 'rear_nameplate', 'label', false);
         nameplate.position.set(0, H * 0.55, backZ - 0.001);
 
+        // Subtle flush exterior knock-out perforation stamps (Fig. 5-14) on piping side panel (`0.0 mm` flush)
+        if (!xray && !cutaway) {
+          var koSpots = [
+            ['side_ko_drain', drainWorldY, drainZ, 0.011],
+            ['side_ko_cold_in', yColdIn, zCold, 0.014],
+            ['side_ko_cold_out', yColdOut, zCold, 0.014]
+          ];
+          if (pipes === 4) {
+            koSpots.push(['side_ko_hot_in', yHotIn, zHot, 0.012], ['side_ko_hot_out', yHotOut, zHot, 0.012]);
+          }
+          var koOutX = -sideSign * (L * 0.5 - 0.0005);
+          koSpots.forEach(function (ks) {
+            var koRim = addMesh(unitGroup, new THREE.CylinderGeometry(ks[3], ks[3], 0.0008, 20), mats.seamLine, ks[0], 'seam', false);
+            koRim.rotation.z = Math.PI / 2;
+            koRim.position.set(koOutX, ks[1], ks[2]);
+            var koCore = addMesh(unitGroup, new THREE.CylinderGeometry(ks[3] - 0.0016, ks[3] - 0.0016, 0.0010, 20), mats.casingWhite, ks[0] + '_in', 'seam', false);
+            koCore.rotation.z = Math.PI / 2;
+            koCore.position.set(koOutX, ks[1], ks[2]);
+          });
+        }
+
         // Left & Right Metal End Panels (flush 0.0 mm bottom..shellH & R44 corners)
         for (var exS = -1; exS <= 1; exS += 2) {
+          var isCutSide = cutaway && exS === cutSideSign;
           var sideDepth = mainD - R_corn;
           var sideP = addMesh(unitGroup, new THREE.BoxGeometry(0.004, shellH, sideDepth),
-            (cutaway && exS > 0) ? mats.absTop : mats.casingWhite,
+            isCutSide ? mats.absTop : mats.casingWhite,
             'casing_side_' + (exS < 0 ? 'L' : 'R'), 'body', false);
           sideP.position.set(exS * (L * 0.5 - 0.002 + ex * 0.09), shellH * 0.5, backZ + sideDepth * 0.5);
           sideP.userData.isCoreBody = true;
-          if (cutaway && exS > 0) {
+          if (isCutSide) {
             sideP.material = new THREE.MeshStandardMaterial({ color: 0xf4f6f9, transparent: true, opacity: 0.14, depthWrite: false });
           }
 
@@ -853,7 +878,7 @@
           var geoCorner = getGeo(chassis === 'H1' ? 'h1_corner_col' : 'h2_corner_col');
           if (geoCorner) {
             var cH = shellH;
-            var col = addMesh(unitGroup, geoCorner, (cutaway && exS > 0) ? sideP.material : mats.casingWhite, 'casing_corner_' + (exS < 0 ? 'L' : 'R'), 'body', true);
+            var col = addMesh(unitGroup, geoCorner, isCutSide ? sideP.material : mats.casingWhite, 'casing_corner_' + (exS < 0 ? 'L' : 'R'), 'body', true);
             col.scale.y = cH;
             col.rotation.y = exS > 0 ? -Math.PI * 0.5 : Math.PI;
             col.position.set(exS * (L * 0.5 - R_corn + ex * 0.09), cH * 0.5, upperFrontZ - R_corn + ex * 0.12);
@@ -861,7 +886,7 @@
           }
         }
 
-        // Front Metallic Panel Group (slides forward in Exploded, half-cut in Cutaway)
+        // Front Metallic Panel Group (slides forward in Exploded, opens piping half in Cutaway!)
         var frontGroup = new THREE.Group();
         frontGroup.name = 'FrontCasingPanel';
         frontGroup.position.set(0, 0, ex * 0.16);
@@ -872,7 +897,7 @@
           // Full-height smooth white front panel behind/around centered intake grille (`mdkh1_ref.png`)
           var h1FullH = shellH;
           var fpW = cutaway ? flatW * 0.42 : flatW;
-          var fpX = cutaway ? -flatW * 0.29 : 0;
+          var fpX = cutaway ? (sideSign * flatW * 0.29) : 0;
           var upPanel = addMesh(frontGroup, new THREE.BoxGeometry(fpW, h1FullH, 0.004), mats.casingWhite, 'h1_front_upper', 'body', false);
           upPanel.position.set(fpX, h1FullH * 0.5, upperFrontZ - 0.002);
           upPanel.userData.isCoreBody = true;
@@ -886,7 +911,7 @@
           var grH = 0.205;
           var grFullW = L * 0.58;
           var grBoxW = cutaway ? Math.min(grFullW * 0.52, fpW - 0.04) : grFullW;
-          var grBoxX = cutaway ? (fpX + 0.02) : 0;
+          var grBoxX = cutaway ? (fpX - sideSign * 0.02) : 0;
           var grY0 = 0.022;
 
           // Soft dark-grey intake cavity behind slats (#4A525E, not pitch black)
@@ -932,7 +957,7 @@
           var h2BotY = 0.012;
           var h2H = shellH - h2BotY;
           var fp2W = cutaway ? flatW * 0.42 : flatW;
-          var fp2X = cutaway ? -flatW * 0.29 : 0;
+          var fp2X = cutaway ? (sideSign * flatW * 0.29) : 0;
           var h2Panel = addMesh(frontGroup, new THREE.BoxGeometry(fp2W, h2H, 0.005), mats.casingWhite, 'h2_front_smooth', 'body', false);
           h2Panel.position.set(fp2X, h2BotY + h2H * 0.5, frontZ - 0.0025);
           h2Panel.userData.isCoreBody = true;
@@ -946,9 +971,9 @@
           botLip.position.set(fp2X, h2BotY, frontZ - 0.014);
         }
 
-        // Brand Emblem Plaque upper-left (`MDV` / `Midea` / hidden if generic)
+        // Brand Emblem Plaque upper-left (hidden when left half is cutaway so it never floats!)
         var brandTex = makeBrandBadgeTexture(THREE, brandMode);
-        if (brandTex) {
+        if (brandTex && (!cutaway || cutSideSign > 0)) {
           var bMat = new THREE.MeshBasicMaterial({ map: brandTex, transparent: true });
           var bPlane = addMesh(frontGroup, new THREE.PlaneGeometry(0.088, 0.022), bMat, 'brand_emblem', 'brand', false);
           bPlane.position.set(-L * 0.5 + 0.095, H - 0.068, upperFrontZ + 0.0014);
@@ -967,7 +992,7 @@
         var geoLouver = getGeo('louver_blade');
 
         for (var ts = -1; ts <= 1; ts += 2) {
-          if (cutaway && ts > 0) continue;
+          if (cutaway && ts === cutSideSign) continue;
           var rearSideD = mainD - R_corn;
           // Flush top shoulder out to exact ±L/2 and rear backZ
           var shoulder = addMesh(topGroup, new THREE.BoxGeometry(sideCapW, topBezelH, rearSideD), mats.absTop, 'top_shoulder_' + (ts < 0 ? 'L' : 'R'), 'top_abs', false);
@@ -998,7 +1023,7 @@
 
         // Center outlet tray frame (flush top Y = H)
         var trayW = cutaway ? louverLen * 0.44 : louverLen;
-        var trayX = cutaway ? -louverLen * 0.28 : 0;
+        var trayX = cutaway ? (sideSign * louverLen * 0.28) : 0;
         var fRail = addMesh(topGroup, new THREE.BoxGeometry(trayW, topBezelH, 0.026), mats.absTop, 'top_front_rail', 'top_abs', false);
         fRail.position.set(trayX, topBezelH * 0.5, upperFrontZ - 0.013);
         fRail.userData.isCoreBody = true;

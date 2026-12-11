@@ -155,8 +155,8 @@
       aside.side { grid-row: 3; border-right: none; border-top: 1px solid var(--border); overflow: visible; }
       .leg-box { display: none; }
       header.topbar { padding: 8px 10px; }
-      .btn { padding: 4px 6px; font-size: 10.5px; min-height: 29px; }
-      .cam-bar { bottom: 6px; padding: 3px 4px; flex-wrap: nowrap; overflow-x: auto; max-width: calc(100% - 12px); }
+      .btn { padding: 4px 6px; font-size: 10.5px; min-height: 29px; white-space: nowrap; flex-shrink: 0; }
+      .cam-bar { bottom: 6px; padding: 3px 4px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; max-width: calc(100% - 12px); }
     }
   </style>
 </head>
@@ -306,15 +306,16 @@
       <button type="button" class="btn" id="cam-side" onclick="setCamPreset('side')">Yon</button>
       <button type="button" class="btn" id="cam-back" onclick="setCamPreset('back')">Orqa</button>
       <button type="button" class="btn" id="cam-top" onclick="setCamPreset('top')">Tepa</button>
+      <button type="button" class="btn" id="cam-conn" onclick="setCamPreset('conn')">🔧 Podklyucheniye</button>
       <button type="button" class="btn" id="cam-auto" onclick="toggleAuto()">⟳ Aylanish</button>
     </div>
   </main>
 </div>
 
 <script src="three_r128.min.js"></script>
-<script src="lod400/fankoyl-mdv-midea-hisob.js?v=5"></script>
-<script src="lod400/fankoyl-blender-meshes.js?v=5"></script>
-<script src="lod400/fankoyl-3d.js?v=5"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=6"></script>
+<script src="lod400/fankoyl-blender-meshes.js?v=6"></script>
+<script src="lod400/fankoyl-3d.js?v=6"></script>
 <script>
 (function () {
   'use strict';
@@ -602,6 +603,7 @@
     bb.getSize(sz);
     bb.getCenter(ctr);
     orbit.target.copy(ctr);
+    orbit.baseTarget = ctr.clone();
     var maxDim = Math.max(0.45, sz.x, sz.y, sz.z);
     var vFov = 34 * Math.PI / 180;
     var hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * Math.max(0.75, camera.aspect || 1.25));
@@ -665,15 +667,37 @@
     requestRender();
   };
   window.setCamPreset = function (p) {
-    ['iso', 'front', 'side', 'back', 'top'].forEach(function (id) {
-      document.getElementById('cam-' + id).classList.toggle('on', id === p);
+    ['iso', 'front', 'side', 'back', 'top', 'conn'].forEach(function (id) {
+      var el = document.getElementById('cam-' + id);
+      if (el) el.classList.toggle('on', id === p);
     });
+    if (orbit.baseTarget) orbit.target.copy(orbit.baseTarget);
     orbit.dist = orbit.baseDist;
     if (p === 'iso') { orbit.theta = 0.56; orbit.phi = 1.24; }
     else if (p === 'front') { orbit.theta = 0.0; orbit.phi = Math.PI / 2 - 0.185; }
     else if (p === 'side') { orbit.theta = -Math.PI / 2; orbit.phi = Math.PI / 2 - 0.04; }
     else if (p === 'back') { orbit.theta = Math.PI; orbit.phi = Math.PI / 2 - 0.04; }
     else if (p === 'top') { orbit.theta = 0.0; orbit.phi = 0.14; }
+    else if (p === 'conn') {
+      var m = MODEL_BY_ID[STATE.modelId] || MODELS[0];
+      var sSign = STATE.pipeSide === 'right' ? -1 : 1; // +1 = left ports (-X), -1 = right ports (+X)
+      var cX = -sSign * ((m.L * 0.0005) - 0.055);
+      var cY = STATE.mount === 'ceiling'
+        ? (m.D * 0.0005)
+        : ((m.H * 0.00056) + (STATE.showOpora && m.chassis === 'H2' ? 0.045 : 0));
+      var cZ = -(m.D * 0.00018);
+      orbit.target.set(cX, cY, cZ);
+      if (m.chassis === 'H3') {
+        orbit.theta = -sSign * 1.12;
+        orbit.phi = 1.24;
+        orbit.dist = Math.max(0.40, orbit.baseDist * 0.34);
+      } else {
+        // Rear-piping 3/4 (or bottom-rear in ceiling) looking straight into OPEN 128 mm side bay!
+        orbit.theta = sSign > 0 ? (-Math.PI + 0.38) : (Math.PI - 0.38);
+        orbit.phi = STATE.mount === 'ceiling' ? 1.62 : 1.38;
+        orbit.dist = Math.max(0.42, orbit.baseDist * 0.36);
+      }
+    }
     updateCamera();
   };
   window.toggleAuto = function () {
