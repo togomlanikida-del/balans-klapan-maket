@@ -423,7 +423,7 @@
       const md = mode || 'head';
       currentHeadMode = md;
       const isLock = (sNode.role === 'return_lockshield');
-      headGrp.visible = (md === 'head');
+      headGrp.visible = (md === 'head') || (isLock && md === 'cap');
       capGrp.visible = (md === 'cap') && !isLock;
       applyCutaway(md === 'cutaway' || isCutawayForced);
       return refreshDims();
@@ -439,6 +439,18 @@
       if (pr) {
         if (shape === 'osevoy' || shape === 'hblok') pr.rotation.x = ang;
         else pr.rotation.y = ang;
+      }
+      const ls = meshRefs.lockshield_spindle;
+      if (ls) {
+        const turns = sv - rng[0];
+        const liftLs = frac * 0.0024;
+        if (shape === 'osevoy' || shape === 'hblok') {
+          ls.rotation.x = turns * Math.PI * 2.0;
+          ls.position.x = -liftLs;
+        } else {
+          ls.rotation.y = turns * Math.PI * 2.0;
+          ls.position.y = liftLs;
+        }
       }
       const slv = meshRefs.internal_seat_brass_machined;
       if (slv && shape !== 'hblok') {
@@ -538,7 +550,7 @@
   }
 
   return {
-    version: '1.0.0',
+    version: '5.0.0',
     listCatalog: listCatalog,
     getBundle: getMeshesBundle,
     getHisob: getHisobEngine,
