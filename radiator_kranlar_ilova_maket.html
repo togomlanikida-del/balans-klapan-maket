@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HVAC PRO — Rad. gidravlika va Radiator kranlari (8 brend · 34 seriya)</title>
+<title>HVAC PRO — Rad. gidravlika va Radiator kranlari</title>
 <link rel="stylesheet" href="tvp_theme.css">
 <link rel="stylesheet" href="_app_css.css">
 <style>
@@ -18,15 +18,8 @@
     --mk-accent: #2563EB;
     --mk-accent-soft: #EFF6FF;
     --mk-accent-border: #BFDBFE;
-    --mk-ok-bg: #ECFDF5;
-    --mk-ok-text: #047857;
-    --mk-ok-border: #A7F3D0;
-    --mk-warn-bg: #FFFBEB;
     --mk-warn-text: #B45309;
-    --mk-warn-border: #FDE68A;
-    --mk-err-bg: #FEF2F2;
     --mk-err-text: #B91C1C;
-    --mk-err-border: #FECACA;
     --mk-shadow: 0 2px 10px rgba(15, 23, 42, .05);
     --mk-shadow-lg: 0 18px 48px rgba(15, 23, 42, .16);
     --mk-radius: 12px;
@@ -42,15 +35,8 @@
     --mk-accent: #3B82F6;
     --mk-accent-soft: rgba(59, 130, 246, .16);
     --mk-accent-border: rgba(96, 165, 250, .4);
-    --mk-ok-bg: rgba(16, 185, 129, .15);
-    --mk-ok-text: #6EE7B7;
-    --mk-ok-border: rgba(52, 211, 153, .35);
-    --mk-warn-bg: rgba(245, 158, 11, .16);
     --mk-warn-text: #FCD34D;
-    --mk-warn-border: rgba(251, 191, 36, .35);
-    --mk-err-bg: rgba(239, 68, 68, .18);
     --mk-err-text: #FCA5A5;
-    --mk-err-border: rgba(248, 113, 113, .38);
     --mk-shadow: 0 2px 14px rgba(0, 0, 0, .35);
     --mk-shadow-lg: 0 20px 56px rgba(0, 0, 0, .55);
   }
@@ -67,7 +53,7 @@
     overflow-x: hidden;
   }
 
-  /* ===== TOP BAR (ONLY compact mode switcher + theme toggle) ===== */
+  /* ===== TOP BAR ===== */
   .mk-topbar {
     position: sticky;
     top: 0;
@@ -99,27 +85,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    letter-spacing: -0.3px;
     flex-shrink: 0;
   }
-  .mk-brand-txt {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .mk-brand-title {
-    font-weight: 700;
-    font-size: 13px;
-    color: var(--mk-text);
-    white-space: nowrap;
-  }
-  .mk-brand-sub {
-    font-size: 11px;
-    color: var(--mk-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .mk-brand-txt { display: flex; flex-direction: column; min-width: 0; }
+  .mk-brand-title { font-weight: 700; font-size: 13px; color: var(--mk-text); white-space: nowrap; }
+  .mk-brand-sub { font-size: 11px; color: var(--mk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mk-mode-sw {
     display: flex;
     align-items: center;
@@ -139,7 +109,6 @@
     padding: 6px 12px;
     border-radius: 7px;
     cursor: pointer;
-    transition: all .15s ease;
     white-space: nowrap;
   }
   .mk-mode-btn:hover { color: var(--mk-text); }
@@ -147,11 +116,6 @@
     background: var(--mk-surface);
     color: var(--mk-accent);
     box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
-  }
-  .mk-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
   .mk-theme-btn {
     border: 1px solid var(--mk-border);
@@ -166,14 +130,8 @@
   }
   .mk-theme-btn:hover { border-color: var(--mk-accent); color: var(--mk-accent); }
 
-  /* ===== MAIN CONTAINER ===== */
-  .mk-wrap {
-    max-width: 1460px;
-    margin: 0 auto;
-    padding: 14px 16px 36px;
-  }
-
-  /* ===== HVAC PRO AUTHENTIC RAD. GIDRAVLIKA CONTROLS ===== */
+  /* ===== CONTAINER & CONTROLS ===== */
+  .mk-wrap { max-width: 1460px; margin: 0 auto; padding: 14px 16px 36px; }
   .hvac-sys-bar {
     display: flex;
     align-items: center;
@@ -182,12 +140,7 @@
     gap: 10px;
     margin-bottom: 12px;
   }
-  .hvac-sys-tabs {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
+  .hvac-sys-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .hvac-stab {
     border: 1px solid var(--mk-border);
     background: var(--mk-surface);
@@ -197,7 +150,6 @@
     padding: 7px 14px;
     border-radius: 9px;
     cursor: pointer;
-    transition: all .15s ease;
   }
   .hvac-stab.active {
     background: var(--mk-accent);
@@ -205,12 +157,7 @@
     color: #fff;
     box-shadow: 0 2px 8px rgba(37, 99, 235, .25);
   }
-  .hvac-ctx-pills {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .hvac-ctx-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .hvac-select {
     width: auto !important;
     max-width: 240px;
@@ -225,53 +172,33 @@
     cursor: pointer;
     margin: 0 !important;
   }
-  .hvac-xp-group {
-    display: inline-flex;
-    background: var(--mk-surface);
-    border: 1px solid var(--mk-border);
-    border-radius: 8px;
-    padding: 2px;
-    gap: 2px;
-  }
-  .hvac-xp-btn {
-    border: 0;
-    background: transparent;
-    color: var(--mk-muted);
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .hvac-xp-btn.active {
-    background: var(--mk-accent-soft);
-    color: var(--mk-accent);
-  }
 
-  /* ===== ACTIVE VALVE CARD (1-CLICK SWITCHER) ===== */
-  .valve-hero-card {
+  /* ===== ULTRA-CLEAN TOP ACTIVE VALVE BLOCK (3 ITEMS ONLY) ===== */
+  .valve-hero-btn {
+    width: 100%;
+    text-align: left;
     background: var(--mk-surface);
-    border: 1px solid var(--mk-border);
+    border: 1.5px solid var(--mk-border);
     border-radius: var(--mk-radius);
-    padding: 12px 14px;
+    padding: 10px 14px;
     margin-bottom: 12px;
     box-shadow: var(--mk-shadow);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    flex-wrap: wrap;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .12s ease;
   }
-  .valve-hero-left {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    min-width: 0;
-    flex: 1 1 360px;
+  .valve-hero-btn:hover {
+    border-color: var(--mk-accent);
+    box-shadow: 0 4px 16px rgba(37, 99, 235, .12);
+    transform: translateY(-1px);
   }
+  .valve-hero-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
   .valve-photo-box {
-    width: 72px;
-    height: 72px;
+    width: 68px;
+    height: 68px;
     border-radius: 10px;
     background: #FFFFFF;
     border: 1px solid var(--mk-border);
@@ -280,113 +207,24 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    cursor: zoom-in;
-    transition: transform .15s ease, box-shadow .15s ease;
-    position: relative;
   }
-  .valve-photo-box:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, .15);
-    border-color: var(--mk-accent);
-  }
-  .valve-photo-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-  }
-  .valve-hero-meta {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .valve-hero-eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    color: var(--mk-muted);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .valve-brand-tag {
+  .valve-photo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .valve-hero-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .valve-brand-blue { font-size: 12px; font-weight: 700; color: var(--mk-accent); }
+  .valve-title-bold { font-size: 15.5px; font-weight: 800; color: var(--mk-text); }
+  .valve-switch-hint {
+    border: 1px solid var(--mk-accent-border);
     background: var(--mk-accent-soft);
     color: var(--mk-accent);
-    border: 1px solid var(--mk-accent-border);
-    border-radius: 99px;
-    padding: 1px 8px;
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: none;
-  }
-  .valve-hero-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--mk-text);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .valve-hero-sub {
     font-size: 12px;
-    color: var(--mk-muted);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .valve-hero-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .dn-seg {
-    display: inline-flex;
-    background: var(--mk-surface-2);
-    border: 1px solid var(--mk-border);
-    border-radius: 8px;
-    padding: 2px;
-    gap: 2px;
-  }
-  .dn-btn {
-    border: 0;
-    background: transparent;
-    color: var(--mk-muted);
-    font-size: 11.5px;
     font-weight: 700;
-    padding: 5px 9px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .dn-btn.active {
-    background: var(--mk-surface);
-    color: var(--mk-accent);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
-  }
-  .btn-change-valve {
-    border: 1px solid var(--mk-accent);
-    background: var(--mk-accent);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 8px 15px;
+    padding: 7px 14px;
     border-radius: 9px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, .25);
-    transition: all .15s ease;
+    flex-shrink: 0;
     white-space: nowrap;
   }
-  .btn-change-valve:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
-  /* ===== VETKA HEADER & 16-COL HTAB ===== */
+  /* ===== VETKA & CLEAN HTAB ===== */
   .vetka-card {
     background: var(--mk-surface);
     border: 1px solid var(--mk-border);
@@ -423,21 +261,8 @@
     border: 1px solid var(--mk-border);
     color: var(--mk-muted);
   }
-  .vetka-hint {
-    font-size: 11.5px;
-    color: var(--mk-muted);
-  }
-  .htab-scroll {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  table.htab {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-    min-width: 1080px;
-  }
+  .htab-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.htab { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 980px; }
   table.htab th {
     background: var(--mk-surface-2);
     color: var(--mk-muted);
@@ -452,7 +277,7 @@
   table.htab th:first-child { text-align: left; padding-left: 12px; }
   table.htab th:last-child { border-right: 0; }
   table.htab td {
-    padding: 6px 6px;
+    padding: 7px 6px;
     border-bottom: 1px solid var(--mk-border);
     border-right: 1px solid var(--mk-border);
     text-align: center;
@@ -463,10 +288,6 @@
   table.htab td:first-child { text-align: left; padding-left: 12px; min-width: 155px; }
   table.htab td:last-child { border-right: 0; }
   table.htab tbody tr:hover { background: var(--mk-accent-soft); }
-  table.htab tbody tr.row-selected {
-    background: var(--mk-accent-soft);
-    box-shadow: inset 3px 0 0 var(--mk-accent);
-  }
   table.htab tfoot td {
     background: var(--mk-surface-2);
     font-weight: 700;
@@ -474,11 +295,18 @@
     border-top: 2px solid var(--mk-border-strong);
     border-bottom: 0;
   }
-  .room-cell {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  .th-n-top { font-size: 11.5px; font-weight: 800; color: var(--mk-text); line-height: 1.1; }
+  .th-n-sub { font-size: 10px; font-weight: 600; color: var(--mk-muted); line-height: 1.15; margin-top: 2px; }
+  .n-val-plain {
+    font-weight: 800;
+    font-size: 12.5px;
+    color: var(--mk-text);
+    white-space: nowrap;
   }
+  .n-val-plain.warn { color: var(--mk-warn-text); }
+  .n-val-plain.err { color: var(--mk-err-text); }
+
+  .room-cell { display: flex; align-items: center; gap: 6px; }
   .fl-chip {
     font-size: 10px;
     font-weight: 700;
@@ -501,15 +329,8 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
-  .cell-inp:focus {
-    outline: none;
-    border-color: var(--mk-accent);
-    box-shadow: 0 0 0 2px var(--mk-accent-soft);
-  }
-  .cell-inp.has-ovr {
-    border-color: var(--mk-accent);
-    background: var(--mk-accent-soft);
-  }
+  .cell-inp:focus { outline: none; border-color: var(--mk-accent); box-shadow: 0 0 0 2px var(--mk-accent-soft); }
+  .cell-inp.has-ovr { border-color: var(--mk-accent); background: var(--mk-accent-soft); }
   .cell-sel {
     width: auto !important;
     min-width: 64px;
@@ -523,181 +344,6 @@
     font-weight: 600;
     margin: 0 !important;
   }
-  .th-kran-btn {
-    border: 1px solid var(--mk-accent-border);
-    background: var(--mk-accent-soft);
-    color: var(--mk-accent);
-    font-weight: 700;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    max-width: 170px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .th-kran-btn:hover { background: var(--mk-accent); color: #fff; }
-  .n-pill {
-    border: 1px solid var(--mk-ok-border);
-    background: var(--mk-ok-bg);
-    color: var(--mk-ok-text);
-    font-weight: 700;
-    font-size: 11.5px;
-    padding: 4px 10px;
-    border-radius: 7px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: transform .1s ease, box-shadow .15s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .n-pill:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15, 23, 42, .12); }
-  .n-pill.warn { background: var(--mk-warn-bg); color: var(--mk-warn-text); border-color: var(--mk-warn-border); }
-  .n-pill.err { background: var(--mk-err-bg); color: var(--mk-err-text); border-color: var(--mk-err-border); }
-  .status-mini {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--mk-muted);
-    white-space: nowrap;
-  }
-  .status-mini.noise { color: var(--mk-err-text); font-weight: 700; }
-
-  /* ===== ROW INSPECTOR CARD (NOMOGRAMMA + REAL PHOTO + GUIDE) ===== */
-  .inspector-card {
-    background: var(--mk-surface);
-    border: 1px solid var(--mk-accent-border);
-    border-radius: var(--mk-radius);
-    box-shadow: var(--mk-shadow);
-    margin-bottom: 12px;
-    overflow: hidden;
-  }
-  .inspector-hd {
-    padding: 10px 14px;
-    background: var(--mk-accent-soft);
-    border-bottom: 1px solid var(--mk-accent-border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .inspector-title {
-    font-weight: 700;
-    font-size: 13px;
-    color: var(--mk-text);
-  }
-  .inspector-close {
-    border: 1px solid var(--mk-border);
-    background: var(--mk-surface);
-    color: var(--mk-text);
-    border-radius: 7px;
-    padding: 4px 10px;
-    font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .inspector-body {
-    display: grid;
-    grid-template-columns: minmax(320px, 1.35fr) minmax(280px, 1fr);
-    gap: 14px;
-    padding: 14px;
-  }
-  @media (max-width: 900px) {
-    .inspector-body { grid-template-columns: 1fr; }
-  }
-  .nomo-panel {
-    background: #FFFFFF;
-    border: 1px solid var(--mk-border);
-    border-radius: 10px;
-    padding: 8px;
-    position: relative;
-  }
-  .nomo-stage {
-    position: relative;
-    width: 100%;
-    cursor: zoom-in;
-  }
-  .nomo-stage img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 6px;
-  }
-  .nomo-stage svg.nomo-overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  .nomo-caption {
-    margin-top: 6px;
-    font-size: 11px;
-    color: #475569;
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .guide-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .guide-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--mk-surface-2);
-    border: 1px solid var(--mk-border);
-    border-radius: 10px;
-    padding: 10px;
-  }
-  .guide-photo {
-    width: 110px;
-    height: 110px;
-    background: #FFFFFF;
-    border: 1px solid var(--mk-border);
-    border-radius: 10px;
-    padding: 6px;
-    flex-shrink: 0;
-    cursor: zoom-in;
-  }
-  .guide-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .guide-big-n {
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--mk-accent);
-    line-height: 1.15;
-  }
-  .guide-metrics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .g-metric {
-    background: var(--mk-surface-2);
-    border: 1px solid var(--mk-border);
-    border-radius: 8px;
-    padding: 6px 9px;
-  }
-  .g-metric-k { font-size: 10.5px; color: var(--mk-muted); }
-  .g-metric-v { font-size: 12.5px; font-weight: 700; color: var(--mk-text); }
-  .guide-callout {
-    background: var(--mk-ok-bg);
-    border: 1px solid var(--mk-ok-border);
-    color: var(--mk-ok-text);
-    border-radius: 9px;
-    padding: 9px 11px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .guide-callout.warn { background: var(--mk-warn-bg); border-color: var(--mk-warn-border); color: var(--mk-warn-text); }
-  .guide-callout.err { background: var(--mk-err-bg); border-color: var(--mk-err-border); color: var(--mk-err-text); }
 
   /* ===== PUMP SUMMARY CARD ===== */
   .pump-card {
@@ -707,7 +353,7 @@
     padding: 12px 14px;
     box-shadow: var(--mk-shadow);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 10px;
   }
   .pump-box {
@@ -720,7 +366,7 @@
   .pump-v { font-size: 15px; font-weight: 800; color: var(--mk-text); margin-top: 2px; }
   .pump-s { font-size: 11px; color: var(--mk-muted); margin-top: 2px; }
 
-  /* ===== VALVE PICKER MODAL / DRAWER ===== */
+  /* ===== CLEAN VALVE PICKER MODAL (8 BRANDS ONLY, ACTIVE BRAND CARDS ONLY) ===== */
   .picker-backdrop {
     position: fixed;
     inset: 0;
@@ -735,8 +381,8 @@
   .picker-backdrop.hidden { display: none; }
   .picker-modal {
     width: 100%;
-    max-width: 1120px;
-    max-height: 90vh;
+    max-width: 980px;
+    max-height: 88vh;
     background: var(--mk-surface);
     border: 1px solid var(--mk-border);
     border-radius: 16px;
@@ -752,13 +398,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
   }
-  .picker-title {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--mk-text);
-  }
+  .picker-title { font-size: 16px; font-weight: 800; color: var(--mk-text); }
   .picker-close {
     border: 1px solid var(--mk-border);
     background: var(--mk-surface-2);
@@ -769,27 +410,22 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .picker-filters {
+  .picker-brands-bar {
     padding: 10px 18px;
     background: var(--mk-surface-2);
     border-bottom: 1px solid var(--mk-border);
     display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .brand-pills {
-    display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: wrap;
   }
   .brand-pill {
     border: 1px solid var(--mk-border);
     background: var(--mk-surface);
     color: var(--mk-muted);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 13px;
     border-radius: 99px;
     cursor: pointer;
     white-space: nowrap;
@@ -800,40 +436,23 @@
     border-color: var(--mk-accent);
     color: #fff;
   }
-  .picker-search-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .picker-search {
-    flex: 1 1 240px;
-    border: 1px solid var(--mk-border);
-    background: var(--mk-surface);
-    color: var(--mk-text);
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 12.5px;
-  }
   .picker-grid {
-    padding: 14px 18px;
+    padding: 16px 18px;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
   }
   .v-card {
     border: 1.5px solid var(--mk-border);
     background: var(--mk-surface);
     border-radius: 12px;
-    padding: 10px;
+    padding: 12px;
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
     cursor: pointer;
     transition: all .15s ease;
-    position: relative;
   }
   .v-card:hover {
     border-color: var(--mk-accent);
@@ -846,124 +465,24 @@
     box-shadow: 0 0 0 2px var(--mk-accent-border);
   }
   .v-card-imgwrap {
-    width: 88px;
-    height: 88px;
+    width: 92px;
+    height: 92px;
     border-radius: 10px;
     background: #FFFFFF;
     border: 1px solid var(--mk-border);
-    padding: 5px;
+    padding: 6px;
     flex-shrink: 0;
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .v-card-imgwrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-  }
-  .v-zoom-btn {
-    position: absolute;
-    right: 4px;
-    bottom: 4px;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    border: 1px solid #CBD5E1;
-    background: rgba(255, 255, 255, .92);
-    color: #0F172A;
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: zoom-in;
-    padding: 0;
-  }
-  .v-card-body {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .v-card-brand {
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--mk-accent);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .v-role-chip {
-    background: var(--mk-surface-2);
-    color: var(--mk-muted);
-    border: 1px solid var(--mk-border);
-    border-radius: 99px;
-    padding: 0 6px;
-    font-size: 10px;
-    font-weight: 600;
-  }
-  .v-card-name {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--mk-text);
-    line-height: 1.3;
-    word-break: break-word;
-  }
-  .v-card-spec {
-    font-size: 11px;
-    color: var(--mk-muted);
-    line-height: 1.3;
-  }
+  .v-card-imgwrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .v-card-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .v-card-brand { font-size: 11.5px; font-weight: 700; color: var(--mk-accent); }
+  .v-card-name { font-size: 13.5px; font-weight: 800; color: var(--mk-text); line-height: 1.3; word-break: break-word; }
 
-  /* ===== PHOTO / NOMOGRAM ZOOM LIGHTBOX ===== */
-  .zoom-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    background: rgba(15, 23, 42, .75);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .zoom-backdrop.hidden { display: none; }
-  .zoom-box {
-    background: #FFFFFF;
-    border-radius: 14px;
-    padding: 14px;
-    max-width: 920px;
-    width: 100%;
-    max-height: 90vh;
-    overflow: auto;
-    box-shadow: var(--mk-shadow-lg);
-    color: #0F172A;
-  }
-  .zoom-hd {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .zoom-stage {
-    position: relative;
-    width: 100%;
-    text-align: center;
-  }
-  .zoom-stage img { max-width: 100%; max-height: 74vh; object-fit: contain; display: block; margin: 0 auto; }
-  .zoom-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-
-  /* ===== MOBILE UI2 (390px) ===== */
-  .mobil-shell-wrap {
-    display: flex;
-    justify-content: center;
-    padding: 6px 0 24px;
-  }
+  /* ===== MOBILE UI2 (390px + 320px ZERO OVERFLOW) ===== */
+  .mobil-shell-wrap { display: flex; justify-content: center; padding: 6px 0 24px; }
   .mobil-frame {
     width: 390px;
     max-width: 100%;
@@ -986,6 +505,25 @@
     justify-content: space-between;
     gap: 8px;
   }
+  .hvac-xp-group {
+    display: inline-flex;
+    background: var(--mk-surface);
+    border: 1px solid var(--mk-border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .hvac-xp-btn {
+    border: 0;
+    background: transparent;
+    color: var(--mk-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .hvac-xp-btn.active { background: var(--mk-accent-soft); color: var(--mk-accent); }
   .mobil-body {
     padding: 10px 12px 24px;
     display: flex;
@@ -997,7 +535,7 @@
   .mobil-kran-btn {
     width: 100%;
     background: var(--mk-surface);
-    border: 1px solid var(--mk-border);
+    border: 1.5px solid var(--mk-border);
     border-radius: 12px;
     padding: 9px 10px;
     display: flex;
@@ -1006,13 +544,14 @@
     text-align: left;
     cursor: pointer;
   }
+  .mobil-kran-btn:hover { border-color: var(--mk-accent); }
   .mobil-kran-img {
-    width: 56px;
-    height: 56px;
+    width: 58px;
+    height: 58px;
     background: #FFFFFF;
     border: 1px solid var(--mk-border);
     border-radius: 8px;
-    padding: 3px;
+    padding: 4px;
     flex-shrink: 0;
   }
   .mobil-kran-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -1020,13 +559,12 @@
     background: var(--mk-surface);
     border: 1px solid var(--mk-border);
     border-radius: 11px;
-    padding: 9px 10px;
+    padding: 9px 11px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
-  /* Bottom sheet inside Mobil Frame */
   .mobil-sheet-bg {
     position: absolute;
     inset: 0;
@@ -1035,7 +573,6 @@
     display: flex;
     align-items: flex-end;
   }
-  .mobil-sheet-bg.hidden { display: none; }
   .mobil-sheet {
     width: 100%;
     max-height: 86%;
@@ -1055,18 +592,15 @@
     font-weight: 700;
     font-size: 13.5px;
   }
-  .mobil-sheet-body {
-    padding: 10px 12px 18px;
-    overflow-y: auto;
-  }
+  .mobil-sheet-body { padding: 10px 12px 18px; overflow-y: auto; }
   .mobil-grid2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .mobil-vcard {
-    border: 1px solid var(--mk-border);
+    border: 1.5px solid var(--mk-border);
     background: var(--mk-surface);
     border-radius: 10px;
     padding: 8px;
@@ -1078,7 +612,7 @@
   .mobil-vcard.selected { border-color: var(--mk-accent); background: var(--mk-accent-soft); }
   .mobil-vcard-img {
     width: 100%;
-    height: 76px;
+    height: 82px;
     background: #FFFFFF;
     border: 1px solid var(--mk-border);
     border-radius: 7px;
@@ -1089,20 +623,12 @@
   }
   .mobil-vcard-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-  /* Responsive flush on <= 460px screens (320px/390px Playwright viewport!) */
   @media (max-width: 480px) {
     .mk-topbar { padding: 8px 10px; }
     .mk-wrap { padding: 10px 8px 24px; }
     .mobil-shell-wrap { padding: 0; }
-    .mobil-frame {
-      width: 100%;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      min-height: 78vh;
-    }
-    .mobil-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .valve-photo-box { width: 60px; height: 60px; }
+    .mobil-frame { width: 100%; border: 0; border-radius: 0; box-shadow: none; min-height: 78vh; }
+    .valve-photo-box { width: 58px; height: 58px; }
   }
 </style>
 </head>
@@ -1113,51 +639,30 @@
     <div class="mk-logo">HP</div>
     <div class="mk-brand-txt">
       <span class="mk-brand-title">HVAC PRO · Rad. gidravlika</span>
-      <span class="mk-brand-sub">8 brend · 34 seriya · Real zavod suratlari va nomogramma</span>
+      <span class="mk-brand-sub">Radiator kranlari va tarmoq hisobi</span>
     </div>
   </div>
-  <nav class="mk-mode-sw" aria-label="Ko'rinish rejimlari">
+  <nav class="mk-mode-sw" aria-label="Ko‘rinish rejimlari">
     <button type="button" class="mk-mode-btn active" data-mode="gidravlika" onclick="setAppState({mode:'gidravlika'})">🖥 Rad. gidravlika (Loyiha)</button>
     <button type="button" class="mk-mode-btn" data-mode="tezkor" onclick="setAppState({mode:'tezkor'})">⚡ Tezkor hisob (Gidravlika)</button>
     <button type="button" class="mk-mode-btn" data-mode="mobil" onclick="setAppState({mode:'mobil'})">📱 Mobil UI2 (390px)</button>
   </nav>
-  <div class="mk-actions">
+  <div>
     <button type="button" class="mk-theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 Qorong‘u</button>
   </div>
 </header>
 
 <main class="mk-wrap" id="appRoot"></main>
 
-<!-- ===== VALVE PICKER MODAL (Desktop & Tezkor) ===== -->
+<!-- ===== VALVE PICKER MODAL (ACTIVE BRAND CARDS ONLY) ===== -->
 <div class="picker-backdrop hidden" id="pickerBackdrop" onclick="if(event.target===this) closePicker()">
   <div class="picker-modal" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
     <div class="picker-hd">
-      <div>
-        <div class="picker-title" id="pickerModalTitle">Radiator kranini tanlang</div>
-        <div style="font-size:11.5px;color:var(--mk-muted)">Haqiqiy zavod surati, turi, nastroyka shkalasi va artikuli bilan (8 ta brend · 34 ta seriya)</div>
-      </div>
+      <div class="picker-title" id="pickerModalTitle">Radiator kranini tanlang</div>
       <button type="button" class="picker-close" onclick="closePicker()">✕ Yopish</button>
     </div>
-    <div class="picker-filters">
-      <div class="brand-pills" id="pickerBrandPills"></div>
-      <div class="picker-search-row">
-        <input type="text" class="picker-search" id="pickerSearchInp" placeholder="Qidirish: TS-90-V, RA-N, Eclipse, AFC, 50 mm, RL-5..." oninput="setPickerSearch(this.value)">
-        <div class="dn-seg" id="pickerDnSeg"></div>
-      </div>
-    </div>
+    <div class="picker-brands-bar" id="pickerBrandPills"></div>
     <div class="picker-grid" id="pickerGrid"></div>
-  </div>
-</div>
-
-<!-- ===== ZOOM LIGHTBOX (Photo or Nomogram) ===== -->
-<div class="zoom-backdrop hidden" id="zoomBackdrop" onclick="if(event.target===this) closeZoom()">
-  <div class="zoom-box">
-    <div class="zoom-hd">
-      <strong id="zoomTitle" style="font-size:14px">Zavod surati</strong>
-      <button type="button" class="picker-close" onclick="closeZoom()">✕ Yopish</button>
-    </div>
-    <div class="zoom-stage" id="zoomStage"></div>
-    <div id="zoomSub" style="margin-top:8px;font-size:12px;color:#475569"></div>
   </div>
 </div>
 
@@ -1172,87 +677,95 @@
     return;
   }
 
-  // ===== REAL FACTORY PHOTO MAP (34 crisp 520x520 white-bg PNGs in assets/kran_real/) =====
+  // Exact 8 clean brand tabs in requested order (no suffixes, no counts)
+  var CLEAN_BRANDS = [
+    { id: 'herz',      label: 'HERZ' },
+    { id: 'danfoss',   label: 'Danfoss' },
+    { id: 'imi',       label: 'IMI Heimeier' },
+    { id: 'giacomini', label: 'Giacomini' },
+    { id: 'ivar',      label: 'IVAR' },
+    { id: 'rbm',       label: 'RBM' },
+    { id: 'far',       label: 'FAR' },
+    { id: 'itap',      label: 'ITAP' }
+  ];
+  var CLEAN_BRAND_MAP = {};
+  CLEAN_BRANDS.forEach(function (b) { CLEAN_BRAND_MAP[b.id] = b.label; });
+
+  // Clean valve display names (0 technical tags like Shkala, Datasheet, Art., AFC, 50 mm H-blok, DN)
+  var CLEAN_VALVE_NAMES = {
+    herz_ts90v:        'HERZ TS-90-V',
+    herz_ts98v:        'HERZ TS-98-V',
+    herz_tsfv:         'HERZ TS-FV',
+    herz_rl5:          'HERZ RL-5',
+    imi_vexact2:       'IMI Heimeier V-exact II',
+    imi_eclipse:       'IMI Heimeier Eclipse',
+    imi_calypso_exact: 'IMI Heimeier Calypso exact',
+    imi_regutec:       'IMI Heimeier Regutec',
+    imi_multilux:      'IMI Heimeier Multilux 4',
+    ivar_vd_vs_n:      'IVAR VD 2101 N / VS 2102 N',
+    ivar_harmonia:     'IVAR HARMONIA',
+    ivar_dd_ds:        'IVAR DD 301 / DS 302',
+    ivar_optima_50:    'IVAR OPTIMA',
+    rbm_2640:          'RBM Serie 2640',
+    rbm_3563_afc:      'RBM Serie 3563',
+    rbm_detentore:     'RBM Detentore',
+    rbm_hblock_50:     'RBM H-blok',
+    gia_ptg:           'Giacomini R401PTG',
+    gia_db:            'Giacomini R401DB',
+    gia_tg:            'Giacomini R401TG',
+    gia_r16_r17:       'Giacomini R16TG / R17TG',
+    gia_r387_r388:     'Giacomini R387 / R388',
+    dan_ran:           'Danfoss RA-N',
+    dan_radv:          'Danfoss RA-DV',
+    dan_rlvs:          'Danfoss RLV-S',
+    dan_rlvks:         'Danfoss RLV-KS',
+    far_1618_1638:     'FAR 1618 / 1638',
+    far_1617_1627:     'FAR 1617 / 1627',
+    far_1410_1415:     'FAR 1410 / 1415',
+    far_1433_1434:     'FAR 1433 / 1434',
+    itap_894_897:      'ITAP 894 / 897',
+    itap_394_395:      'ITAP 394 / 395',
+    itap_396_296:      'ITAP 396 / 296',
+    itap_hblock_894:   'ITAP 305 / 315'
+  };
+
+  var SHORT_SUBTITLES = {
+    herz_ts90v: 'TS-90-V', herz_ts98v: 'TS-98-V', herz_tsfv: 'TS-FV', herz_rl5: 'RL-5',
+    imi_vexact2: 'V-exact II', imi_eclipse: 'Eclipse', imi_calypso_exact: 'Calypso', imi_regutec: 'Regutec', imi_multilux: 'Multilux 4',
+    ivar_vd_vs_n: 'VD/VS-N', ivar_harmonia: 'Harmonia', ivar_dd_ds: 'DD/DS', ivar_optima_50: 'Optima',
+    rbm_2640: 'RBM 2640', rbm_3563_afc: 'RBM 3563', rbm_detentore: 'Detentore', rbm_hblock_50: 'RBM H-blok',
+    gia_ptg: 'R401PTG', gia_db: 'R401DB', gia_tg: 'R401TG', gia_r16_r17: 'R16/R17TG', gia_r387_r388: 'R387/388',
+    dan_ran: 'RA-N', dan_radv: 'RA-DV', dan_rlvs: 'RLV-S', dan_rlvks: 'RLV-KS',
+    far_1618_1638: 'FAR 1618', far_1617_1627: 'FAR 1617', far_1410_1415: 'FAR 1415', far_1433_1434: 'FAR 1433',
+    itap_894_897: 'ITAP 894', itap_394_395: 'ITAP 394', itap_396_296: 'ITAP 396', itap_hblock_894: 'ITAP 305'
+  };
+
   var REAL_PHOTOS = {};
   (HK.SERIES || []).forEach(function (s) {
     REAL_PHOTOS[s.id] = 'assets/kran_real/' + s.id + '.png';
   });
 
-  // Short crisp labels for table column header "N (...)"
-  var SHORT_LABELS = {
-    herz_ts90v: 'TS-90-V',
-    herz_ts98v: 'TS-98-V',
-    herz_tsfv: 'TS-99-FV',
-    herz_rl5: 'RL-5',
-    imi_vexact2: 'V-exact II',
-    imi_eclipse: 'Eclipse AFC',
-    imi_calypso_exact: 'Calypso',
-    imi_regutec: 'Regutec',
-    imi_multilux: 'Multilux 4',
-    ivar_vd_vs_n: 'VD/VS-N',
-    ivar_harmonia: 'Harmonia',
-    ivar_dd_ds: 'DD/DS',
-    ivar_optima_50: 'Optima 50',
-    rbm_2640: 'RBM 2640',
-    rbm_3563_afc: '3563 AFC',
-    rbm_detentore: 'Detentore',
-    rbm_hblock_50: 'RBM 4-way',
-    gia_ptg: 'R401PTG',
-    gia_db: 'R401DB',
-    gia_tg: 'R401TG',
-    gia_r16_r17: 'R16/R17TG',
-    gia_r387_r388: 'R387/388',
-    dan_ran: 'RA-N',
-    dan_radv: 'RA-DV',
-    dan_rlvs: 'RLV-S',
-    dan_rlvks: 'RLV-KS',
-    far_1618_1638: 'FAR 1618',
-    far_1617_1627: 'FAR 1617',
-    far_1410_1415: 'FAR 1415',
-    far_1433_1434: 'FAR 1433',
-    itap_894_897: 'ITAP 894',
-    itap_394_395: 'ITAP 394',
-    itap_396_296: 'ITAP 396',
-    itap_hblock_894: 'ITAP 305 H'
-  };
-
-  function shortSeriesName(s) {
-    return SHORT_LABELS[s.id] || s.name.split('(')[0].trim();
+  function brandLabel(brandId) {
+    return CLEAN_BRAND_MAP[brandId] || brandId;
   }
 
-  function settingScaleText(s, dn) {
-    var dObj = s.dns[dn] || s.dns[Object.keys(s.dns)[0]];
-    if (!dObj) return s.settingUnit || '';
-    if (s.mode === 'afc' && dObj.steps && dObj.steps.length) {
-      var a = dObj.steps[0][0], b = dObj.steps[dObj.steps.length - 1][0];
-      return a + '..' + b + ' l/soat (AFC)';
-    }
-    if (s.mode === 'fixed_kv_return_bal') {
-      return 'Obratka balans' + (dObj.kvFixedXp2K ? ' (Kv=' + dObj.kvFixedXp2K + ')' : '');
-    }
-    if (dObj.g && dObj.g.length) {
-      var minS = dObj.g[0][1], maxS = dObj.g[dObj.g.length - 1][1];
-      return minS + '..' + maxS + ' ' + (s.settingUnit || '');
-    }
-    return dObj.xpNote || s.categoryLabel;
+  function valveName(s) {
+    return CLEAN_VALVE_NAMES[s.id] || s.name;
   }
 
-  function brandNameOf(brandId) {
-    var b = HK.BRAND_MAP[brandId];
-    return b ? b.name : brandId;
+  function valveShort(s) {
+    return SHORT_SUBTITLES[s.id] || valveName(s);
   }
 
   function validShapeFor(s, preferred) {
     var keys = Object.keys(s.shapes || { burchak: 'Burchakli' });
-    if (keys.indexOf(preferred) >= 0) return preferred;
-    return keys[0];
+    return keys.indexOf(preferred) >= 0 ? preferred : keys[0];
   }
 
-  // ===== PIPE & HYDRAULIC HELPERS (authentic HVAC PRO MAG_C = 4187 / ρ) =====
   var PIPE_TYPES = {
-    pex_al: { label: 'PEX-Al-PEX / Ko‘p qatlamli', innerMap: { 16: 12, 20: 16, 25: 20, 32: 26 }, rough: 0.007 },
-    ppr:    { label: 'PP-R PN20', innerMap: { 20: 13.2, 25: 16.6, 32: 21.2, 40: 26.6 }, rough: 0.01 },
-    mis:    { label: 'Mis truba (Cu)', innerMap: { 15: 13, 18: 16, 22: 20, 28: 25 }, rough: 0.0015 }
+    pex_al: { label: 'PEX-Al-PEX / Ko‘p qatlamli', innerMap: { 16: 12, 20: 16, 25: 20, 32: 26 } },
+    ppr:    { label: 'PP-R PN20', innerMap: { 20: 13.2, 25: 16.6, 32: 21.2, 40: 26.6 } },
+    mis:    { label: 'Mis truba (Cu)', innerMap: { 15: 13, 18: 16, 22: 20, 28: 25 } }
   };
 
   var TEMP_MODES = {
@@ -1262,23 +775,17 @@
     '55_45': { t1: 55, t2: 45, label: '55/45 °C · Δt=10' }
   };
 
-  // Single Source of Truth State
+  // Internal calc uses standard DN15 / 2K transparently (zero DN/Xp buttons shown)
   var STATE = {
-    mode: 'gidravlika',       // 'gidravlika' | 'tezkor' | 'mobil'
+    mode: 'gidravlika',
     dark: false,
-    sysType: 'vetka',         // 'vetka' | 'luchevoy'
+    sysType: 'vetka',
     pipeType: 'pex_al',
     tempMode: '75_65',
-    xpMode: '2K',             // '2K' | '1K'
-    seriesId: 'herz_ts90v',   // Default HERZ TS-90-V
-    dn: 'DN15',
-    shape: 'burchak',
+    seriesId: 'herz_ts90v',
     pickerOpen: false,
-    mobilSheet: null,         // null | 'picker' | 'nomo'
-    brandFilter: 'all',
-    searchQuery: '',
-    selectedRowIdx: 0,
-    inspectorOpen: false,     // Opens cleanly when user clicks any row's N cell
+    pickerBrand: 'herz',
+    mobilSheetOpen: false,
     rooms: [
       { id: 1, floor: 1, name: 'Mehmonxona',      qKw: 2.80, dn: 32, lenM: 3.5, manDpKpa: null, manGKgh: null },
       { id: 2, floor: 1, name: 'Yotoqxona',       qKw: 1.85, dn: 32, lenM: 3.0, manDpKpa: null, manGKgh: null },
@@ -1304,10 +811,10 @@
   };
 
   window.openPicker = function () {
-    STATE.brandFilter = 'all';
-    STATE.searchQuery = '';
+    var curS = HK.SERIES_MAP[STATE.seriesId];
+    STATE.pickerBrand = (curS && curS.brand) ? curS.brand : 'herz';
     if (STATE.mode === 'mobil') {
-      STATE.mobilSheet = 'picker';
+      STATE.mobilSheetOpen = true;
       renderApp();
       return;
     }
@@ -1315,95 +822,79 @@
     renderPicker();
     document.getElementById('pickerBackdrop').classList.remove('hidden');
   };
+
   window.closePicker = function () {
     STATE.pickerOpen = false;
+    STATE.mobilSheetOpen = false;
     document.getElementById('pickerBackdrop').classList.add('hidden');
+    if (STATE.mode === 'mobil') renderApp();
   };
-  window.setPickerSearch = function (v) {
-    STATE.searchQuery = v || '';
-    if (STATE.mode === 'mobil' && STATE.mobilSheet === 'picker') {
-      renderMobilPickerGridOnly();
+
+  window.setPickerBrand = function (bid) {
+    STATE.pickerBrand = bid;
+    if (STATE.mode === 'mobil' && STATE.mobilSheetOpen) {
+      renderMobilSheetInner();
     } else {
-      renderPickerGrid();
+      renderPicker();
     }
   };
+
   window.selectSeries = function (sid) {
     var S = HK.SERIES_MAP[sid];
     if (!S) return;
-    var availDns = Object.keys(S.dns || { DN15: 1 });
-    var nextDn = availDns.indexOf(STATE.dn) >= 0 ? STATE.dn : availDns[0];
     STATE.seriesId = sid;
-    STATE.dn = nextDn;
-    STATE.shape = validShapeFor(S, STATE.shape);
+    STATE.pickerBrand = S.brand;
     STATE.pickerOpen = false;
-    STATE.mobilSheet = null;
+    STATE.mobilSheetOpen = false;
     document.getElementById('pickerBackdrop').classList.add('hidden');
     renderApp();
   };
-  window.selectDn = function (dn) {
-    STATE.dn = dn;
-    if (STATE.pickerOpen) renderPicker();
-    renderApp();
-  };
 
-  // ===== HYDRAULIC ROW ENGINE =====
   function computeRows() {
     var tm = TEMP_MODES[STATE.tempMode] || TEMP_MODES['75_65'];
     var pt = PIPE_TYPES[STATE.pipeType] || PIPE_TYPES.pex_al;
     var S = HK.SERIES_MAP[STATE.seriesId];
-    var shape = validShapeFor(S, STATE.shape);
-    var dnUse = (S.dns && S.dns[STATE.dn]) ? STATE.dn : Object.keys(S.dns)[0];
+    var dnKeys = Object.keys(S.dns || { DN15: 1 });
+    var dnUse = dnKeys.indexOf('DN15') >= 0 ? 'DN15' : dnKeys[0];
+    var shape = validShapeFor(S, 'burchak');
     var dT = Math.max(5, tm.t1 - tm.t2);
 
-    // Compute forward cumulative branch heat Q and individual Qr
     var list = STATE.rooms.map(function (r) {
       var qKw = Math.max(0.05, Number(r.qKw) || 0.05);
       var grKgh = (r.manGKgh && r.manGKgh > 0) ? +r.manGKgh : (qKw * 860 / dT);
-      var grM3h = grKgh / 978;
-      var grLs = grKgh / 3600;
       return {
         raw: r,
         qKw: qKw,
         qrKw: qKw,
         grKgh: grKgh,
-        grM3h: grM3h,
-        grLs: grLs,
+        grM3h: grKgh / 978,
+        grLs: grKgh / 3600,
         dnMm: r.dn || 16,
         lenM: Math.max(0.5, Number(r.lenM) || 1)
       };
     });
 
-    // Cumulative downstream Q (vetka mode) or individual branch (luchevoy)
     var runningQ = 0;
     for (var i = list.length - 1; i >= 0; i--) {
-      if (STATE.sysType === 'luchevoy') {
-        list[i].qSegKw = list[i].qrKw;
-      } else {
-        runningQ += list[i].qrKw;
-        list[i].qSegKw = runningQ;
-      }
+      runningQ = STATE.sysType === 'luchevoy' ? list[i].qrKw : (runningQ + list[i].qrKw);
+      list[i].qSegKw = runningQ;
       var segKgh = list[i].qSegKw * 860 / dT;
       list[i].gSegM3h = segKgh / 978;
       list[i].gSegLs = segKgh / 3600;
       var din = (pt.innerMap[list[i].dnMm] || (list[i].dnMm - 4)) / 1000;
       var area = Math.PI * din * din / 4;
       var vel = (segKgh / 978 / 3600) / area;
-      // Darcy-Weisbach approximation for realistic HVAC R (Pa/m) & dP (mm/m)
       var lam = 0.024 + (0.004 / Math.max(0.01, din * 100));
       var rPam = lam * (1 / din) * (978 * vel * vel / 2);
-      var dpMmm = rPam / 9.81;
       var kLocal = STATE.sysType === 'luchevoy' ? 0.25 : 0.30;
-      var dpSegKpa = (rPam * list[i].lenM * (1 + kLocal)) / 1000;
-      list[i].dpMmm = dpMmm;
+      list[i].dpMmm = rPam / 9.81;
       list[i].rPam = rPam;
       list[i].kLocal = kLocal;
-      list[i].dpSegKpa = dpSegKpa;
+      list[i].dpSegKpa = (rPam * list[i].lenM * (1 + kLocal)) / 1000;
     }
 
-    // Standard available branch differential pressure at radiator (typical 10..15 kPa or user override)
     var maxSegSum = list.reduce(function (s, it) { return s + it.dpSegKpa; }, 0);
     var pumpHeadKpa = Math.max(14.5, +(maxSegSum + 10.0).toFixed(1));
-
     var cumPipeKpa = 0;
     for (var j = 0; j < list.length; j++) {
       var it = list[j];
@@ -1412,9 +903,7 @@
       var dpKpa = (it.raw.manDpKpa && it.raw.manDpKpa > 0) ? +it.raw.manDpKpa : autoDpKpa;
       it.autoDpKpa = autoDpKpa;
       it.dpKpa = dpKpa;
-
-      // Exact call to HVAC_RAD_KRANLAR.calcValve
-      var calcRes = HK.calcValve({
+      it.calc = HK.calcValve({
         seriesId: STATE.seriesId,
         dn: dnUse,
         shape: shape,
@@ -1423,93 +912,36 @@
         t1: tm.t1,
         t2: tm.t2,
         dpKpa: dpKpa,
-        xpMode: STATE.xpMode
+        xpMode: '2K'
       });
-      it.calc = calcRes;
-
-      // Nomogram point lookup
-      var nomo = HK.calcNomoPoint(
-        STATE.seriesId,
-        dnUse,
-        shape,
-        dpKpa,
-        it.grKgh,
-        calcRes && calcRes.settingValue != null ? calcRes.settingValue : null
-      );
-      it.nomo = nomo;
     }
-
-    var totalQ = list.reduce(function (a, b) { return a + b.qrKw; }, 0);
-    var totalKgh = list.reduce(function (a, b) { return a + b.grKgh; }, 0);
-    var noiseCount = list.filter(function (it) { return it.calc && it.calc.noiseWarn; }).length;
-    var warnCount = list.filter(function (it) { return it.calc && it.calc.status && it.calc.status !== 'ok'; }).length;
 
     return {
       rows: list,
       pumpHeadKpa: pumpHeadKpa,
-      totalQ: totalQ,
-      totalKgh: totalKgh,
-      noiseCount: noiseCount,
-      warnCount: warnCount,
+      totalQ: list.reduce(function (a, b) { return a + b.qrKw; }, 0),
+      totalKgh: list.reduce(function (a, b) { return a + b.grKgh; }, 0),
       series: S,
-      dnUse: dnUse,
-      shape: shape,
       tm: tm
     };
   }
 
-  function valveColumnLabel(S) {
-    if (!S) return 'N';
-    if (S.mode === 'afc') return 'l/soat (' + shortSeriesName(S) + ')';
-    if (S.mode === 'return_lockshield') return 'Ayl. (' + shortSeriesName(S) + ')';
-    return 'N (' + shortSeriesName(S) + ')';
+  // Plain clean N setting value ONLY: 8.5, 7.5, 8, 6.5, 9, ochiq, kichik, or AFC e.g. 120
+  function formatPlainSetting(calc, series) {
+    if (!calc || !calc.ok) return 'kichik';
+    if (calc.status === 'small') return 'kichik';
+    if (calc.status === 'open') return 'ochiq';
+    if (series && series.mode === 'afc' && calc.afcFlowLh != null) return String(calc.afcFlowLh);
+    if (calc.settingValue != null) return String(calc.settingValue);
+    return String(calc.settingLabel || '—');
   }
 
-  // ===== NOMOGRAM OVERLAY SVG (#0052FF COBALT L-LINE + HALO) =====
-  function buildNomogramSvg(nomo, dpKpa, gKgh) {
-    if (!nomo || !nomo.ok || nomo.noGrid || !nomo.natW || !nomo.natH) return '';
-    var W = nomo.natW, H = nomo.natH;
-    var L = nomo.L, T = nomo.T, R = nomo.R, B = nomo.B;
-    var px = Math.max(L, Math.min(R, nomo.px));
-    var py = Math.max(T, Math.min(B, nomo.py));
-    var badgeTxt = dpKpa.toFixed(1) + ' kPa · ' + Math.round(gKgh) + ' kg/soat';
-    var bx = Math.min(R - 160, Math.max(L + 8, px + 10));
-    var by = Math.max(T + 26, py - 12);
-    return (
-      '<svg class="nomo-overlay" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
-        '<line x1="' + px + '" y1="' + B + '" x2="' + px + '" y2="' + py + '" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round"/>' +
-        '<line x1="' + L + '" y1="' + py + '" x2="' + px + '" y2="' + py + '" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round"/>' +
-        '<line x1="' + px + '" y1="' + B + '" x2="' + px + '" y2="' + py + '" stroke="#0052FF" stroke-width="2.4" stroke-dasharray="9 6" stroke-linecap="round"/>' +
-        '<line x1="' + L + '" y1="' + py + '" x2="' + px + '" y2="' + py + '" stroke="#0052FF" stroke-width="2.4" stroke-dasharray="9 6" stroke-linecap="round"/>' +
-        '<circle cx="' + px + '" cy="' + py + '" r="10" fill="#FFFFFF" stroke="#0052FF" stroke-width="3.2"/>' +
-        '<circle cx="' + px + '" cy="' + py + '" r="3.6" fill="#0052FF"/>' +
-        '<rect x="' + bx + '" y="' + (by - 20) + '" width="154" height="24" rx="6" fill="#0052FF" stroke="#FFFFFF" stroke-width="1.8"/>' +
-        '<text x="' + (bx + 77) + '" y="' + (by - 4) + '" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system,sans-serif" font-size="11.5" font-weight="700">' + badgeTxt + '</text>' +
-      '</svg>'
-    );
+  function formatPlainCls(calc) {
+    if (!calc || !calc.ok || calc.status === 'small' || calc.status === 'noise') return 'n-val-plain err';
+    if (calc.status === 'open' || calc.status === 'low_dp') return 'n-val-plain warn';
+    return 'n-val-plain';
   }
 
-  function formatPillClass(calc) {
-    if (!calc || !calc.ok) return 'n-pill err';
-    if (calc.status === 'small' || calc.status === 'noise') return 'n-pill err';
-    if (calc.status === 'open' || calc.status === 'low_dp') return 'n-pill warn';
-    return 'n-pill';
-  }
-
-  function formatReturnCell(it) {
-    var calc = it.calc;
-    if (!calc) return '—';
-    if (calc.returnValveResult) {
-      return '<b>' + calc.returnValveResult.turns + ' ayl.</b> <span class="status-mini">(' + (calc.returnValveResult.dpObrKpa || 0) + ' kPa)</span>';
-    }
-    if (calc.noiseWarn) return '<span class="status-mini noise">⚠ ΔP &gt; 20 kPa shovqin</span>';
-    if (calc.status === 'open') return '<span class="status-mini" style="color:var(--mk-warn-text)">To‘liq ochiq</span>';
-    if (calc.status === 'small') return '<span class="status-mini noise">DN kichik</span>';
-    if (calc.status === 'low_dp') return '<span class="status-mini" style="color:var(--mk-warn-text)">ΔP past</span>';
-    return '<span class="status-mini">✓ Me’yorida (Kv=' + (calc.kvPicked || calc.kvReq || '—') + ')</span>';
-  }
-
-  // ===== LIVE CELL EDITING WITHOUT STEALING FOCUS =====
   window.onRoomEdit = function (idx, field, valStr, isStructural) {
     var r = STATE.rooms[idx];
     if (!r) return;
@@ -1534,11 +966,8 @@
         r.manGKgh = Number.isFinite(g) && g > 0 ? g : null;
       }
     }
-    if (isStructural) {
-      renderApp();
-    } else {
-      syncHydraulicCellsInPlace();
-    }
+    if (isStructural) renderApp();
+    else syncHydraulicCellsInPlace();
   };
 
   function syncHydraulicCellsInPlace() {
@@ -1555,12 +984,11 @@
       if (q('c-tk-kgh')) q('c-tk-kgh').textContent = Math.round(it.grKgh) + ' kg/soat';
       if (q('c-dpm')) q('c-dpm').textContent = Math.round(it.dpMmm);
       if (q('c-rpa')) q('c-rpa').textContent = Math.round(it.rPam);
-      if (q('c-nbtn')) {
-        var b = q('c-nbtn');
-        b.className = 'c-nbtn ' + formatPillClass(it.calc);
-        b.innerHTML = (it.calc && it.calc.settingLabel ? it.calc.settingLabel : '—') + ' <span style="opacity:.65">🔍</span>';
+      if (q('c-nval')) {
+        var nv = q('c-nval');
+        nv.className = 'c-nval ' + formatPlainCls(it.calc);
+        nv.textContent = formatPlainSetting(it.calc, data.series);
       }
-      if (q('c-ret')) q('c-ret').innerHTML = formatReturnCell(it);
       var dpInp = q('inp-dp');
       if (dpInp && document.activeElement !== dpInp) {
         dpInp.placeholder = it.autoDpKpa.toFixed(1);
@@ -1572,167 +1000,32 @@
         gInp.classList.toggle('has-ovr', !!(it.raw.manGKgh && it.raw.manGKgh > 0));
       }
     });
-    var ftQ = document.getElementById('ftTotalQ');
-    var ftG = document.getElementById('ftTotalG');
-    var ftHead = document.getElementById('ftPumpHeadVal');
-    var pHead = document.getElementById('pumpHeadVal');
-    var pFlow = document.getElementById('pumpFlowVal');
-    var pWarn = document.getElementById('pumpWarnVal');
-    var tkHead = document.getElementById('tezkorHeadVal');
-    var tkTot = document.getElementById('tezkorTotalVal');
-    if (ftQ) ftQ.textContent = data.totalQ.toFixed(2) + ' kVt';
-    if (ftG) ftG.textContent = Math.round(data.totalKgh) + ' kg/soat';
-    if (ftHead) ftHead.textContent = data.pumpHeadKpa.toFixed(1) + ' kPa';
-    if (pHead) pHead.textContent = data.pumpHeadKpa.toFixed(1) + ' kPa (' + (data.pumpHeadKpa / 9.81).toFixed(2) + ' m)';
-    if (pFlow) pFlow.textContent = (data.totalKgh / 978).toFixed(2) + ' m³/soat (' + Math.round(data.totalKgh) + ' kg/soat)';
-    if (pWarn) pWarn.textContent = data.noiseCount > 0 ? ('⚠ ' + data.noiseCount + ' ta shovqin xavfi') : ('0 ta shovqin · ' + (data.warnCount === 0 ? 'Barchasi me’yorida' : data.warnCount + ' ta eslatma'));
-    if (tkHead) tkHead.textContent = data.pumpHeadKpa.toFixed(1) + ' kPa';
-    if (tkTot) tkTot.textContent = data.totalQ.toFixed(2) + ' kVt · ' + Math.round(data.totalKgh) + ' kg/soat';
-    if (STATE.inspectorOpen) {
-      var insEl = document.getElementById('inspectorMount');
-      if (insEl) insEl.innerHTML = buildInspectorHtml(data);
-    }
+    var setTxt = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
+    setTxt('ftTotalQ', data.totalQ.toFixed(2) + ' kVt');
+    setTxt('ftTotalG', Math.round(data.totalKgh) + ' kg/soat');
+    setTxt('ftPumpHeadVal', data.pumpHeadKpa.toFixed(1) + ' kPa');
+    setTxt('pumpHeadVal', data.pumpHeadKpa.toFixed(1) + ' kPa (' + (data.pumpHeadKpa / 9.81).toFixed(2) + ' m)');
+    setTxt('pumpFlowVal', (data.totalKgh / 978).toFixed(2) + ' m³/soat (' + Math.round(data.totalKgh) + ' kg/soat)');
+    setTxt('tezkorHeadVal', data.pumpHeadKpa.toFixed(1) + ' kPa');
+    setTxt('tezkorTotalVal', data.totalQ.toFixed(2) + ' kVt · ' + Math.round(data.totalKgh) + ' kg/soat');
   }
 
-  window.openRowInspector = function (idx) {
-    STATE.selectedRowIdx = idx;
-    STATE.inspectorOpen = true;
-    if (STATE.mode === 'mobil') {
-      STATE.mobilSheet = 'nomo';
-    }
-    renderApp();
-    var el = document.getElementById('inspectorMount');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
-
-  window.closeInspector = function () {
-    STATE.inspectorOpen = false;
-    renderApp();
-  };
-
-  window.openPhotoZoom = function (src, title, sub) {
-    document.getElementById('zoomTitle').textContent = title || 'Zavod krani surati';
-    document.getElementById('zoomStage').innerHTML = '<img src="' + src + '" alt="' + (title || '') + '" style="background:#FFFFFF;border-radius:10px;">';
-    document.getElementById('zoomSub').textContent = sub || '';
-    document.getElementById('zoomBackdrop').classList.remove('hidden');
-  };
-
-  window.openNomoZoom = function (idx) {
-    var data = computeRows();
-    var it = data.rows[idx] || data.rows[0];
-    if (!it || !it.nomo) return;
-    document.getElementById('zoomTitle').textContent = it.raw.name + ' — ' + data.series.name + ' pasport nomogrammasi';
-    var imgSrc = it.nomo.img || HK.resolveSourceImg(data.series.id, data.dnUse);
-    document.getElementById('zoomStage').innerHTML =
-      '<div style="position:relative;display:inline-block;max-width:100%">' +
-        '<img src="' + imgSrc + '" alt="Nomogramma">' +
-        buildNomogramSvg(it.nomo, it.dpKpa, it.grKgh) +
-      '</div>';
-    document.getElementById('zoomSub').textContent = (it.calc && it.calc.guide) ? it.calc.guide : '';
-    document.getElementById('zoomBackdrop').classList.remove('hidden');
-  };
-
-  window.closeZoom = function () {
-    document.getElementById('zoomBackdrop').classList.add('hidden');
-  };
-
-  // ===== SHARED ACTIVE VALVE HERO CARD =====
-  function buildValveHeroCard(data, compactTitle) {
-    var S = data.series;
-    var photo = REAL_PHOTOS[S.id];
-    var dnKeys = Object.keys(S.dns || { DN15: 1 });
-    var dnBtns = ['DN10', 'DN15', 'DN20'].map(function (dn) {
-      var has = dnKeys.indexOf(dn) >= 0;
-      var act = data.dnUse === dn;
-      return '<button type="button" class="dn-btn' + (act ? ' active' : '') + '"' + (has ? '' : ' style="opacity:.45" title="' + dn + ' bu seriyada yo‘q — ' + dnKeys[0] + ' ishlaydi"') + ' onclick="selectDn(\'' + dn + '\')">' + dn + '</button>';
-    }).join('');
-    var scaleStr = settingScaleText(S, data.dnUse);
+  // Only 3 items inside top valve block: Photo + Blue Brand Name + Bold Valve Name
+  function buildValveHeroBtn(S) {
     return (
-      '<section class="valve-hero-card" aria-label="Tanlangan radiator krani">' +
+      '<button type="button" class="valve-hero-btn" id="heroValveBtn" onclick="openPicker()">' +
         '<div class="valve-hero-left">' +
-          '<div class="valve-photo-box" title="Rasmni kattalashtirish" onclick="openPhotoZoom(\'' + photo + '\', \'' + S.name.replace(/'/g, "\\'") + '\', \'' + brandNameOf(S.brand) + ' · ' + S.categoryLabel + ' · ' + scaleStr + '\')">' +
-            '<img src="' + photo + '" alt="' + S.name + '">' +
-          '</div>' +
+          '<div class="valve-photo-box"><img src="' + REAL_PHOTOS[S.id] + '" alt="' + valveName(S) + '"></div>' +
           '<div class="valve-hero-meta">' +
-            '<div class="valve-hero-eyebrow">' +
-              '<span>' + (compactTitle || 'Faol radiator krani') + '</span>' +
-              '<span class="valve-brand-tag">' + brandNameOf(S.brand) + '</span>' +
-              '<span class="v-role-chip">' + S.categoryLabel + '</span>' +
-            '</div>' +
-            '<div class="valve-hero-title">' +
-              '<span>' + S.name + '</span>' +
-            '</div>' +
-            '<div class="valve-hero-sub">' +
-              '<span>📏 O‘lcham: <b>' + data.dnUse + '</b></span>' +
-              '<span>·</span>' +
-              '<span>🎚 Shkala: <b>' + scaleStr + '</b></span>' +
-              '<span>·</span>' +
-              '<span>📄 ' + (S.sourceDoc || 'Zavod pasporti') + '</span>' +
-            '</div>' +
+            '<div class="valve-brand-blue">' + brandLabel(S.brand) + '</div>' +
+            '<div class="valve-title-bold">' + valveName(S) + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="valve-hero-right">' +
-          '<div class="dn-seg" aria-label="DN tanlash">' + dnBtns + '</div>' +
-          '<button type="button" class="btn-change-valve" id="btnOpenPicker" onclick="openPicker()">Kran almashtirish ▾</button>' +
-        '</div>' +
-      '</section>'
+        '<span class="valve-switch-hint">Kran almashtirish</span>' +
+      '</button>'
     );
   }
 
-  // ===== SHARED ROW INSPECTOR (ZAVOD NOMOGRAMMA + REAL PHOTO + GUIDE) =====
-  function buildInspectorHtml(data) {
-    if (!STATE.inspectorOpen) return '';
-    var idx = Math.max(0, Math.min(data.rows.length - 1, STATE.selectedRowIdx || 0));
-    var it = data.rows[idx];
-    var S = data.series;
-    var calc = it.calc || {};
-    var photo = REAL_PHOTOS[S.id];
-    var nomoImg = (it.nomo && it.nomo.img) || HK.resolveSourceImg(S.id, data.dnUse);
-    var svg = buildNomogramSvg(it.nomo, it.dpKpa, it.grKgh);
-    var calloutCls = 'guide-callout' + (calc.status === 'small' || calc.status === 'noise' ? ' err' : (calc.status === 'open' || calc.status === 'low_dp' ? ' warn' : ''));
-    return (
-      '<section class="inspector-card" id="rowInspectorCard">' +
-        '<div class="inspector-hd">' +
-          '<div class="inspector-title">📊 ' + it.raw.name + ' (' + it.raw.floor + '-qavat) — Pasport nomogramma va nastroyka ko‘rsatmasi</div>' +
-          '<button type="button" class="inspector-close" onclick="closeInspector()">✕ Yopish</button>' +
-        '</div>' +
-        '<div class="inspector-body">' +
-          '<div class="nomo-panel">' +
-            '<div class="nomo-stage" onclick="openNomoZoom(' + idx + ')">' +
-              '<img src="' + nomoImg + '" alt="' + S.name + ' nomogramma">' +
-              svg +
-            '</div>' +
-            '<div class="nomo-caption">' +
-              '<span><b style="color:#0052FF">● Kobalt-ko‘k L-chiziq:</b> G = ' + Math.round(it.grKgh) + ' kg/soat · ΔP = ' + it.dpKpa.toFixed(1) + ' kPa</span>' +
-              '<span>Kattalashtirish uchun nomogrammaga bosing 🔍</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="guide-panel">' +
-            '<div class="guide-top">' +
-              '<div class="guide-photo" onclick="openPhotoZoom(\'' + photo + '\', \'' + S.name.replace(/'/g, "\\'") + '\', \'' + brandNameOf(S.brand) + '\')">' +
-                '<img src="' + photo + '" alt="' + S.name + '">' +
-              '</div>' +
-              '<div>' +
-                '<div style="font-size:11px;font-weight:700;color:var(--mk-muted)">' + brandNameOf(S.brand) + ' · ' + data.dnUse + '</div>' +
-                '<div class="guide-big-n">' + (calc.settingLabel || '—') + '</div>' +
-                '<div style="font-size:11.5px;color:var(--mk-muted);margin-top:3px">' + S.name + '</div>' +
-                (calc.settingInterp ? '<div style="font-size:11px;color:var(--mk-accent);font-weight:600;margin-top:2px">Interpolyatsiya: ' + calc.settingInterp + '</div>' : '') +
-              '</div>' +
-            '</div>' +
-            '<div class="guide-metrics">' +
-              '<div class="g-metric"><div class="g-metric-k">Issiqlik yuklama Qr</div><div class="g-metric-v">' + it.qrKw.toFixed(2) + ' kVt</div></div>' +
-              '<div class="g-metric"><div class="g-metric-k">Suv sarfi Gr</div><div class="g-metric-v">' + Math.round(it.grKgh) + ' kg/soat</div></div>' +
-              '<div class="g-metric"><div class="g-metric-k">Bosim pasayishi ΔP</div><div class="g-metric-v">' + it.dpKpa.toFixed(1) + ' kPa</div></div>' +
-              '<div class="g-metric"><div class="g-metric-k">Talab / Tanlangan Kv</div><div class="g-metric-v">' + (calc.kvReq != null ? calc.kvReq : '—') + ' / ' + (calc.kvPicked != null ? calc.kvPicked : '—') + '</div></div>' +
-            '</div>' +
-            '<div class="' + calloutCls + '">🔧 ' + (calc.guide || 'Kran sozlamasi tayyor.') + '</div>' +
-          '</div>' +
-        '</div>' +
-      '</section>'
-    );
-  }
-
-  // ===== MODE 1: RAD. GIDRAVLIKA (LOYIHA) =====
   function renderDesktopGidravlika(data) {
     var pipeOpts = Object.keys(PIPE_TYPES).map(function (k) {
       return '<option value="' + k + '"' + (STATE.pipeType === k ? ' selected' : '') + '>' + PIPE_TYPES[k].label + '</option>';
@@ -1740,17 +1033,14 @@
     var tempOpts = Object.keys(TEMP_MODES).map(function (k) {
       return '<option value="' + k + '"' + (STATE.tempMode === k ? ' selected' : '') + '>Kontur ' + TEMP_MODES[k].label + '</option>';
     }).join('');
-    var isAfc = data.series.mode === 'afc';
-    var colLabel = valveColumnLabel(data.series);
 
     var rowsHtml = data.rows.map(function (it, idx) {
       var r = it.raw;
       var dnOpts = Object.keys((PIPE_TYPES[STATE.pipeType] || PIPE_TYPES.pex_al).innerMap).map(function (d) {
         return '<option value="' + d + '"' + (Number(d) === r.dn ? ' selected' : '') + '>dn' + d + '</option>';
       }).join('');
-      var selCls = (STATE.inspectorOpen && STATE.selectedRowIdx === idx) ? ' class="row-selected"' : '';
       return (
-        '<tr id="hrow-' + idx + '"' + selCls + '>' +
+        '<tr id="hrow-' + idx + '">' +
           '<td><div class="room-cell"><span class="fl-chip">' + r.floor + '-qv</span><b>' + r.name + '</b></div></td>' +
           '<td><span class="c-qseg">' + it.qSegKw.toFixed(2) + '</span></td>' +
           '<td><span class="c-gm3">' + it.gSegM3h.toFixed(3) + '</span></td>' +
@@ -1765,8 +1055,7 @@
           '<td>' + it.kLocal.toFixed(2) + '</td>' +
           '<td><input type="number" step="0.5" min="0.5" class="cell-inp inp-dp' + (r.manDpKpa ? ' has-ovr' : '') + '" value="' + (r.manDpKpa || '') + '" placeholder="' + it.autoDpKpa.toFixed(1) + '" aria-label="' + r.name + ' kPa" oninput="onRoomEdit(' + idx + ',\'manDpKpa\',this.value,false)"></td>' +
           '<td><input type="number" step="5" min="5" class="cell-inp inp-g' + (r.manGKgh ? ' has-ovr' : '') + '" value="' + (r.manGKgh || '') + '" placeholder="' + Math.round(it.grKgh) + '" aria-label="' + r.name + ' kg/soat" oninput="onRoomEdit(' + idx + ',\'manGKgh\',this.value,false)"></td>' +
-          '<td><button type="button" class="c-nbtn ' + formatPillClass(it.calc) + '" onclick="openRowInspector(' + idx + ')">' + (it.calc && it.calc.settingLabel ? it.calc.settingLabel : '—') + ' <span style="opacity:.65">🔍</span></button></td>' +
-          '<td><span class="c-ret">' + formatReturnCell(it) + '</span></td>' +
+          '<td><span class="c-nval ' + formatPlainCls(it.calc) + '">' + formatPlainSetting(it.calc, data.series) + '</span></td>' +
         '</tr>'
       );
     }).join('');
@@ -1780,16 +1069,10 @@
         '<div class="hvac-ctx-pills">' +
           '<select class="hvac-select" aria-label="Truba turi" onchange="setAppState({pipeType:this.value})">' + pipeOpts + '</select>' +
           '<select class="hvac-select" aria-label="Kontur harorati" onchange="setAppState({tempMode:this.value})">' + tempOpts + '</select>' +
-          (isAfc
-            ? '<span class="vetka-badge" style="color:var(--mk-accent);border-color:var(--mk-accent-border)">AFC Avto-oqim (ΔP mustaqil)</span>'
-            : '<div class="hvac-xp-group">' +
-                '<button type="button" class="hvac-xp-btn' + (STATE.xpMode === '2K' ? ' active' : '') + '" onclick="setAppState({xpMode:\'2K\'})">Xp = 2K</button>' +
-                '<button type="button" class="hvac-xp-btn' + (STATE.xpMode === '1K' ? ' active' : '') + '" onclick="setAppState({xpMode:\'1K\'})">Xp = 1K</button>' +
-              '</div>') +
         '</div>' +
       '</div>' +
 
-      buildValveHeroCard(data, 'Radiator krani (tanlangan)') +
+      buildValveHeroBtn(data.series) +
 
       '<section class="vetka-card">' +
         '<div class="vetka-hd">' +
@@ -1797,7 +1080,6 @@
             '<span>Vetka 1 · 2 qavatli uy (7 ta radiator)</span>' +
             '<span class="vetka-badge">' + (STATE.sysType === 'vetka' ? 'Ikki quvurli tarmoq' : 'Kollektorli (luchevoy)') + '</span>' +
           '</div>' +
-          '<div class="vetka-hint">Q, dn, L, kPa yoki kg/soat ni tahrirlang · Pasport nomogramma uchun <b>N</b> katakchasini bosing</div>' +
         '</div>' +
         '<div class="htab-scroll">' +
           '<table class="htab">' +
@@ -1817,8 +1099,7 @@
                 '<th>K</th>' +
                 '<th>kPa</th>' +
                 '<th>kg/soat</th>' +
-                '<th><button type="button" class="th-kran-btn" id="thValveBtn" onclick="openPicker()">' + colLabel + ' ▾</button></th>' +
-                '<th>Obratka / Holat</th>' +
+                '<th><div class="th-n-top">N</div><div class="th-n-sub" id="thValveSub">' + valveShort(data.series) + '</div></th>' +
               '</tr>' +
             '</thead>' +
             '<tbody>' + rowsHtml + '</tbody>' +
@@ -1828,67 +1109,53 @@
                 '<td id="ftTotalQ">' + data.totalQ.toFixed(2) + ' kVt</td>' +
                 '<td colspan="8"></td>' +
                 '<td id="ftTotalG">' + Math.round(data.totalKgh) + ' kg/soat</td>' +
-                '<td colspan="2" style="text-align:left;padding-left:10px;color:var(--mk-muted)">Nasos hisobiy bosimi: <b id="ftPumpHeadVal">' + data.pumpHeadKpa.toFixed(1) + ' kPa</b></td>' +
+                '<td><b id="ftPumpHeadVal">' + data.pumpHeadKpa.toFixed(1) + ' kPa</b></td>' +
               '</tr>' +
             '</tfoot>' +
           '</table>' +
         '</div>' +
       '</section>' +
 
-      '<div id="inspectorMount">' + buildInspectorHtml(data) + '</div>' +
-
       '<section class="pump-card" aria-label="Nasos parametrlari">' +
-        '<div class="pump-box"><div class="pump-k">Nasos parametrlari (Talab bosimi H)</div><div class="pump-v" id="pumpHeadVal">' + data.pumpHeadKpa.toFixed(1) + ' kPa (' + (data.pumpHeadKpa / 9.81).toFixed(2) + ' m)</div><div class="pump-s">Eng uzoq halqa + ' + shortSeriesName(data.series) + ' zaxirasi</div></div>' +
-        '<div class="pump-box"><div class="pump-k">Jami aylanma suv sarfi (G)</div><div class="pump-v" id="pumpFlowVal">' + (data.totalKgh / 978).toFixed(2) + ' m³/soat (' + Math.round(data.totalKgh) + ' kg/soat)</div><div class="pump-s">' + data.tm.label + '</div></div>' +
-        '<div class="pump-box"><div class="pump-k">Faol kran va standart</div><div class="pump-v">' + brandNameOf(data.series.brand) + ' ' + shortSeriesName(data.series) + '</div><div class="pump-s">' + data.dnUse + ' · ' + settingScaleText(data.series, data.dnUse) + '</div></div>' +
-        '<div class="pump-box"><div class="pump-k">Shovqin va gidravlik nazorat</div><div class="pump-v" id="pumpWarnVal">' + (data.noiseCount > 0 ? ('⚠ ' + data.noiseCount + ' ta shovqin xavfi') : ('0 ta shovqin · ' + (data.warnCount === 0 ? 'Barchasi me’yorida' : data.warnCount + ' ta eslatma'))) + '</div><div class="pump-s">ΔP > 20 kPa da avtomatik ogohlantirish</div></div>' +
+        '<div class="pump-box"><div class="pump-k">Nasos parametrlari (Talab bosimi H)</div><div class="pump-v" id="pumpHeadVal">' + data.pumpHeadKpa.toFixed(1) + ' kPa (' + (data.pumpHeadKpa / 9.81).toFixed(2) + ' m)</div></div>' +
+        '<div class="pump-box"><div class="pump-k">Jami aylanma suv sarfi (G)</div><div class="pump-v" id="pumpFlowVal">' + (data.totalKgh / 978).toFixed(2) + ' m³/soat (' + Math.round(data.totalKgh) + ' kg/soat)</div></div>' +
+        '<div class="pump-box"><div class="pump-k">Tanlangan radiator krani</div><div class="pump-v">' + valveName(data.series) + '</div></div>' +
       '</section>'
     );
   }
 
-  // ===== MODE 2: TEZKOR HISOB (GIDRAVLIKA) =====
   function renderTezkorMode(data) {
-    var isAfc = data.series.mode === 'afc';
-    var colLabel = valveColumnLabel(data.series) + ' ▾';
     var tempOpts = Object.keys(TEMP_MODES).map(function (k) {
       return '<option value="' + k + '"' + (STATE.tempMode === k ? ' selected' : '') + '>' + TEMP_MODES[k].label + '</option>';
     }).join('');
     var rowsHtml = data.rows.map(function (it, idx) {
       var r = it.raw;
       return (
-        '<tr id="hrow-' + idx + '"' + (STATE.inspectorOpen && STATE.selectedRowIdx === idx ? ' class="row-selected"' : '') + '>' +
+        '<tr id="hrow-' + idx + '">' +
           '<td><div class="room-cell"><span class="fl-chip">' + (idx + 1) + '</span><b>' + r.name + '</b></div></td>' +
           '<td><input type="number" step="0.05" min="0.05" class="cell-inp" value="' + r.qKw.toFixed(2) + '" oninput="onRoomEdit(' + idx + ',\'qKw\',this.value,false)"></td>' +
           '<td><span class="c-tk-kgh">' + Math.round(it.grKgh) + ' kg/soat</span></td>' +
           '<td>dn' + r.dn + ' (' + r.lenM + ' m)</td>' +
           '<td><input type="number" step="0.5" min="0.5" class="cell-inp inp-dp' + (r.manDpKpa ? ' has-ovr' : '') + '" value="' + (r.manDpKpa || '') + '" placeholder="' + it.autoDpKpa.toFixed(1) + '" oninput="onRoomEdit(' + idx + ',\'manDpKpa\',this.value,false)"></td>' +
-          '<td><button type="button" class="c-nbtn ' + formatPillClass(it.calc) + '" onclick="openRowInspector(' + idx + ')">' + (it.calc && it.calc.settingLabel ? it.calc.settingLabel : '—') + ' 🔍</button></td>' +
-          '<td><span class="c-ret">' + formatReturnCell(it) + '</span></td>' +
+          '<td><span class="c-nval ' + formatPlainCls(it.calc) + '">' + formatPlainSetting(it.calc, data.series) + '</span></td>' +
         '</tr>'
       );
     }).join('');
 
     return (
       '<div class="hvac-sys-bar">' +
-        '<div style="font-weight:800;font-size:15px">⚡ Tezkor hisob · Gidravlikani hisoblash (ui2/tezkor.js)</div>' +
+        '<div style="font-weight:800;font-size:15px">⚡ Tezkor hisob · Gidravlikani hisoblash</div>' +
         '<div class="hvac-ctx-pills">' +
           '<select class="hvac-select" onchange="setAppState({tempMode:this.value})">' + tempOpts + '</select>' +
-          (isAfc
-            ? '<span class="vetka-badge" style="color:var(--mk-accent);border-color:var(--mk-accent-border)">AFC Avto-oqim (ΔP mustaqil)</span>'
-            : '<div class="hvac-xp-group">' +
-                '<button type="button" class="hvac-xp-btn' + (STATE.xpMode === '2K' ? ' active' : '') + '" onclick="setAppState({xpMode:\'2K\'})">Xp = 2K</button>' +
-                '<button type="button" class="hvac-xp-btn' + (STATE.xpMode === '1K' ? ' active' : '') + '" onclick="setAppState({xpMode:\'1K\'})">Xp = 1K</button>' +
-              '</div>') +
         '</div>' +
       '</div>' +
-      buildValveHeroCard(data, 'Tezkor hisob radiator krani') +
+      buildValveHeroBtn(data.series) +
       '<section class="vetka-card">' +
         '<div class="vetka-hd">' +
           '<div class="vetka-title">Gidravlikani hisoblash jadvali</div>' +
-          '<div class="vetka-hint">Har qanday N katakchasini bosing — pasport nomogramma ochiladi</div>' +
         '</div>' +
         '<div class="htab-scroll">' +
-          '<table class="htab" style="min-width:680px">' +
+          '<table class="htab" style="min-width:640px">' +
             '<thead>' +
               '<tr>' +
                 '<th>Radiator / Xona</th>' +
@@ -1896,28 +1163,24 @@
                 '<th>Suv sarfi</th>' +
                 '<th>Quvur / Uzunlik</th>' +
                 '<th>ΔP (kPa)</th>' +
-                '<th><button type="button" class="th-kran-btn" id="thValveBtnTezkor" onclick="openPicker()">' + colLabel + '</button></th>' +
-                '<th>Obratka / Izoh</th>' +
+                '<th><div class="th-n-top">N</div><div class="th-n-sub" id="thValveSub">' + valveShort(data.series) + '</div></th>' +
               '</tr>' +
             '</thead>' +
             '<tbody>' + rowsHtml + '</tbody>' +
           '</table>' +
         '</div>' +
       '</section>' +
-      '<div id="inspectorMount">' + buildInspectorHtml(data) + '</div>' +
       '<section class="pump-card">' +
         '<div class="pump-box"><div class="pump-k">Tavsiya etilgan nasos bosimi</div><div class="pump-v" id="tezkorHeadVal">' + data.pumpHeadKpa.toFixed(1) + ' kPa</div></div>' +
         '<div class="pump-box"><div class="pump-k">Umumiy issiqlik / suv sarfi</div><div class="pump-v" id="tezkorTotalVal">' + data.totalQ.toFixed(2) + ' kVt · ' + Math.round(data.totalKgh) + ' kg/soat</div></div>' +
-        '<div class="pump-box"><div class="pump-k">Tanlangan kran</div><div class="pump-v">' + brandNameOf(data.series.brand) + ' ' + shortSeriesName(data.series) + '</div></div>' +
+        '<div class="pump-box"><div class="pump-k">Tanlangan radiator krani</div><div class="pump-v">' + valveName(data.series) + '</div></div>' +
       '</section>'
     );
   }
 
-  // ===== MODE 3: MOBIL UI2 (390px + 320px ZERO OVERFLOW) =====
   function renderMobilMode(data) {
     var S = data.series;
-    var photo = REAL_PHOTOS[S.id];
-    var cardsHtml = data.rows.map(function (it, idx) {
+    var cardsHtml = data.rows.map(function (it) {
       var r = it.raw;
       return (
         '<div class="mobil-room-card">' +
@@ -1925,7 +1188,7 @@
             '<div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + r.floor + '-qv · ' + r.name + '</div>' +
             '<div style="font-size:11px;color:var(--mk-muted)">' + it.qrKw.toFixed(2) + ' kVt · ' + Math.round(it.grKgh) + ' kg/soat · ΔP ' + it.dpKpa.toFixed(1) + ' kPa</div>' +
           '</div>' +
-          '<button type="button" class="' + formatPillClass(it.calc) + '" style="flex-shrink:0" onclick="openRowInspector(' + idx + ')">' + (it.calc && it.calc.settingLabel ? it.calc.settingLabel : '—') + '</button>' +
+          '<span class="' + formatPlainCls(it.calc) + '" style="flex-shrink:0">' + formatPlainSetting(it.calc, S) + '</span>' +
         '</div>'
       );
     }).join('');
@@ -1942,12 +1205,12 @@
           '</div>' +
           '<div class="mobil-body">' +
             '<button type="button" class="mobil-kran-btn" id="mobilOpenPickerBtn" onclick="openPicker()">' +
-              '<div class="mobil-kran-img"><img src="' + photo + '" alt="' + S.name + '"></div>' +
+              '<div class="mobil-kran-img"><img src="' + REAL_PHOTOS[S.id] + '" alt="' + valveName(S) + '"></div>' +
               '<div style="flex:1 1 auto;min-width:0">' +
-                '<div style="font-size:10.5px;font-weight:700;color:var(--mk-accent)">' + brandNameOf(S.brand) + ' · ' + data.dnUse + '</div>' +
-                '<div style="font-size:13px;font-weight:700;color:var(--mk-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + S.name + '</div>' +
-                '<div style="font-size:11px;color:var(--mk-muted)">' + settingScaleText(S, data.dnUse) + ' · O‘zgartirish ›</div>' +
+                '<div style="font-size:11px;font-weight:700;color:var(--mk-accent)">' + brandLabel(S.brand) + '</div>' +
+                '<div style="font-size:13.5px;font-weight:800;color:var(--mk-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + valveName(S) + '</div>' +
               '</div>' +
+              '<span style="font-size:11.5px;font-weight:700;color:var(--mk-accent)">O‘zgartirish ›</span>' +
             '</button>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 2px">' +
               '<span style="font-size:12px;font-weight:700">Vetka 1 · 7 ta radiator</span>' +
@@ -1959,177 +1222,73 @@
               '<div class="pump-v" style="font-size:13.5px">' + data.totalQ.toFixed(2) + ' kVt · ' + Math.round(data.totalKgh) + ' kg/soat · ' + data.pumpHeadKpa.toFixed(1) + ' kPa</div>' +
             '</div>' +
           '</div>' +
-          buildMobilSheetHtml(data) +
+          buildMobilSheetHtml() +
         '</div>' +
       '</div>'
     );
   }
 
-  function buildMobilSheetHtml(data) {
-    if (!STATE.mobilSheet) return '';
-    if (STATE.mobilSheet === 'picker') {
-      return (
-        '<div class="mobil-sheet-bg" onclick="if(event.target===this) setAppState({mobilSheet:null})">' +
-          '<div class="mobil-sheet">' +
-            '<div class="mobil-sheet-hd">' +
-              '<span>Radiator kranini tanlang</span>' +
-              '<button type="button" class="picker-close" onclick="setAppState({mobilSheet:null})">✕</button>' +
-            '</div>' +
-            '<div class="mobil-sheet-body" id="mobilSheetBody">' + buildMobilPickerInner() + '</div>' +
+  function buildMobilSheetHtml() {
+    if (!STATE.mobilSheetOpen) return '';
+    return (
+      '<div class="mobil-sheet-bg" onclick="if(event.target===this) closePicker()">' +
+        '<div class="mobil-sheet">' +
+          '<div class="mobil-sheet-hd">' +
+            '<span>Radiator kranini tanlang</span>' +
+            '<button type="button" class="picker-close" onclick="closePicker()">✕</button>' +
           '</div>' +
-        '</div>'
-      );
-    }
-    if (STATE.mobilSheet === 'nomo') {
-      var idx = Math.max(0, Math.min(data.rows.length - 1, STATE.selectedRowIdx || 0));
-      var it = data.rows[idx];
-      var S = data.series;
-      var nomoImg = (it.nomo && it.nomo.img) || HK.resolveSourceImg(S.id, data.dnUse);
-      return (
-        '<div class="mobil-sheet-bg" onclick="if(event.target===this) setAppState({mobilSheet:null})">' +
-          '<div class="mobil-sheet">' +
-            '<div class="mobil-sheet-hd">' +
-              '<span>' + it.raw.name + ' · Nastroyka</span>' +
-              '<button type="button" class="picker-close" onclick="setAppState({mobilSheet:null})">✕</button>' +
-            '</div>' +
-            '<div class="mobil-sheet-body">' +
-              '<div class="guide-top" style="margin-bottom:8px">' +
-                '<div class="guide-photo" style="width:76px;height:76px"><img src="' + REAL_PHOTOS[S.id] + '" alt="' + S.name + '"></div>' +
-                '<div>' +
-                  '<div style="font-size:11px;color:var(--mk-muted)">' + brandNameOf(S.brand) + ' ' + shortSeriesName(S) + '</div>' +
-                  '<div class="guide-big-n" style="font-size:18px">' + (it.calc && it.calc.settingLabel ? it.calc.settingLabel : '—') + '</div>' +
-                  '<div style="font-size:11px;color:var(--mk-muted)">ΔP=' + it.dpKpa.toFixed(1) + ' kPa · G=' + Math.round(it.grKgh) + ' kg/soat</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="nomo-panel">' +
-                '<div class="nomo-stage" onclick="openNomoZoom(' + idx + ')">' +
-                  '<img src="' + nomoImg + '" alt="Nomogramma">' +
-                  buildNomogramSvg(it.nomo, it.dpKpa, it.grKgh) +
-                '</div>' +
-              '</div>' +
-              '<div class="guide-callout" style="margin-top:8px">🔧 ' + ((it.calc && it.calc.guide) || '') + '</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>'
-      );
-    }
-    return '';
+          '<div class="mobil-sheet-body" id="mobilSheetBody">' + buildMobilPickerInner() + '</div>' +
+        '</div>' +
+      '</div>'
+    );
   }
 
-  function buildMobilBrandPillsHtml() {
-    return '<button type="button" class="brand-pill' + (STATE.brandFilter === 'all' ? ' active' : '') + '" onclick="setBrandFilter(\'all\')">Barchasi</button>' +
-      HK.BRANDS.map(function (b) {
-        return '<button type="button" class="brand-pill' + (STATE.brandFilter === b.id ? ' active' : '') + '" onclick="setBrandFilter(\'' + b.id + '\')">' + b.name + '</button>';
-      }).join('');
-  }
-
-  function buildMobilCardsHtml() {
-    var list = filterSeriesList();
-    if (!list.length) {
-      return '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--mk-muted)">Kran topilmadi.</div>';
-    }
-    return list.map(function (s) {
-      var act = s.id === STATE.seriesId;
-      return (
-        '<div class="mobil-vcard' + (act ? ' selected' : '') + '" data-series="' + s.id + '" onclick="selectSeries(\'' + s.id + '\')">' +
-          '<div class="mobil-vcard-img"><img src="' + REAL_PHOTOS[s.id] + '" alt="' + s.name + '"></div>' +
-          '<div style="font-size:10px;font-weight:700;color:var(--mk-accent)">' + brandNameOf(s.brand) + '</div>' +
-          '<div style="font-size:11.5px;font-weight:700;line-height:1.25">' + shortSeriesName(s) + '</div>' +
-          '<div style="font-size:10px;color:var(--mk-muted)">' + settingScaleText(s, STATE.dn) + '</div>' +
-        '</div>'
-      );
+  function buildBrandButtonsHtml() {
+    return CLEAN_BRANDS.map(function (b) {
+      return '<button type="button" class="brand-pill' + (STATE.pickerBrand === b.id ? ' active' : '') + '" data-brand="' + b.id + '" onclick="setPickerBrand(\'' + b.id + '\')">' + b.label + '</button>';
     }).join('');
   }
 
   function buildMobilPickerInner() {
+    var list = HK.SERIES.filter(function (s) { return s.brand === STATE.pickerBrand; });
+    var cards = list.map(function (s) {
+      var act = s.id === STATE.seriesId;
+      return (
+        '<div class="mobil-vcard' + (act ? ' selected' : '') + '" data-series="' + s.id + '" onclick="selectSeries(\'' + s.id + '\')">' +
+          '<div class="mobil-vcard-img"><img src="' + REAL_PHOTOS[s.id] + '" alt="' + valveName(s) + '"></div>' +
+          '<div style="font-size:10.5px;font-weight:700;color:var(--mk-accent)">' + brandLabel(s.brand) + '</div>' +
+          '<div style="font-size:12px;font-weight:800;line-height:1.25">' + valveName(s) + '</div>' +
+        '</div>'
+      );
+    }).join('');
     return (
-      '<div id="mobilPickerBrands" style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px">' + buildMobilBrandPillsHtml() + '</div>' +
-      '<input type="text" id="mobilSearchInp" class="picker-search" style="width:100%;margin-top:4px" value="' + (STATE.searchQuery || '').replace(/"/g, '&quot;') + '" placeholder="Kran qidirish..." oninput="setPickerSearch(this.value)">' +
-      '<div id="mobilPickerGrid" class="mobil-grid2">' + buildMobilCardsHtml() + '</div>'
+      '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px">' + buildBrandButtonsHtml() + '</div>' +
+      '<div class="mobil-grid2">' + cards + '</div>'
     );
   }
 
-  function renderMobilPickerGridOnly() {
-    var brandsEl = document.getElementById('mobilPickerBrands');
-    if (brandsEl) brandsEl.innerHTML = buildMobilBrandPillsHtml();
-    var gridEl = document.getElementById('mobilPickerGrid');
-    if (gridEl) gridEl.innerHTML = buildMobilCardsHtml();
-    else renderMobilSheetBody();
-  }
-
-  function renderMobilSheetBody() {
+  function renderMobilSheetInner() {
     var el = document.getElementById('mobilSheetBody');
-    if (el && STATE.mobilSheet === 'picker') el.innerHTML = buildMobilPickerInner();
-  }
-
-  // ===== PICKER MODAL RENDERING =====
-  window.setBrandFilter = function (bid) {
-    STATE.brandFilter = bid;
-    if (STATE.mode === 'mobil' && STATE.mobilSheet === 'picker') {
-      renderMobilPickerGridOnly();
-    } else {
-      renderPicker();
-    }
-  };
-
-  function filterSeriesList() {
-    var q = (STATE.searchQuery || '').trim().toLowerCase();
-    return HK.SERIES.filter(function (s) {
-      if (STATE.brandFilter !== 'all' && s.brand !== STATE.brandFilter) return false;
-      if (!q) return true;
-      var hay = (s.id + ' ' + s.name + ' ' + brandNameOf(s.brand) + ' ' + s.categoryLabel + ' ' + (s.sourceDoc || '')).toLowerCase();
-      return hay.indexOf(q) >= 0;
-    });
+    if (el && STATE.mobilSheetOpen) el.innerHTML = buildMobilPickerInner();
   }
 
   function renderPicker() {
-    var pills = '<button type="button" class="brand-pill' + (STATE.brandFilter === 'all' ? ' active' : '') + '" onclick="setBrandFilter(\'all\')">Barchasi (' + HK.SERIES.length + ')</button>' +
-      HK.BRANDS.map(function (b) {
-        var cnt = HK.SERIES.filter(function (s) { return s.brand === b.id; }).length;
-        return '<button type="button" class="brand-pill' + (STATE.brandFilter === b.id ? ' active' : '') + '" onclick="setBrandFilter(\'' + b.id + '\')">' + b.name + ' (' + cnt + ')</button>';
-      }).join('');
-    document.getElementById('pickerBrandPills').innerHTML = pills;
-    document.getElementById('pickerDnSeg').innerHTML = ['DN10', 'DN15', 'DN20'].map(function (dn) {
-      return '<button type="button" class="dn-btn' + (STATE.dn === dn ? ' active' : '') + '" onclick="selectDn(\'' + dn + '\')">' + dn + '</button>';
-    }).join('');
-    var sinp = document.getElementById('pickerSearchInp');
-    if (sinp && sinp.value !== STATE.searchQuery) sinp.value = STATE.searchQuery;
-    renderPickerGrid();
-  }
-
-  function renderPickerGrid() {
-    var list = filterSeriesList();
-    if (!list.length) {
-      document.getElementById('pickerGrid').innerHTML = '<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--mk-muted)">Qidiruv bo‘yicha kran topilmadi.</div>';
-      return;
-    }
-    var html = list.map(function (s) {
+    document.getElementById('pickerBrandPills').innerHTML = buildBrandButtonsHtml();
+    var list = HK.SERIES.filter(function (s) { return s.brand === STATE.pickerBrand; });
+    document.getElementById('pickerGrid').innerHTML = list.map(function (s) {
       var act = s.id === STATE.seriesId;
-      var photo = REAL_PHOTOS[s.id];
-      var sc = settingScaleText(s, STATE.dn);
-      var dnAvail = Object.keys(s.dns || {}).join('/');
       return (
         '<div class="v-card' + (act ? ' selected' : '') + '" data-series="' + s.id + '" onclick="selectSeries(\'' + s.id + '\')">' +
-          '<div class="v-card-imgwrap">' +
-            '<img src="' + photo + '" alt="' + s.name + '">' +
-            '<button type="button" class="v-zoom-btn" title="Suratni kattalashtirish" onclick="event.stopPropagation();openPhotoZoom(\'' + photo + '\', \'' + s.name.replace(/'/g, "\\'") + '\', \'' + brandNameOf(s.brand) + ' · ' + sc + '\')">🔍</button>' +
-          '</div>' +
+          '<div class="v-card-imgwrap"><img src="' + REAL_PHOTOS[s.id] + '" alt="' + valveName(s) + '"></div>' +
           '<div class="v-card-body">' +
-            '<div class="v-card-brand">' +
-              '<span>' + brandNameOf(s.brand) + '</span>' +
-              '<span class="v-role-chip">' + s.categoryLabel + '</span>' +
-            '</div>' +
-            '<div class="v-card-name">' + s.name + '</div>' +
-            '<div class="v-card-spec">Shkala: <b>' + sc + '</b> · ' + dnAvail + '</div>' +
-            '<div class="v-card-spec">' + (s.sourceDoc || '') + '</div>' +
+            '<div class="v-card-brand">' + brandLabel(s.brand) + '</div>' +
+            '<div class="v-card-name">' + valveName(s) + '</div>' +
           '</div>' +
         '</div>'
       );
     }).join('');
-    document.getElementById('pickerGrid').innerHTML = html;
   }
 
-  // ===== MASTER RENDER =====
   function renderApp() {
     document.querySelectorAll('.mk-mode-btn').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-mode') === STATE.mode);
