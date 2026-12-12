@@ -959,6 +959,7 @@
         var zRear = -D * 0.5 - 0.032; // exits cleanly out OPEN rear -Z of 128mm H1/H2 bay (zero side panel piercing!)
         var zWallSurf = -D * 0.5 - 0.115; // finished wall (floor) or slab underside (ceiling)
         var xMainFar = -sideSign * (L * 0.5 + baseOuterOff + 0.56);
+        var xDrainWall = -sideSign * (L * 0.5 + baseOuterOff + 0.62);
 
         function placeSweptElbow(parent, pIn, pCorner, pOut, mat, name, role, scaleMult) {
           if (!geoElbow90) return null;
@@ -968,12 +969,15 @@
           u1.normalize();
           u2.normalize();
           var xAxis = u1.clone().negate();
-          var zAxis = new THREE.Vector3().crossVectors(xAxis, u2);
+          var yAxis = u2.clone().addScaledVector(xAxis, -u2.dot(xAxis));
+          if (yAxis.lengthSq() < 1e-8) return null;
+          yAxis.normalize();
+          var zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis);
           if (zAxis.lengthSq() < 1e-8) return null;
           zAxis.normalize();
           var el = addMesh(parent, geoElbow90, mat, name, role, true);
           el.position.copy(pCorner);
-          var m4 = new THREE.Matrix4().makeBasis(xAxis, u2, zAxis);
+          var m4 = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
           el.quaternion.setFromRotationMatrix(m4);
           if (scaleMult && scaleMult !== 1.0) el.scale.setScalar(scaleMult);
           return el;
@@ -1080,58 +1084,77 @@
           }
         });
 
-        // Continuous Ø18.5 mm Condensate Drain Line with slope + Aux Drain Pan T-Tee Junction -> Wall/Ceiling Siphon!
-        var xDrainStart = portWallX - sideSign * 0.022;
-        var zDrainRear = -D * 0.5 - 0.072; // 40 mm behind water mains (`-0.032`)!
-        var pD0 = new THREE.Vector3(xDrainStart, drainWorldY, drainZ);
-        var pD1 = new THREE.Vector3(xDrainStart, drainWorldY - 0.006, zDrainRear);
-        addTrimmedPipe(trassaGrp, pD0, pD1, 0, trimBend, 0.00925, mats.drainPipe, 'tr_drain_rear', 'trassa_pipe');
+        // Continuous Ø18.5 mm Condensate Drain Line (100% Coaxial EPDM Cuff + Clamp on `drain_stub_185` tip, 0 side piercing, STRICT gravity-only `ΔY_world <= 0`)
+        var xStubTip = portWallX - sideSign * 0.046;
+        var cuffC = new THREE.CylinderGeometry(0.0118, 0.0118, 0.036, 20);
+        var cuffM = addMesh(trassaGrp, cuffC, mats.darkRecess, 'tr_drain_cuff', 'trassa_pipe', false);
+        cuffM.rotation.z = Math.PI / 2;
+        cuffM.position.set(portWallX - sideSign * 0.038, drainWorldY, drainZ); // fully wraps barbs & seals open mouth!
+        var clampM = addMesh(trassaGrp, new THREE.CylinderGeometry(0.0126, 0.0126, 0.007, 20), mats.chromeRing, 'tr_drain_clamp', 'trassa_pipe', false);
+        clampM.rotation.z = Math.PI / 2;
+        clampM.position.set(portWallX - sideSign * 0.033, drainWorldY, drainZ);
+
+        var pD0 = new THREE.Vector3(xStubTip, drainWorldY, drainZ);
+        var zDrainRear = -D * 0.5 - 0.072; // 40 mm behind water mains (`-0.032`) in floor mode!
 
         if (mount === 'ceiling') {
-          var yDrainCeilDrop = 0.028;
-          var yDrainCeilOut = 0.018;
-          var xDrainEnd = -sideSign * (L * 0.5 + baseOuterOff + 0.44);
-          var pD2cDrop = new THREE.Vector3(xDrainStart, yDrainCeilDrop, zDrainRear);
-          var pD2c = new THREE.Vector3(xDrainEnd, yDrainCeilOut, zDrainRear);
-          var pD3c = new THREE.Vector3(xDrainEnd, yDrainCeilOut, zWallSurf);
+          var xDrainTurnC = portWallX - sideSign * 0.107; // strictly outside aux_drain_pan (0.095) & inside H1/H2 side casing (0.124)!
+          var zDrainLow = D * 0.5 + 0.056; // 56 mm below unit underside (below BOTH drain pans!)
+          var zDrainWallEntry = zDrainLow + 0.012; // ~2% continuous gravity drop (-Y_world = +Z_unit) to side drain wall!
+          var pD1 = new THREE.Vector3(xDrainTurnC, drainWorldY, drainZ + 0.001);
+          var pD2cDrop = new THREE.Vector3(xDrainTurnC, drainWorldY, zDrainLow);
+          var pD3c = new THREE.Vector3(xDrainWall, drainWorldY, zDrainWallEntry);
+
+          addTrimmedPipe(trassaGrp, pD0, pD1, 0, trimBend, 0.00925, mats.drainPipe, 'tr_drain_stub_pipe', 'trassa_pipe');
           placeSweptElbow(trassaGrp, pD0, pD1, pD2cDrop, mats.drainPipe, 'tr_drain_elbow', 'trassa_pipe', 1.0);
           addTrimmedPipe(trassaGrp, pD1, pD2cDrop, trimBend, trimBend, 0.00925, mats.drainPipe, 'tr_drain_drop_c', 'trassa_pipe');
-          placeSweptElbow(trassaGrp, pD1, pD2cDrop, pD2c, mats.drainPipe, 'tr_drain_elbow0', 'trassa_pipe', 1.0);
-          addTrimmedPipe(trassaGrp, pD2cDrop, pD2c, trimBend, trimBend, 0.00925, mats.drainPipe, 'tr_drain_slope', 'trassa_pipe');
-          placeSweptElbow(trassaGrp, pD2cDrop, pD2c, pD3c, mats.drainPipe, 'tr_drain_elbow2', 'trassa_pipe', 1.0);
-          addTrimmedPipe(trassaGrp, pD2c, pD3c, trimBend, 0, 0.00925, mats.drainPipe, 'tr_drain_slab_in', 'trassa_pipe');
-          var rosDc = addMesh(trassaGrp, new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16), mats.chromeRing, 'tr_drain_rosette', 'trassa_env', false);
-          rosDc.rotation.x = Math.PI / 2;
-          rosDc.position.set(xDrainEnd, yDrainCeilOut, zWallSurf + 0.004);
+          placeSweptElbow(trassaGrp, pD1, pD2cDrop, pD3c, mats.drainPipe, 'tr_drain_elbow0', 'trassa_pipe', 1.0);
+          addTrimmedPipe(trassaGrp, pD2cDrop, pD3c, trimBend, -0.010, 0.00925, mats.drainPipe, 'tr_drain_slope', 'trassa_pipe');
+
+          var rosDc = addMesh(trassaGrp, new THREE.CylinderGeometry(0.019, 0.019, 0.014, 16), mats.chromeRing, 'tr_drain_rosette', 'trassa_env', false);
+          rosDc.rotation.z = Math.PI / 2;
+          rosDc.position.set(xDrainWall + sideSign * 0.017, drainWorldY, zDrainWallEntry);
+
           if (showValve && geoAuxPan) {
-            // Connect ceiling aux_drain_pan spigot -> T-tee on tr_drain_drop_c (cleanly at xDrainStart = portWallX - 22mm!)
-            var cAuxSpig = new THREE.Vector3(portWallX - sideSign * 0.052, (yColdIn - 0.004) - 0.062, D * 0.5 - 0.012);
-            var cAuxTurnX = new THREE.Vector3(xDrainStart, cAuxSpig.y, cAuxSpig.z);
-            var cAuxTee = new THREE.Vector3(xDrainStart, Math.max(yDrainCeilDrop + 0.035, cAuxSpig.y), zDrainRear);
-            addPipeSeg(trassaGrp, cAuxSpig, cAuxTurnX, 0.0065, mats.drainPipe, 'tr_drain_aux_a', 'trassa_pipe');
-            addPipeSeg(trassaGrp, cAuxTurnX, cAuxTee, 0.0065, mats.drainPipe, 'tr_drain_aux_b', 'trassa_pipe');
+            // Ceiling aux_drain_pan spigot drops DOWN first below pan, then slopes DOWN into T-tee on `tr_drain_drop_c` (`ΔY_w <= 0` strictly!)
+            var cAuxSpig = new THREE.Vector3(portWallX - sideSign * 0.052, (yColdIn - 0.004) - 0.064, D * 0.5 - 0.012);
+            var cAuxDown = new THREE.Vector3(cAuxSpig.x, cAuxSpig.y, D * 0.5 + 0.012);
+            var cAuxTee = new THREE.Vector3(xDrainTurnC, drainWorldY, D * 0.5 + 0.020);
+            addTrimmedPipe(trassaGrp, cAuxSpig, cAuxDown, 0, trimBend * 0.72, 0.0065, mats.drainPipe, 'tr_drain_aux_a', 'trassa_pipe');
+            placeSweptElbow(trassaGrp, cAuxSpig, cAuxDown, cAuxTee, mats.drainPipe, 'tr_drain_aux_elbow', 'trassa_pipe', 0.72);
+            addTrimmedPipe(trassaGrp, cAuxDown, cAuxTee, trimBend * 0.72, 0, 0.0065, mats.drainPipe, 'tr_drain_aux_b', 'trassa_pipe');
             var aTeeC = addMesh(trassaGrp, new THREE.CylinderGeometry(0.0125, 0.0125, 0.022, 16), mats.drainPipe, 'tr_drain_aux_tee', 'trassa_pipe', false);
+            aTeeC.rotation.x = Math.PI / 2;
             aTeeC.position.copy(cAuxTee);
           }
         } else {
+          var xDrainTurnF = portWallX - sideSign * 0.098;
           var yDrainWall = -oporaH + 0.064; // safely above 32 mm floor plinth (0.064 - 0.020 = 44 mm > 32 mm)!
-          var pD2 = new THREE.Vector3(xDrainStart, yDrainWall, zDrainRear);
-          var pD3 = new THREE.Vector3(xDrainStart, yDrainWall - 0.004, zWallSurf);
-          placeSweptElbow(trassaGrp, pD0, pD1, pD2, mats.drainPipe, 'tr_drain_elbow', 'trassa_pipe', 1.0);
-          addTrimmedPipe(trassaGrp, pD1, pD2, trimBend, trimBend, 0.00925, mats.drainPipe, 'tr_drain_drop', 'trassa_pipe');
-          placeSweptElbow(trassaGrp, pD1, pD2, pD3, mats.drainPipe, 'tr_drain_elbow_f', 'trassa_pipe', 1.0);
+          var pD1F = new THREE.Vector3(xDrainTurnF, drainWorldY - 0.001, drainZ);
+          var pD1Rear = new THREE.Vector3(xDrainTurnF, drainWorldY - 0.004, zDrainRear);
+          var pD2 = new THREE.Vector3(xDrainTurnF, yDrainWall, zDrainRear);
+          var pD3 = new THREE.Vector3(xDrainTurnF, yDrainWall - 0.004, zWallSurf);
+
+          addTrimmedPipe(trassaGrp, pD0, pD1F, 0, trimBend, 0.00925, mats.drainPipe, 'tr_drain_stub_pipe', 'trassa_pipe');
+          placeSweptElbow(trassaGrp, pD0, pD1F, pD1Rear, mats.drainPipe, 'tr_drain_elbow_a', 'trassa_pipe', 1.0);
+          addTrimmedPipe(trassaGrp, pD1F, pD1Rear, trimBend, trimBend, 0.00925, mats.drainPipe, 'tr_drain_rear', 'trassa_pipe');
+          placeSweptElbow(trassaGrp, pD1F, pD1Rear, pD2, mats.drainPipe, 'tr_drain_elbow', 'trassa_pipe', 1.0);
+          addTrimmedPipe(trassaGrp, pD1Rear, pD2, trimBend, trimBend, 0.00925, mats.drainPipe, 'tr_drain_drop', 'trassa_pipe');
+          placeSweptElbow(trassaGrp, pD1Rear, pD2, pD3, mats.drainPipe, 'tr_drain_elbow_f', 'trassa_pipe', 1.0);
           addTrimmedPipe(trassaGrp, pD2, pD3, trimBend, 0, 0.00925, mats.drainPipe, 'tr_drain_wall_in', 'trassa_pipe');
+
           var rosD = addMesh(trassaGrp, new THREE.CylinderGeometry(0.020, 0.020, 0.010, 16), mats.chromeRing, 'tr_drain_rosette', 'trassa_env', false);
           rosD.rotation.x = Math.PI / 2;
-          rosD.position.set(xDrainStart, yDrainWall - 0.004, zWallSurf + 0.004);
+          rosD.position.set(xDrainTurnF, yDrainWall - 0.004, zWallSurf + 0.004);
           if (showValve && geoAuxPan) {
-            // Connect floor aux_drain_pan rear spigot -> T-tee onto vertical `tr_drain_drop`!
+            // Connect floor aux_drain_pan rear spigot -> swept elbow -> T-tee onto vertical `tr_drain_drop`!
             var auxYBase = Math.max(0.088, yColdIn - 0.138);
             var fAuxSpig = new THREE.Vector3(portWallX - sideSign * 0.052, auxYBase + 0.008, -D * 0.5 + 0.025);
             var fAuxRear = new THREE.Vector3(portWallX - sideSign * 0.052, auxYBase + 0.006, zDrainRear);
-            var fAuxTee = new THREE.Vector3(xDrainStart, auxYBase + 0.004, zDrainRear);
-            addPipeSeg(trassaGrp, fAuxSpig, fAuxRear, 0.0065, mats.drainPipe, 'tr_drain_aux_a', 'trassa_pipe');
-            addPipeSeg(trassaGrp, fAuxRear, fAuxTee, 0.0065, mats.drainPipe, 'tr_drain_aux_b', 'trassa_pipe');
+            var fAuxTee = new THREE.Vector3(xDrainTurnF, auxYBase + 0.004, zDrainRear);
+            addTrimmedPipe(trassaGrp, fAuxSpig, fAuxRear, 0, trimBend * 0.72, 0.0065, mats.drainPipe, 'tr_drain_aux_a', 'trassa_pipe');
+            placeSweptElbow(trassaGrp, fAuxSpig, fAuxRear, fAuxTee, mats.drainPipe, 'tr_drain_aux_elbow', 'trassa_pipe', 0.72);
+            addTrimmedPipe(trassaGrp, fAuxRear, fAuxTee, trimBend * 0.72, 0, 0.0065, mats.drainPipe, 'tr_drain_aux_b', 'trassa_pipe');
             var aTeeF = addMesh(trassaGrp, new THREE.CylinderGeometry(0.0125, 0.0125, 0.022, 16), mats.drainPipe, 'tr_drain_aux_tee', 'trassa_pipe', false);
             aTeeF.position.copy(fAuxTee);
           }
@@ -1146,6 +1169,18 @@
           var slabW = L + 1.65;
           var slab = addMesh(envGrp, new THREE.BoxGeometry(slabW, 0.028, 0.88), mats.archCeil, 'room_ceiling_slab', 'trassa_env', false);
           slab.position.set(-sideSign * 0.25, slabY, 0.24);
+          // Side vertical wall pilaster + Ø50 mm vertical drainage standpipe (`stoyak`) under ceiling slab so gravity drain slopes into wall/riser BELOW pans!
+          var wallBotC = -0.16;
+          var wallHC = slabY - wallBotC;
+          var sideDrainWall = addMesh(envGrp, new THREE.BoxGeometry(0.022, wallHC, 0.14), mats.archWall, 'room_side_drain_wall', 'trassa_env', false);
+          sideDrainWall.position.set(xDrainWall - sideSign * 0.036, wallBotC + wallHC * 0.5, drainWorldY);
+          var standpipe = addMesh(envGrp, new THREE.CylinderGeometry(0.024, 0.024, wallHC - 0.012, 20), mats.drainPipe, 'room_drain_standpipe', 'trassa_env', false);
+          standpipe.position.set(xDrainWall - sideSign * 0.008, wallBotC + wallHC * 0.5, drainWorldY);
+          // Brackets clamping vertical standpipe cleanly to side wall pilaster
+          [-0.08, 0.14].forEach(function (byS, bsi) {
+            var sBrk = addMesh(envGrp, new THREE.BoxGeometry(0.030, 0.012, 0.056), mats.chromeRing, 'room_drain_standpipe_clip_' + bsi, 'trassa_env', false);
+            sBrk.position.set(xDrainWall - sideSign * 0.016, byS, drainWorldY);
+          });
           // 4 M8 Threaded Steel Suspension Rods (`Shpilka`) from slab down to unit brackets!
           var rodX = (chassis === 'H3' ? L : chW) * 0.5 - 0.032;
           var rodZPositions = [0.065, Math.min(H - 0.045, 0.390)];
