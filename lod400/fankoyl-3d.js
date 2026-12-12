@@ -797,8 +797,9 @@
       }
 
       // Optional 3-Way Mixing Valve Assembly (Midea P.3 1.2 No1 & P.14 Fig 5-16: Single Nakidnoy Nut -> Brazed Copper Kit -> Forged Valve + Cylindrical Domed Actuator + Aux Drain Pan!)
-      var kitX = portX - sideSign * 0.078;
-      var kitTubeEndX = portX - sideSign * 0.040;
+      var kitX = portX - sideSign * 0.084;
+      var is4pKit = pipes === 4;
+      var kitTubeEndX = portX - sideSign * (is4pKit ? 0.053 : 0.040);
       if (showValve) {
         var geoVBody = getGeo('valve_3way_brass');
         var geoVTee = getGeo('valve_tee_brass');
@@ -817,12 +818,19 @@
           var rCu = isHotSet ? 0.0060 : 0.0072;
           var dyOut = yOutPos - yInPos;
           var socketInX = sideSign * 0.019; // terminates cleanly inside brass collar (0.010..0.024 -> 0 pipe piercing!)
-          var nutCenterX = (portX - sideSign * 0.035) - kitX;
+          var nutCenterX = (portX - sideSign * (is4pKit ? 0.0470 : 0.035)) - kitX;
           var nutEndX = kitTubeEndX - kitX;
 
-          // 1. Clean single Brass Nakidnoy Coupling Nuts on fancoil ports (0 overlap with inner port hex, 0 Z-fighting!)
+          // 1. Clean single Brass Nakidnoy Coupling Nuts on fancoil ports (0 overlap & 0 coplanar Z-fighting on G3/4" & Rc3/4"/Rc1/2"!)
           if (geoNut) {
             [0, dyOut].forEach(function (ny, ni) {
+              if (is4pKit) {
+                // Female Rc port receives inner threaded brass nipple -> clean external nakidnoy nut outside port face (-0.0385)
+                var nipR = isHotSet ? 0.0072 : 0.0094;
+                var nipP0 = new THREE.Vector3((portX - sideSign * 0.028) - kitX, ny, 0);
+                var nipP1 = new THREE.Vector3((portX - sideSign * 0.042) - kitX, ny, 0);
+                addPipeSeg(vGrp, nipP0, nipP1, nipR, mats.brass, 'valve_rc_nipple_' + tag + '_' + ni, 'valve');
+              }
               var nut = addMesh(vGrp, geoNut, mats.brass, 'valve_union_nut_' + tag + '_' + ni, 'valve', true);
               nut.position.set(nutCenterX, ny, 0);
               if (sideSign < 0) nut.rotation.y = Math.PI;
@@ -882,9 +890,15 @@
         if (pipes === 4) addValveSet(yHotIn, yHotOut, zHot, 'hot', true);
 
         // 7. Auxiliary Condensate Drain Pan (`Midea 1.2 No3` & `Fig. 5-16 Vspomogatelnyy drenazhnyy poddon`)
+        // Stays 100% upright & horizontal under the 3-way valve in BOTH Floor AND Ceiling mountings!
         if (geoAuxPan) {
           var auxPan = addMesh(portsGroup, geoAuxPan, mats.puFoam, 'aux_drain_pan', 'drain_pan', true);
-          auxPan.position.set(portWallX - sideSign * 0.068, Math.max(0.056, drainWorldY - 0.130), -D * 0.5 + 0.090);
+          if (mount === 'ceiling') {
+            auxPan.rotation.x = -Math.PI * 0.5;
+            auxPan.position.set(portWallX - sideSign * 0.068, (yColdIn + yColdOut) * 0.5 - 0.006, D * 0.5 + 0.018);
+          } else {
+            auxPan.position.set(portWallX - sideSign * 0.068, Math.max(0.056, drainWorldY - 0.130), -D * 0.5 + 0.090);
+          }
         }
       }
 
