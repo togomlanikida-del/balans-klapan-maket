@@ -898,15 +898,17 @@
           ]);
           addMesh(vGrp, new THREE.TubeGeometry(extCurve, 18, 0.0020, 8, false), mats.darkRecess, 'valve_cable_ext_' + tag, 'valve', false);
 
-          var cableZRear = (-D * 0.5 + 0.020) - zPos;
+          // Internal harness strictly bounded inside chassis interior (`CurvePath` = zero spline overshoot -> never pokes above roof!)
+          var zInSafe = (-0.012) - zPos; // unit interior Z = -12 mm (88 mm clear inside BOTH front & rear skins!)
+          var yInRun = (H * 0.32) - yInPos;
+          var eboxEntryPt = new THREE.Vector3(eboxTermX - kitX, yInRun, zInSafe);
           var eboxTermTarget = new THREE.Vector3(eboxCenterX - kitX, (H * 0.36 - 0.058) - yInPos, 0.018 - zPos);
-          var inCurve = new THREE.CatmullRomCurve3([
-            gromLocal,
-            new THREE.Vector3(gromLocal.x + sideSign * 0.022, 0.010, cableZRear),
-            new THREE.Vector3(eboxTermX - kitX, (H * 0.36 - 0.015) - yInPos, cableZRear),
-            eboxTermTarget
-          ]);
-          addMesh(vGrp, new THREE.TubeGeometry(inCurve, 24, 0.0020, 8, false), mats.darkRecess, 'valve_cable_in_' + tag, 'valve', false);
+          var midIn1 = new THREE.Vector3(gromLocal.x + sideSign * 0.024, yInRun, zInSafe);
+          var inPath = new THREE.CurvePath();
+          inPath.add(new THREE.LineCurve3(gromLocal, midIn1));
+          inPath.add(new THREE.LineCurve3(midIn1, eboxEntryPt));
+          inPath.add(new THREE.LineCurve3(eboxEntryPt, eboxTermTarget));
+          addMesh(vGrp, new THREE.TubeGeometry(inPath, 24, 0.0020, 8, false), mats.darkRecess, 'valve_cable_in_' + tag, 'valve', false);
 
           portsGroup.add(vGrp);
         }
