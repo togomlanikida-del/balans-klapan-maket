@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC PRO — 6 Brend · 8 Seriya Fankoyl 3-Xodovoy & Privodlar 1:1 3D CAD Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 58%, #020617 100%);
+      --panel: rgba(15, 23, 42, 0.92);
+      --card: rgba(30, 41, 59, 0.78);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --input-bg: #0f172a;
+      --btn-bg: #1e293b;
+      --btn-hover: #334155;
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+    }
+    html[data-theme="light"] {
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 68%, #cbd5e1 100%);
+      --panel: rgba(255, 255, 255, 0.94);
+      --card: rgba(241, 245, 249, 0.92);
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --input-bg: #ffffff;
+      --btn-bg: #f8fafc;
+      --btn-hover: #e2e8f0;
+      --shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 310px 1fr 350px;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .badge {
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .topbar h1 { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
+    .topbar p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    aside.panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      padding: 10px;
+      overflow-y: auto;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    aside.panel.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    main.viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      overflow: hidden;
+    }
+    #canvas-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    #canvas-wrap:active { cursor: grabbing; }
+
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 11px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .cam-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100% - 16px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 7px;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+    .sec-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .btn.warn.on { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+
+    .search-inp {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .search-inp:focus { border-color: var(--accent); }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .valve-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .vcard {
+      text-align: left;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .vcard:hover { border-color: var(--accent); }
+    .vcard.on { border-color: var(--accent); background: var(--accent-bg); }
+    .vcard-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; }
+    .vcard-sub { font-size: 10.5px; color: var(--muted); }
+    .vtag {
+      font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+    .vtag.monoblock { background: var(--good-bg); color: var(--good); border-color: rgba(34, 197, 94, 0.4); }
+    .vtag.copper { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.4); }
+
+    .ctrl-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .inp-grid { display: grid; grid-template-columns: 108px 1fr; gap: 7px; align-items: start; }
+    .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .field label { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .field input {
+      width: 100%; padding: 6px 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-size: 12px; font-weight: 700;
+    }
+    .ro-box {
+      width: 100%; padding: 6px 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-size: 11px; font-weight: 700; line-height: 1.25;
+      white-space: normal; word-break: break-word; min-height: 29px;
+      display: flex; align-items: center;
+    }
+    .range-row { display: flex; align-items: center; gap: 8px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .val-pill {
+      min-width: 48px; text-align: center; padding: 3px 6px; border-radius: 6px;
+      background: var(--accent-bg); color: var(--accent); font-weight: 800; font-size: 12px;
+    }
+    .calc-res {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .status-ok { color: var(--good); font-weight: 700; }
+    .status-warn { color: var(--warn); font-weight: 700; }
+    .status-bad { color: var(--danger); font-weight: 700; }
+
+    .ref-card {
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 130px;
+    }
+    .ref-card img { max-width: 100%; max-height: 155px; object-fit: contain; display: block; }
+    .spec-grid { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
+    .spec-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding-bottom: 3px; border-bottom: 1px dashed var(--border);
+    }
+    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .spec-k { color: var(--muted); }
+    .spec-v { font-weight: 700; text-align: right; }
+
+    @media (max-width: 980px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 460px auto;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      aside.panel { border-right: none; border-left: none; border-bottom: 1px solid var(--border); max-height: none; overflow: visible; }
+      main.viewport { height: 460px; min-height: 420px; }
+    }
+    @media (max-width: 420px) {
+      header.topbar { padding: 7px 8px; gap: 6px; }
+      .topbar h1 { font-size: 12.5px; }
+      .btn { padding: 5px 7px; font-size: 10.5px; }
+      aside.panel { padding: 7px; gap: 7px; }
+      main.viewport { height: 390px; min-height: 360px; }
+      .hud-pill { font-size: 10px; padding: 4px 7px; }
+      .cam-bar { padding: 4px 5px; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-box">
+        <span class="badge ok">1:1 LOD400 CAD</span>
+        <div>
+          <h1>HVAC PRO — 6 Brend · 8 Seriya Fankoyl 3-Xodovoy Klapanlar & Privodlar</h1>
+          <p>HERZ · Caleffi · Giacomini · Danfoss · Siemens · Midea/MDV — Blender 4.2.9 LTS & Rasmiy Zavod Pasportlari</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn" id="btn-all-brands" onclick="toggleAllEight()">Barcha 8 ta (1:1)</button>
+        <button type="button" class="btn" id="btn-pipe" onclick="togglePipe()">Quvurlar</button>
+        <button type="button" class="btn" id="btn-detail" onclick="toggleDetail()">Fine CAD</button>
+        <button type="button" class="btn" id="btn-theme" onclick="toggleTheme()">Yorug' tema</button>
+      </div>
+    </header>
+
+    <aside class="panel left">
+      <div class="sec-title"><span>Brendlar</span><span id="lbl-count">8 seriya</span></div>
+      <div class="chip-grid" id="brand-pills"></div>
+      <input type="search" class="search-inp" id="inp-search" placeholder="Model, artikul yoki brend qidiring..." oninput="onSearchInput(this.value)">
+      <div class="valve-list" id="valve-list"></div>
+    </aside>
+
+    <main class="viewport">
+      <div id="canvas-wrap"></div>
+      <div class="hud-overlay">
+        <div class="hud-pill" id="hud-info">Caleffi 678 + 6561 · 4-port · DN15</div>
+        <div class="hud-pill" id="hud-dims">— × — × — mm</div>
+      </div>
+      <div class="cam-bar">
+        <button type="button" class="btn on" data-cam="iso" onclick="setCamPreset('iso')">Izometrik</button>
+        <button type="button" class="btn" data-cam="front" onclick="setCamPreset('front')">Old (0°)</button>
+        <button type="button" class="btn" data-cam="side" onclick="setCamPreset('side')">Yon (90°)</button>
+        <button type="button" class="btn" data-cam="macro" onclick="setCamPreset('macro')">Port / Rezba Makro</button>
+        <button type="button" class="btn" data-cam="top" onclick="setCamPreset('top')">Privod Tepasi</button>
+        <button type="button" class="btn" id="cam-auto" onclick="toggleAutoRotate()">360° Aylantirish</button>
+      </div>
+    </main>
+
+    <aside class="panel right">
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Ko'rish Rejimi</span><span id="lbl-head-thread">M 30 × 1.5</span></div>
+        <div class="chip-grid" id="mode-chips">
+          <button type="button" class="btn on" data-mode="actuator" onclick="setHeadMode('actuator')">Elektr Privod</button>
+          <button type="button" class="btn" data-mode="cap" onclick="setHeadMode('cap')">Himoya Qalpog'i</button>
+          <button type="button" class="btn" data-mode="stem" onclick="setHeadMode('stem')">Klapan Shtoki</button>
+          <button type="button" class="btn warn" data-mode="cutaway" onclick="setHeadMode('cutaway')">Ichki Kesim</button>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Uzel Turi va Diametr (DN)</span></div>
+        <div class="chip-grid" id="shape-chips"></div>
+        <div class="chip-grid" id="dn-chips"></div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span>Ochilish Holati & Gidravlika (A→AB / B→AB)</span></div>
+        <div class="range-row">
+          <input type="range" id="inp-open" min="0" max="100" step="5" value="100" oninput="onOpenPctInput(this.value)">
+          <span class="val-pill" id="val-open">100%</span>
+        </div>
+        <div class="inp-grid">
+          <div class="field">
+            <label for="inp-flow">Fankoyl sarfi G (kg/soat)</label>
+            <input type="number" id="inp-flow" min="30" max="4000" step="20" value="450" oninput="onHydrInput()">
+          </div>
+          <div class="field">
+            <label>Privod turi</label>
+            <div class="ro-box" id="inp-act-name">—</div>
+          </div>
+        </div>
+        <div class="calc-res" id="calc-res">—</div>
+      </div>
+
+      <div class="ctrl-box" id="ref-box">
+        <div class="sec-title"><span>Zavod Chizmasi va Surati (1:1)</span><span id="lbl-art">—</span></div>
+        <div class="ref-card"><img id="ref-img" alt="Zavod chizmasi"></div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="sec-title"><span id="specs-title">Zavod mm Pasporti (1:1)</span></div>
+        <div class="spec-grid" id="live-specs"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="three_r128.min.js"></script>
+  <script src="lod400/tryoxxodavoy-hisob.js"></script>
+  <script src="lod400/tryoxxodavoy-blender-meshes.js"></script>
+  <script src="lod400/tryoxxodavoy-3d.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const T = window.THREE;
+      const HISOB = window.HVAC_TRYOXXODAVOY;
+      const T3D = window.HvacTryoxxodavoy3D;
+      const api = T3D.create(T);
+      const wrap = document.getElementById('canvas-wrap');
+
+      const SHAPE_LABELS = {
+        '3way': '3-xodovoy (A/B/AB)',
+        '4port': '4-port Baypas'
+      };
+
+      const STATE = {
+        brand: 'all',
+        search: '',
+        seriesId: 'caleffi_678_6561',
+        shape: '4port',
+        dn: 'DN15',
+        headMode: 'actuator',
+        openPct: 100,
+        flowKgH: 450,
+        detail: 'fine',
+        pipeView: false,
+        allEight: false,
+        theme: 'dark',
+        autoRotate: false
+      };
+
+      const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = T.sRGBEncoding;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.localClippingEnabled = true;
+      wrap.appendChild(renderer.domElement);
+
+      const scene = new T.Scene();
+      const camera = new T.PerspectiveCamera(34, 1, 0.005, 10);
+
+      if (T.PMREMGenerator) {
+        const pmrem = new T.PMREMGenerator(renderer);
+        const envSc = new T.Scene();
+        envSc.background = new T.Color(0x0f172a);
+        const mkBox = (col, x, y, z, sx, sy, sz) => {
+          const m = new T.Mesh(new T.BoxGeometry(sx, sy, sz), new T.MeshBasicMaterial({ color: col }));
+          m.position.set(x, y, z);
+          envSc.add(m);
+        };
+        mkBox(0xffffff, -4, 5, 4, 2.8, 3.2, 0.8);
+        mkBox(0xe2e8f0, 5, 4, -3, 2.2, 3.8, 0.8);
+        mkBox(0x93c5fd, -2, -3, 5, 4.0, 0.8, 1.0);
+        mkBox(0x1e293b, 0, -5, 0, 12, 1, 12);
+        scene.environment = pmrem.fromScene(envSc, 0.03).texture;
+        pmrem.dispose();
+      }
+
+      const keyL = new T.DirectionalLight(0xfffaf0, 1.15);
+      keyL.position.set(-0.4, 0.65, 0.55);
+      keyL.castShadow = true;
+      keyL.shadow.mapSize.set(1024, 1024);
+      scene.add(keyL);
+      const fillL = new T.DirectionalLight(0xf8fafc, 0.55);
+      fillL.position.set(0.5, 0.3, -0.5);
+      scene.add(fillL);
+      scene.add(new T.HemisphereLight(0xe2e8f0, 0x1e293b, 0.32));
+
+      const modelRoot = new T.Group();
+      scene.add(modelRoot);
+
+      const floorGroup = new T.Group();
+      scene.add(floorGroup);
+      function rebuildFloor() {
+        while (floorGroup.children.length) floorGroup.remove(floorGroup.children[0]);
+        const grid = new T.GridHelper(0.9, 24,
+          STATE.theme === 'dark' ? 0x334155 : 0x94a3b8,
+          STATE.theme === 'dark' ? 0x1e293b : 0xcbd5e1);
+        grid.position.y = -0.105;
+        floorGroup.add(grid);
+      }
+      rebuildFloor();
+
+      const orbit = { theta: -0.62, phi: 1.18, dist: 0.28, target: new T.Vector3(0, 0.012, 0) };
+      let dragging = false, lastX = 0, lastY = 0, needsRender = true;
+      function updateCamera() {
+        const sp = Math.sin(orbit.phi);
+        camera.position.set(
+          orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
+          orbit.target.y + orbit.dist * Math.cos(orbit.phi),
+          orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.target);
+      }
+      function requestRender() { needsRender = true; }
+
+      wrap.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; wrap.setPointerCapture(e.pointerId); });
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        orbit.theta -= (e.clientX - lastX) * 0.008;
+        orbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, orbit.phi - (e.clientY - lastY) * 0.008));
+        lastX = e.clientX; lastY = e.clientY;
+        updateCamera(); requestRender();
+      });
+      wrap.addEventListener('pointerup', () => { dragging = false; });
+      wrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        orbit.dist = Math.max(0.07, Math.min(2.2, orbit.dist * (1 + e.deltaY * 0.001)));
+        updateCamera(); requestRender();
+      }, { passive: false });
+
+      let activeBuilt = null;
+
+      function clearModelRoot() {
+        while (modelRoot.children.length) {
+          const ch = modelRoot.children[0];
+          modelRoot.remove(ch);
+          T3D.disposeObject(ch);
+        }
+        activeBuilt = null;
+      }
+
+      function addPipeStubs(built) {
+        if (!STATE.pipeView || !built || !built.ports) return;
+        const pMat = new T.MeshStandardMaterial({ color: 0xc87449, roughness: 0.28, metalness: 0.78 });
+        const dnDims = {
+          DN15: { rIn: 0.0075, rOut: 0.01065 },
+          DN20: { rIn: 0.0098, rOut: 0.01345 }
+        };
+        const dSpec = dnDims[STATE.dn] || dnDims.DN15;
+        const makeStub = (pos, dir, len) => {
+          const pts = [
+            new T.Vector2(dSpec.rOut, 0),
+            new T.Vector2(dSpec.rOut, len),
+            new T.Vector2(dSpec.rIn, len),
+            new T.Vector2(dSpec.rIn, 0),
+            new T.Vector2(dSpec.rOut, 0)
+          ];
+          const g = new T.LatheGeometry(pts, 40);
+          const m = new T.Mesh(g, pMat);
+          m.name = 'pipe_stub';
+          m.castShadow = true;
+          m.receiveShadow = true;
+          const vDir = new T.Vector3(dir[0], dir[1], dir[2]).normalize();
+          m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), vDir);
+          m.position.set(pos[0], pos[1], pos[2]);
+          modelRoot.add(m);
+        };
+        const ps = built.ports;
+        if (ps.A && ps.ADir) makeStub(ps.A, ps.ADir, 0.042);
+        if (ps.AB && ps.ABDir) makeStub(ps.AB, ps.ABDir, 0.042);
+        if (ps.B && ps.BDir) makeStub(ps.B, ps.BDir, 0.038);
+        if (ps.B_in && ps.B_inDir) makeStub(ps.B_in, ps.B_inDir, 0.042);
+        if (ps.B_out && ps.B_outDir) makeStub(ps.B_out, ps.B_outDir, 0.042);
+      }
+
+      function rebuildScene(keepCam) {
+        clearModelRoot();
+        const catalog = api.listCatalog();
+        if (STATE.allEight) {
+          catalog.forEach((c, idx) => {
+            const sh = c.shapes.includes('4port') ? '4port' : c.shapes[0];
+            const b = api.buildValve({
+              seriesId: c.id, shape: sh, dn: 'DN15',
+              headMode: STATE.headMode, openPct: STATE.openPct, detail: STATE.detail
+            });
+            const spacing = 0.165;
+            b.object.position.x = (idx - (catalog.length - 1) * 0.5) * spacing;
+            modelRoot.add(b.object);
+            if (b.object.userData.syncCutawayPlane) b.object.userData.syncCutawayPlane();
+          });
+          if (!keepCam) {
+            setCamPreset('iso');
+          }
+          document.getElementById('hud-info').textContent = 'Barcha 8 ta fankoyl 3-xodovoy klapan yonma-yon (1:1)';
+          document.getElementById('hud-dims').textContent = '1:1 masshtab (0.165 m qadam)';
+        } else {
+          const sInfo = HISOB.SERIES_MAP[STATE.seriesId] || HISOB.SERIES[0];
+          const bCat = catalog.find(x => x.id === STATE.seriesId) || catalog[0];
+          if (!bCat.shapes.includes(STATE.shape)) STATE.shape = bCat.shapes[0];
+          const dns = bCat.dnsByShape[STATE.shape] || ['DN15'];
+          if (!dns.includes(STATE.dn)) STATE.dn = dns.includes('DN15') ? 'DN15' : dns[0];
+
+          activeBuilt = api.buildValve({
+            seriesId: STATE.seriesId,
+            shape: STATE.shape,
+            dn: STATE.dn,
+            headMode: STATE.headMode,
+            openPct: STATE.openPct,
+            detail: STATE.detail
+          });
+          modelRoot.add(activeBuilt.object);
+          addPipeStubs(activeBuilt);
+
+          if (!keepCam) {
+            const isMobile = window.innerWidth <= 980;
+            const d = activeBuilt.dimensionsMm;
+            const cy = (d.minY + d.maxY) * 0.5 / 1000.0;
+            orbit.target.set(0, cy, 0);
+            orbit.theta = -0.62; orbit.phi = 1.18;
+            const maxSpan = Math.max(d.x, d.y, d.z) / 1000.0;
+            const baseDist = Math.max(0.22, maxSpan * 1.95);
+            orbit.dist = isMobile ? baseDist * 1.15 : baseDist;
+            updateCamera();
+          }
+          const d = activeBuilt.dimensionsMm;
+          document.getElementById('hud-info').textContent = `${sInfo.name} · ${SHAPE_LABELS[STATE.shape] || STATE.shape} · ${STATE.dn}`;
+          document.getElementById('hud-dims').textContent = `${d.x} × ${d.y} × ${d.z} mm`;
+        }
+        renderRightPanel();
+        runHydraulicCalc();
+        requestRender();
+      }
+
+      function renderBrandPills() {
+        const box = document.getElementById('brand-pills');
+        const list = [{ id: 'all', shortName: 'Barchasi (8)' }].concat(HISOB.BRANDS);
+        box.innerHTML = list.map(b =>
+          `<button type="button" class="btn${STATE.brand === b.id ? ' on' : ''}" data-brand="${b.id}" onclick="selectBrand('${b.id}')">${b.shortName}</button>`
+        ).join('');
+      }
+
+      function renderValveList() {
+        const box = document.getElementById('valve-list');
+        const q = STATE.search.trim().toLowerCase();
+        const cat = api.listCatalog();
+        const items = HISOB.SERIES.filter(s => {
+          if (STATE.brand !== 'all' && s.brand !== STATE.brand) return false;
+          if (q && !(s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.brandName.toLowerCase().includes(q))) return false;
+          return true;
+        });
+        document.getElementById('lbl-count').textContent = items.length + ' seriya';
+        box.innerHTML = items.map(s => {
+          const on = !STATE.allEight && STATE.seriesId === s.id;
+          const c = cat.find(x => x.id === s.id);
+          const has4 = c && c.shapes.includes('4port');
+          const tagCls = s.brand === 'midea' ? 'vtag copper' : (has4 ? 'vtag monoblock' : 'vtag');
+          const tagTxt = s.brand === 'midea' ? 'Mis Baypas' : (has4 ? '4-port' : '3-way');
+          return `<button type="button" class="vcard${on ? ' on' : ''}" data-series="${s.id}" onclick="selectSeries('${s.id}')">
+            <div class="vcard-top"><span>${s.name}</span><span class="${tagCls}">${tagTxt}</span></div>
+            <div class="vcard-sub">${s.categoryLabel} · ${s.headThread}</div>
+          </button>`;
+        }).join('');
+      }
+
+      function renderRightPanel() {
+        const refBox = document.getElementById('ref-box');
+        const specsTitle = document.getElementById('specs-title');
+        if (STATE.allEight) {
+          if (refBox) refBox.style.display = 'none';
+          if (specsTitle) specsTitle.textContent = '8 ta seriya (1:1 masshtab)';
+          document.getElementById('lbl-head-thread').textContent = 'Barcha 6 brend';
+          document.querySelectorAll('#mode-chips .btn').forEach(btn => {
+            btn.classList.toggle('on', btn.getAttribute('data-mode') === STATE.headMode);
+          });
+          document.getElementById('shape-chips').innerHTML = '<button type="button" class="btn on" disabled>4-port / 3-xodovoy</button>';
+          document.getElementById('dn-chips').innerHTML = '<button type="button" class="btn on" disabled>DN15</button>';
+          const actInp = document.getElementById('inp-act-name');
+          actInp.textContent = 'Barcha zavod privodlari';
+          actInp.title = 'Barcha zavod privodlari';
+          document.getElementById('live-specs').innerHTML = HISOB.SERIES.map((s, idx) =>
+            `<div class="spec-row"><span class="spec-k">#${idx + 1} · ${s.name}</span><span class="spec-v">${s.headThread}</span></div>`
+          ).join('');
+          return;
+        }
+        if (refBox) refBox.style.display = '';
+        if (specsTitle) specsTitle.textContent = 'Zavod mm Pasporti (1:1)';
+
+        const sHisob = HISOB.SERIES_MAP[STATE.seriesId];
+        const bCat = api.listCatalog().find(x => x.id === STATE.seriesId);
+        if (!sHisob || !bCat) return;
+
+        document.getElementById('lbl-head-thread').textContent = sHisob.headThread;
+        const actInp = document.getElementById('inp-act-name');
+        actInp.textContent = sHisob.actuatorName;
+        actInp.title = sHisob.actuatorName;
+        document.querySelectorAll('#mode-chips .btn').forEach(btn => {
+          btn.classList.toggle('on', btn.getAttribute('data-mode') === STATE.headMode);
+        });
+
+        document.getElementById('shape-chips').innerHTML = bCat.shapes.map(sh =>
+          `<button type="button" class="btn${STATE.shape === sh ? ' on' : ''}" data-shape="${sh}" onclick="selectShape('${sh}')">${SHAPE_LABELS[sh] || sh}</button>`
+        ).join('');
+
+        const dns = bCat.dnsByShape[STATE.shape] || ['DN15'];
+        document.getElementById('dn-chips').innerHTML = dns.map(dn =>
+          `<button type="button" class="btn${STATE.dn === dn ? ' on' : ''}" data-dn="${dn}" onclick="selectDN('${dn}')">${dn}</button>`
+        ).join('');
+
+        document.getElementById('inp-open').value = STATE.openPct;
+        document.getElementById('val-open').textContent = STATE.openPct + '%';
+
+        const imgEl = document.getElementById('ref-img');
+        imgEl.src = sHisob.refImg;
+
+        const cd = (activeBuilt && activeBuilt.catalogDimsMm) || {};
+        document.getElementById('lbl-art').textContent = cd.art || '—';
+        const rows = [];
+        rows.push(['Ulanish (Rezba)', cd.portThread || '—']);
+        rows.push(['Kvs (A→AB / B→AB)', `${cd.kvs_ab || '—'} / ${cd.kvs_b || '—'} m³/soat`]);
+        if (cd.L) rows.push(['Korpus uzunligi (L)', cd.L + ' mm']);
+        if (cd.L_union && cd.L_union !== cd.L) rows.push(['Amerikanka bilan (L)', cd.L_union + ' mm']);
+        if (cd.I) rows.push(['Baypas markaz masofa (I)', cd.I + ' mm' + (cd.I_range ? ` (${cd.I_range})` : '')]);
+        rows.push(['Kalit (SW)', (cd.sw || '—') + ' mm']);
+        rows.push(['Privod o\'lchami', `${cd.act_w || '—'} × ${cd.act_h || '—'} × ${cd.act_d || '—'} mm`]);
+        rows.push(['PN / Tmax / Xod', `PN${sHisob.pn} · ${sHisob.tMax} °C · ${sHisob.strokeMm}${sHisob.strokeMm >= 90 ? '°' : ' mm'}`]);
+        rows.push(['Zavod manbasi', sHisob.pdfSource]);
+        if (activeBuilt) {
+          const d = activeBuilt.dimensionsMm;
+          rows.push(['3D Gabarit (X×Y×Z)', `${d.x} × ${d.y} × ${d.z} mm`]);
+        }
+        document.getElementById('live-specs').innerHTML = rows.map(r =>
+          `<div class="spec-row"><span class="spec-k">${r[0]}</span><span class="spec-v">${r[1]}</span></div>`
+        ).join('');
+      }
+
+      function runHydraulicCalc() {
+        const gRaw = parseFloat(String(document.getElementById('inp-flow').value || '').replace(',', '.'));
+        const g = Number.isFinite(gRaw) ? gRaw : 450;
+        STATE.flowKgH = g;
+        const res = HISOB.calcTryoxxodavoy({
+          seriesId: STATE.seriesId,
+          shape: STATE.shape,
+          dn: STATE.dn,
+          flowKgH: g,
+          openPct: STATE.openPct
+        });
+        const box = document.getElementById('calc-res');
+        if (!res || !res.ok) {
+          box.innerHTML = `<span class="status-bad">${(res && res.error) || 'Hisob xatosi'}</span>`;
+          return;
+        }
+        const stCls = res.status === 'ok' ? 'status-ok' : (res.status === 'warn' ? 'status-warn' : 'status-bad');
+        box.innerHTML = `<div class="${stCls}">${res.statusText}</div>
+          <div>Oqim taqsimoti: <strong>Fankoyl ${res.coilFlowPct}%</strong> · <strong>Baypas ${res.bypassFlowPct}%</strong></div>
+          <div>ΔP (A→AB): <strong>${res.dpStraightKpa.toFixed(2)} kPa</strong> · ΔP (Baypas): <strong>${res.dpBypassKpa.toFixed(2)} kPa</strong></div>`;
+      }
+
+      window.selectBrand = function (b) { STATE.brand = b; renderBrandPills(); renderValveList(); };
+      window.onSearchInput = function (v) { STATE.search = v; renderValveList(); };
+      window.selectSeries = function (sid) {
+        STATE.allEight = false;
+        document.getElementById('btn-all-brands').classList.remove('on');
+        STATE.seriesId = sid;
+        renderValveList();
+        rebuildScene(false);
+      };
+      window.selectShape = function (sh) { STATE.shape = sh; rebuildScene(false); };
+      window.selectDN = function (dn) { STATE.dn = dn; rebuildScene(true); };
+      window.setHeadMode = function (md) {
+        STATE.headMode = md;
+        if (activeBuilt && activeBuilt.object.userData.setHeadMode && !STATE.allEight) {
+          const d = activeBuilt.object.userData.setHeadMode(md) || activeBuilt.dimensionsMm;
+          if (d) document.getElementById('hud-dims').textContent = `${d.x} × ${d.y} × ${d.z} mm`;
+          renderRightPanel();
+          requestRender();
+        } else {
+          rebuildScene(false);
+        }
+      };
+      window.onOpenPctInput = function (v) {
+        STATE.openPct = Math.max(0, Math.min(100, parseFloat(v) || 0));
+        document.getElementById('val-open').textContent = STATE.openPct + '%';
+        let touched = false;
+        modelRoot.traverse(ch => {
+          if (ch.userData && typeof ch.userData.setOpenPct === 'function') {
+            ch.userData.setOpenPct(STATE.openPct);
+            touched = true;
+          }
+        });
+        if (touched) requestRender();
+        runHydraulicCalc();
+      };
+      window.onHydrInput = function () { runHydraulicCalc(); };
+      window.toggleAllEight = function () {
+        STATE.allEight = !STATE.allEight;
+        if (STATE.allEight) STATE.headMode = 'actuator';
+        document.getElementById('btn-all-brands').classList.toggle('on', STATE.allEight);
+        renderValveList();
+        rebuildScene(false);
+      };
+      window.togglePipe = function () {
+        STATE.pipeView = !STATE.pipeView;
+        document.getElementById('btn-pipe').classList.toggle('on', STATE.pipeView);
+        rebuildScene(true);
+      };
+      window.toggleDetail = function () {
+        STATE.detail = (STATE.detail === 'fine') ? 'coarse' : 'fine';
+        const btn = document.getElementById('btn-detail');
+        btn.textContent = STATE.detail === 'fine' ? 'Fine CAD' : 'Coarse CAD';
+        btn.classList.toggle('on', STATE.detail === 'coarse');
+        rebuildScene(true);
+      };
+      window.toggleTheme = function () {
+        STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', STATE.theme);
+        document.getElementById('btn-theme').textContent = STATE.theme === 'dark' ? "Yorug' tema" : "Qorong'u tema";
+        rebuildFloor();
+        requestRender();
+      };
+      window.setCamPreset = function (p) {
+        document.querySelectorAll('.cam-bar [data-cam]').forEach(b => b.classList.toggle('on', b.getAttribute('data-cam') === p));
+        if (STATE.allEight) {
+          const isMob = window.innerWidth <= 980;
+          const baseD = isMob ? 3.15 : 2.60;
+          orbit.target.set(0, 0.005, 0);
+          if (p === 'iso') { orbit.theta = 0.0; orbit.phi = 1.32; orbit.dist = baseD; }
+          else if (p === 'front') { orbit.theta = 0.0; orbit.phi = 1.48; orbit.dist = baseD * 0.92; }
+          else if (p === 'side') { orbit.theta = 1.57; orbit.phi = 1.48; orbit.dist = baseD * 0.92; }
+          else if (p === 'top') { orbit.theta = 0.0; orbit.phi = 0.16; orbit.dist = baseD * 0.92; }
+          else if (p === 'macro') { orbit.theta = -0.55; orbit.phi = 1.24; orbit.dist = 0.24; }
+          updateCamera(); requestRender();
+          return;
+        }
+        const d = activeBuilt ? activeBuilt.dimensionsMm : { x: 110, y: 150, z: 60 };
+        const span = Math.max(d.x, d.y, d.z) / 1000.0;
+        const baseD = Math.max(0.22, span * 1.90);
+        if (p === 'iso') { orbit.theta = -0.62; orbit.phi = 1.18; orbit.dist = baseD; }
+        else if (p === 'front') { orbit.theta = 0.0; orbit.phi = 1.48; orbit.dist = baseD * 0.95; }
+        else if (p === 'side') { orbit.theta = 1.57; orbit.phi = 1.48; orbit.dist = baseD * 0.95; }
+        else if (p === 'top') { orbit.theta = 0.0; orbit.phi = 0.16; orbit.dist = baseD * 0.95; }
+        else if (p === 'macro') {
+          orbit.theta = -1.15; orbit.phi = 1.32; orbit.dist = 0.145;
+          if (activeBuilt && activeBuilt.ports && activeBuilt.ports.A) {
+            orbit.target.set(activeBuilt.ports.A[0] * 0.65, 0, 0);
+          }
+        }
+        if (p !== 'macro' && activeBuilt) {
+          const cy = (d.minY + d.maxY) * 0.5 / 1000.0;
+          orbit.target.set(0, cy, 0);
+        }
+        updateCamera(); requestRender();
+      };
+      window.toggleAutoRotate = function () {
+        STATE.autoRotate = !STATE.autoRotate;
+        document.getElementById('cam-auto').classList.toggle('on', STATE.autoRotate);
+        requestRender();
+      };
+
+      function resize() {
+        const r = wrap.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        camera.aspect = r.width / r.height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(r.width, r.height, false);
+        requestRender();
+      }
+      window.addEventListener('resize', resize);
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (STATE.autoRotate && !dragging) {
+          orbit.theta += 0.008;
+          updateCamera();
+          needsRender = true;
+        }
+        if (needsRender) {
+          needsRender = false;
+          renderer.render(scene, camera);
+        }
+      }
+
+      window.__TRYOXXODAVOY_3D_MAKET__ = {
+        getState: () => {
+          let pipeStubCount = 0, internalVisibleCount = 0, clippedMeshCount = 0;
+          let actuatorVisible = false, capVisible = false;
+          modelRoot.traverse(o => {
+            if (o.name === 'pipe_stub') pipeStubCount++;
+            if (o.name === 'actuator_group' && o.visible) actuatorVisible = true;
+            if (o.name === 'protective_cap_group' && o.visible) capVisible = true;
+            if (o.name && o.name.indexOf('internal_') === 0 && o.visible) internalVisibleCount++;
+            if (o.isMesh && o.visible && o.material && o.material.clippingPlanes && o.material.clippingPlanes.length > 0) clippedMeshCount++;
+          });
+          return Object.assign({}, STATE, {
+            dims: activeBuilt ? activeBuilt.dimensionsMm : null,
+            pipeStubCount, internalVisibleCount, clippedMeshCount,
+            actuatorVisible, capVisible
+          });
+        },
+        selectBrand: window.selectBrand,
+        selectSeries: window.selectSeries,
+        selectShape: window.selectShape,
+        selectDN: window.selectDN,
+        setHeadMode: window.setHeadMode,
+        setOpenPct: window.onOpenPctInput,
+        toggleAllEight: window.toggleAllEight,
+        togglePipe: window.togglePipe,
+        setTheme: (t) => { if (STATE.theme !== t) window.toggleTheme(); },
+        setCamPreset: window.setCamPreset,
+        renderNow: () => { resize(); renderer.render(scene, camera); }
+      };
+
+      renderBrandPills();
+      renderValveList();
+      resize();
+      rebuildScene(false);
+      tick();
+    })();
+  </script>
+</body>
+</html>
