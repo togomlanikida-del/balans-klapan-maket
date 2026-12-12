@@ -290,7 +290,10 @@
           color: 0x15803d, roughness: 0.55, metalness: 0.15
         }),
         actuatorWhite: new THREE.MeshStandardMaterial({
-          color: 0x38bdf8, roughness: 0.38, metalness: 0.15
+          color: 0xf1f5f9, roughness: 0.36, metalness: 0.08
+        }),
+        actuatorBlue: new THREE.MeshStandardMaterial({
+          color: 0x0284c7, roughness: 0.32, metalness: 0.15
         }),
         pipeCold: new THREE.MeshStandardMaterial({
           color: 0x0ea5e9, roughness: 0.35, metalness: 0.45
@@ -754,7 +757,7 @@
       var hotGeo = geoRC12 || geoG34;
 
       var portX = portWallX; // mounted on inner galvanized wall inside H1/H2 128mm side bay, or outer H3 wall!
-      var zCold = -D * 0.5 + 0.088;
+      var zCold = -D * 0.5 + 0.094;
       var zHot = -D * 0.5 + 0.036;
       var yColdIn = Math.min(H - 0.205, Math.max(0.242, drainWorldY + 0.020));
       var yColdOut = yColdIn + 0.056;
@@ -793,87 +796,110 @@
         connectHeaderToPort(hdrToUnit(hdrX, hdrOffY + hdrLen * 0.26, 0.022), new THREE.Vector3(portX, yHotOut, zHot), 0.0048, mats.pipeHot, 'hot_out');
       }
 
-      // Optional 3-Way Mixing Valve Assembly (Midea P.14 Fig 5-16: open-bore T-valve + sealed bypass loop -> return T-tee + cable!)
-      // Actuator points +Z forward (Rx +90°) so ZERO overlap with stacked Return T-Tee (+Y = +56 mm)!
-      var portTipX = portX - sideSign * 0.036;
-      var valveBaseX = portX - sideSign * 0.072;
+      // Optional 3-Way Mixing Valve Assembly (Midea P.3 1.2 No1 & P.14 Fig 5-16: Single Nakidnoy Nut -> Brazed Copper Kit -> Forged Valve + Cylindrical Domed Actuator + Aux Drain Pan!)
+      var kitX = portX - sideSign * 0.078;
+      var kitTubeEndX = portX - sideSign * 0.040;
       if (showValve) {
         var geoVBody = getGeo('valve_3way_brass');
         var geoVTee = getGeo('valve_tee_brass');
         var geoVAct = getGeo('valve_actuator');
+        var geoVCol = getGeo('valve_actuator_collar');
+        var geoVCap = getGeo('valve_actuator_cap');
+        var geoNut = getGeo('union_nut_brass');
+        var geoAuxPan = getGeo('aux_drain_pan');
         var eboxTermX = sideSign * (chW * 0.5 + 0.005);
-        function addValveSet(yInPos, yOutPos, zPos, bypRearOff, rPipe, tag, pipeMat) {
+
+        function addValveSet(yInPos, yOutPos, zPos, tag, isHotSet) {
           var vGrp = new THREE.Group();
           vGrp.name = 'Valve3Way_' + tag;
-          vGrp.position.set(valveBaseX, yInPos, zPos);
+          vGrp.position.set(kitX, yInPos, zPos);
 
-          // 1. Supply line connection from port_in -> valve AB port + Valve body + Actuator (pointing +Z forward!)
-          var linkLen = Math.abs(valveBaseX - portTipX) + 0.008;
-          var linkIn = addMesh(vGrp, new THREE.CylinderGeometry(0.009, 0.009, linkLen, 14), pipeMat, 'valve_link_' + tag, 'valve', false);
-          linkIn.rotation.z = Math.PI / 2;
-          linkIn.position.set((portTipX - valveBaseX) * 0.5, 0, 0);
+          var rCu = isHotSet ? 0.0060 : 0.0072;
+          var dyOut = yOutPos - yInPos;
+          var socketInX = sideSign * 0.019; // terminates cleanly inside brass collar (0.010..0.024 -> 0 pipe piercing!)
+          var nutCenterX = (portX - sideSign * 0.035) - kitX;
+          var nutEndX = kitTubeEndX - kitX;
+
+          // 1. Clean single Brass Nakidnoy Coupling Nuts on fancoil ports (0 overlap with inner port hex, 0 Z-fighting!)
+          if (geoNut) {
+            [0, dyOut].forEach(function (ny, ni) {
+              var nut = addMesh(vGrp, geoNut, mats.brass, 'valve_union_nut_' + tag + '_' + ni, 'valve', true);
+              nut.position.set(nutCenterX, ny, 0);
+              if (sideSign < 0) nut.rotation.y = Math.PI;
+              if (isHotSet) nut.scale.set(0.90, 0.85, 0.85);
+            });
+          }
+
+          // 2. Horizontal Brazed Copper Pipes (`valve_link_*` & `valve_ret_link_*`) terminating INSIDE collars (0 Z-fighting!)
+          addPipeSeg(vGrp, new THREE.Vector3(nutEndX, 0, 0), new THREE.Vector3(socketInX, 0, 0), rCu, mats.copper, 'valve_link_' + tag, 'valve');
+          addPipeSeg(vGrp, new THREE.Vector3(nutEndX, dyOut, 0), new THREE.Vector3(socketInX, dyOut, 0), rCu, mats.copper, 'valve_ret_link_' + tag, 'valve');
+
+          // 3. Compact Forged Brass 3-Way Valve (`valve_3way_brass`) + Vertical Copper Bypass -> Brazed Brass T-Tee (`valve_tee_brass`)
           if (geoVBody) {
             var vbMesh = addMesh(vGrp, geoVBody, mats.brass, 'valve_body_' + tag, 'valve', true);
             vbMesh.rotation.x = Math.PI * 0.5;
           }
-          if (geoVAct) {
-            var act = addMesh(vGrp, geoVAct, mats.actuatorWhite, 'valve_act_' + tag, 'valve', true);
-            act.rotation.x = Math.PI * 0.5;
-            if (sideSign < 0) act.scale.x = -1;
-          }
-
-          // 2. Return line pipe nipple + Open-Bore Brass Return T-Tee (`valve_tee_brass`, B socket facing -Z) at yOutPos
-          var dyOut = yOutPos - yInPos;
-          var linkRet = addMesh(vGrp, new THREE.CylinderGeometry(0.009, 0.009, linkLen, 14), pipeMat, 'valve_ret_link_' + tag, 'valve', false);
-          linkRet.rotation.z = Math.PI / 2;
-          linkRet.position.set((portTipX - valveBaseX) * 0.5, dyOut, 0);
           if (geoVTee) {
             var rTee = addMesh(vGrp, geoVTee, mats.brass, 'valve_tee_' + tag, 'valve', true);
             rTee.position.set(0, dyOut, 0);
           }
+          addPipeSeg(vGrp, new THREE.Vector3(0, 0.018, 0), new THREE.Vector3(0, dyOut - 0.017, 0), rCu * 0.86, mats.copper, 'valve_bypass_riser_' + tag, 'valve');
 
-          // 3. Sealed Bypass Copper Tube Loop: Port B (-Z) -> rear elbow -> vertical riser -> Return T-Tee (`B` socket at -Z)!
-          var pB0 = new THREE.Vector3(0, 0, -0.032);
-          var pB1 = new THREE.Vector3(0, 0, -bypRearOff);
-          var pB2 = new THREE.Vector3(0, dyOut, -bypRearOff);
-          var pB3 = new THREE.Vector3(0, dyOut, -0.022);
-          addPipeSeg(vGrp, pB0, pB1, rPipe, mats.copper, 'valve_bypass_drop_' + tag, 'valve');
-          addPipeSeg(vGrp, pB1, pB2, rPipe, mats.copper, 'valve_bypass_riser_' + tag, 'valve');
-          addPipeSeg(vGrp, pB2, pB3, rPipe, mats.copper, 'valve_bypass_horz2_' + tag, 'valve');
-          [pB1, pB2].forEach(function (kp, ki) {
-            var kEl = addMesh(vGrp, new THREE.SphereGeometry(rPipe * 1.15, 10, 10), mats.copper, 'valve_bypass_elbow_' + tag + '_' + ki, 'valve', false);
-            kEl.position.copy(kp);
-          });
+          // 4. Factory Copper Stub Tails exiting -X (`AB` inlet & return outlet, stopped cleanly at kitX - sideSign * 0.030)
+          var stubEnd = -sideSign * 0.030;
+          var stubStart = -sideSign * 0.019;
+          addPipeSeg(vGrp, new THREE.Vector3(stubStart, 0, 0), new THREE.Vector3(stubEnd, 0, 0), rCu, mats.copper, 'valve_stub_in_' + tag, 'valve');
+          addPipeSeg(vGrp, new THREE.Vector3(stubStart, dyOut, 0), new THREE.Vector3(stubEnd, dyOut, 0), rCu, mats.copper, 'valve_stub_out_' + tag, 'valve');
 
-          // 4. Actuator control cable routed cleanly from +Z/+X gland -> rear channel -> ElectricBoxGroup!
-          var cableP0 = new THREE.Vector3(sideSign * 0.036, 0, 0.054);
-          var cableP1 = new THREE.Vector3(portX - valveBaseX, 0, 0.044);
+          // 5. Real Cylindrical Domed Thermo-Electric Servo Actuator (`M30x1.5` chrome collar + matte white cylinder + blue cap)
+          if (geoVAct) {
+            var act = addMesh(vGrp, geoVAct, mats.actuatorWhite, 'valve_act_' + tag, 'valve', true);
+            if (sideSign < 0) act.rotation.set(Math.PI * 0.5, Math.PI, 0, 'XYZ');
+            else act.rotation.x = Math.PI * 0.5;
+          }
+          if (geoVCol) {
+            var actCol = addMesh(vGrp, geoVCol, mats.chromeRing, 'valve_act_collar_' + tag, 'valve', true);
+            actCol.rotation.x = Math.PI * 0.5;
+          }
+          if (geoVCap) {
+            var actCap = addMesh(vGrp, geoVCap, mats.actuatorBlue, 'valve_act_cap_' + tag, 'valve', true);
+            actCap.rotation.x = Math.PI * 0.5;
+          }
+
+          // 6. Actuator control cable routed cleanly from +Z/+X grommet -> rear channel -> ElectricBoxGroup!
+          var cableP0 = new THREE.Vector3(sideSign * 0.025, 0, 0.052);
+          var cableP1 = new THREE.Vector3(portX - kitX, 0, 0.044);
           var cableZRear = (-D * 0.5 + 0.024) - zPos;
-          var cableP2 = new THREE.Vector3(portX - valveBaseX - sideSign * 0.012, (H * 0.36) - yInPos, cableZRear);
-          var cableP3 = new THREE.Vector3(eboxTermX - valveBaseX, (H * 0.36) - yInPos, cableZRear);
+          var cableP2 = new THREE.Vector3(portX - kitX - sideSign * 0.012, (H * 0.36) - yInPos, cableZRear);
+          var cableP3 = new THREE.Vector3(eboxTermX - kitX, (H * 0.36) - yInPos, cableZRear);
           addPipeSeg(vGrp, cableP0, cableP1, 0.0020, mats.darkRecess, 'valve_cable_a_' + tag, 'valve');
           addPipeSeg(vGrp, cableP1, cableP2, 0.0020, mats.darkRecess, 'valve_cable_b_' + tag, 'valve');
           addPipeSeg(vGrp, cableP2, cableP3, 0.0020, mats.darkRecess, 'valve_cable_c_' + tag, 'valve');
 
           portsGroup.add(vGrp);
         }
-        addValveSet(yColdIn, yColdOut, zCold, 0.042, 0.0064, 'cold', mats.pipeCold);
-        if (pipes === 4) addValveSet(yHotIn, yHotOut, zHot, 0.036, 0.0052, 'hot', mats.pipeHot);
+        addValveSet(yColdIn, yColdOut, zCold, 'cold', false);
+        if (pipes === 4) addValveSet(yHotIn, yHotOut, zHot, 'hot', true);
+
+        // 7. Auxiliary Condensate Drain Pan (`Midea 1.2 No3` & `Fig. 5-16 Vspomogatelnyy drenazhnyy poddon`)
+        if (geoAuxPan) {
+          var auxPan = addMesh(portsGroup, geoAuxPan, mats.puFoam, 'aux_drain_pan', 'drain_pan', true);
+          auxPan.position.set(portWallX - sideSign * 0.068, Math.max(0.056, drainWorldY - 0.130), -D * 0.5 + 0.090);
+        }
       }
 
       // -----------------------------------------------------------
-      // 5b. ILOVADA TRASSA ULANISHI (`showTrassa`: 0-kesishish, 0-teshish: Sharovoy Kran + Amerikanka + Trassa Magistral + Drenaj)
+      // 5b. ILOVADA TRASSA ULANISHI (`showTrassa`: 0-kesishish, 0-teshish, 0-sharovoy kran: Amerikanka/Press Mufta + Trassa Magistral + Drenaj)
       // -----------------------------------------------------------
       if (showTrassa) {
         var trassaGrp = new THREE.Group();
         trassaGrp.name = 'IlovaTrassaGroup';
         unitGroup.add(trassaGrp);
 
-        var geoBV = getGeo('ball_valve_brass');
         var geoUnion = getGeo('union_brass');
-        var xSocket = showValve ? (valveBaseX - sideSign * 0.032) : (portX - sideSign * 0.036);
-        var xTurnOut = portWallX - sideSign * 0.106;
-        var baseOuterOff = (chassis === 'H3') ? 0.128 : 0.0;
+        var xSocket = showValve ? (kitX - sideSign * 0.028) : (portX - sideSign * 0.036);
+        var xTurnOut = portWallX - sideSign * 0.111; // 4.4 mm clear of casing_side_* inner wall (0.124)!
+        var baseOuterOff = (chassis === 'H3') ? 0.138 : 0.0;
         var zRear = -D * 0.5 - 0.032; // exits cleanly out OPEN rear -Z of 128mm H1/H2 bay (zero side panel piercing!)
         var zWallSurf = -D * 0.5 - 0.115; // finished wall (floor) or slab underside (ceiling)
         var xMainFar = -sideSign * (L * 0.5 + baseOuterOff + 0.56);
@@ -882,13 +908,11 @@
           {
             tag: 'cold_in', yPort: yColdIn, zPort: zCold,
             pipeMat: pipes === 4 ? mats.pipeCold2 : mats.pipeHot,
-            leverMat: pipes === 4 ? mats.handleBlue : mats.handleRed,
             xOff: baseOuterOff + 0.155, mainY: -oporaH + 0.052, ceilY: 0.075
           },
           {
             tag: 'cold_out', yPort: yColdOut, zPort: zCold,
             pipeMat: pipes === 4 ? mats.pipeCold : mats.pipeCold2,
-            leverMat: pipes === 4 ? mats.handleCyan : mats.handleBlue,
             xOff: baseOuterOff + 0.200, mainY: -oporaH + 0.098, ceilY: 0.135
           }
         ];
@@ -896,11 +920,11 @@
           trLines.push(
             {
               tag: 'hot_in', yPort: yHotIn, zPort: zHot, pipeMat: mats.pipeHot,
-              leverMat: mats.handleRed, xOff: baseOuterOff + 0.245, mainY: -oporaH + 0.144, ceilY: 0.195
+              xOff: baseOuterOff + 0.245, mainY: -oporaH + 0.144, ceilY: 0.195
             },
             {
               tag: 'hot_out', yPort: yHotOut, zPort: zHot, pipeMat: mats.pipeHot2,
-              leverMat: mats.handleOrange, xOff: baseOuterOff + 0.290, mainY: -oporaH + 0.190, ceilY: 0.255
+              xOff: baseOuterOff + 0.290, mainY: -oporaH + 0.190, ceilY: 0.255
             }
           );
         }
@@ -911,19 +935,18 @@
           var pTurn = new THREE.Vector3(xTurnOut, ln.yPort, ln.zPort);
           var pRear = new THREE.Vector3(xTurnOut, ln.yPort, zRear);
           if (Math.abs(xTurnOut - xSocket) > 0.002) {
-            addPipeSeg(trassaGrp, p0, pTurn, rTr, mats.brass, 'tr_pre_' + ln.tag, 'trassa_pipe');
+            addPipeSeg(trassaGrp, p0, pTurn, rTr, mats.copper, 'tr_pre_' + ln.tag, 'trassa_pipe');
           }
-          var elA = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_a_' + ln.tag, 'trassa_pipe', false);
+          var elA = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.18, 20, 16), mats.copper, 'tr_elbow_a_' + ln.tag, 'trassa_pipe', false);
           elA.position.copy(pTurn);
 
           // Straight -Z exit through open rear of H1/H2 128 mm bay (or open rear on H3)
           addPipeSeg(trassaGrp, pTurn, pRear, rTr, ln.pipeMat, 'tr_rear_' + ln.tag, 'trassa_pipe');
-          var elB = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_b_' + ln.tag, 'trassa_pipe', false);
+          var elB = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.18, 20, 16), ln.pipeMat, 'tr_elbow_b_' + ln.tag, 'trassa_pipe', false);
           elB.position.copy(pRear);
 
-          // Horizontal run past side edge -> Amerikanka (Union) -> Ball Valve -> Staggered Drop Column
-          var xUnion = -sideSign * (L * 0.5 + baseOuterOff + 0.046);
-          var xBall = -sideSign * (L * 0.5 + baseOuterOff + 0.094);
+          // Direct clean press/amerikanka coupling -> Staggered Drop Column (NO ball valves on fancoil trassa!)
+          var xUnion = -sideSign * (L * 0.5 + baseOuterOff + 0.056);
           var xCol = -sideSign * (L * 0.5 + ln.xOff);
           var pCol = new THREE.Vector3(xCol, ln.yPort, zRear);
           addPipeSeg(trassaGrp, pRear, pCol, rTr, ln.pipeMat, 'tr_horiz_' + ln.tag, 'trassa_pipe');
@@ -934,21 +957,8 @@
             if (sideSign < 0) un.rotation.y = Math.PI;
             un.userData.isTrassaPipe = true;
           }
-          if (geoBV) {
-            var bv = addMesh(trassaGrp, geoBV, mats.brass, 'tr_ballvalve_' + ln.tag, 'trassa_fitting', true);
-            bv.position.set(xBall, ln.yPort, zRear);
-            if (mount === 'ceiling') bv.rotation.x = Math.PI * 0.5;
-            bv.userData.isTrassaPipe = true;
-            var hnd = addMesh(trassaGrp, new THREE.BoxGeometry(0.052, 0.004, 0.010), ln.leverMat, 'tr_bv_handle_' + ln.tag, 'trassa_fitting', false);
-            if (mount === 'ceiling') {
-              hnd.position.set(xBall - sideSign * 0.018, ln.yPort, zRear + 0.028);
-              hnd.rotation.x = Math.PI * 0.5;
-            } else {
-              hnd.position.set(xBall - sideSign * 0.018, ln.yPort + 0.028, zRear);
-            }
-          }
 
-          var elC = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_c_' + ln.tag, 'trassa_pipe', false);
+          var elC = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.18, 20, 16), ln.pipeMat, 'tr_elbow_c_' + ln.tag, 'trassa_pipe', false);
           elC.position.copy(pCol);
 
           if (mount === 'ceiling') {
@@ -957,10 +967,10 @@
             var pMainEnd = new THREE.Vector3(xMainFar, ln.ceilY, zRear);
             var pCeilEntry = new THREE.Vector3(xMainFar, ln.ceilY, zWallSurf);
             addPipeSeg(trassaGrp, pCol, pCeilKnee, rTr, ln.pipeMat, 'tr_riser_' + ln.tag, 'trassa_pipe');
-            var elD = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_d_' + ln.tag, 'trassa_pipe', false);
+            var elD = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.18, 20, 16), ln.pipeMat, 'tr_elbow_d_' + ln.tag, 'trassa_pipe', false);
             elD.position.copy(pCeilKnee);
             addPipeSeg(trassaGrp, pCeilKnee, pMainEnd, rTr * 1.15, ln.pipeMat, 'tr_main_' + ln.tag, 'trassa_pipe');
-            var elE = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_e_' + ln.tag, 'trassa_pipe', false);
+            var elE = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.24, 20, 16), ln.pipeMat, 'tr_elbow_e_' + ln.tag, 'trassa_pipe', false);
             elE.position.copy(pMainEnd);
             addPipeSeg(trassaGrp, pMainEnd, pCeilEntry, rTr * 1.15, ln.pipeMat, 'tr_slab_in_' + ln.tag, 'trassa_pipe');
             var rosC = addMesh(trassaGrp, new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16), mats.chromeRing, 'tr_rosette_' + ln.tag, 'trassa_env', false);
@@ -980,10 +990,10 @@
             var pMainEndF = new THREE.Vector3(xMainFar, ln.mainY, zRear);
             var pWallEntry = new THREE.Vector3(xMainFar, ln.mainY, zWallSurf);
             addPipeSeg(trassaGrp, pCol, pFloorKnee, rTr, ln.pipeMat, 'tr_riser_' + ln.tag, 'trassa_pipe');
-            var elDF = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_d_' + ln.tag, 'trassa_pipe', false);
+            var elDF = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.18, 20, 16), ln.pipeMat, 'tr_elbow_d_' + ln.tag, 'trassa_pipe', false);
             elDF.position.copy(pFloorKnee);
             addPipeSeg(trassaGrp, pFloorKnee, pMainEndF, rTr * 1.15, ln.pipeMat, 'tr_main_' + ln.tag, 'trassa_pipe');
-            var elEF = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_e_' + ln.tag, 'trassa_pipe', false);
+            var elEF = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.24, 20, 16), ln.pipeMat, 'tr_elbow_e_' + ln.tag, 'trassa_pipe', false);
             elEF.position.copy(pMainEndF);
             addPipeSeg(trassaGrp, pMainEndF, pWallEntry, rTr * 1.15, ln.pipeMat, 'tr_wall_in_' + ln.tag, 'trassa_pipe');
             // Chrome wall escutcheon rosette flush on rear plaster wall + standoffs (strictly inside [xCol, xMainFar])
