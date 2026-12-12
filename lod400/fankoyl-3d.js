@@ -348,6 +348,8 @@
       m.userData.role = role || 'part';
       m.userData.part = name;
       m.userData.sharedGeom = !!sharedGeo;
+      if (role === 'trassa_env') m.userData.isTrassaEnv = true;
+      else if (role === 'trassa_pipe' || role === 'trassa_fitting') m.userData.isTrassaPipe = true;
       m.castShadow = !mat.transparent;
       m.receiveShadow = true;
       parent.add(m);
@@ -870,34 +872,35 @@
         var geoBV = getGeo('ball_valve_brass');
         var geoUnion = getGeo('union_brass');
         var xSocket = showValve ? (valveBaseX - sideSign * 0.032) : (portX - sideSign * 0.036);
-        var xTurnOut = portWallX - sideSign * 0.104;
+        var xTurnOut = portWallX - sideSign * 0.106;
+        var baseOuterOff = (chassis === 'H3') ? 0.128 : 0.0;
         var zRear = -D * 0.5 - 0.032; // exits cleanly out OPEN rear -Z of 128mm H1/H2 bay (zero side panel piercing!)
         var zWallSurf = -D * 0.5 - 0.115; // finished wall (floor) or slab underside (ceiling)
-        var xMainFar = -sideSign * (L * 0.5 + 0.62);
+        var xMainFar = -sideSign * (L * 0.5 + baseOuterOff + 0.56);
 
         var trLines = [
           {
             tag: 'cold_in', yPort: yColdIn, zPort: zCold,
             pipeMat: pipes === 4 ? mats.pipeCold2 : mats.pipeHot,
             leverMat: pipes === 4 ? mats.handleBlue : mats.handleRed,
-            xOff: 0.145, mainY: -oporaH + 0.098, ceilY: 0.075
+            xOff: baseOuterOff + 0.155, mainY: -oporaH + 0.052, ceilY: 0.075
           },
           {
             tag: 'cold_out', yPort: yColdOut, zPort: zCold,
             pipeMat: pipes === 4 ? mats.pipeCold : mats.pipeCold2,
             leverMat: pipes === 4 ? mats.handleCyan : mats.handleBlue,
-            xOff: 0.190, mainY: -oporaH + 0.052, ceilY: 0.135
+            xOff: baseOuterOff + 0.200, mainY: -oporaH + 0.098, ceilY: 0.135
           }
         ];
         if (pipes === 4) {
           trLines.push(
             {
               tag: 'hot_in', yPort: yHotIn, zPort: zHot, pipeMat: mats.pipeHot,
-              leverMat: mats.handleRed, xOff: 0.235, mainY: -oporaH + 0.184, ceilY: 0.195
+              leverMat: mats.handleRed, xOff: baseOuterOff + 0.245, mainY: -oporaH + 0.144, ceilY: 0.195
             },
             {
               tag: 'hot_out', yPort: yHotOut, zPort: zHot, pipeMat: mats.pipeHot2,
-              leverMat: mats.handleOrange, xOff: 0.280, mainY: -oporaH + 0.140, ceilY: 0.255
+              leverMat: mats.handleOrange, xOff: baseOuterOff + 0.290, mainY: -oporaH + 0.190, ceilY: 0.255
             }
           );
         }
@@ -919,8 +922,8 @@
           elB.position.copy(pRear);
 
           // Horizontal run past side edge -> Amerikanka (Union) -> Ball Valve -> Staggered Drop Column
-          var xUnion = -sideSign * (L * 0.5 + 0.044);
-          var xBall = -sideSign * (L * 0.5 + 0.092);
+          var xUnion = -sideSign * (L * 0.5 + baseOuterOff + 0.046);
+          var xBall = -sideSign * (L * 0.5 + baseOuterOff + 0.094);
           var xCol = -sideSign * (L * 0.5 + ln.xOff);
           var pCol = new THREE.Vector3(xCol, ln.yPort, zRear);
           addPipeSeg(trassaGrp, pRear, pCol, rTr, ln.pipeMat, 'tr_horiz_' + ln.tag, 'trassa_pipe');
@@ -963,9 +966,9 @@
             var rosC = addMesh(trassaGrp, new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16), mats.chromeRing, 'tr_rosette_' + ln.tag, 'trassa_env', false);
             rosC.rotation.x = Math.PI / 2;
             rosC.position.set(xMainFar, ln.ceilY, zWallSurf + 0.004);
-            // Ceiling saddle standoffs clamping overhead mains cleanly to concrete slab
-            [-0.18, -0.45].forEach(function (offX, ci) {
-              var cx = xCol - sideSign * (-offX);
+            // Ceiling saddle standoffs clamping overhead mains cleanly to concrete slab (strictly inside [xCol, xMainFar])
+            [0.34, 0.72].forEach(function (tSup, ci) {
+              var cx = xCol + (xMainFar - xCol) * tSup;
               var clm = addMesh(trassaGrp, new THREE.CylinderGeometry(0.013, 0.013, 0.008, 12), mats.chromeRing, 'tr_clamp_' + ln.tag + '_' + ci, 'trassa_env', false);
               clm.rotation.z = Math.PI / 2;
               clm.position.set(cx, ln.ceilY, zRear);
@@ -983,44 +986,54 @@
             var elEF = addMesh(trassaGrp, new THREE.SphereGeometry(rTr * 1.25, 10, 10), mats.brass, 'tr_elbow_e_' + ln.tag, 'trassa_pipe', false);
             elEF.position.copy(pMainEndF);
             addPipeSeg(trassaGrp, pMainEndF, pWallEntry, rTr * 1.15, ln.pipeMat, 'tr_wall_in_' + ln.tag, 'trassa_pipe');
-            // Chrome wall escutcheon rosette flush on rear plaster wall + standoffs
+            // Chrome wall escutcheon rosette flush on rear plaster wall + standoffs (strictly inside [xCol, xMainFar])
             var ros = addMesh(trassaGrp, new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16), mats.chromeRing, 'tr_rosette_' + ln.tag, 'trassa_env', false);
             ros.rotation.x = Math.PI / 2;
             ros.position.set(xMainFar, ln.mainY, zWallSurf + 0.004);
-            [-0.15, -0.42].forEach(function (offX, ci) {
-              var cx = xCol - sideSign * (-offX);
+            [0.34, 0.72].forEach(function (tSup, ci) {
+              var cx = xCol + (xMainFar - xCol) * tSup;
               addPipeSeg(trassaGrp, new THREE.Vector3(cx, ln.mainY, zRear), new THREE.Vector3(cx, ln.mainY, zWallSurf), 0.004, mats.galvanized, 'tr_wallclip_' + ln.tag + '_' + ci, 'trassa_env');
             });
           }
         });
 
         // Continuous Ø18.5 mm Condensate Drain Line with slope -> PP Ø32 wall/ceiling siphon socket
-        var xDrainStart = portWallX - sideSign * 0.036;
-        var zDrainRear = -D * 0.5 - 0.068; // safely behind water mains (`-0.032`)!
+        // Exits strictly inside `xTurnOut` (`22 mm` past portWallX) and stays below lowest water main (0 collision!)
+        var xDrainStart = portWallX - sideSign * 0.022;
+        var zDrainRear = -D * 0.5 - 0.072; // 40 mm behind water mains (`-0.032`)!
         var pD0 = new THREE.Vector3(xDrainStart, drainWorldY, drainZ);
         var pD1 = new THREE.Vector3(xDrainStart, drainWorldY - 0.006, zDrainRear);
         addPipeSeg(trassaGrp, pD0, pD1, 0.00925, mats.drainPipe, 'tr_drain_rear', 'trassa_pipe');
         var dEl = addMesh(trassaGrp, new THREE.SphereGeometry(0.011, 10, 10), mats.drainPipe, 'tr_drain_elbow', 'trassa_pipe', false);
         dEl.position.copy(pD1);
         if (mount === 'ceiling') {
-          var pD2c = new THREE.Vector3(xMainFar, drainWorldY - 0.025, zDrainRear);
-          var pD3c = new THREE.Vector3(xMainFar, drainWorldY - 0.025, zWallSurf);
-          addPipeSeg(trassaGrp, pD1, pD2c, 0.00925, mats.drainPipe, 'tr_drain_slope', 'trassa_pipe');
+          var yDrainCeilDrop = 0.028;
+          var yDrainCeilOut = 0.018;
+          var xDrainEnd = -sideSign * (L * 0.5 + baseOuterOff + 0.44); // 120 mm inside xMainFar (0 collision w/ tr_slab_in!)
+          var pD2cDrop = new THREE.Vector3(xDrainStart, yDrainCeilDrop, zDrainRear);
+          var pD2c = new THREE.Vector3(xDrainEnd, yDrainCeilOut, zDrainRear);
+          var pD3c = new THREE.Vector3(xDrainEnd, yDrainCeilOut, zWallSurf);
+          addPipeSeg(trassaGrp, pD1, pD2cDrop, 0.00925, mats.drainPipe, 'tr_drain_drop_c', 'trassa_pipe');
+          var dElC0 = addMesh(trassaGrp, new THREE.SphereGeometry(0.011, 10, 10), mats.drainPipe, 'tr_drain_elbow0', 'trassa_pipe', false);
+          dElC0.position.copy(pD2cDrop);
+          addPipeSeg(trassaGrp, pD2cDrop, pD2c, 0.00925, mats.drainPipe, 'tr_drain_slope', 'trassa_pipe');
           var dEl2 = addMesh(trassaGrp, new THREE.SphereGeometry(0.011, 10, 10), mats.drainPipe, 'tr_drain_elbow2', 'trassa_pipe', false);
           dEl2.position.copy(pD2c);
           addPipeSeg(trassaGrp, pD2c, pD3c, 0.00925, mats.drainPipe, 'tr_drain_slab_in', 'trassa_pipe');
           var rosDc = addMesh(trassaGrp, new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16), mats.chromeRing, 'tr_drain_rosette', 'trassa_env', false);
           rosDc.rotation.x = Math.PI / 2;
-          rosDc.position.set(xMainFar, drainWorldY - 0.025, zWallSurf + 0.004);
+          rosDc.position.set(xDrainEnd, yDrainCeilOut, zWallSurf + 0.004);
         } else {
-          var yDrainWall = -oporaH + 0.028;
+          var yDrainWall = -oporaH + 0.064; // safely above 32 mm floor plinth (0.064 - 0.020 = 44 mm > 32 mm)!
           var pD2 = new THREE.Vector3(xDrainStart, yDrainWall, zDrainRear);
           var pD3 = new THREE.Vector3(xDrainStart, yDrainWall - 0.004, zWallSurf);
           addPipeSeg(trassaGrp, pD1, pD2, 0.00925, mats.drainPipe, 'tr_drain_drop', 'trassa_pipe');
+          var dElF = addMesh(trassaGrp, new THREE.SphereGeometry(0.011, 10, 10), mats.drainPipe, 'tr_drain_elbow_f', 'trassa_pipe', false);
+          dElF.position.copy(pD2);
           addPipeSeg(trassaGrp, pD2, pD3, 0.00925, mats.drainPipe, 'tr_drain_wall_in', 'trassa_pipe');
           var rosD = addMesh(trassaGrp, new THREE.CylinderGeometry(0.020, 0.020, 0.010, 16), mats.chromeRing, 'tr_drain_rosette', 'trassa_env', false);
           rosD.rotation.x = Math.PI / 2;
-          rosD.position.copy(pD3);
+          rosD.position.set(xDrainStart, yDrainWall - 0.004, zWallSurf + 0.004);
         }
 
         // Architectural Room / Ceiling Mounting Backdrop (`isTrassaEnv = true` so core unit BBOX is 100% preserved!)
@@ -1029,10 +1042,9 @@
         root.add(envGrp);
         if (mount === 'ceiling') {
           var slabY = D + 0.118;
-          var slabW = L + 1.45;
+          var slabW = L + 1.65;
           var slab = addMesh(envGrp, new THREE.BoxGeometry(slabW, 0.028, 0.88), mats.archCeil, 'room_ceiling_slab', 'trassa_env', false);
           slab.position.set(-sideSign * 0.25, slabY, 0.24);
-          slab.userData.isTrassaEnv = true;
           // 4 M8 Threaded Steel Suspension Rods (`Shpilka`) from slab down to unit brackets!
           var rodX = (chassis === 'H3' ? L : chW) * 0.5 - 0.032;
           var rodZPositions = [0.065, Math.min(H - 0.045, 0.390)];
@@ -1045,7 +1057,7 @@
           });
         } else {
           var wallZ = -D * 0.5 - 0.122;
-          var wallW = L + 1.40;
+          var wallW = L + 1.65;
           var wallH = 1.15;
           var wSlab = addMesh(envGrp, new THREE.BoxGeometry(wallW, wallH, 0.024), mats.archWall, 'room_back_wall', 'trassa_env', false);
           wSlab.position.set(-sideSign * 0.25, wallH * 0.5, wallZ);
