@@ -16,6 +16,7 @@
     --mk-text: #0F172A;
     --mk-muted: #64748B;
     --mk-accent: #2563EB;
+    --mk-accent-text: #1D4ED8;
     --mk-accent-soft: #EFF6FF;
     --mk-accent-border: #BFDBFE;
     --mk-warn-text: #B45309;
@@ -33,6 +34,7 @@
     --mk-text: #F1F5F9;
     --mk-muted: #94A3B8;
     --mk-accent: #3B82F6;
+    --mk-accent-text: #60A5FA;
     --mk-accent-soft: rgba(59, 130, 246, .16);
     --mk-accent-border: rgba(96, 165, 250, .4);
     --mk-warn-text: #FCD34D;
@@ -114,7 +116,7 @@
   .mk-mode-btn:hover { color: var(--mk-text); }
   .mk-mode-btn.active {
     background: var(--mk-surface);
-    color: var(--mk-accent);
+    color: var(--mk-accent-text);
     box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
   }
   .mk-theme-btn {
@@ -173,24 +175,25 @@
     margin: 0 !important;
   }
 
-  /* ===== CLICKABLE N / <KRAN> TABLE HEADER TRIGGER ===== */
+  /* ===== CLICKABLE N ▾ / <BREND + MODEL> TABLE HEADER TRIGGER ===== */
   table.htab th.th-valve-col {
     padding: 3px 5px;
     background: var(--mk-surface-2);
+    width: 1%;
   }
   .th-valve-btn {
     border: 1px solid var(--mk-accent-border);
     background: var(--mk-accent-soft);
     color: var(--mk-text);
     border-radius: 7px;
-    padding: 4px 9px;
+    padding: 4px 10px;
     cursor: pointer;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-width: 78px;
+    min-width: 104px;
     transition: all .15s ease;
   }
   .th-valve-btn:hover {
@@ -201,19 +204,21 @@
   }
   .th-valve-btn:hover .th-n-top,
   .th-valve-btn:hover .th-n-sub { color: #FFFFFF; }
-  .th-n-top { font-size: 11.5px; font-weight: 800; color: var(--mk-text); line-height: 1.1; }
-  .th-n-sub { font-size: 10.5px; font-weight: 700; color: var(--mk-accent); line-height: 1.2; margin-top: 2px; white-space: nowrap; }
+  .th-n-top { font-size: 11.5px; font-weight: 800; color: var(--mk-text); line-height: 1.1; white-space: nowrap; }
+  .th-n-sub { font-size: 10.5px; font-weight: 700; color: var(--mk-accent-text); line-height: 1.2; margin-top: 2px; white-space: nowrap; }
   .mobil-n-trigger {
     border: 1px solid var(--mk-accent-border);
     background: var(--mk-accent-soft);
-    color: var(--mk-accent);
-    font-size: 11.5px;
+    color: var(--mk-accent-text);
+    font-size: 11px;
     font-weight: 800;
-    padding: 5px 10px;
+    padding: 5px 9px;
     border-radius: 8px;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
+    max-width: 100%;
+    line-height: 1.25;
   }
   .mobil-n-trigger:hover { background: var(--mk-accent); color: #fff; border-color: var(--mk-accent); }
 
@@ -280,7 +285,20 @@
   }
   table.htab td:first-child { text-align: left; padding-left: 12px; min-width: 155px; }
   table.htab td:last-child { border-right: 0; }
+  table.htab tbody tr { background: var(--mk-surface); }
   table.htab tbody tr:hover { background: var(--mk-accent-soft); }
+  body.dark-mode table.htab tbody tr,
+  body.dark-mode table.htab tbody tr:nth-child(odd),
+  body.dark-mode table.htab tbody tr:nth-child(even),
+  body.dark-mode table.htab tbody td,
+  body.dark-mode table.htab tbody tr:nth-child(odd) td,
+  body.dark-mode table.htab tbody tr:nth-child(even) td { background: var(--mk-surface) !important; }
+  body.dark-mode table.htab tbody tr:hover,
+  body.dark-mode table.htab tbody tr:hover td { background: var(--mk-accent-soft) !important; }
+  body.dark-mode table.htab td,
+  body.dark-mode table.htab td b { color: var(--mk-text) !important; }
+  body.dark-mode table.htab td .n-val-plain.mk-warn { color: var(--mk-warn-text) !important; }
+  body.dark-mode table.htab td .n-val-plain.mk-err { color: var(--mk-err-text) !important; }
   table.htab tfoot td {
     background: var(--mk-surface-2);
     font-weight: 700;
@@ -721,14 +739,40 @@
   };
 
   var SHORT_SUBTITLES = {
-    herz_ts90v: 'TS-90-V', herz_ts98v: 'TS-98-V', herz_tsfv: 'TS-FV', herz_rl5: 'RL-5',
-    imi_vexact2: 'V-exact II', imi_eclipse: 'Eclipse', imi_calypso_exact: 'Calypso', imi_regutec: 'Regutec', imi_multilux: 'Multilux 4',
-    ivar_vd_vs_n: 'VD/VS-N', ivar_harmonia: 'Harmonia', ivar_dd_ds: 'DD/DS', ivar_optima_50: 'Optima',
-    rbm_2640: 'RBM 2640', rbm_3563_afc: 'RBM 3563', rbm_detentore: 'Detentore', rbm_hblock_50: 'RBM H-blok',
-    gia_ptg: 'R401PTG', gia_db: 'R401DB', gia_tg: 'R401TG', gia_r16_r17: 'R16/R17TG', gia_r387_r388: 'R387/388',
-    dan_ran: 'RA-N', dan_radv: 'RA-DV', dan_rlvs: 'RLV-S', dan_rlvks: 'RLV-KS',
-    far_1618_1638: 'FAR 1618', far_1617_1627: 'FAR 1617', far_1410_1415: 'FAR 1415', far_1433_1434: 'FAR 1433',
-    itap_894_897: 'ITAP 894', itap_394_395: 'ITAP 394', itap_396_296: 'ITAP 396', itap_hblock_894: 'ITAP 305'
+    herz_ts90v:        'HERZ TS-90-V',
+    herz_ts98v:        'HERZ TS-98-V',
+    herz_tsfv:         'HERZ TS-FV',
+    herz_rl5:          'HERZ RL-5',
+    dan_ran:           'Danfoss RA-N',
+    dan_radv:          'Danfoss RA-DV',
+    dan_rlvs:          'Danfoss RLV-S',
+    dan_rlvks:         'Danfoss RLV-KS',
+    gia_ptg:           'Giacomini R401PTG',
+    gia_db:            'Giacomini R401DB',
+    gia_tg:            'Giacomini R401TG',
+    gia_r16_r17:       'Giacomini R16TG',
+    gia_r387_r388:     'Giacomini R387/R388',
+    imi_vexact2:       'IMI Heimeier V-exact II',
+    imi_eclipse:       'IMI Heimeier Eclipse',
+    imi_calypso_exact: 'IMI Heimeier Calypso',
+    imi_regutec:       'IMI Heimeier Regutec',
+    imi_multilux:      'IMI Heimeier Multilux 4',
+    ivar_vd_vs_n:      'IVAR VD/VS-N',
+    ivar_harmonia:     'IVAR Harmonia',
+    ivar_dd_ds:        'IVAR DD/DS',
+    ivar_optima_50:    'IVAR Optima',
+    rbm_2640:          'RBM 2640',
+    rbm_3563_afc:      'RBM 3563',
+    rbm_detentore:     'RBM Detentore',
+    rbm_hblock_50:     'RBM H-blok',
+    far_1618_1638:     'FAR 1618',
+    far_1617_1627:     'FAR 1617',
+    far_1410_1415:     'FAR 1415',
+    far_1433_1434:     'FAR 1433',
+    itap_894_897:      'ITAP 894',
+    itap_394_395:      'ITAP 394',
+    itap_396_296:      'ITAP 396',
+    itap_hblock_894:   'ITAP 305'
   };
 
   var REAL_PHOTOS = {};
@@ -1001,9 +1045,9 @@
     setTxt('tezkorTotalVal', data.totalQ.toFixed(2) + ' kVt · ' + Math.round(data.totalKgh) + ' kg/soat');
   }
 
-  // Shared clickable table header cell: N / <Kran nomi> ▾
+  // Shared clickable table header cell: N ▾ / <Brend Model>
   function buildValveTh(S) {
-    return '<th class="th-valve-col"><button type="button" class="th-valve-btn" id="thValveTriggerBtn" onclick="openPicker()"><span class="th-n-top">N</span><span class="th-n-sub" id="thValveSub">' + valveShort(S) + ' ▾</span></button></th>';
+    return '<th class="th-valve-col"><button type="button" class="th-valve-btn" id="thValveTriggerBtn" onclick="openPicker()"><span class="th-n-top">N ▾</span><span class="th-n-sub" id="thValveSub">' + valveShort(S) + '</span></button></th>';
   }
 
   function renderDesktopGidravlika(data) {
@@ -1179,7 +1223,7 @@
             '</div>' +
           '</div>' +
           '<div class="mobil-body">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 2px;gap:6px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:2px 2px;gap:6px">' +
               '<div>' +
                 '<div style="font-size:12px;font-weight:700">Vetka 1 · 7 ta radiator</div>' +
                 '<div style="font-size:11px;color:var(--mk-muted)">Nasos: <b>' + data.pumpHeadKpa.toFixed(1) + ' kPa</b></div>' +
