@@ -703,6 +703,7 @@
       }
       var drainWorldY = panY - 0.008;
       var drainZ = -D * 0.5 + 0.040;
+      var drainWorldZ = drainZ - 0.004; // exact `unitGroup` Z centerline of `drain_stub_185` (`panGroup` sits at z=-0.004)
       var geoDrainStub = getGeo('drain_stub_185');
       if (geoDrainStub) {
         var drainY = -0.008;
@@ -759,7 +760,7 @@
       var portX = portWallX; // mounted on inner galvanized wall inside H1/H2 128mm side bay, or outer H3 wall!
       var zCold = -D * 0.5 + 0.094;
       var zHot = -D * 0.5 + 0.036;
-      var yColdIn = Math.min(H - 0.205, Math.max(0.242, drainWorldY + 0.020));
+      var yColdIn = Math.min(H - 0.202, Math.max(0.248, drainWorldY + 0.036));
       var yColdOut = yColdIn + 0.056;
       var yHotIn = Math.min(H - 0.095, yColdOut + 0.054);
       var yHotOut = Math.min(H - 0.038, yHotIn + 0.054);
@@ -884,16 +885,17 @@
 
           // 6. Continuous Smooth Curved Control Cable: Actuator Gland -> Slack Loop -> PortWall Grommet -> ElectricBoxGroup!
           var zActSign = isCeilMnt ? -1 : 1;
+          var yCabOff = isCeilMnt ? 0.016 : -0.014;
           var glandLocal = new THREE.Vector3(sideSign * 0.022, 0, zActSign * 0.052);
-          var gromLocal = new THREE.Vector3(portX - kitX, -0.014, zActSign * 0.024);
+          var gromLocal = new THREE.Vector3(portX - kitX, yCabOff, zActSign * 0.024);
           var gromMesh = addMesh(vGrp, new THREE.CylinderGeometry(0.0046, 0.0046, 0.006, 12), mats.darkRecess, 'valve_grommet_' + tag, 'valve', false);
           gromMesh.rotation.z = Math.PI / 2;
           gromMesh.position.copy(gromLocal);
 
           var extCurve = new THREE.CatmullRomCurve3([
             glandLocal,
-            new THREE.Vector3(sideSign * 0.036, -0.014, zActSign * 0.044),
-            new THREE.Vector3((sideSign * 0.036 + gromLocal.x) * 0.5, -0.020, zActSign * 0.032),
+            new THREE.Vector3(sideSign * 0.036, isCeilMnt ? 0.014 : -0.014, zActSign * 0.044),
+            new THREE.Vector3((sideSign * 0.036 + gromLocal.x) * 0.5, isCeilMnt ? 0.020 : -0.020, zActSign * 0.032),
             gromLocal
           ]);
           addMesh(vGrp, new THREE.TubeGeometry(extCurve, 18, 0.0020, 8, false), mats.darkRecess, 'valve_cable_ext_' + tag, 'valve', false);
@@ -901,11 +903,14 @@
           // Internal harness strictly bounded inside chassis interior (`CurvePath` = zero spline overshoot -> never pokes above roof!)
           var zInSafe = (-0.012) - zPos; // unit interior Z = -12 mm (88 mm clear inside BOTH front & rear skins!)
           var yInRun = (H * 0.32) - yInPos;
+          var midIn0 = new THREE.Vector3(gromLocal.x + sideSign * 0.032, gromLocal.y, zInSafe);
           var eboxEntryPt = new THREE.Vector3(eboxTermX - kitX, yInRun, zInSafe);
           var eboxTermTarget = new THREE.Vector3(eboxCenterX - kitX, (H * 0.36 - 0.058) - yInPos, 0.018 - zPos);
-          var midIn1 = new THREE.Vector3(gromLocal.x + sideSign * 0.024, yInRun, zInSafe);
+          var midIn1 = new THREE.Vector3(gromLocal.x + sideSign * 0.032, yInRun, zInSafe);
+          var entryPath = new THREE.LineCurve3(gromLocal, midIn0);
+          addMesh(vGrp, new THREE.TubeGeometry(entryPath, 8, 0.0020, 8, false), mats.darkRecess, 'valve_cable_entry_' + tag, 'valve', false);
           var inPath = new THREE.CurvePath();
-          inPath.add(new THREE.LineCurve3(gromLocal, midIn1));
+          inPath.add(new THREE.LineCurve3(midIn0, midIn1));
           inPath.add(new THREE.LineCurve3(midIn1, eboxEntryPt));
           inPath.add(new THREE.LineCurve3(eboxEntryPt, eboxTermTarget));
           addMesh(vGrp, new THREE.TubeGeometry(inPath, 24, 0.0020, 8, false), mats.darkRecess, 'valve_cable_in_' + tag, 'valve', false);
@@ -1089,19 +1094,19 @@
         var cuffC = new THREE.CylinderGeometry(0.0118, 0.0118, 0.036, 20);
         var cuffM = addMesh(trassaGrp, cuffC, mats.darkRecess, 'tr_drain_cuff', 'trassa_pipe', false);
         cuffM.rotation.z = Math.PI / 2;
-        cuffM.position.set(portWallX - sideSign * 0.038, drainWorldY, drainZ); // fully wraps barbs & seals open mouth!
+        cuffM.position.set(portWallX - sideSign * 0.038, drainWorldY, drainWorldZ); // exact 0.0 mm coaxial on stub centerline!
         var clampM = addMesh(trassaGrp, new THREE.CylinderGeometry(0.0126, 0.0126, 0.007, 20), mats.chromeRing, 'tr_drain_clamp', 'trassa_pipe', false);
         clampM.rotation.z = Math.PI / 2;
-        clampM.position.set(portWallX - sideSign * 0.033, drainWorldY, drainZ);
+        clampM.position.set(portWallX - sideSign * 0.033, drainWorldY, drainWorldZ);
 
-        var pD0 = new THREE.Vector3(xStubTip, drainWorldY, drainZ);
+        var pD0 = new THREE.Vector3(xStubTip, drainWorldY, drainWorldZ);
         var zDrainRear = -D * 0.5 - 0.072; // 40 mm behind water mains (`-0.032`) in floor mode!
 
         if (mount === 'ceiling') {
           var xDrainTurnC = portWallX - sideSign * 0.107; // strictly outside aux_drain_pan (0.095) & inside H1/H2 side casing (0.124)!
           var zDrainLow = D * 0.5 + 0.056; // 56 mm below unit underside (below BOTH drain pans!)
           var zDrainWallEntry = zDrainLow + 0.012; // ~2% continuous gravity drop (-Y_world = +Z_unit) to side drain wall!
-          var pD1 = new THREE.Vector3(xDrainTurnC, drainWorldY, drainZ + 0.001);
+          var pD1 = new THREE.Vector3(xDrainTurnC, drainWorldY, drainWorldZ + 0.001);
           var pD2cDrop = new THREE.Vector3(xDrainTurnC, drainWorldY, zDrainLow);
           var pD3c = new THREE.Vector3(xDrainWall, drainWorldY, zDrainWallEntry);
 
@@ -1130,7 +1135,7 @@
         } else {
           var xDrainTurnF = portWallX - sideSign * 0.098;
           var yDrainWall = -oporaH + 0.064; // safely above 32 mm floor plinth (0.064 - 0.020 = 44 mm > 32 mm)!
-          var pD1F = new THREE.Vector3(xDrainTurnF, drainWorldY - 0.001, drainZ);
+          var pD1F = new THREE.Vector3(xDrainTurnF, drainWorldY - 0.001, drainWorldZ);
           var pD1Rear = new THREE.Vector3(xDrainTurnF, drainWorldY - 0.004, zDrainRear);
           var pD2 = new THREE.Vector3(xDrainTurnF, yDrainWall, zDrainRear);
           var pD3 = new THREE.Vector3(xDrainTurnF, yDrainWall - 0.004, zWallSurf);
@@ -1281,7 +1286,7 @@
         // Subtle flush exterior knock-out perforation stamps (Fig. 5-14) on piping side panel (`0.0 mm` flush)
         if (!xray && !cutaway) {
           var koSpots = [
-            ['side_ko_drain', drainWorldY, drainZ, 0.011],
+            ['side_ko_drain', drainWorldY, drainWorldZ, 0.011],
             ['side_ko_cold_in', yColdIn, zCold, 0.014],
             ['side_ko_cold_out', yColdOut, zCold, 0.014]
           ];
