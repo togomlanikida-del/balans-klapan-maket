@@ -259,6 +259,7 @@
       </div>
       <div class="chips">
         <button type="button" class="chip-btn" id="btn-valve" onclick="setOpt({showValve:!STATE.showValve})">3-yo'lli klapan</button>
+        <button type="button" class="chip-btn" id="btn-trassa" onclick="toggleTrassa()">🏠 Ilovada Trassa</button>
         <button type="button" class="chip-btn" id="btn-ctrl" onclick="setOpt({showController:!STATE.showController})">KJR Pult</button>
         <button type="button" class="chip-btn on" id="btn-opora" onclick="setOpt({showOpora:!STATE.showOpora})">Oyoqcha (Опора)</button>
         <button type="button" class="chip-btn on" id="btn-spin" onclick="setOpt({spinFans:!STATE.spinFans})">⟳ Parraklar</button>
@@ -313,9 +314,9 @@
 </div>
 
 <script src="three_r128.min.js"></script>
-<script src="lod400/fankoyl-mdv-midea-hisob.js?v=7"></script>
-<script src="lod400/fankoyl-blender-meshes.js?v=7"></script>
-<script src="lod400/fankoyl-3d.js?v=7"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js?v=8"></script>
+<script src="lod400/fankoyl-blender-meshes.js?v=8"></script>
+<script src="lod400/fankoyl-3d.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -331,6 +332,7 @@
     mount: 'floor',        // 'floor' | 'ceiling'
     pipeSide: 'left',      // 'left' | 'right'
     showValve: false,
+    showTrassa: false,
     showController: false,
     showOpora: true,
     spinFans: true,
@@ -524,6 +526,7 @@
     document.getElementById('btn-side-left').classList.toggle('on', STATE.pipeSide === 'left');
     document.getElementById('btn-side-right').classList.toggle('on', STATE.pipeSide === 'right');
     document.getElementById('btn-valve').classList.toggle('on', STATE.showValve);
+    document.getElementById('btn-trassa').classList.toggle('on', STATE.showTrassa);
     document.getElementById('btn-ctrl').classList.toggle('on', STATE.showController);
     var opBtn = document.getElementById('btn-opora');
     opBtn.classList.toggle('on', STATE.showOpora && m.chassis === 'H2' && STATE.mount === 'floor');
@@ -590,6 +593,7 @@
       mount: STATE.mount,
       pipeSide: STATE.pipeSide,
       showValve: STATE.showValve,
+      showTrassa: STATE.showTrassa,
       showController: STATE.showController,
       showOpora: STATE.showOpora,
       tempC: STATE.T_xona,
@@ -598,7 +602,11 @@
     modelRoot.add(activeInstance.root);
 
     modelRoot.updateMatrixWorld(true);
-    var bb = new THREE.Box3().setFromObject(modelRoot);
+    var bb = new THREE.Box3();
+    modelRoot.traverse(function (n) {
+      if (n.isMesh && !(n.userData && n.userData.isTrassaEnv)) bb.expandByObject(n);
+    });
+    var fullBb = new THREE.Box3().setFromObject(modelRoot);
     var sz = new THREE.Vector3(), ctr = new THREE.Vector3();
     bb.getSize(sz);
     bb.getCenter(ctr);
@@ -620,7 +628,7 @@
     keyL.shadow.camera.near = 0.05; keyL.shadow.camera.far = 12;
     keyL.shadow.camera.updateProjectionMatrix();
 
-    rebuildFloor(bb.min.y, Math.max(0.5, Math.max(sz.x, sz.z) * 0.85));
+    rebuildFloor(fullBb.min.y, Math.max(0.5, Math.max(sz.x, sz.z) * 0.95));
     syncUI(m);
     renderSpecTable(m);
     updateCamera();
@@ -648,7 +656,12 @@
   window.setOpt = function (patch) {
     Object.keys(patch).forEach(function (k) { STATE[k] = patch[k]; });
     if (patch.mount && patch.mount === 'ceiling') STATE.showOpora = false;
-    rebuildScene(patch.mount === undefined);
+    rebuildScene(patch.mount === undefined && patch.showTrassa === undefined);
+  };
+  window.toggleTrassa = function () {
+    STATE.showTrassa = !STATE.showTrassa;
+    if (STATE.showTrassa) STATE.showValve = true;
+    rebuildScene(false);
   };
   window.updateThermal = function () {
     var tp = parseFloat(document.getElementById('inp-tpod').value);
@@ -766,6 +779,7 @@
     selectExactModel: window.selectExactModel,
     setViewMode: window.setViewMode,
     setOpt: window.setOpt,
+    toggleTrassa: window.toggleTrassa,
     setCamPreset: window.setCamPreset,
     toggleTheme: window.toggleTheme
   };
