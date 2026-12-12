@@ -809,6 +809,7 @@
         var geoNut = getGeo('union_nut_brass');
         var geoAuxPan = getGeo('aux_drain_pan');
         var eboxTermX = sideSign * (chW * 0.5 + 0.005);
+        var eboxCenterX = sideSign * (chW * 0.5 + eboxThick * 0.5 + ex * 0.08);
 
         function addValveSet(yInPos, yOutPos, zPos, tag, isHotSet) {
           var vGrp = new THREE.Group();
@@ -898,14 +899,14 @@
           addMesh(vGrp, new THREE.TubeGeometry(extCurve, 18, 0.0020, 8, false), mats.darkRecess, 'valve_cable_ext_' + tag, 'valve', false);
 
           var cableZRear = (-D * 0.5 + 0.020) - zPos;
-          var eboxInLocal = new THREE.Vector3(eboxTermX - kitX, (H * 0.36) - yInPos, cableZRear);
+          var eboxTermTarget = new THREE.Vector3(eboxCenterX - kitX, (H * 0.36 - 0.058) - yInPos, 0.018 - zPos);
           var inCurve = new THREE.CatmullRomCurve3([
             gromLocal,
             new THREE.Vector3(gromLocal.x + sideSign * 0.022, 0.010, cableZRear),
-            new THREE.Vector3((gromLocal.x + eboxInLocal.x) * 0.5, (H * 0.36) - yInPos, cableZRear),
-            eboxInLocal
+            new THREE.Vector3(eboxTermX - kitX, (H * 0.36 - 0.015) - yInPos, cableZRear),
+            eboxTermTarget
           ]);
-          addMesh(vGrp, new THREE.TubeGeometry(inCurve, 22, 0.0020, 8, false), mats.darkRecess, 'valve_cable_in_' + tag, 'valve', false);
+          addMesh(vGrp, new THREE.TubeGeometry(inCurve, 24, 0.0020, 8, false), mats.darkRecess, 'valve_cable_in_' + tag, 'valve', false);
 
           portsGroup.add(vGrp);
         }
@@ -923,10 +924,12 @@
           if (mount === 'ceiling') {
             auxPan.rotation.x = -Math.PI * 0.5;
             auxPan.position.set(auxPanX, auxPanYCeil, auxPanZCeil);
-            // Solid galvanized mounting L-brackets bolting ceiling pan flush onto unit side chassis (`0.0 mm` gap!)
+            // Solid galvanized mounting L-brackets bolting ceiling pan flush onto unit inner/H3 side chassis (`0.0 mm` gap across H1/H2/H3!)
             [-0.032, 0.032].forEach(function (dyB, bi) {
               var brk = addMesh(portsGroup, new THREE.BoxGeometry(0.060, 0.020, 0.004), mats.galvanized, 'aux_pan_bracket_' + bi, 'drain_pan', false);
               brk.position.set(portWallX - sideSign * 0.026, auxPanYCeil + dyB, D * 0.5 - 0.002);
+              var brkV = addMesh(portsGroup, new THREE.BoxGeometry(0.004, 0.020, 0.044), mats.galvanized, 'aux_pan_bracket_v_' + bi, 'drain_pan', false);
+              brkV.position.set(portWallX + sideSign * 0.001, auxPanYCeil + dyB, D * 0.5 - 0.022);
             });
           } else {
             auxPan.position.set(auxPanX, auxPanYFloor, auxPanZFloor);
