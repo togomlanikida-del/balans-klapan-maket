@@ -552,8 +552,10 @@
         if (!STATE.pipeView || !built || !built.ports) return;
         const pMat = new T.MeshStandardMaterial({ color: 0xc87449, roughness: 0.28, metalness: 0.78 });
         const dnDims = {
-          DN15: { rIn: 0.0075, rOut: 0.01065 },
-          DN20: { rIn: 0.0098, rOut: 0.01345 }
+          DN15: { rIn: 0.0074, rOut: 0.01065 },
+          DN20: { rIn: 0.0098, rOut: 0.01345 },
+          DN25: { rIn: 0.0122, rOut: 0.01685 },
+          DN40: { rIn: 0.0192, rOut: 0.02415 }
         };
         const dSpec = dnDims[STATE.dn] || dnDims.DN15;
         const makeStub = (pos, dir, len) => {
