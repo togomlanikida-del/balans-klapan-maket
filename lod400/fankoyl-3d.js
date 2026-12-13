@@ -164,12 +164,14 @@
     ctx.textAlign = 'center';
     var lbl = brandMode === 'MDV' ? 'MDV' : (brandMode === 'Midea' ? 'Midea' : 'HVAC PRO');
     ctx.fillText(lbl, 128, 22);
-    // Set temp readout
+    // Set temp readout & Heating mode icon
     ctx.fillStyle = '#0f172a';
     ctx.font = '800 46px monospace';
-    ctx.fillText((tempC || 22).toFixed(1), 138, 86);
-    ctx.font = '700 15px sans-serif';
-    ctx.fillText('COOL', 48, 72);
+    ctx.fillText((tempC || 22).toFixed(1), 146, 86);
+    ctx.fillStyle = '#ea580c';
+    ctx.font = '700 14px sans-serif';
+    ctx.fillText('☀ ISITISH', 56, 72);
+    ctx.fillStyle = '#0f172a';
     var sp = speed === 'L' ? 'FAN I' : (speed === 'M' ? 'FAN II' : 'FAN III');
     ctx.fillText(sp, 62, 120);
     ctx.fillText('09:35', 186, 124);
@@ -396,9 +398,10 @@
       var sideSign = pipeSide === 'left' ? 1 : -1; // +1: pipes -X, e-box +X; -1: swapped!
       var brandMode = opts.brandMode && opts.brandMode !== 'auto' ? opts.brandMode : (model.brand || 'MDV');
       var showTrassa = !!opts.showTrassa;
-      var heatingConn = opts.heatingConn === 'direct' ? 'direct' : 'valves';
-      var showValve = false; // v12 Faqat Isitish: 0 tryoxxodavoy, 0 baypas, 0 aux_drain_pan!
-      var showCtrl = !!opts.showController;
+      var heatingConn = opts.heatingConn === 'direct' ? 'direct' : 'full';
+      var heatActuator = opts.heatActuator === 'manual' ? 'manual' : 'privod';
+      var showValve = false; // v13 Faqat Isitish: 0 tryoxxodavoy, 0 baypas, 0 aux_drain_pan, 0 sharovoy!
+      var showCtrl = opts.showController !== undefined ? !!opts.showController : false;
       var showOpora = opts.showOpora !== undefined ? !!opts.showOpora : (chassis === 'H2' && mount === 'floor');
 
       var L = model.L / 1000.0;
@@ -813,10 +816,11 @@
       }
 
       // -----------------------------------------------------------
-      // 5b. FAQAT ISITISH TRASSA ULANISHI (`showTrassa`, BEZ TRYOXXODAVOY & BEZ SHAROVOY KRAN)
-      //     Variant A (`heatingConn === 'valves'`): G3/4" nakidnoy -> TS-90-V (T1 pastda) + RL-5 Lockshield (T2 tepada) -> 90° swept otvod
-      //     Variant B (`heatingConn === 'direct'`): G3/4" raz'yomniy amerikanka -> 90° swept otvod -> kollektordan luchevoy trassa
+      // 5b. FAQAT ISITISH TO'LIQ TRASSA ULANISHI (`showTrassa`, v13 — 100% BEZ TRYOXXODAVOY & 0 SHAROVOY)
+      //     Variant A (`heatingConn === 'full'`): G3/4" amerikanka + HERZ TS-90-V + 230V Privod (T1) + 45° Y-filtr + HERZ RL-5 (T2) + Avto-havo chiqargich + EPDM xomutlar
+      //     Variant B (`heatingConn === 'direct'`): G3/4" raz'yomniy amerikanka -> 90° swept otvod -> kollektordan luchevoy trassa + EPDM xomutlar
       // -----------------------------------------------------------
+      var trassaMeta = { actCableAnchor: null, calloutTargets: {} };
       if (showTrassa) {
         var trassaGrp = new THREE.Group();
         trassaGrp.name = 'IlovaTrassaGroup';
@@ -829,17 +833,30 @@
         var geoTsCap = getGeo('heat_valve_ts90v_cap');
         var geoRlBody = getGeo('heat_valve_rl5_body');
         var geoRlCap = getGeo('heat_valve_rl5_cap');
+        var geoActBody = getGeo('thermo_act_body');
+        var geoActCollar = getGeo('thermo_act_collar');
+        var geoActCap = getGeo('thermo_act_cap');
+        var geoYStrainer = getGeo('y_strainer_brass');
+        var geoYPlug = getGeo('y_strainer_plug');
+        var geoBrassTee = getGeo('brass_tee_dn20');
+        var geoVentBody = getGeo('auto_air_vent_body');
+        var geoVentCap = getGeo('auto_air_vent_cap');
+        var geoClampRubber = getGeo('pipe_clamp_rubber');
+        var geoClampSteel = getGeo('pipe_clamp_steel');
+        var geoClampPlate = getGeo('pipe_clamp_plate');
 
-        var isValvesMode = heatingConn === 'valves' && geoTsBody && geoRlBody;
-        var xNut = portWallX - sideSign * 0.035;     // spans -0.028 .. -0.042 on G 3/4" external port
-        var xValveMid = portWallX - sideSign * 0.065; // spans -0.042 .. -0.088 (TS-90-V / RL-5 46mm body)
-        var xAmerMid = portWallX - sideSign * 0.059;  // spans -0.042 .. -0.076 (34mm brass union body)
-        var xSocket = isValvesMode ? (portWallX - sideSign * 0.087) : (portWallX - sideSign * 0.074);
-        var xTurnOut = portWallX - sideSign * 0.111;  // 4.4 mm clear of casing_side_* inner wall (0.124)!
+        var isFullMode = (heatingConn === 'full') && geoTsBody && geoRlBody;
+        var upRoomUnit = (mount === 'ceiling') ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+        var xNut = portWallX - sideSign * 0.035;
+        var xValveMid = portWallX - sideSign * 0.065;
+        var xAmerMid = portWallX - sideSign * 0.059;
+        var xSocket = isFullMode ? (portWallX - sideSign * 0.087) : (portWallX - sideSign * 0.074);
+        var xTurnOut = portWallX - sideSign * 0.111;
         var baseOuterOff = (chassis === 'H3') ? 0.138 : 0.0;
-        var zRear = -D * 0.5 - 0.032;                 // exits cleanly out OPEN rear -Z of 128mm H1/H2 bay!
-        var zWallSurf = -D * 0.5 - 0.115;             // finished wall (floor) or slab underside (ceiling)
-        var xMainFar = -sideSign * (L * 0.5 + baseOuterOff + 0.56);
+        var zRear = -D * 0.5 - 0.032;
+        var zWallSurf = mount === 'ceiling' ? (-D * 0.5 - 0.134) : (-D * 0.5 - 0.115);
+        var zWallFace = mount === 'ceiling' ? (-D * 0.5 - 0.131) : (-D * 0.5 - 0.110);
+        var xMainFar = -sideSign * (L * 0.5 + baseOuterOff + 0.58);
 
         function placeSweptElbow(parent, pIn, pCorner, pOut, mat, name, role, scaleMult) {
           if (!geoElbow90) return null;
@@ -869,53 +886,102 @@
           dir.normalize();
           return addPipeSeg(parent, pStart.clone().addScaledVector(dir, trimA), pEnd.clone().addScaledVector(dir, -trimB), rPipe, mat, name, role);
         }
+        function orientAlongUp(mesh, flowDir, upUnit) {
+          var xAx = flowDir.clone().normalize().negate(); // -X_mesh points downstream (flowDir)
+          var yAx = upUnit.clone().addScaledVector(xAx, -upUnit.dot(xAx));
+          if (yAx.lengthSq() < 1e-6) yAx.set(0, 1, 0);
+          yAx.normalize();
+          var zAx = new THREE.Vector3().crossVectors(xAx, yAx).normalize();
+          mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAx, yAx, zAx));
+        }
+        function placePipeClamp(parent, pos, wallPos, tag, ci) {
+          if (geoClampRubber && geoClampSteel && geoClampPlate) {
+            var cRub = addMesh(parent, geoClampRubber, mats.darkRecess, 'tr_clamp_rubber_' + tag + '_' + ci, 'trassa_env', true);
+            cRub.position.copy(pos);
+            cRub.rotation.y = Math.PI; // welded nut faces -Z (wall in floor / ceiling slab in ceiling)
+            var cStl = addMesh(parent, geoClampSteel, mats.galvanized, 'tr_clamp_steel_' + tag + '_' + ci, 'trassa_env', true);
+            cStl.position.copy(pos);
+            cStl.rotation.y = Math.PI;
+            var cPlt = addMesh(parent, geoClampPlate, mats.galvanized, 'tr_clamp_plate_' + tag + '_' + ci, 'trassa_env', true);
+            cPlt.position.copy(wallPos);
+            cPlt.rotation.y = Math.PI;
+            var studStart = pos.clone().add(new THREE.Vector3(0, 0, -0.015));
+            addPipeSeg(parent, studStart, wallPos, 0.0042, mats.galvanized, 'tr_clamp_stud_' + tag + '_' + ci, 'trassa_env');
+            return cStl;
+          }
+          return addPipeSeg(parent, pos, wallPos, 0.004, mats.galvanized, 'tr_clamp_stud_' + tag + '_' + ci, 'trassa_env');
+        }
 
-        // Only 2-pipe heating lines: T1 Podacha (bottom, RED) & T2 Obratka (top, BLUE)
+        // Only 2-pipe heating lines: T1 Podacha (bottom, RED, 50C) & T2 Obratka (top, BLUE, 40C)
         var trLines = [
           {
             tag: 't1_pod', yPort: yColdIn, zPort: zCold,
-            pipeMat: mats.pipeHot, xOff: baseOuterOff + 0.155, mainY: -oporaH + 0.052, ceilY: 0.075,
+            pipeMat: mats.pipeHot, xOff: baseOuterOff + 0.165, mainY: -oporaH + 0.052, ceilY: 0.075,
             isBottomSupply: true
           },
           {
             tag: 't2_obr', yPort: yColdOut, zPort: zCold,
-            pipeMat: mats.pipeCold2, xOff: baseOuterOff + 0.200, mainY: -oporaH + 0.098, ceilY: 0.135,
+            pipeMat: mats.pipeCold2, xOff: baseOuterOff + 0.212, mainY: -oporaH + 0.098, ceilY: 0.135,
             isBottomSupply: false
           }
         ];
 
         var trimBend = 0.0095;
         trLines.forEach(function (ln) {
-          // 1. G 3/4" Brass Union Coupling Nut directly on unit port
+          // 1. G 3/4" Brass Union Coupling Nut (Amerikanka) on unit port
           if (geoUnionNut) {
             var nut = addMesh(trassaGrp, geoUnionNut, mats.brass, 'tr_port_nut_' + ln.tag, 'trassa_fitting', true);
             nut.position.set(xNut, ln.yPort, ln.zPort);
             if (sideSign < 0) nut.rotation.y = Math.PI;
           }
 
-          // 2. Heating Connection Valve (`valves`: TS-90-V bottom down + RL-5 top up) OR Direct Brass Amerikanka (`direct`)
-          if (isValvesMode) {
+          // 2 & 3 & 4. HERZ TS-90-V + 230V NC Privod (T1) & HERZ RL-5 Lockshield (T2) OR Direct Amerikanka
+          if (isFullMode) {
             if (ln.isBottomSupply) {
               var vb1 = addMesh(trassaGrp, geoTsBody, mats.satinNickel, 'tr_valve_ts90v_' + ln.tag, 'trassa_fitting', true);
               vb1.position.set(xValveMid, ln.yPort, ln.zPort);
-              vb1.rotation.x = Math.PI; // points bonnet DOWN (-Y_unit), >= 22 mm clear below T2!
-              if (geoTsCap) {
+              // Floor: bonnet points DOWN (-Y_unit); Ceiling: points UP toward ceiling slab (-Z_unit = +Y_world, NEVER under water!)
+              vb1.rotation.x = (mount === 'ceiling') ? (-Math.PI * 0.5) : Math.PI;
+              trassaMeta.calloutTargets[2] = vb1;
+              if (heatActuator === 'privod' && geoActBody && geoActCollar) {
+                var acCol = addMesh(trassaGrp, geoActCollar, mats.chromeRing, 'tr_act_collar_' + ln.tag, 'trassa_fitting', true);
+                acCol.position.copy(vb1.position);
+                acCol.rotation.copy(vb1.rotation);
+                var acBdy = addMesh(trassaGrp, geoActBody, mats.actuatorWhite, 'tr_act_body_' + ln.tag, 'trassa_fitting', true);
+                acBdy.position.copy(vb1.position);
+                acBdy.rotation.copy(vb1.rotation);
+                trassaMeta.calloutTargets[3] = acBdy;
+                if (geoActCap) {
+                  var acCap = addMesh(trassaGrp, geoActCap, mats.handleRed, 'tr_act_cap_' + ln.tag, 'trassa_fitting', true);
+                  acCap.position.copy(vb1.position);
+                  acCap.rotation.copy(vb1.rotation);
+                }
+                var exitOff = new THREE.Vector3(0.022, 0.052, 0).applyEuler(vb1.rotation);
+                trassaMeta.actCableAnchor = vb1.position.clone().add(exitOff);
+              } else if (geoTsCap) {
                 var vc1 = addMesh(trassaGrp, geoTsCap, mats.presetCapRed, 'tr_valve_ts90v_cap_' + ln.tag, 'trassa_fitting', true);
-                vc1.position.set(xValveMid, ln.yPort, ln.zPort);
-                vc1.rotation.x = Math.PI;
+                vc1.position.copy(vb1.position);
+                vc1.rotation.copy(vb1.rotation);
+                trassaMeta.calloutTargets[3] = vc1;
               }
             } else {
               var vb2 = addMesh(trassaGrp, geoRlBody, mats.satinNickel, 'tr_valve_rl5_' + ln.tag, 'trassa_fitting', true);
-              vb2.position.set(xValveMid, ln.yPort, ln.zPort); // points lockshield cap UP (+Y_unit)
+              vb2.position.set(xValveMid, ln.yPort, ln.zPort);
+              // Floor: +Y_unit (UP); Ceiling: +Z_world (FORWARD, easily accessible, 56 mm clear of TS-90-V)
+              vb2.rotation.x = 0;
+              trassaMeta.calloutTargets[4] = vb2;
               if (geoRlCap) {
                 var vc2 = addMesh(trassaGrp, geoRlCap, mats.brass, 'tr_valve_rl5_cap_' + ln.tag, 'trassa_fitting', true);
-                vc2.position.set(xValveMid, ln.yPort, ln.zPort);
+                vc2.position.copy(vb2.position);
+                vc2.rotation.copy(vb2.rotation);
               }
             }
           } else if (geoUnion) {
             var am = addMesh(trassaGrp, geoUnion, mats.brass, 'tr_amerikanka_' + ln.tag, 'trassa_fitting', true);
             am.position.set(xAmerMid, ln.yPort, ln.zPort);
             if (sideSign < 0) am.rotation.y = Math.PI;
+            if (ln.isBottomSupply) trassaMeta.calloutTargets[2] = am;
+            else trassaMeta.calloutTargets[4] = am;
           }
 
           var rTr = 0.0086;
@@ -923,17 +989,50 @@
           var pTurn = new THREE.Vector3(xTurnOut, ln.yPort, ln.zPort);
           var pRear = new THREE.Vector3(xTurnOut, ln.yPort, zRear);
 
-          // Pre-turn stub + Swept Brass/Pipe 90° Elbow (`tr_elbow_a`: ZERO spheres!)
           addTrimmedPipe(trassaGrp, p0, pTurn, 0, trimBend, rTr, ln.pipeMat, 'tr_pre_' + ln.tag, 'trassa_pipe');
-          placeSweptElbow(trassaGrp, p0, pTurn, pRear, isValvesMode ? mats.brass : ln.pipeMat, 'tr_elbow_a_' + ln.tag, 'trassa_pipe', 0.94);
-
-          // Straight -Z exit through open rear of H1/H2 128 mm bay -> Swept 90° Elbow (`tr_elbow_b`)
+          placeSweptElbow(trassaGrp, p0, pTurn, pRear, isFullMode ? mats.brass : ln.pipeMat, 'tr_elbow_a_' + ln.tag, 'trassa_pipe', 0.94);
           addTrimmedPipe(trassaGrp, pTurn, pRear, trimBend, trimBend, rTr, ln.pipeMat, 'tr_rear_' + ln.tag, 'trassa_pipe');
 
           var xCol = -sideSign * (L * 0.5 + ln.xOff);
           var pCol = new THREE.Vector3(xCol, ln.yPort, zRear);
           placeSweptElbow(trassaGrp, pTurn, pRear, pCol, ln.pipeMat, 'tr_elbow_b_' + ln.tag, 'trassa_pipe', 0.96);
-          addTrimmedPipe(trassaGrp, pRear, pCol, trimBend, trimBend, rTr, ln.pipeMat, 'tr_horiz_' + ln.tag, 'trassa_pipe');
+
+          // 1) 45° Brass Y-Strainer upstream of TS-90-V on T1 horizontal supply (`tr_horiz_t1_pod`), pocket 45° DOWN!
+          // 5) Floor mode: Brass T-Tee + Vertical Auto Air Vent at top of T2 (`tr_horiz_t2_obr`), pointing +Y_world UP!
+          if (isFullMode && ln.isBottomSupply && geoYStrainer) {
+            var pFilt = pCol.clone().lerp(pRear, 0.48);
+            var flowToUnit = pRear.clone().sub(pCol).normalize();
+            var yf = addMesh(trassaGrp, geoYStrainer, mats.brass, 'tr_y_strainer_' + ln.tag, 'trassa_fitting', true);
+            yf.position.copy(pFilt);
+            orientAlongUp(yf, flowToUnit, upRoomUnit);
+            trassaMeta.calloutTargets[1] = yf;
+            if (geoYPlug) {
+              var yp = addMesh(trassaGrp, geoYPlug, mats.satinNickel, 'tr_y_strainer_plug_' + ln.tag, 'trassa_fitting', true);
+              yp.position.copy(pFilt);
+              yp.quaternion.copy(yf.quaternion);
+            }
+            addTrimmedPipe(trassaGrp, pCol, pFilt, trimBend, 0.031, rTr, ln.pipeMat, 'tr_horiz_' + ln.tag, 'trassa_pipe');
+            addTrimmedPipe(trassaGrp, pFilt, pRear, 0.031, trimBend, rTr, ln.pipeMat, 'tr_horiz_out_' + ln.tag, 'trassa_pipe');
+          } else if (isFullMode && !ln.isBottomSupply && mount !== 'ceiling' && geoBrassTee && geoVentBody) {
+            var pVentF = pCol.clone().lerp(pRear, 0.54);
+            var flowFromUnit = pCol.clone().sub(pRear).normalize();
+            var vtF = addMesh(trassaGrp, geoBrassTee, mats.brass, 'tr_air_vent_tee_' + ln.tag, 'trassa_fitting', true);
+            vtF.position.copy(pVentF);
+            orientAlongUp(vtF, flowFromUnit, upRoomUnit);
+            var vbF = addMesh(trassaGrp, geoVentBody, mats.brass, 'tr_air_vent_body_' + ln.tag, 'trassa_fitting', true);
+            vbF.position.copy(pVentF);
+            vbF.quaternion.copy(vtF.quaternion);
+            trassaMeta.calloutTargets[5] = vbF;
+            if (geoVentCap) {
+              var vcF = addMesh(trassaGrp, geoVentCap, mats.darkRecess, 'tr_air_vent_cap_' + ln.tag, 'trassa_fitting', true);
+              vcF.position.copy(pVentF);
+              vcF.quaternion.copy(vtF.quaternion);
+            }
+            addTrimmedPipe(trassaGrp, pCol, pVentF, trimBend, 0.023, rTr, ln.pipeMat, 'tr_horiz_' + ln.tag, 'trassa_pipe');
+            addTrimmedPipe(trassaGrp, pVentF, pRear, 0.023, trimBend, rTr, ln.pipeMat, 'tr_horiz_out_' + ln.tag, 'trassa_pipe');
+          } else {
+            addTrimmedPipe(trassaGrp, pRear, pCol, trimBend, trimBend, rTr, ln.pipeMat, 'tr_horiz_' + ln.tag, 'trassa_pipe');
+          }
 
           if (mount === 'ceiling') {
             var pCeilKnee = new THREE.Vector3(xCol, ln.ceilY, zRear);
@@ -942,19 +1041,38 @@
             placeSweptElbow(trassaGrp, pRear, pCol, pCeilKnee, ln.pipeMat, 'tr_elbow_c_' + ln.tag, 'trassa_pipe', 0.96);
             addTrimmedPipe(trassaGrp, pCol, pCeilKnee, trimBend, trimBend, rTr, ln.pipeMat, 'tr_riser_' + ln.tag, 'trassa_pipe');
             placeSweptElbow(trassaGrp, pCol, pCeilKnee, pMainEnd, ln.pipeMat, 'tr_elbow_d_' + ln.tag, 'trassa_pipe', 1.06);
-            addTrimmedPipe(trassaGrp, pCeilKnee, pMainEnd, trimBend, trimBend, rTr * 1.15, ln.pipeMat, 'tr_main_' + ln.tag, 'trassa_pipe');
+
+            // 5) Ceiling mode: Auto Air Vent at highest corner of T2 main (`tr_main_t2_obr`), pointing +Y_world UP!
+            if (isFullMode && !ln.isBottomSupply && geoBrassTee && geoVentBody) {
+              var pVentC = pCeilKnee.clone().lerp(pMainEnd, 0.22);
+              var flowMainC = pMainEnd.clone().sub(pCeilKnee).normalize();
+              var vtC = addMesh(trassaGrp, geoBrassTee, mats.brass, 'tr_air_vent_tee_' + ln.tag, 'trassa_fitting', true);
+              vtC.position.copy(pVentC);
+              orientAlongUp(vtC, flowMainC, upRoomUnit);
+              var vbC = addMesh(trassaGrp, geoVentBody, mats.brass, 'tr_air_vent_body_' + ln.tag, 'trassa_fitting', true);
+              vbC.position.copy(pVentC);
+              vbC.quaternion.copy(vtC.quaternion);
+              trassaMeta.calloutTargets[5] = vbC;
+              if (geoVentCap) {
+                var vcC = addMesh(trassaGrp, geoVentCap, mats.darkRecess, 'tr_air_vent_cap_' + ln.tag, 'trassa_fitting', true);
+                vcC.position.copy(pVentC);
+                vcC.quaternion.copy(vtC.quaternion);
+              }
+              addTrimmedPipe(trassaGrp, pCeilKnee, pVentC, trimBend, 0.023, rTr * 1.15, ln.pipeMat, 'tr_main_' + ln.tag, 'trassa_pipe');
+              addTrimmedPipe(trassaGrp, pVentC, pMainEnd, 0.023, trimBend, rTr * 1.15, ln.pipeMat, 'tr_main_out_' + ln.tag, 'trassa_pipe');
+            } else {
+              addTrimmedPipe(trassaGrp, pCeilKnee, pMainEnd, trimBend, trimBend, rTr * 1.15, ln.pipeMat, 'tr_main_' + ln.tag, 'trassa_pipe');
+            }
             placeSweptElbow(trassaGrp, pCeilKnee, pMainEnd, pCeilEntry, ln.pipeMat, 'tr_elbow_e_' + ln.tag, 'trassa_pipe', 1.06);
             addTrimmedPipe(trassaGrp, pMainEnd, pCeilEntry, trimBend, 0, rTr * 1.15, ln.pipeMat, 'tr_slab_in_' + ln.tag, 'trassa_pipe');
 
-            var rosC = addMesh(trassaGrp, new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16), mats.chromeRing, 'tr_rosette_' + ln.tag, 'trassa_env', false);
+            var rosC = addMesh(trassaGrp, new THREE.CylinderGeometry(0.022, 0.020, 0.007, 20), mats.chromeRing, 'tr_rosette_' + ln.tag, 'trassa_env', false);
             rosC.rotation.x = Math.PI / 2;
-            rosC.position.set(xMainFar, ln.ceilY, zWallSurf + 0.004);
-            [0.34, 0.72].forEach(function (tSup, ci) {
+            rosC.position.set(xMainFar, ln.ceilY, zWallFace + 0.003);
+            [0.48, 0.80].forEach(function (tSup, ci) {
               var cx = xCol + (xMainFar - xCol) * tSup;
-              var clm = addMesh(trassaGrp, new THREE.CylinderGeometry(0.013, 0.013, 0.008, 12), mats.chromeRing, 'tr_clamp_' + ln.tag + '_' + ci, 'trassa_env', false);
-              clm.rotation.z = Math.PI / 2;
-              clm.position.set(cx, ln.ceilY, zRear);
-              addPipeSeg(trassaGrp, new THREE.Vector3(cx, ln.ceilY, zRear), new THREE.Vector3(cx, ln.ceilY, zWallSurf), 0.004, mats.galvanized, 'tr_hanger_' + ln.tag + '_' + ci, 'trassa_env');
+              var cl = placePipeClamp(trassaGrp, new THREE.Vector3(cx, ln.ceilY, zRear), new THREE.Vector3(cx, ln.ceilY, zWallFace + 0.001), ln.tag, ci);
+              if (ci === 0 && !ln.isBottomSupply) trassaMeta.calloutTargets[6] = cl;
             });
           } else {
             var pFloorKnee = new THREE.Vector3(xCol, ln.mainY, zRear);
@@ -967,12 +1085,13 @@
             placeSweptElbow(trassaGrp, pFloorKnee, pMainEndF, pWallEntry, ln.pipeMat, 'tr_elbow_e_' + ln.tag, 'trassa_pipe', 1.06);
             addTrimmedPipe(trassaGrp, pMainEndF, pWallEntry, trimBend, 0, rTr * 1.15, ln.pipeMat, 'tr_wall_in_' + ln.tag, 'trassa_pipe');
 
-            var ros = addMesh(trassaGrp, new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16), mats.chromeRing, 'tr_rosette_' + ln.tag, 'trassa_env', false);
+            var ros = addMesh(trassaGrp, new THREE.CylinderGeometry(0.022, 0.020, 0.007, 20), mats.chromeRing, 'tr_rosette_' + ln.tag, 'trassa_env', false);
             ros.rotation.x = Math.PI / 2;
-            ros.position.set(xMainFar, ln.mainY, zWallSurf + 0.004);
-            [0.34, 0.72].forEach(function (tSup, ci) {
+            ros.position.set(xMainFar, ln.mainY, zWallFace + 0.003);
+            [0.36, 0.74].forEach(function (tSup, ci) {
               var cx = xCol + (xMainFar - xCol) * tSup;
-              addPipeSeg(trassaGrp, new THREE.Vector3(cx, ln.mainY, zRear), new THREE.Vector3(cx, ln.mainY, zWallSurf), 0.004, mats.galvanized, 'tr_wallclip_' + ln.tag + '_' + ci, 'trassa_env');
+              var cl = placePipeClamp(trassaGrp, new THREE.Vector3(cx, ln.mainY, zRear), new THREE.Vector3(cx, ln.mainY, zWallFace + 0.001), ln.tag, ci);
+              if (ci === 0 && !ln.isBottomSupply) trassaMeta.calloutTargets[6] = cl;
             });
           }
         });
@@ -982,18 +1101,18 @@
         envGrp.name = 'RoomTrassaEnv';
         root.add(envGrp);
         if (mount === 'ceiling') {
-          var slabY = D + 0.118;
+          var slabY = D + 0.145;
           var slabW = L + 1.65;
           var slab = addMesh(envGrp, new THREE.BoxGeometry(slabW, 0.028, 0.88), mats.archCeil, 'room_ceiling_slab', 'trassa_env', false);
           slab.position.set(-sideSign * 0.25, slabY, 0.24);
-          // 4 M8 Threaded Steel Suspension Rods (`Shpilka`) from slab down to unit brackets!
           var rodX = (chassis === 'H3' ? L : chW) * 0.5 - 0.032;
           var rodZPositions = [0.065, Math.min(H - 0.045, 0.390)];
           [-rodX, rodX].forEach(function (rx, ri) {
             rodZPositions.forEach(function (rz, zi) {
-              addPipeSeg(envGrp, new THREE.Vector3(rx, D * 0.92, rz), new THREE.Vector3(rx, slabY, rz), 0.004, mats.galvanized, 'tr_shpilka_' + ri + '_' + zi, 'trassa_env');
+              var sp = addPipeSeg(envGrp, new THREE.Vector3(rx, D * 0.92, rz), new THREE.Vector3(rx, slabY, rz), 0.004, mats.galvanized, 'tr_shpilka_' + ri + '_' + zi, 'trassa_env');
               var anc = addMesh(envGrp, new THREE.CylinderGeometry(0.018, 0.018, 0.006, 12), mats.galvanized, 'tr_anchor_' + ri + '_' + zi, 'trassa_env', false);
-              anc.position.set(rx, slabY - 0.012, rz);
+              anc.position.set(rx, slabY - 0.014, rz);
+              if (ri === 0 && zi === 0) trassaMeta.calloutTargets[9] = sp;
             });
           });
         } else {
@@ -1001,15 +1120,14 @@
           var wallW = L + 1.65;
           var wallH = 1.15;
           var wSlab = addMesh(envGrp, new THREE.BoxGeometry(wallW, wallH, 0.024), mats.archWall, 'room_back_wall', 'trassa_env', false);
-          wSlab.position.set(-sideSign * 0.25, wallH * 0.5, wallZ);
+          wSlab.position.set(-sideSign * 0.10, wallH * 0.5, wallZ);
           wSlab.userData.isTrassaEnv = true;
           var flSlab = addMesh(envGrp, new THREE.BoxGeometry(wallW, 0.012, 0.95), mats.archFloor, 'room_floor_slab', 'trassa_env', false);
-          flSlab.position.set(-sideSign * 0.25, -0.006, wallZ + 0.475);
+          flSlab.position.set(-sideSign * 0.10, -0.006, wallZ + 0.475);
           flSlab.userData.isTrassaEnv = true;
           var plinth = addMesh(envGrp, new THREE.BoxGeometry(wallW, 0.032, 0.014), mats.archPlinth, 'room_skirting_plinth', 'trassa_env', false);
-          plinth.position.set(-sideSign * 0.25, 0.016, wallZ + 0.015);
+          plinth.position.set(-sideSign * 0.10, 0.016, wallZ + 0.015);
           plinth.userData.isTrassaEnv = true;
-          // Architectural Window above wall/floor fancoil (`MDKH1` / `MKH2`)
           var sillY = oporaH + H + 0.12;
           var winSill = addMesh(envGrp, new THREE.BoxGeometry(L + 0.24, 0.022, 0.12), mats.casingWhite, 'room_window_sill', 'trassa_env', false);
           winSill.position.set(0, sillY, wallZ + 0.055);
@@ -1312,46 +1430,130 @@
       }
 
       // -----------------------------------------------------------
-      // 8. OPTIONAL WALL WIRED CONTROLLER (`Midea KJR`, 120 x 20 x 120 mm)
+      // 8. ACTUATOR INTERNAL CABLE + KJR-29B THERMOSTAT + 220V POWER CABLE (`ebox` connected!)
       // -----------------------------------------------------------
-      if (showCtrl) {
-        var ctrlGroup = new THREE.Group();
-        ctrlGroup.name = 'WiredControllerGroup';
-        var geoKjrBody = getGeo('kjr_body');
-        var geoKjrScr = getGeo('kjr_screen');
-        var wallExitX = sideSign * ((chassis === 'H3' ? chW : L) * 0.5);
-        var ctrlX = wallExitX + sideSign * 0.22;
-        var ctrlY = Math.max(0.24, H * 0.42);
-        var ctrlZ = -0.014;
-        ctrlGroup.position.set(ctrlX, ctrlY, ctrlZ);
-        if (geoKjrBody) {
-          addMesh(ctrlGroup, geoKjrBody, mats.casingWhite, 'kjr_controller_body', 'controller', true);
-        }
-        if (geoKjrScr) {
-          var kTex = makeKjrTexture(THREE, brandMode, opts.tempC || 22, opts.speed || 'H');
-          var kMat = kTex ? new THREE.MeshBasicMaterial({ map: kTex }) : mats.darkRecess;
-          addMesh(ctrlGroup, geoKjrScr, kMat, 'kjr_controller_screen', 'controller', true);
-        }
-        // Continuous control cable from e-box through side grommet straight into KJR controller (0.0 mm gap)
-        var wireStartLocal = new THREE.Vector3(eboxX - ctrlX, (H * 0.36) - ctrlY, 0);
-        var wireMidLocal = new THREE.Vector3(wallExitX - ctrlX, 0, 0);
-        addPipeSeg(ctrlGroup, wireStartLocal, wireMidLocal, 0.0025, mats.darkRecess, 'kjr_inner_wire', 'controller');
-        addPipeSeg(ctrlGroup, wireMidLocal, new THREE.Vector3(-sideSign * 0.055, 0, 0), 0.0025, mats.darkRecess, 'kjr_signal_wire', 'controller');
-        var gromW = addMesh(ctrlGroup, new THREE.CylinderGeometry(0.007, 0.007, 0.008, 12), mats.darkRecess, 'kjr_wall_grommet', 'controller', false);
-        gromW.rotation.z = Math.PI / 2;
-        gromW.position.copy(wireMidLocal);
-        unitGroup.add(ctrlGroup);
+      // 8a. Internal smooth CurvePath wire from 230V NC actuator through grommet straight to e-box terminal block
+      if (trassaMeta.actCableAnchor) {
+        var gromPos = new THREE.Vector3(portWallX, Math.min(yColdIn - 0.024, H - 0.065), zCold + 0.014);
+        var actGrom = addMesh(unitGroup, new THREE.CylinderGeometry(0.0055, 0.0055, 0.006, 12), mats.darkRecess, 'tr_act_grommet', 'trassa_fitting', false);
+        actGrom.rotation.z = Math.PI / 2;
+        actGrom.position.copy(gromPos);
+        var extCurve = new THREE.CatmullRomCurve3([
+          trassaMeta.actCableAnchor,
+          trassaMeta.actCableAnchor.clone().lerp(gromPos, 0.5).add(new THREE.Vector3(0, -0.010, 0.006)),
+          gromPos
+        ]);
+        addMesh(unitGroup, new THREE.TubeGeometry(extCurve, 16, 0.0022, 8, false), mats.darkRecess, 'tr_act_cable_ext', 'trassa_fitting', false);
+
+        var eTermUnit = new THREE.Vector3(eboxX, H * 0.36 - eboxH * 0.28, -0.014 + 0.032);
+        var inZ = -D * 0.5 + 0.022;
+        var inCurve = new THREE.CatmullRomCurve3([
+          gromPos,
+          new THREE.Vector3(portWallX + sideSign * 0.065, Math.min(yColdIn - 0.022, H - 0.060), inZ),
+          new THREE.Vector3(0, Math.min(yColdIn - 0.022, H - 0.060), inZ),
+          new THREE.Vector3(eboxX - sideSign * (eboxThick * 0.5 + 0.010), H * 0.36 - eboxH * 0.22, inZ),
+          eTermUnit
+        ]);
+        addMesh(unitGroup, new THREE.TubeGeometry(inCurve, 28, 0.0022, 8, false), mats.darkRecess, 'tr_act_cable_in', 'ebox_inner', false);
       }
 
       // -----------------------------------------------------------
       // 9. MOUNTING TRANSFORM (Floor/Wall Vertical vs Ceiling Horizontal)
       // -----------------------------------------------------------
       if (mount === 'ceiling') {
-        // Horizontal ceiling mount: air intake looks DOWN (-Y), discharge blows FORWARD (+Z)
-        // Rear panel against ceiling slab (Y = D), front casing faces DOWN (Y = 0), top discharge faces +Z!
         mountGroup.rotation.x = Math.PI * 0.5;
         mountGroup.position.set(0, D * 0.5 + (chassis === 'H1' ? 0.01 : 0.0), 0);
       }
+
+      // 9b. WORLD-SPACE ELECTRICAL & CONTROLS (220V 3x1.5 Power Cable + KJR-29B Wall Thermostat — always upright!)
+      function unitToWorld(vx, vy, vz) {
+        if (mount === 'ceiling') {
+          var offY = D * 0.5 + (chassis === 'H1' ? 0.01 : 0.0);
+          return new THREE.Vector3(vx, offY - vz, oporaH + vy);
+        }
+        return new THREE.Vector3(vx, oporaH + vy, vz);
+      }
+      var eboxSideExitW = unitToWorld(eboxX + sideSign * (eboxThick * 0.5), H * 0.36 - 0.015, -0.014);
+      var eboxBotExitW = unitToWorld(eboxX + sideSign * (eboxThick * 0.15), H * 0.36 - eboxH * 0.5, -0.005);
+
+      if (showCtrl) {
+        var ctrlGroup = new THREE.Group();
+        ctrlGroup.name = 'WiredControllerGroup';
+        var geoKjrBody = getGeo('kjr_body');
+        var geoKjrScr = getGeo('kjr_screen');
+        var wallExitX = sideSign * ((chassis === 'H3' ? chW : L) * 0.5);
+        var ctrlX = wallExitX + sideSign * 0.23;
+        var wallFrontW = showTrassa ? (-D * 0.5 - 0.110) : (-D * 0.5 - 0.015);
+        var ctrlY = (mount === 'ceiling') ? (-0.02) : Math.max(0.32, oporaH + H * 0.58);
+        var ctrlZ = (mount === 'ceiling') ? (D * 0.14) : (wallFrontW + 0.010);
+        if (mount === 'ceiling' && !showTrassa) ctrlZ = -D * 0.22;
+
+        ctrlGroup.position.set(ctrlX, ctrlY, ctrlZ);
+        if (geoKjrBody) {
+          var kBdy = addMesh(ctrlGroup, geoKjrBody, mats.casingWhite, 'kjr_controller_body', 'controller', true);
+          trassaMeta.calloutTargets[7] = kBdy;
+        }
+        if (geoKjrScr) {
+          var kTex = makeKjrTexture(THREE, brandMode, opts.tempC || 22, opts.speed || 'H');
+          var kMat = kTex ? new THREE.MeshBasicMaterial({ map: kTex }) : mats.darkRecess;
+          addMesh(ctrlGroup, geoKjrScr, kMat, 'kjr_controller_screen', 'controller', true);
+        }
+        // Wall mounting backing pad when ceiling mount is active
+        if (mount === 'ceiling') {
+          var kPad = addMesh(ctrlGroup, new THREE.BoxGeometry(0.16, 0.17, 0.012), mats.archWall, 'kjr_wall_pad', 'trassa_env', false);
+          kPad.position.set(0, 0, -0.016);
+        }
+        var pCtrlWire = new THREE.Vector3(ctrlX, ctrlY, ctrlZ - 0.004);
+        var kjrGrom = addMesh(root, new THREE.CylinderGeometry(0.0065, 0.0065, 0.007, 12), mats.darkRecess, 'kjr_wall_grommet', 'controller', false);
+        kjrGrom.rotation.z = Math.PI / 2;
+        kjrGrom.position.copy(eboxSideExitW);
+        var kjrCurve = new THREE.CatmullRomCurve3([
+          eboxSideExitW,
+          new THREE.Vector3(eboxSideExitW.x + sideSign * 0.045, eboxSideExitW.y, ctrlZ - 0.003),
+          new THREE.Vector3(ctrlX, eboxSideExitW.y * 0.55 + ctrlY * 0.45, ctrlZ - 0.003),
+          pCtrlWire
+        ]);
+        addMesh(root, new THREE.TubeGeometry(kjrCurve, 28, 0.0028, 8, false), mats.voluteDark, 'kjr_signal_wire', 'controller', false);
+        // Surface cable-duct clips along wall (`trassa_env`)
+        [0.42, 0.72].forEach(function (tClip, ci) {
+          var chPos = kjrCurve.getPoint(tClip);
+          addMesh(root, new THREE.BoxGeometry(0.014, 0.018, 0.008), mats.archPlinth, 'kjr_cable_channel_' + ci, 'trassa_env', false).position.copy(chPos);
+        });
+        root.add(ctrlGroup);
+      }
+
+      // 8) 220V (3x1.5 mm2) Power Supply Cable + Wall/Ceiling IP44 Junction Box -> ebox
+      if (showTrassa) {
+        var pwrGroup = new THREE.Group();
+        pwrGroup.name = 'PowerSupplyGroup';
+        root.add(pwrGroup);
+        var pwrGrom = addMesh(pwrGroup, new THREE.CylinderGeometry(0.007, 0.007, 0.008, 12), mats.darkRecess, 'pwr_ebox_grommet', 'controller', false);
+        pwrGrom.position.copy(eboxBotExitW);
+
+        var pBoxPos;
+        if (mount === 'ceiling') {
+          var slabBotY = D + 0.131;
+          pBoxPos = new THREE.Vector3(eboxBotExitW.x + sideSign * 0.095, slabBotY - 0.013, eboxBotExitW.z);
+        } else {
+          var wallFrontP = -D * 0.5 - 0.110;
+          pBoxPos = new THREE.Vector3(eboxBotExitW.x + sideSign * 0.115, Math.max(0.115, eboxBotExitW.y - 0.085), wallFrontP + 0.013);
+        }
+        var jBox = addMesh(pwrGroup, new THREE.BoxGeometry(0.056, 0.056, 0.026), mats.absTop, 'pwr_junction_box', 'controller', false);
+        jBox.position.copy(pBoxPos);
+        trassaMeta.calloutTargets[8] = jBox;
+        var jLid = addMesh(pwrGroup, new THREE.BoxGeometry(0.048, 0.048, 0.004), mats.casingWhite, 'pwr_junction_cover', 'controller', false);
+        jLid.position.copy(pBoxPos).add(mount === 'ceiling' ? new THREE.Vector3(0, -0.013, 0) : new THREE.Vector3(0, 0, 0.013));
+        var pwrCurve = new THREE.CatmullRomCurve3([
+          eboxBotExitW,
+          eboxBotExitW.clone().lerp(pBoxPos, 0.45).add(new THREE.Vector3(0, mount === 'ceiling' ? 0.015 : -0.028, 0.018)),
+          pBoxPos
+        ]);
+        addMesh(pwrGroup, new THREE.TubeGeometry(pwrCurve, 24, 0.0038, 10, false), mats.darkRecess, 'pwr_supply_cable', 'controller', false);
+      }
+
+      // Fallbacks for callouts [1..10]
+      if (!trassaMeta.calloutTargets[9]) trassaMeta.calloutTargets[9] = root.getObjectByName('drain_cap_epdm') || root.getObjectByName('drain_stub_185');
+      if (!trassaMeta.calloutTargets[10]) trassaMeta.calloutTargets[10] = root.getObjectByName('coil_air_vent') || root.getObjectByName('coil_cold_header');
 
       // Pre-compute accurate engineering metadata on root
       root.userData.model = model;
@@ -1397,6 +1599,32 @@
           var sz = new THREE.Vector3();
           box.getSize(sz);
           return sz.x * 1000;
+        },
+        getCallouts: function () {
+          root.updateMatrixWorld(true);
+          var titles = {
+            1: '45° Latun Y-filtr (filtr-gryazevik)',
+            2: 'HERZ TS-90-V + G 3/4" amerikanka (T1)',
+            3: '230V NC Elektrotermik privod + ebox kabeli',
+            4: 'HERZ RL-5 balans/servis klapani + amerikanka (T2)',
+            5: 'Latun troynik + Tik Avto-vozduxootvodchik',
+            6: 'EPDM rezinali po\'lat xomutlar + Xrom rozetkalar',
+            7: 'KJR-29B Elektron termostat (Isitish) + kabel',
+            8: '220V (3×1.5 mm²) quvvat kabeli + klemnik quti',
+            9: 'Mexanik tayanch (Opora/Shpilka) + EPDM drenaj zaglushkasi',
+            10: 'Mis-alyuminiy kalorifer R3/R4 + Mayevskiy & Sliv'
+          };
+          var out = [];
+          for (var n = 1; n <= 10; n++) {
+            var obj = trassaMeta.calloutTargets[n];
+            if (!obj) continue;
+            var bb = new THREE.Box3().setFromObject(obj);
+            if (bb.isEmpty()) continue;
+            var wp = new THREE.Vector3();
+            bb.getCenter(wp);
+            out.push({ n: n, title: titles[n], pos: [wp.x, wp.y, wp.z] });
+          }
+          return out;
         },
         dispose: function () {
           disposeObject(root);

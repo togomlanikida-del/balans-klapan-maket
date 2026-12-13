@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyl (Faqat Isitish · 1:1 Blender LOD400 Studio)</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyl v13 (Faqat Isitish · 100% To'liq Podklyucheniye 1–10)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -144,6 +144,31 @@
       padding: 6px 9px; font-size: 10.5px; line-height: 1.5;
     }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .callout-layer {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4;
+    }
+    .callout-pin {
+      position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+      min-width: 21px; height: 21px; padding: 0 5px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+      border: 1.5px solid #38bdf8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      font-size: 10.5px; font-weight: 800; line-height: 18px; text-align: center;
+      cursor: pointer; user-select: none; transition: transform 0.12s, background 0.12s;
+    }
+    .callout-pin.hot { border-color: #ef4444; background: rgba(153, 27, 27, 0.90); }
+    .callout-pin.pwr { border-color: #f59e0b; background: rgba(146, 64, 14, 0.90); }
+    .callout-pin:hover, .callout-pin.hi { transform: translate(-50%, -50%) scale(1.22); z-index: 10; }
+    .spec10-list { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+    .spec10-item {
+      display: flex; align-items: flex-start; gap: 6px; padding: 4px 5px;
+      border-radius: 6px; border: 1px solid transparent; line-height: 1.3;
+    }
+    .spec10-item.hi { background: var(--accent-bg); border-color: var(--accent); }
+    .spec10-num {
+      flex: 0 0 18px; height: 18px; border-radius: 999px; background: var(--accent);
+      color: #fff; font-size: 10px; font-weight: 800; text-align: center; line-height: 18px;
+    }
+    .spec10-item.off { opacity: 0.45; text-decoration: line-through; }
 
     @media (max-width: 900px) {
       .app-shell {
@@ -165,10 +190,10 @@
   <header class="topbar">
     <div class="brand-box">
       <span class="badge">BLENDER 4.2.9 LTS</span>
-      <span class="badge ok">2-QUVUR · FAQAT ISITISH · 1:1 LOD400</span>
+      <span class="badge ok">v13 · FAQAT ISITISH · 100% TO'LIQ PODKLYUCHENIYE</span>
       <div>
-        <h1>MDV &amp; Midea Fankoyl 1:1 3D Studio (Isitish)</h1>
-        <p>H1 / H2 / H3 · R3/R4 Mis-Alyuminiy Kalorifer (Ø7.94 mm) · 2-Quvur (T1/T2 G 3/4") · Bez Tryoxxodavoy</p>
+        <h1>MDV &amp; Midea Fankoyl 1:1 3D Studio (Isitish v13)</h1>
+        <p>Y-filtr 45° · HERZ TS-90-V + 230V Privod · HERZ RL-5 · Avto-havo chiqargich · KJR-29B + 220V</p>
       </div>
     </div>
     <div class="top-actions">
@@ -252,15 +277,23 @@
       </div>
       <div class="chips">
         <button type="button" class="chip-btn on" id="btn-trassa" onclick="toggleTrassa()">🏠 Ilovada Trassa</button>
-        <button type="button" class="chip-btn" id="btn-ctrl" onclick="setOpt({showController:!STATE.showController})">KJR Pult</button>
+        <button type="button" class="chip-btn on" id="btn-ctrl" onclick="setOpt({showController:!STATE.showController})">KJR Pult</button>
+        <button type="button" class="chip-btn on" id="btn-labels" onclick="setOpt({showLabels:!STATE.showLabels})">🏷 Belgilar 1–10</button>
         <button type="button" class="chip-btn on" id="btn-opora" onclick="setOpt({showOpora:!STATE.showOpora})">Oyoqcha (Опора)</button>
         <button type="button" class="chip-btn on" id="btn-spin" onclick="setOpt({spinFans:!STATE.spinFans})">⟳ Parraklar</button>
       </div>
       <div>
         <span class="lbl-sm">Isitish obvyazka varianti (0-tryoxxodavoy, 0-sharovoy)</span>
         <div class="chips">
-          <button type="button" class="chip-btn on" id="btn-hconn-valves" onclick="setOpt({heatingConn:'valves',showTrassa:true})">🔧 Balans kranlar bilan (Standart)</button>
-          <button type="button" class="chip-btn" id="btn-hconn-direct" onclick="setOpt({heatingConn:'direct',showTrassa:true})">🔩 To'g'ridan-to'g'ri Amerikanka (Kollektordan)</button>
+          <button type="button" class="chip-btn on" id="btn-hconn-full" onclick="setOpt({heatingConn:'full',showTrassa:true})">🔧 To'liq podklyucheniye (1–10)</button>
+          <button type="button" class="chip-btn" id="btn-hconn-direct" onclick="setOpt({heatingConn:'direct',showTrassa:true})">🔩 Kollektordan (Amerikanka)</button>
+        </div>
+      </div>
+      <div>
+        <span class="lbl-sm">T1 Klapan boshqaruvi (HERZ TS-90-V ustida)</span>
+        <div class="chips">
+          <button type="button" class="chip-btn on" id="btn-act-privod" onclick="setOpt({heatActuator:'privod',heatingConn:'full',showTrassa:true})">⚡ 230V Privod (KJR)</button>
+          <button type="button" class="chip-btn" id="btn-act-manual" onclick="setOpt({heatActuator:'manual',heatingConn:'full',showTrassa:true})">🎛 Qo'l qalpog'i</button>
         </div>
       </div>
     </div>
@@ -287,10 +320,16 @@
       </div>
       <table class="spec-tbl" id="spec-tbl"><tbody></tbody></table>
     </div>
+
+    <div class="card">
+      <div class="sec-title"><span>Isitish Podklyucheniyesi — 100% To'liq Tarkib (1–10)</span></div>
+      <ul class="spec10-list" id="spec10-list"></ul>
+    </div>
   </aside>
 
   <main class="stage">
     <div id="canvas-wrap"></div>
+    <div id="callout-layer" class="callout-layer"></div>
     <div class="hud">
       <div class="hud-name" id="hud-name">MDKH2-350-R3 · H2</div>
       <div class="hud-sub" id="hud-sub">1240 × 495 × 200 mm · 2 ventilyator · R3 · AC 39 mm</div>
@@ -314,8 +353,8 @@
 
 <script src="three_r128.min.js"></script>
 <script src="lod400/fankoyl-mdv-midea-hisob.js"></script>
-<script src="lod400/fankoyl-blender-meshes.js"></script>
-<script src="lod400/fankoyl-3d.js?v=12"></script>
+<script src="lod400/fankoyl-blender-meshes.js?v=13"></script>
+<script src="lod400/fankoyl-3d.js?v=13"></script>
 <script>
 (function () {
   'use strict';
@@ -332,14 +371,16 @@
     mount: 'floor',        // 'floor' | 'ceiling'
     pipeSide: 'left',      // 'left' | 'right'
     showTrassa: true,
-    heatingConn: 'valves', // 'valves' | 'direct'
-    showController: false,
+    heatingConn: 'full',   // 'full' (1-10) | 'direct'
+    heatActuator: 'privod',// 'privod' (230V NC) | 'manual'
+    showController: true,
+    showLabels: true,
     showOpora: true,
     spinFans: true,
     speed: 'H',
     T_pod: 50,
     T_obr: 40,
-    T_xona: 20,
+    T_xona: 22,
     theme: 'light',
     auto: false
   };
@@ -421,6 +462,67 @@
   function requestRender() { needsRender = true; }
   function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
 
+  var cachedCallouts = [];
+  var spec10Meta = [
+    [1, '45° Latun Y-filtr (filtr-gryazevik) — T1 dan oldin'],
+    [2, 'HERZ TS-90-V + G 3/4" latun amerikanka (T1 Podacha)'],
+    [3, '230V NC Elektrotermik privod (M30×1.5) + ebox kabeli'],
+    [4, 'HERZ RL-5 balanslash klapani + G 3/4" amerikanka (T2)'],
+    [5, 'Latun troynik + Tik Avtomatik havo chiqargich (T2)'],
+    [6, 'EPDM rezinali po\'lat xomutlar + Xrom rozetkalar'],
+    [7, 'KJR-29B Elektron termostat (☀ ISITISH) + boshqaruv kabeli'],
+    [8, '220V (3×1.5 mm²) quvvat kabeli + IP44 klemnik quti'],
+    [9, 'Mexanik tayanch (Opora / 4×M8 shpilka) + EPDM drenaj zaglushkasi'],
+    [10, 'R3/R4 Mis-Alyuminiy kalorifer + Mayevskiy & Sliv probkalari']
+  ];
+
+  function updateCallouts() {
+    var layer = document.getElementById('callout-layer');
+    if (!layer) return;
+    if (!STATE.showLabels || !STATE.showTrassa || !cachedCallouts.length) {
+      layer.innerHTML = '';
+      return;
+    }
+    var w = wrap.clientWidth || 800, h = wrap.clientHeight || 600;
+    camera.updateMatrixWorld(true);
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    var proj = new THREE.Vector3();
+    var html = '';
+    for (var i = 0; i < cachedCallouts.length; i++) {
+      var c = cachedCallouts[i];
+      proj.set(c.pos[0], c.pos[1], c.pos[2]).project(camera);
+      if (proj.z < -1 || proj.z > 1) continue;
+      var sx = (proj.x * 0.5 + 0.5) * w;
+      var sy = (-proj.y * 0.5 + 0.5) * h;
+      if (sx < 14 || sx > w - 14 || sy < 14 || sy > h - 14) continue;
+      var cls = 'callout-pin' + ((c.n === 1 || c.n === 2) ? ' hot' : ((c.n === 7 || c.n === 8) ? ' pwr' : ''));
+      html += '<div class="' + cls + '" data-pin="' + c.n + '" title="' + c.title.replace(/"/g, '&quot;') + '" style="left:' + sx.toFixed(1) + 'px;top:' + sy.toFixed(1) + 'px" onclick="highlightSpec10(' + c.n + ')">' + c.n + '</div>';
+    }
+    layer.innerHTML = html;
+  }
+
+  window.highlightSpec10 = function (num) {
+    document.querySelectorAll('#spec10-list .spec10-item').forEach(function (el) {
+      el.classList.toggle('hi', Number(el.getAttribute('data-n')) === num);
+    });
+    document.querySelectorAll('#callout-layer .callout-pin').forEach(function (el) {
+      el.classList.toggle('hi', Number(el.getAttribute('data-pin')) === num);
+    });
+  };
+
+  function renderSpec10List() {
+    var ul = document.getElementById('spec10-list');
+    if (!ul) return;
+    var isDirect = STATE.heatingConn === 'direct';
+    var isMan = STATE.heatActuator === 'manual';
+    ul.innerHTML = spec10Meta.map(function (it) {
+      var n = it[0], txt = it[1];
+      var off = (!STATE.showTrassa) || (isDirect && (n === 1 || n === 3 || n === 5)) || (n === 7 && !STATE.showController);
+      if (n === 3 && !isDirect && isMan) txt = 'HERZ TS-90-V qo\'l prednastroyka qalpog\'i';
+      return '<li class="spec10-item' + (off ? ' off' : '') + '" data-n="' + n + '" onclick="highlightSpec10(' + n + ')"><span class="spec10-num">' + n + '</span><span>' + txt + '</span></li>';
+    }).join('');
+  }
+
   function updateCamera() {
     var sp = Math.sin(orbit.phi);
     camera.position.set(
@@ -429,6 +531,7 @@
       orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
     );
     camera.lookAt(orbit.target);
+    updateCallouts();
     requestRender();
   }
 
@@ -528,8 +631,12 @@
     document.getElementById('btn-side-left').classList.toggle('on', STATE.pipeSide === 'left');
     document.getElementById('btn-side-right').classList.toggle('on', STATE.pipeSide === 'right');
     document.getElementById('btn-trassa').classList.toggle('on', STATE.showTrassa);
-    document.getElementById('btn-hconn-valves').classList.toggle('on', STATE.showTrassa && STATE.heatingConn === 'valves');
+    var isFull = STATE.showTrassa && STATE.heatingConn !== 'direct';
+    document.getElementById('btn-hconn-full').classList.toggle('on', isFull);
     document.getElementById('btn-hconn-direct').classList.toggle('on', STATE.showTrassa && STATE.heatingConn === 'direct');
+    document.getElementById('btn-act-privod').classList.toggle('on', isFull && STATE.heatActuator !== 'manual');
+    document.getElementById('btn-act-manual').classList.toggle('on', isFull && STATE.heatActuator === 'manual');
+    document.getElementById('btn-labels').classList.toggle('on', STATE.showLabels && STATE.showTrassa);
     document.getElementById('btn-ctrl').classList.toggle('on', STATE.showController);
     var opBtn = document.getElementById('btn-opora');
     opBtn.classList.toggle('on', STATE.showOpora && m.chassis === 'H2' && STATE.mount === 'floor');
@@ -607,12 +714,14 @@
       pipeSide: STATE.pipeSide,
       showTrassa: STATE.showTrassa,
       heatingConn: STATE.heatingConn,
+      heatActuator: STATE.heatActuator,
       showController: STATE.showController,
       showOpora: STATE.showOpora,
       tempC: STATE.T_xona,
       speed: STATE.speed
     });
     modelRoot.add(activeInstance.root);
+    cachedCallouts = typeof activeInstance.getCallouts === 'function' ? activeInstance.getCallouts() : [];
 
     var bInfo = getStageBounds();
     var bb = bInfo.bb;
@@ -641,6 +750,7 @@
     rebuildFloor(fullBb.min.y, Math.max(0.5, Math.max(sz.x, sz.z) * 0.95));
     syncUI(m);
     renderSpecTable(m);
+    renderSpec10List();
     updateCamera();
   }
 
@@ -666,7 +776,7 @@
   window.setOpt = function (patch) {
     Object.keys(patch).forEach(function (k) { STATE[k] = patch[k]; });
     if (patch.mount && patch.mount === 'ceiling') STATE.showOpora = false;
-    rebuildScene(patch.mount === undefined && patch.showTrassa === undefined && patch.heatingConn === undefined);
+    rebuildScene(patch.mount === undefined && patch.showTrassa === undefined && patch.heatingConn === undefined && patch.heatActuator === undefined);
   };
   window.toggleTrassa = function () {
     STATE.showTrassa = !STATE.showTrassa;
