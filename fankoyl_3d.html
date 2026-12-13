@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea 144 Fankoyl 1:1 Blender LOD400 Studio</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyl (Faqat Isitish · 1:1 Blender LOD400 Studio)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -165,10 +165,10 @@
   <header class="topbar">
     <div class="brand-box">
       <span class="badge">BLENDER 4.2.9 LTS</span>
-      <span class="badge ok">144 MODEL · 1:1 LOD400</span>
+      <span class="badge ok">2-QUVUR · FAQAT ISITISH · 1:1 LOD400</span>
       <div>
-        <h1>MDV &amp; Midea Fankoyl 1:1 3D Studio</h1>
-        <p>H1 / H2 / H3 · R3/R4 Mis-Alyuminiy Kalorifer (Ø7.94 mm) · 1/2/3 Baraban-Ventilyator · 2/4-Quvur</p>
+        <h1>MDV &amp; Midea Fankoyl 1:1 3D Studio (Isitish)</h1>
+        <p>H1 / H2 / H3 · R3/R4 Mis-Alyuminiy Kalorifer (Ø7.94 mm) · 2-Quvur (T1/T2 G 3/4") · Bez Tryoxxodavoy</p>
       </div>
     </div>
     <div class="top-actions">
@@ -182,12 +182,12 @@
 
   <aside class="side">
     <div class="card">
-      <div class="sec-title"><span>144 ta Zavod Modeli Tanlovi</span><span id="lbl-count">144</span></div>
+      <div class="sec-title"><span>Zavod Modeli Tanlovi (2-Quvur · Isitish)</span><span id="lbl-count">108</span></div>
       <div>
         <span class="lbl-sm">Brend</span>
         <div class="chips" id="brand-chips">
-          <button type="button" class="chip-btn on" data-brand="MDV" onclick="setParam({brand:'MDV'})">MDV (36)</button>
-          <button type="button" class="chip-btn" data-brand="Midea" onclick="setParam({brand:'Midea'})">Midea (108)</button>
+          <button type="button" class="chip-btn on" data-brand="MDV" id="btn-brand-mdv" onclick="setParam({brand:'MDV'})">MDV (36)</button>
+          <button type="button" class="chip-btn" data-brand="Midea" id="btn-brand-midea" onclick="setParam({brand:'Midea'})">Midea (72)</button>
           <button type="button" class="chip-btn" data-brand="generic" onclick="setParam({brand:'generic'})">Brendsiz</button>
         </div>
       </div>
@@ -210,19 +210,12 @@
           <button type="button" class="chip-btn" data-size="800" onclick="setParam({size:800})">800</button>
         </div>
       </div>
-      <div class="grid-3">
+      <div class="grid-2">
         <div>
           <span class="lbl-sm">Qator</span>
           <div class="chips">
             <button type="button" class="chip-btn on" data-rows="3" onclick="setParam({rows:3})">R3</button>
             <button type="button" class="chip-btn" data-rows="4" onclick="setParam({rows:4})">R4</button>
-          </div>
-        </div>
-        <div>
-          <span class="lbl-sm">Quvur</span>
-          <div class="chips">
-            <button type="button" class="chip-btn on" data-pipes="2" onclick="setParam({pipes:2})">2-quv</button>
-            <button type="button" class="chip-btn" data-pipes="4" onclick="setParam({pipes:4})">4-quv</button>
           </div>
         </div>
         <div>
@@ -234,13 +227,13 @@
         </div>
       </div>
       <div>
-        <span class="lbl-sm">Aniq model ID (barcha 144 ta)</span>
+        <span class="lbl-sm">Aniq model ID (2-quvurli isitish)</span>
         <select id="sel-model" class="sel-box" onchange="selectExactModel(this.value)"></select>
       </div>
     </div>
 
     <div class="card">
-      <div class="sec-title"><span>O'rnatish &amp; Uzellar</span></div>
+      <div class="sec-title"><span>O'rnatish &amp; Isitish Ulanishi</span></div>
       <div class="grid-2">
         <div>
           <span class="lbl-sm">Joylashuv</span>
@@ -258,20 +251,26 @@
         </div>
       </div>
       <div class="chips">
-        <button type="button" class="chip-btn" id="btn-valve" onclick="setOpt({showValve:!STATE.showValve})">3-yo'lli klapan</button>
-        <button type="button" class="chip-btn" id="btn-trassa" onclick="toggleTrassa()">🏠 Ilovada Trassa</button>
+        <button type="button" class="chip-btn on" id="btn-trassa" onclick="toggleTrassa()">🏠 Ilovada Trassa</button>
         <button type="button" class="chip-btn" id="btn-ctrl" onclick="setOpt({showController:!STATE.showController})">KJR Pult</button>
         <button type="button" class="chip-btn on" id="btn-opora" onclick="setOpt({showOpora:!STATE.showOpora})">Oyoqcha (Опора)</button>
         <button type="button" class="chip-btn on" id="btn-spin" onclick="setOpt({spinFans:!STATE.spinFans})">⟳ Parraklar</button>
       </div>
+      <div>
+        <span class="lbl-sm">Isitish obvyazka varianti (0-tryoxxodavoy, 0-sharovoy)</span>
+        <div class="chips">
+          <button type="button" class="chip-btn on" id="btn-hconn-valves" onclick="setOpt({heatingConn:'valves',showTrassa:true})">🔧 Balans kranlar bilan (Standart)</button>
+          <button type="button" class="chip-btn" id="btn-hconn-direct" onclick="setOpt({heatingConn:'direct',showTrassa:true})">🔩 To'g'ridan-to'g'ri Amerikanka (Kollektordan)</button>
+        </div>
+      </div>
     </div>
 
     <div class="card">
-      <div class="sec-title"><span>1:1 Zavod Pasporti &amp; Hisob</span><span id="lbl-mode-badge">H · 45/40°C</span></div>
+      <div class="sec-title"><span>1:1 Zavod Pasporti (Isitish · n = 1.4)</span><span id="lbl-mode-badge">H · 50/40°C</span></div>
       <div class="grid-3">
         <div>
           <span class="lbl-sm">T_pod (°C)</span>
-          <input type="number" id="inp-tpod" class="num-inp" value="45" step="1" onchange="updateThermal()">
+          <input type="number" id="inp-tpod" class="num-inp" value="50" step="1" onchange="updateThermal()">
         </div>
         <div>
           <span class="lbl-sm">T_obr (°C)</span>
@@ -297,8 +296,8 @@
       <div class="hud-sub" id="hud-sub">1240 × 495 × 200 mm · 2 ventilyator · R3 · AC 39 mm</div>
     </div>
     <div class="leg-box">
-      <div><span class="dot" style="background:var(--cold)"></span>Sovuq kontur (G 3/4" / RC 3/4")</div>
-      <div><span class="dot" style="background:var(--hot)"></span>Issiq kontur (4-quvur RC 1/2")</div>
+      <div><span class="dot" style="background:var(--hot)"></span>T1 Podacha (G 3/4" — Qizil)</div>
+      <div><span class="dot" style="background:var(--cold)"></span>T2 Obratka (G 3/4" — Ko'k)</div>
       <div><span class="dot" style="background:#d47a46"></span>Ø7.94 mm Mis kalorifer + Alu fins</div>
     </div>
     <div class="cam-bar">
@@ -316,14 +315,15 @@
 <script src="three_r128.min.js"></script>
 <script src="lod400/fankoyl-mdv-midea-hisob.js"></script>
 <script src="lod400/fankoyl-blender-meshes.js"></script>
-<script src="lod400/fankoyl-3d.js?v=11"></script>
+<script src="lod400/fankoyl-3d.js?v=12"></script>
 <script>
 (function () {
   'use strict';
 
   var Engine = window.FankoylEngine;
-  var MODELS = Engine.FANKOYL_MODELS;
-  var MODEL_BY_ID = Engine.MODEL_BY_ID;
+  var MODELS = Engine.FANKOYL_MODELS.filter(function (m) { return m.pipes === 2; });
+  var MODEL_BY_ID = {};
+  MODELS.forEach(function (m) { MODEL_BY_ID[m.id] = m; });
 
   var STATE = {
     modelId: 'MDKH2-350-R3',
@@ -331,13 +331,13 @@
     viewMode: 'closed',    // 'closed' | 'xray' | 'cutaway' | 'exploded'
     mount: 'floor',        // 'floor' | 'ceiling'
     pipeSide: 'left',      // 'left' | 'right'
-    showValve: false,
-    showTrassa: false,
+    showTrassa: true,
+    heatingConn: 'valves', // 'valves' | 'direct'
     showController: false,
     showOpora: true,
     spinFans: true,
     speed: 'H',
-    T_pod: 45,
+    T_pod: 50,
     T_obr: 40,
     T_xona: 20,
     theme: 'light',
@@ -470,16 +470,16 @@
     var targetChassis = want.chassis !== undefined ? want.chassis : cur.chassis;
     var targetSize = want.size !== undefined ? Number(want.size) : cur.size;
     var targetRows = want.rows !== undefined ? Number(want.rows) : cur.rows;
-    var targetPipes = want.pipes !== undefined ? Number(want.pipes) : cur.pipes;
+    var targetPipes = 2;
     var targetMotor = want.motor !== undefined ? want.motor : cur.motor;
 
-    // Prioritize exact match on brand if possible; if user explicitly requests DC or 4-pipe under MDV, auto-switch to Midea
+    // Prioritize exact match on brand; auto-switch MDV <-> Midea if DC is chosen
     var best = null, bestScore = -1e9;
     MODELS.forEach(function (m) {
       var sc = 0;
       if (m.chassis === targetChassis) sc += 1000;
       if (m.size === targetSize) sc += 500;
-      if (m.pipes === targetPipes) sc += want.pipes !== undefined ? 400 : 120;
+      if (m.pipes === targetPipes) sc += 400;
       if (m.motor === targetMotor) sc += want.motor !== undefined ? 350 : 110;
       if (m.rows === targetRows) sc += want.rows !== undefined ? 300 : 90;
       if (m.brand === targetBrand) sc += want.brand !== undefined ? 250 : 60;
@@ -489,9 +489,14 @@
   }
 
   function populateSelect() {
+    document.getElementById('lbl-count').textContent = String(MODELS.length);
+    var mdvBtn = document.getElementById('btn-brand-mdv');
+    var mideaBtn = document.getElementById('btn-brand-midea');
+    if (mdvBtn) mdvBtn.textContent = 'MDV (' + MODELS.filter(function (m) { return m.brand === 'MDV'; }).length + ')';
+    if (mideaBtn) mideaBtn.textContent = 'Midea (' + MODELS.filter(function (m) { return m.brand === 'Midea'; }).length + ')';
     var sel = document.getElementById('sel-model');
     sel.innerHTML = MODELS.map(function (m) {
-      return '<option value="' + m.id + '">' + m.id + ' (' + m.brand + ' · ' + m.chassis + ' · ' + m.size + ' · R' + m.rows + ' · ' + m.pipes + 'p · ' + m.motor + ')</option>';
+      return '<option value="' + m.id + '">' + m.id + ' (' + m.brand + ' · ' + m.chassis + ' · ' + m.size + ' · R' + m.rows + ' · ' + m.motor + ')</option>';
     }).join('');
     sel.value = STATE.modelId;
   }
@@ -512,9 +517,6 @@
     document.querySelectorAll('[data-rows]').forEach(function (b) {
       b.classList.toggle('on', Number(b.getAttribute('data-rows')) === m.rows);
     });
-    document.querySelectorAll('[data-pipes]').forEach(function (b) {
-      b.classList.toggle('on', Number(b.getAttribute('data-pipes')) === m.pipes);
-    });
     document.querySelectorAll('[data-motor]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-motor') === m.motor);
     });
@@ -525,8 +527,9 @@
     document.getElementById('btn-mount-ceiling').classList.toggle('on', STATE.mount === 'ceiling');
     document.getElementById('btn-side-left').classList.toggle('on', STATE.pipeSide === 'left');
     document.getElementById('btn-side-right').classList.toggle('on', STATE.pipeSide === 'right');
-    document.getElementById('btn-valve').classList.toggle('on', STATE.showValve);
     document.getElementById('btn-trassa').classList.toggle('on', STATE.showTrassa);
+    document.getElementById('btn-hconn-valves').classList.toggle('on', STATE.showTrassa && STATE.heatingConn === 'valves');
+    document.getElementById('btn-hconn-direct').classList.toggle('on', STATE.showTrassa && STATE.heatingConn === 'direct');
     document.getElementById('btn-ctrl').classList.toggle('on', STATE.showController);
     var opBtn = document.getElementById('btn-opora');
     opBtn.classList.toggle('on', STATE.showOpora && m.chassis === 'H2' && STATE.mount === 'floor');
@@ -557,17 +560,17 @@
       fanQty + ' ventilyator · R' + m.rows + ' · ' + ebMm + ' mm e-quti · ' + countTriangles(modelRoot) + ' tris';
 
     var qIss = Number(pt.Q_kW || 0);
-    var qSov = Number(pt.cool_tot_kW || (m.cool_tot && m.cool_tot[spIdx]) || 0);
-    var gLh = Number(pt.G_Lh || (m.cool_wf && m.cool_wf[spIdx]) || 0);
-    var dpKpa = Number(pt.dP_kPa || (m.cool_wpd && m.cool_wpd[spIdx]) || 0);
+    var gLh = Number(pt.G_Lh || 0);
+    var gKgh = Number(pt.G_kg_h || Math.round(gLh * 0.992));
+    var dpKpa = Number(pt.dP_kPa || 0);
     var rows = [
       ['Tashqi gabarit (L×H×D)', m.L + ' × ' + m.H + ' × ' + m.D + ' mm'],
       ['3D BBOX tekshiruvi', bbox.L.toFixed(1) + ' × ' + bbox.H.toFixed(1) + ' × ' + bbox.D.toFixed(1) + ' mm'],
-      ['Ichki tarkib', fanQty + ' baraban · 1 motor · R' + m.rows + ' (Ø7.94)'],
-      ['Elektr quti / Portlar', m.motor + ' (' + ebMm + ' mm) · ' + m.conn],
-      ['Havo sarfi / Shovqin', Math.round(pt.airflow || 0) + ' m³/s · ' + Number(pt.spl || 0).toFixed(1) + ' dB(A)'],
-      ['Sovutish (7/12) / Isitish', qSov.toFixed(2) + ' / ' + qIss.toFixed(2) + ' kVt'],
-      ['Suv sarfi / Qarshilik', Math.round(gLh) + ' L/s · ' + dpKpa.toFixed(1) + ' kPa']
+      ['Ichki tarkib', fanQty + ' baraban · 1 motor · R' + m.rows + ' + EPDM zaglushka'],
+      ['Portlar (T1/T2)', m.motor + ' (' + ebMm + ' mm) · T1/T2 G 3/4" · n = 1.4'],
+      ['Havo sarfi / Shovqin', Math.round(pt.airflow || 0) + ' m³/soat · ' + Number(pt.spl || 0).toFixed(1) + ' dB(A)'],
+      ['Isitish quvvati Q (n=1.4)', qIss.toFixed(2) + ' kVt'],
+      ['Suv sarfi G / Qarshilik dP', gKgh + ' kg/soat · ' + Math.round(gLh) + ' L/soat · ' + dpKpa.toFixed(1) + ' kPa']
     ];
     if (m.chassis === 'H3') {
       rows.splice(2, 0, ['H3 Flanets eni (Lf)', m.L_flange + ' mm']);
@@ -602,8 +605,8 @@
       viewMode: STATE.viewMode,
       mount: STATE.mount,
       pipeSide: STATE.pipeSide,
-      showValve: STATE.showValve,
       showTrassa: STATE.showTrassa,
+      heatingConn: STATE.heatingConn,
       showController: STATE.showController,
       showOpora: STATE.showOpora,
       tempC: STATE.T_xona,
@@ -663,18 +666,17 @@
   window.setOpt = function (patch) {
     Object.keys(patch).forEach(function (k) { STATE[k] = patch[k]; });
     if (patch.mount && patch.mount === 'ceiling') STATE.showOpora = false;
-    rebuildScene(patch.mount === undefined && patch.showTrassa === undefined);
+    rebuildScene(patch.mount === undefined && patch.showTrassa === undefined && patch.heatingConn === undefined);
   };
   window.toggleTrassa = function () {
     STATE.showTrassa = !STATE.showTrassa;
-    if (STATE.showTrassa) STATE.showValve = true;
     rebuildScene(false);
   };
   window.updateThermal = function () {
     var tp = parseFloat(document.getElementById('inp-tpod').value);
     var to = parseFloat(document.getElementById('inp-tobr').value);
-    STATE.T_pod = isFinite(tp) ? clamp(tp, -10, 95) : 7;
-    STATE.T_obr = isFinite(to) ? clamp(to, -10, 95) : 12;
+    STATE.T_pod = isFinite(tp) ? clamp(tp, 15, 85) : 50;
+    STATE.T_obr = isFinite(to) ? clamp(to, 15, 85) : 40;
     renderSpecTable(MODEL_BY_ID[STATE.modelId] || MODELS[0]);
   };
   window.toggleTheme = function () {
