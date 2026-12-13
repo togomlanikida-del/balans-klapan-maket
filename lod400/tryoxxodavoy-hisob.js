@@ -1,161 +1,146 @@
-/**
- * ============================================================================
- * HVAC PRO — Fankoyl 3-Xodovoy (Tryoxxodavoy) Klapanlar & Elektr Privodlar
- * Zavod Pasportlari va Gidravlik Hisob Dvigateli (lod400/tryoxxodavoy-hisob.js)
- * ============================================================================
- */
 (function (root, factory) {
-  if (typeof define === 'function' && define.amd) {
-    define([], factory);
-  } else if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
-  } else {
-    root.HVAC_TRYOXXODAVOY = factory();
-  }
-}(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.HVAC_TRYOXXODAVOY = factory();
+}(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
   const BRANDS = [
-    { id: 'herz', shortName: 'HERZ', fullName: 'HERZ Armaturen (Avstriya)' },
-    { id: 'caleffi', shortName: 'Caleffi', fullName: 'Caleffi Hydronic Solutions (Italiya)' },
-    { id: 'giacomini', shortName: 'Giacomini', fullName: 'Giacomini Water E-Motion (Italiya)' },
-    { id: 'danfoss', shortName: 'Danfoss', fullName: 'Danfoss Climate Solutions (Daniya)' },
-    { id: 'siemens', shortName: 'Siemens', fullName: 'Siemens Acvatix (Germaniya/Shveytsariya)' },
-    { id: 'midea', shortName: 'Midea / MDV', fullName: 'Midea / MDV OEM Mis Komplekti' }
+    { id: 'danfoss', name: 'Danfoss', shortName: 'Danfoss', country: 'Daniya' },
+    { id: 'siemens', name: 'Siemens Acvatix', shortName: 'Siemens', country: 'Shveytsariya' },
+    { id: 'imi', name: 'IMI Hydronic', shortName: 'IMI TA', country: 'Shvetsiya' },
+    { id: 'esbe', name: 'ESBE', shortName: 'ESBE', country: 'Shvetsiya' },
+    { id: 'belimo', name: 'Belimo', shortName: 'Belimo', country: 'Shveytsariya' },
+    { id: 'watts', name: 'Watts Europe', shortName: 'Watts', country: 'Italiya' }
   ];
 
   const SERIES = [
     {
-      id: 'herz_calis_ts_rd',
-      brand: 'herz',
-      brandName: 'HERZ',
-      name: 'HERZ Calis-TS-RD + 7711',
-      categoryLabel: '100% 3-xodovoy + Baypas uzeli',
-      headThread: 'M 28 × 1.5 (7711)',
-      actuatorName: 'HERZ 7711 (230V/24V NC, 115 N)',
-      pdfSource: 'herz_calis_ts_7761.pdf + herz_7711.pdf',
-      refImg: 'assets/tryoxxodavoy_ref/herz_calis_ts_rd.png',
-      strokeMm: 4.5,
-      pn: 16,
-      tMax: 130,
-      dpMaxBar: 2.0,
-      kvs: { DN15: { ab: 3.00, b: 2.50 }, DN20: { ab: 3.00, b: 2.80 } },
-      kvsByShape: {
-        '3way': { DN15: { ab: 3.00, b: 3.00 }, DN20: { ab: 3.00, b: 3.00 } },
-        '4port': { DN15: { ab: 3.00, b: 2.50 }, DN20: { ab: 3.00, b: 2.80 } }
-      }
-    },
-    {
-      id: 'caleffi_678_6561',
-      brand: 'caleffi',
-      brandName: 'Caleffi',
-      name: 'Caleffi 678 (4-port Baypas) + 6561',
-      categoryLabel: '4-portli teleskopik baypas monoblok',
-      headThread: 'M 30 × 1.5 (6561)',
-      actuatorName: 'Caleffi 656102 (230V NC, 3 W, IP44)',
-      pdfSource: 'caleffi_678_01072.pdf + caleffi_6561_01042.pdf',
-      refImg: 'assets/tryoxxodavoy_ref/caleffi_678_6561.png',
-      strokeMm: 3.2,
-      pn: 10,
-      tMax: 95,
-      dpMaxBar: 1.2,
-      kvs: { DN15: { ab: 3.70, b: 1.00 }, DN20: { ab: 3.70, b: 1.00 } }
-    },
-    {
-      id: 'caleffi_643_zone',
-      brand: 'caleffi',
-      brandName: 'Caleffi',
-      name: 'Caleffi 643 Z-one™ (Motorli)',
-      categoryLabel: '3-xodovoy motorli prujinali klapan',
-      headThread: 'Quick-Clip Z-one',
-      actuatorName: 'Caleffi Z-one (230V, 6.5W, Aux)',
-      pdfSource: 'caleffi_643.pdf (01115/18 GB)',
-      refImg: 'assets/tryoxxodavoy_ref/caleffi_643_zone.png',
-      strokeMm: 4.0,
-      pn: 16,
-      tMax: 110,
-      dpMaxBar: 2.1,
-      kvs: { DN15: { ab: 2.50, b: 2.50 }, DN20: { ab: 4.50, b: 4.50 } }
-    },
-    {
-      id: 'giacomini_r292_r473',
-      brand: 'giacomini',
-      brandName: 'Giacomini',
-      name: 'Giacomini R292 + R473 (Porshenli)',
-      categoryLabel: '4-portli baypas porshenli + Clip-Clap',
-      headThread: 'Clip-Clap / M 30 × 1.5',
-      actuatorName: 'Giacomini R473 / R473M (230V, 2.5W)',
-      pdfSource: 'giacomini_r292.pdf + giacomini_r473.pdf',
-      refImg: 'assets/tryoxxodavoy_ref/giacomini_r292_r473.png',
-      strokeMm: 2.4,
-      pn: 10,
-      tMax: 110,
-      dpMaxBar: 1.3,
-      kvs: { DN15: { ab: 4.20, b: 2.60 }, DN20: { ab: 4.40, b: 2.80 } }
-    },
-    {
-      id: 'giacomini_r278_k270',
-      brand: 'giacomini',
-      brandName: 'Giacomini',
-      name: 'Giacomini R278 + K270 (Sharli)',
-      categoryLabel: '4-portli sharli baypas + 90° K270',
-      headThread: 'ISO 90° K270 / Clip',
-      actuatorName: 'Giacomini K270Y101 (230V, 90° motor)',
-      pdfSource: 'giacomini_r278.pdf (0360EN)',
-      refImg: 'assets/tryoxxodavoy_ref/giacomini_r278_k270.png',
-      strokeMm: 90.0,
-      pn: 10,
-      tMax: 110,
-      dpMaxBar: 2.0,
-      kvs: { DN15: { ab: 3.20, b: 2.10 }, DN20: { ab: 5.00, b: 3.20 } }
-    },
-    {
-      id: 'danfoss_vzl',
+      id: 'danfoss_vzl3',
       brand: 'danfoss',
       brandName: 'Danfoss',
-      name: 'Danfoss VZL-3 / VZL-4 + TWA-ZL',
-      categoryLabel: '3-xodovoy va 4-portli baypas + TWA-ZL',
+      name: 'Danfoss VZL-3 + TWA-ZL',
+      categoryLabel: '3-xodovoy fankoyl klapani (STEP CAD)',
       headThread: 'M 30 × 1.5 (TWA-ZL)',
-      actuatorName: 'Danfoss TWA-ZL (230V/24V, 2.8 mm)',
-      pdfSource: 'danfoss_vzl.pdf + danfoss_twazl.pdf',
-      refImg: 'assets/tryoxxodavoy_ref/danfoss_vzl_twazl.png',
+      actuatorName: 'Danfoss TWA-ZL (24V/230V NC)',
+      pdfSource: 'danfoss_vzl.pdf + ID153886511582-0101.step',
+      refImg: 'assets/tryoxxodavoy_ref/danfoss_vzl3_twazl.png',
       strokeMm: 2.8,
       pn: 16,
       tMax: 120,
-      dpMaxBar: 2.0,
-      kvs: { DN15: { ab: 1.60, b: 1.00 }, DN20: { ab: 3.50, b: 2.50 } }
+      dpMaxBar: 2.5,
+      kvs: { DN15: { ab: 1.60, b: 1.00 } }
     },
     {
-      id: 'siemens_vxp47',
+      id: 'danfoss_vzl4',
+      brand: 'danfoss',
+      brandName: 'Danfoss',
+      name: 'Danfoss VZL-4 + TWA-ZL (4-port)',
+      categoryLabel: '4-portli baypasli monoblok (STEP CAD)',
+      headThread: 'M 30 × 1.5 (TWA-ZL)',
+      actuatorName: 'Danfoss TWA-ZL (24V/230V NC)',
+      pdfSource: 'danfoss_vzl.pdf + ID153886511590-0101.step',
+      refImg: 'assets/tryoxxodavoy_ref/danfoss_vzl4_twazl.png',
+      strokeMm: 2.8,
+      pn: 16,
+      tMax: 120,
+      dpMaxBar: 2.5,
+      kvs: { DN15: { ab: 1.60, b: 1.00 } }
+    },
+    {
+      id: 'siemens_vxp45',
       brand: 'siemens',
       brandName: 'Siemens',
-      name: 'Siemens VXP47 / VMP47 + STA23',
-      categoryLabel: 'Acvatix 3-xodovoy / T-baypas + STA23',
-      headThread: 'M 30 × 1.5 (STA23)',
-      actuatorName: 'Siemens STA23 (230V NC, 100 N, IP54)',
-      pdfSource: 'siemens_vxp47_n4847.pdf + siemens_sta23_ce1n4884.pdf',
-      refImg: 'assets/tryoxxodavoy_ref/siemens_vxp47_sta23.png',
-      strokeMm: 2.5,
+      name: 'Siemens VXP45.15 + SSB61',
+      categoryLabel: 'Acvatix 3-xodovoy klapan + SSB61 (STEP CAD)',
+      headThread: 'M 30 × 1.5 (SSB61)',
+      actuatorName: 'Siemens SSB61 (24V 0-10V, 200 N)',
+      pdfSource: 'CE1N4845en + VXP45_DN15.stp + SSB31_61_81.stp',
+      refImg: 'assets/tryoxxodavoy_ref/siemens_vxp45_ssb61.png',
+      strokeMm: 5.5,
       pn: 16,
-      tMax: 110,
+      tMax: 120,
       dpMaxBar: 2.5,
-      kvs: { DN15: { ab: 2.50, b: 1.75 }, DN20: { ab: 4.00, b: 2.80 } }
+      kvs: { DN15: { ab: 2.50, b: 1.75 } }
     },
     {
-      id: 'midea_mdv_oem',
-      brand: 'midea',
-      brandName: 'Midea / MDV',
-      name: 'Midea / MDV 1.2 №1 (Mis Baypas OEM)',
-      categoryLabel: 'Quyma latun + Mis baypas + T-troynik',
-      headThread: 'M 30 × 1.5 (Riflyoniy xrom)',
-      actuatorName: 'OEM Silindrik / TWVK09-T (220V, 4 W)',
-      pdfSource: 'Midea 1.2 No1 (Fig. 5-16) + MDV TWVK09-T',
-      refImg: 'assets/tryoxxodavoy_ref/midea_mdv_oem.png',
-      strokeMm: 3.5,
+      id: 'siemens_vmp47',
+      brand: 'siemens',
+      brandName: 'Siemens',
+      name: 'Siemens VMP47.15 + SSA61 (4-port)',
+      categoryLabel: 'Acvatix 4-port T-baypas + SSA61 (STEP CAD)',
+      headThread: 'M 30 × 1.5 (SSA61)',
+      actuatorName: 'Siemens SSA61 (24V 0-10V, 100 N)',
+      pdfSource: 'CA1N4847en + VMP47_DN15.stp + SSA_31_61_81.stp',
+      refImg: 'assets/tryoxxodavoy_ref/siemens_vmp47_ssa61.png',
+      strokeMm: 2.5,
       pn: 16,
-      tMax: 95,
-      dpMaxBar: 1.6,
-      kvs: { DN15: { ab: 2.50, b: 1.80 }, DN20: { ab: 3.40, b: 2.40 } }
+      tMax: 120,
+      dpMaxBar: 2.5,
+      kvs: { DN15: { ab: 2.50, b: 1.75 } }
+    },
+    {
+      id: 'imi_cv316',
+      brand: 'imi',
+      brandName: 'IMI Hydronic',
+      name: 'IMI CV316 RGA + EMOtec II',
+      categoryLabel: '3-xodovoy bronza klapan + EMOtec II (STEP CAD)',
+      headThread: 'M 30 × 1.5 (EMOtec II)',
+      actuatorName: 'IMI EMOtec II (230V/24V, 100 N)',
+      pdfSource: 'CV216_316RGA_EN + EMOtec_II_EN + STEP CAD',
+      refImg: 'assets/tryoxxodavoy_ref/imi_cv316_emotec.png',
+      strokeMm: 4.5,
+      pn: 16,
+      tMax: 120,
+      dpMaxBar: 2.5,
+      kvs: { DN15: { ab: 4.00, b: 4.00 }, DN20: { ab: 6.30, b: 6.30 } }
+    },
+    {
+      id: 'esbe_mba132',
+      brand: 'esbe',
+      brandName: 'ESBE',
+      name: 'ESBE MBA132 (43102500)',
+      categoryLabel: '3-xodovoy motorli sharsimon klapan (STEP CAD)',
+      headThread: 'ISO Spigot (90° 40s)',
+      actuatorName: 'ESBE MBA100 2-pt (230V, 10 Nm)',
+      pdfSource: 'MBA130_en_H_LR.pdf + 43102500.stp',
+      refImg: 'assets/tryoxxodavoy_ref/esbe_mba132.png',
+      strokeMm: 90.0,
+      pn: 32,
+      tMax: 90,
+      dpMaxBar: 2.0,
+      kvs: { DN20: { ab: 9.60, b: 9.60 } }
+    },
+    {
+      id: 'belimo_r438',
+      brand: 'belimo',
+      brandName: 'Belimo',
+      name: 'Belimo R438 + NR24A-SR-TP',
+      categoryLabel: '3-xodovoy sharsimon kontrol + NR24A (STEP CAD)',
+      headThread: 'Belimo F04/F05 Flanets (90°)',
+      actuatorName: 'Belimo NR24A-SR-TP (24V 2-10V, 10 Nm)',
+      pdfSource: 'belimo_R4.._en-gb.pdf + Belimo_R438_NR24A-SR-TP_3D.stp',
+      refImg: 'assets/tryoxxodavoy_ref/belimo_r438_nr24a.png',
+      strokeMm: 90.0,
+      pn: 16,
+      tMax: 120,
+      dpMaxBar: 3.5,
+      kvs: { DN40: { ab: 25.00, b: 25.00 } }
+    },
+    {
+      id: 'watts_v3gb',
+      brand: 'watts',
+      brandName: 'Watts',
+      name: 'Watts V3GB + Classic (DN25)',
+      categoryLabel: '3-xodovoy sektorli klapan + privod (STEP CAD)',
+      headThread: 'Watts Classic 90° (120 s)',
+      actuatorName: 'Watts Classic 3-pt (230V, 5 VA)',
+      pdfSource: 'V3GB_V4GB_CLASSIC.pdf + V3GB2512M60230.STEP',
+      refImg: 'assets/tryoxxodavoy_ref/watts_v3gb_classic.png',
+      strokeMm: 90.0,
+      pn: 10,
+      tMax: 110,
+      dpMaxBar: 1.5,
+      kvs: { DN25: { ab: 12.00, b: 12.00 } }
     }
   ];
 
@@ -164,10 +149,9 @@
   function calcTryoxxodavoy(opts) {
     const o = opts || {};
     const s = SERIES_MAP[o.seriesId] || SERIES[0];
-    const shapeKey = (o.shape === '3way' || o.shape === '4port') ? o.shape : '4port';
-    const kvSrc = (s.kvsByShape && s.kvsByShape[shapeKey]) || s.kvs;
-    const dn = (kvSrc[o.dn]) ? o.dn : 'DN15';
-    const kvSpec = kvSrc[dn];
+    const dnList = Object.keys(s.kvs);
+    const dn = (s.kvs[o.dn]) ? o.dn : dnList[0];
+    const kvSpec = s.kvs[dn];
     const flowKgH = Number(o.flowKgH);
     const openPct = Math.max(0, Math.min(100, Number.isFinite(Number(o.openPct)) ? Number(o.openPct) : 100));
     if (!Number.isFinite(flowKgH) || flowKgH <= 0) {
@@ -207,7 +191,7 @@
   }
 
   return {
-    version: '1.0.0',
+    version: '2.0.0',
     BRANDS,
     SERIES,
     SERIES_MAP,

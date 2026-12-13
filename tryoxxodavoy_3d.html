@@ -334,10 +334,10 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-box">
-        <span class="badge ok">1:1 LOD400 CAD</span>
+        <span class="badge ok">1:1 STEP CAD</span>
         <div>
           <h1>HVAC PRO — 6 Brend · 8 Seriya Fankoyl 3-Xodovoy Klapanlar & Privodlar</h1>
-          <p>HERZ · Caleffi · Giacomini · Danfoss · Siemens · Midea/MDV — Blender 4.2.9 LTS & Rasmiy Zavod Pasportlari</p>
+          <p>Danfoss · Siemens · IMI Hydronic · ESBE · Belimo · Watts — 100% Rasmiy STEP/STP & Blender 4.2.9 LTS</p>
         </div>
       </div>
       <div class="top-actions">
@@ -358,7 +358,7 @@
     <main class="viewport">
       <div id="canvas-wrap"></div>
       <div class="hud-overlay">
-        <div class="hud-pill" id="hud-info">Caleffi 678 + 6561 · 4-port · DN15</div>
+        <div class="hud-pill" id="hud-info">Danfoss VZL-3 + TWA-ZL · 3-xodovoy · DN15</div>
         <div class="hud-pill" id="hud-dims">— × — × — mm</div>
       </div>
       <div class="cam-bar">
@@ -440,8 +440,8 @@
       const STATE = {
         brand: 'all',
         search: '',
-        seriesId: 'caleffi_678_6561',
-        shape: '4port',
+        seriesId: 'danfoss_vzl3',
+        shape: '3way',
         dn: 'DN15',
         headMode: 'actuator',
         openPct: 100,
@@ -662,8 +662,9 @@
           const on = !STATE.allEight && STATE.seriesId === s.id;
           const c = cat.find(x => x.id === s.id);
           const has4 = c && c.shapes.includes('4port');
-          const tagCls = s.brand === 'midea' ? 'vtag copper' : (has4 ? 'vtag monoblock' : 'vtag');
-          const tagTxt = s.brand === 'midea' ? 'Mis Baypas' : (has4 ? '4-port' : '3-way');
+          const isRotary = s.strokeMm >= 90;
+          const tagCls = isRotary ? 'vtag copper' : (has4 ? 'vtag monoblock' : 'vtag');
+          const tagTxt = has4 ? '4-port' : (isRotary ? '90° Rotor' : '3-way');
           return `<button type="button" class="vcard${on ? ' on' : ''}" data-series="${s.id}" onclick="selectSeries('${s.id}')">
             <div class="vcard-top"><span>${s.name}</span><span class="${tagCls}">${tagTxt}</span></div>
             <div class="vcard-sub">${s.categoryLabel} · ${s.headThread}</div>
@@ -733,6 +734,7 @@
         rows.push(['Privod o\'lchami', `${cd.act_w || '—'} × ${cd.act_h || '—'} × ${cd.act_d || '—'} mm`]);
         rows.push(['PN / Tmax / Xod', `PN${sHisob.pn} · ${sHisob.tMax} °C · ${sHisob.strokeMm}${sHisob.strokeMm >= 90 ? '°' : ' mm'}`]);
         rows.push(['Zavod manbasi', sHisob.pdfSource]);
+        rows.push(['CAD Tekshiruv', sHisob.cadVerified ? '100% Rasmiy .STEP ✓' : 'Protsedural']);
         if (activeBuilt) {
           const d = activeBuilt.dimensionsMm;
           rows.push(['3D Gabarit (X×Y×Z)', `${d.x} × ${d.y} × ${d.z} mm`]);

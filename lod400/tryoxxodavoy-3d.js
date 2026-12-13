@@ -170,8 +170,12 @@
       light_grey_abs: phys(0xa8b1be, 0.32, 0.02, 0.06, { envMapIntensity: 0.40 }),
       gia_red:        phys(0xdc2626, 0.34, 0.01, 0.06),
       ind_blue:       phys(0x0284c7, 0.26, 0.02, 0.12),
-      cable_white:    std(0xe2e8f0, 0.45, 0.01),
-      cable_black:    std(0x1e2228, 0.46, 0.01)
+      cable_white:     std(0xe2e8f0, 0.45, 0.01),
+      cable_black:     std(0x1e2228, 0.46, 0.01),
+      bronze_gunmetal: std(0xa97142, 0.36, 0.78, sandOpt),
+      belimo_orange:   phys(0xf25c05, 0.35, 0.02, 0.08),
+      siemens_red:     phys(0xe11d48, 0.28, 0.02, 0.08),
+      esbe_blue:       phys(0x0284c7, 0.26, 0.02, 0.12)
     };
   }
 
@@ -353,16 +357,17 @@
       return refreshDims();
     };
 
-    const strokeM = clamp(((meta.strokeMm || 3.2) / 1000.0), 0.0020, 0.0050);
+    const isRotary = (sNode.strokeMm >= 90 || sNode.actuatorStyle === 'esbe_mba100' || sNode.actuatorStyle === 'belimo_nr24a' || sNode.actuatorStyle === 'watts_classic');
+    const strokeM = clamp(((meta.strokeMm || 3.2) / 1000.0), 0.0020, 0.0055);
     const applyOpenPct = (pct) => {
       const raw = (pct === null || pct === undefined || pct === '') ? NaN : Number(pct);
       openPct = clamp(Number.isFinite(raw) ? raw : openPct, 0, 100);
       const frac = openPct / 100.0;
       const lift = frac * strokeM;
 
-      // Valve stem translates along Y (or rotates 90 deg for rotary K270 ball valve)
+      // Valve stem translates along Y (or rotates 90 deg for rotary valves)
       if (meshRefs.valve_stem) {
-        if (sNode.actuatorStyle === 'giacomini_k270') meshRefs.valve_stem.rotation.y = frac * (Math.PI * 0.5);
+        if (isRotary) meshRefs.valve_stem.rotation.y = frac * (Math.PI * 0.5);
         else meshRefs.valve_stem.position.y = lift * 0.65;
       }
       if (meshRefs.internal_stem_steel) meshRefs.internal_stem_steel.position.y = lift;
@@ -372,10 +377,8 @@
 
       // Actuator visual stroke indicator moves visibly
       if (actRefs.actuator_indicator) {
-        if (sNode.actuatorStyle === 'giacomini_k270') {
+        if (isRotary) {
           actRefs.actuator_indicator.rotation.y = frac * (Math.PI * 0.5);
-        } else if (sNode.actuatorStyle === 'caleffi_zone') {
-          actRefs.actuator_indicator.position.x = frac * 0.008;
         } else {
           actRefs.actuator_indicator.position.y = frac * 0.0042;
         }
@@ -403,6 +406,7 @@
       group: rootGrp,
       ports: ports,
       spec: rootGrp.spec,
+      cadVerified: !!sNode.cadVerified,
       get dimensionsMm() { return rootGrp.dimensionsMm; },
       catalogDimsMm: meta.dimensionsMm || {}
     };
