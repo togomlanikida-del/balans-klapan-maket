@@ -391,9 +391,17 @@
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(34, 1, 0.01, 40);
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var isSoftwareGL = false;
+  try {
+    var glC = renderer.getContext();
+    var dbgR = glC && glC.getExtension('WEBGL_debug_renderer_info');
+    var glR = dbgR ? String(glC.getParameter(dbgR.UNMASKED_RENDERER_WEBGL) || '') : String(glC.getParameter(glC.RENDERER) || '');
+    isSoftwareGL = /swiftshader|llvmpipe|software/i.test(glR);
+  } catch (e) {}
+  renderer.setPixelRatio(isSoftwareGL ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = isSoftwareGL ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
@@ -441,7 +449,7 @@
   var keyL = new THREE.DirectionalLight(0xfffaf2, 1.05);
   keyL.position.set(1.6, 2.4, 2.0);
   keyL.castShadow = true;
-  keyL.shadow.mapSize.set(1024, 1024);
+  keyL.shadow.mapSize.set(isSoftwareGL ? 512 : 1024, isSoftwareGL ? 512 : 1024);
   keyL.shadow.bias = -0.0005;
   keyL.shadow.normalBias = 0.003;
   scene.add(keyL);
@@ -487,7 +495,7 @@
     camera.updateMatrixWorld(true);
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     var proj = new THREE.Vector3();
-    var html = '';
+    var pts = [];
     for (var i = 0; i < cachedCallouts.length; i++) {
       var c = cachedCallouts[i];
       proj.set(c.pos[0], c.pos[1], c.pos[2]).project(camera);
@@ -495,8 +503,31 @@
       var sx = (proj.x * 0.5 + 0.5) * w;
       var sy = (-proj.y * 0.5 + 0.5) * h;
       if (sx < 14 || sx > w - 14 || sy < 14 || sy > h - 14) continue;
-      var cls = 'callout-pin' + ((c.n === 1 || c.n === 2) ? ' hot' : ((c.n === 7 || c.n === 8) ? ' pwr' : ''));
-      html += '<div class="' + cls + '" data-pin="' + c.n + '" title="' + c.title.replace(/"/g, '&quot;') + '" style="left:' + sx.toFixed(1) + 'px;top:' + sy.toFixed(1) + 'px" onclick="highlightSpec10(' + c.n + ')">' + c.n + '</div>';
+      pts.push({ c: c, x: sx, y: sy });
+    }
+    // 2D de-overlap repulsion so no 1..10 badge hides another
+    for (var pass = 0; pass < 5; pass++) {
+      for (var i = 0; i < pts.length; i++) {
+        for (var j = i + 1; j < pts.length; j++) {
+          var dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y;
+          var d = Math.hypot(dx, dy);
+          if (d < 25) {
+            var ux = d > 0.1 ? dx / d : ((j % 2 === 0 ? 1 : -1) * 0.7);
+            var uy = d > 0.1 ? dy / d : 0.7;
+            var push = (25 - d) * 0.52;
+            pts[i].x = clamp(pts[i].x - ux * push, 16, w - 16);
+            pts[i].y = clamp(pts[i].y - uy * push, 16, h - 16);
+            pts[j].x = clamp(pts[j].x + ux * push, 16, w - 16);
+            pts[j].y = clamp(pts[j].y + uy * push, 16, h - 16);
+          }
+        }
+      }
+    }
+    var html = '';
+    for (var k = 0; k < pts.length; k++) {
+      var p = pts[k], ck = p.c;
+      var cls = 'callout-pin' + ((ck.n === 1 || ck.n === 2) ? ' hot' : ((ck.n === 7 || ck.n === 8) ? ' pwr' : ''));
+      html += '<div class="' + cls + '" data-pin="' + ck.n + '" title="' + ck.title.replace(/"/g, '&quot;') + '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px" onclick="highlightSpec10(' + ck.n + ')">' + ck.n + '</div>';
     }
     layer.innerHTML = html;
   }
@@ -751,6 +782,7 @@
     syncUI(m);
     renderSpecTable(m);
     renderSpec10List();
+    renderer.shadowMap.needsUpdate = true;
     updateCamera();
   }
 
@@ -878,11 +910,13 @@
   if (typeof ResizeObserver === 'function') new ResizeObserver(handleResize).observe(wrap);
 
   var lastTime = performance.now();
+  var lastSpinTime = 0;
   function animate(now) {
     requestAnimationFrame(animate);
     var dt = Math.min(0.05, (now - lastTime) * 0.001);
     lastTime = now;
-    if (STATE.spinFans && activeInstance) {
+    if (STATE.spinFans && activeInstance && (!isSoftwareGL || (now - lastSpinTime) >= 120)) {
+      lastSpinTime = now;
       activeInstance.animate(dt, STATE.speed);
       needsRender = true;
     }

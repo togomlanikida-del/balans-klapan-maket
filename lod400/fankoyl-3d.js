@@ -1484,9 +1484,10 @@
         var wallExitX = sideSign * ((chassis === 'H3' ? chW : L) * 0.5);
         var ctrlX = wallExitX + sideSign * 0.23;
         var wallFrontW = showTrassa ? (-D * 0.5 - 0.110) : (-D * 0.5 - 0.015);
-        var ctrlY = (mount === 'ceiling') ? (-0.02) : Math.max(0.32, oporaH + H * 0.58);
-        var ctrlZ = (mount === 'ceiling') ? (D * 0.14) : (wallFrontW + 0.010);
-        if (mount === 'ceiling' && !showTrassa) ctrlZ = -D * 0.22;
+        var slabBotY_c = D + 0.131;
+        var ctrlWallZ_c = -0.020;
+        var ctrlY = (mount === 'ceiling') ? (slabBotY_c * 0.48) : Math.max(0.32, oporaH + H * 0.58);
+        var ctrlZ = (mount === 'ceiling') ? (ctrlWallZ_c + 0.021) : (wallFrontW + 0.010);
 
         ctrlGroup.position.set(ctrlX, ctrlY, ctrlZ);
         if (geoKjrBody) {
@@ -1498,21 +1499,30 @@
           var kMat = kTex ? new THREE.MeshBasicMaterial({ map: kTex }) : mats.darkRecess;
           addMesh(ctrlGroup, geoKjrScr, kMat, 'kjr_controller_screen', 'controller', true);
         }
-        // Wall mounting backing pad when ceiling mount is active
+        // Full-height floor-to-ceiling mounting wall column (`0.0 mm` flush to ceiling slab underside!)
         if (mount === 'ceiling') {
-          var kPad = addMesh(ctrlGroup, new THREE.BoxGeometry(0.16, 0.17, 0.012), mats.archWall, 'kjr_wall_pad', 'trassa_env', false);
-          kPad.position.set(0, 0, -0.016);
+          var cwH = slabBotY_c;
+          var ctrlWall = addMesh(root, new THREE.BoxGeometry(0.30, cwH, 0.024), mats.archWall, 'room_ctrl_wall', 'trassa_env', false);
+          ctrlWall.position.set(ctrlX, cwH * 0.5, ctrlWallZ_c);
+          ctrlWall.userData.isTrassaEnv = true;
         }
         var pCtrlWire = new THREE.Vector3(ctrlX, ctrlY, ctrlZ - 0.004);
         var kjrGrom = addMesh(root, new THREE.CylinderGeometry(0.0065, 0.0065, 0.007, 12), mats.darkRecess, 'kjr_wall_grommet', 'controller', false);
         kjrGrom.rotation.z = Math.PI / 2;
         kjrGrom.position.copy(eboxSideExitW);
-        var kjrCurve = new THREE.CatmullRomCurve3([
-          eboxSideExitW,
-          new THREE.Vector3(eboxSideExitW.x + sideSign * 0.045, eboxSideExitW.y, ctrlZ - 0.003),
-          new THREE.Vector3(ctrlX, eboxSideExitW.y * 0.55 + ctrlY * 0.45, ctrlZ - 0.003),
-          pCtrlWire
-        ]);
+        var kjrCurve = (mount === 'ceiling')
+          ? new THREE.CatmullRomCurve3([
+              eboxSideExitW,
+              new THREE.Vector3(eboxSideExitW.x + sideSign * 0.055, slabBotY_c - 0.018, eboxSideExitW.z),
+              new THREE.Vector3(ctrlX, slabBotY_c - 0.018, ctrlZ - 0.003),
+              pCtrlWire
+            ])
+          : new THREE.CatmullRomCurve3([
+              eboxSideExitW,
+              new THREE.Vector3(eboxSideExitW.x + sideSign * 0.045, eboxSideExitW.y, ctrlZ - 0.003),
+              new THREE.Vector3(ctrlX, eboxSideExitW.y * 0.55 + ctrlY * 0.45, ctrlZ - 0.003),
+              pCtrlWire
+            ]);
         addMesh(root, new THREE.TubeGeometry(kjrCurve, 28, 0.0028, 8, false), mats.voluteDark, 'kjr_signal_wire', 'controller', false);
         // Surface cable-duct clips along wall (`trassa_env`)
         [0.42, 0.72].forEach(function (tClip, ci) {
@@ -1530,22 +1540,26 @@
         var pwrGrom = addMesh(pwrGroup, new THREE.CylinderGeometry(0.007, 0.007, 0.008, 12), mats.darkRecess, 'pwr_ebox_grommet', 'controller', false);
         pwrGrom.position.copy(eboxBotExitW);
 
-        var pBoxPos;
+        var pBoxPos, jBox, jLid;
         if (mount === 'ceiling') {
           var slabBotY = D + 0.131;
           pBoxPos = new THREE.Vector3(eboxBotExitW.x + sideSign * 0.095, slabBotY - 0.013, eboxBotExitW.z);
+          jBox = addMesh(pwrGroup, new THREE.BoxGeometry(0.056, 0.026, 0.056), mats.absTop, 'pwr_junction_box', 'controller', false);
+          jBox.position.copy(pBoxPos);
+          jLid = addMesh(pwrGroup, new THREE.BoxGeometry(0.048, 0.004, 0.048), mats.casingWhite, 'pwr_junction_cover', 'controller', false);
+          jLid.position.copy(pBoxPos).add(new THREE.Vector3(0, -0.013, 0));
         } else {
           var wallFrontP = -D * 0.5 - 0.110;
           pBoxPos = new THREE.Vector3(eboxBotExitW.x + sideSign * 0.115, Math.max(0.115, eboxBotExitW.y - 0.085), wallFrontP + 0.013);
+          jBox = addMesh(pwrGroup, new THREE.BoxGeometry(0.056, 0.056, 0.026), mats.absTop, 'pwr_junction_box', 'controller', false);
+          jBox.position.copy(pBoxPos);
+          jLid = addMesh(pwrGroup, new THREE.BoxGeometry(0.048, 0.048, 0.004), mats.casingWhite, 'pwr_junction_cover', 'controller', false);
+          jLid.position.copy(pBoxPos).add(new THREE.Vector3(0, 0, 0.013));
         }
-        var jBox = addMesh(pwrGroup, new THREE.BoxGeometry(0.056, 0.056, 0.026), mats.absTop, 'pwr_junction_box', 'controller', false);
-        jBox.position.copy(pBoxPos);
         trassaMeta.calloutTargets[8] = jBox;
-        var jLid = addMesh(pwrGroup, new THREE.BoxGeometry(0.048, 0.048, 0.004), mats.casingWhite, 'pwr_junction_cover', 'controller', false);
-        jLid.position.copy(pBoxPos).add(mount === 'ceiling' ? new THREE.Vector3(0, -0.013, 0) : new THREE.Vector3(0, 0, 0.013));
         var pwrCurve = new THREE.CatmullRomCurve3([
           eboxBotExitW,
-          eboxBotExitW.clone().lerp(pBoxPos, 0.45).add(new THREE.Vector3(0, mount === 'ceiling' ? 0.015 : -0.028, 0.018)),
+          eboxBotExitW.clone().lerp(pBoxPos, 0.45).add(new THREE.Vector3(0, mount === 'ceiling' ? -0.015 : -0.028, 0.018)),
           pBoxPos
         ]);
         addMesh(pwrGroup, new THREE.TubeGeometry(pwrCurve, 24, 0.0038, 10, false), mats.darkRecess, 'pwr_supply_cable', 'controller', false);
