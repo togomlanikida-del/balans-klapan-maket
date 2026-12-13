@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC PRO — MDV &amp; Midea Fankoyl v13 (Faqat Isitish · 100% To'liq Podklyucheniye 1–10)</title>
+  <title>HVAC PRO — MDV &amp; Midea Fankoyl v14 (Elektr Sxemasisiz Zavod Isitish 1–8)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -190,10 +190,10 @@
   <header class="topbar">
     <div class="brand-box">
       <span class="badge">BLENDER 4.2.9 LTS</span>
-      <span class="badge ok">v13 · FAQAT ISITISH · 100% TO'LIQ PODKLYUCHENIYE</span>
+      <span class="badge ok">v14 · ELEKTR SXEMASISIZ · ZAVOD ISITISH (1–8)</span>
       <div>
-        <h1>MDV &amp; Midea Fankoyl 1:1 3D Studio (Isitish v13)</h1>
-        <p>Y-filtr 45° · HERZ TS-90-V + 230V Privod · HERZ RL-5 · Avto-havo chiqargich · KJR-29B + 220V</p>
+        <h1>MDV &amp; Midea Fankoyl 1:1 3D Studio (Isitish v14)</h1>
+        <p>Ikki klyuchli G 3/4" (SW30) · 45° Y-filtr · TS-90-V (90°) · RL-5 · Avto-vozdux · ≥10 mm K-Flex EPDM</p>
       </div>
     </div>
     <div class="top-actions">
@@ -277,23 +277,23 @@
       </div>
       <div class="chips">
         <button type="button" class="chip-btn on" id="btn-trassa" onclick="toggleTrassa()">🏠 Ilovada Trassa</button>
-        <button type="button" class="chip-btn on" id="btn-ctrl" onclick="setOpt({showController:!STATE.showController})">KJR Pult</button>
-        <button type="button" class="chip-btn on" id="btn-labels" onclick="setOpt({showLabels:!STATE.showLabels})">🏷 Belgilar 1–10</button>
+        <button type="button" class="chip-btn on" id="btn-insul" onclick="setOpt({showInsulation:!STATE.showInsulation})">🧥 EPDM Izolyatsiya (10 mm)</button>
+        <button type="button" class="chip-btn on" id="btn-labels" onclick="setOpt({showLabels:!STATE.showLabels})">🏷 Belgilar 1–8</button>
         <button type="button" class="chip-btn on" id="btn-opora" onclick="setOpt({showOpora:!STATE.showOpora})">Oyoqcha (Опора)</button>
         <button type="button" class="chip-btn on" id="btn-spin" onclick="setOpt({spinFans:!STATE.spinFans})">⟳ Parraklar</button>
       </div>
       <div>
-        <span class="lbl-sm">Isitish obvyazka varianti (0-tryoxxodavoy, 0-sharovoy)</span>
+        <span class="lbl-sm">Isitish obvyazka varianti (0-elektr, 0-tryoxxodavoy, 0-sharovoy)</span>
         <div class="chips">
-          <button type="button" class="chip-btn on" id="btn-hconn-full" onclick="setOpt({heatingConn:'full',showTrassa:true})">🔧 To'liq podklyucheniye (1–10)</button>
+          <button type="button" class="chip-btn on" id="btn-hconn-full" onclick="setOpt({heatingConn:'full',showTrassa:true})">🔧 To'liq podklyucheniye (1–8)</button>
           <button type="button" class="chip-btn" id="btn-hconn-direct" onclick="setOpt({heatingConn:'direct',showTrassa:true})">🔩 Kollektordan (Amerikanka)</button>
         </div>
       </div>
       <div>
-        <span class="lbl-sm">T1 Klapan boshqaruvi (HERZ TS-90-V ustida)</span>
+        <span class="lbl-sm">T1 Klapan boshqaruvi (90° yonboshga, simsiz)</span>
         <div class="chips">
-          <button type="button" class="chip-btn on" id="btn-act-privod" onclick="setOpt({heatActuator:'privod',heatingConn:'full',showTrassa:true})">⚡ 230V Privod (KJR)</button>
-          <button type="button" class="chip-btn" id="btn-act-manual" onclick="setOpt({heatActuator:'manual',heatingConn:'full',showTrassa:true})">🎛 Qo'l qalpog'i</button>
+          <button type="button" class="chip-btn on" id="btn-act-privod" onclick="setOpt({heatActuator:'privod',heatingConn:'full',showTrassa:true})">🎛 Termostatik bosh (90°)</button>
+          <button type="button" class="chip-btn" id="btn-act-manual" onclick="setOpt({heatActuator:'manual',heatingConn:'full',showTrassa:true})">🔴 Qo'l qalpog'i (90°)</button>
         </div>
       </div>
     </div>
@@ -322,8 +322,8 @@
     </div>
 
     <div class="card">
-      <div class="sec-title"><span>Isitish Podklyucheniyesi — 100% To'liq Tarkib (1–10)</span></div>
-      <ul class="spec10-list" id="spec10-list"></ul>
+      <div class="sec-title"><span>Isitish Podklyucheniyesi — Zavod Tarkib (1–8)</span></div>
+      <ul class="spec10-list" id="spec8-list"></ul>
     </div>
   </aside>
 
@@ -353,8 +353,8 @@
 
 <script src="three_r128.min.js"></script>
 <script src="lod400/fankoyl-mdv-midea-hisob.js"></script>
-<script src="lod400/fankoyl-blender-meshes.js?v=13"></script>
-<script src="lod400/fankoyl-3d.js?v=13"></script>
+<script src="lod400/fankoyl-blender-meshes.js?v=14"></script>
+<script src="lod400/fankoyl-3d.js?v=14"></script>
 <script>
 (function () {
   'use strict';
@@ -371,9 +371,9 @@
     mount: 'floor',        // 'floor' | 'ceiling'
     pipeSide: 'left',      // 'left' | 'right'
     showTrassa: true,
-    heatingConn: 'full',   // 'full' (1-10) | 'direct'
-    heatActuator: 'privod',// 'privod' (230V NC) | 'manual'
-    showController: true,
+    heatingConn: 'full',   // 'full' (1-8) | 'direct'
+    heatActuator: 'privod',// 'privod' (90° termostatik bosh) | 'manual'
+    showInsulation: true,  // >= 10 mm K-Flex EPDM izolyatsiya
     showLabels: true,
     showOpora: true,
     spinFans: true,
@@ -471,17 +471,15 @@
   function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
 
   var cachedCallouts = [];
-  var spec10Meta = [
-    [1, '45° Latun Y-filtr (filtr-gryazevik) — T1 dan oldin'],
-    [2, 'HERZ TS-90-V + G 3/4" latun amerikanka (T1 Podacha)'],
-    [3, '230V NC Elektrotermik privod (M30×1.5) + ebox kabeli'],
-    [4, 'HERZ RL-5 balanslash klapani + G 3/4" amerikanka (T2)'],
+  var spec8Meta = [
+    [1, 'T1 Podacha (G 3/4", 50°C) — SW30 + raz\'yomniy amerikanka'],
+    [2, '45° Latun Y-filtr (filtr-gryazevik) — T1 dan oldin'],
+    [3, 'HERZ TS-90-V (90° yonboshga) + Simsiz bosh / qalpoq'],
+    [4, 'T2 Obratka (G 3/4", 40°C) — SW30 + amerikanka + HERZ RL-5'],
     [5, 'Latun troynik + Tik Avtomatik havo chiqargich (T2)'],
-    [6, 'EPDM rezinali po\'lat xomutlar + Xrom rozetkalar'],
-    [7, 'KJR-29B Elektron termostat (☀ ISITISH) + boshqaruv kabeli'],
-    [8, '220V (3×1.5 mm²) quvvat kabeli + IP44 klemnik quti'],
-    [9, 'Mexanik tayanch (Opora / 4×M8 shpilka) + EPDM drenaj zaglushkasi'],
-    [10, 'R3/R4 Mis-Alyuminiy kalorifer + Mayevskiy & Sliv probkalari']
+    [6, '≥10 mm EPDM (K-Flex) ko\'pikli quvur izolyatsiyasi (kesimli)'],
+    [7, 'EPDM rezinali po\'lat xomutlar (M8 shpilka) + Xrom rozetkalar'],
+    [8, 'Opora / 4×M8 shpilka + EPDM zaglushka + R3/R4 (Mayevskiy & Sliv)']
   ];
 
   function updateCallouts() {
@@ -505,7 +503,7 @@
       if (sx < 14 || sx > w - 14 || sy < 14 || sy > h - 14) continue;
       pts.push({ c: c, x: sx, y: sy });
     }
-    // 2D de-overlap repulsion so no 1..10 badge hides another
+    // 2D de-overlap repulsion so no 1..8 badge hides another
     for (var pass = 0; pass < 5; pass++) {
       for (var i = 0; i < pts.length; i++) {
         for (var j = i + 1; j < pts.length; j++) {
@@ -526,14 +524,14 @@
     var html = '';
     for (var k = 0; k < pts.length; k++) {
       var p = pts[k], ck = p.c;
-      var cls = 'callout-pin' + ((ck.n === 1 || ck.n === 2) ? ' hot' : ((ck.n === 7 || ck.n === 8) ? ' pwr' : ''));
+      var cls = 'callout-pin' + ((ck.n === 1 || ck.n === 2 || ck.n === 3) ? ' hot' : ((ck.n === 6 || ck.n === 7) ? ' pwr' : ''));
       html += '<div class="' + cls + '" data-pin="' + ck.n + '" title="' + ck.title.replace(/"/g, '&quot;') + '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px" onclick="highlightSpec10(' + ck.n + ')">' + ck.n + '</div>';
     }
     layer.innerHTML = html;
   }
 
   window.highlightSpec10 = function (num) {
-    document.querySelectorAll('#spec10-list .spec10-item').forEach(function (el) {
+    document.querySelectorAll('#spec8-list .spec10-item').forEach(function (el) {
       el.classList.toggle('hi', Number(el.getAttribute('data-n')) === num);
     });
     document.querySelectorAll('#callout-layer .callout-pin').forEach(function (el) {
@@ -542,14 +540,15 @@
   };
 
   function renderSpec10List() {
-    var ul = document.getElementById('spec10-list');
+    var ul = document.getElementById('spec8-list');
     if (!ul) return;
     var isDirect = STATE.heatingConn === 'direct';
     var isMan = STATE.heatActuator === 'manual';
-    ul.innerHTML = spec10Meta.map(function (it) {
+    ul.innerHTML = spec8Meta.map(function (it) {
       var n = it[0], txt = it[1];
-      var off = (!STATE.showTrassa) || (isDirect && (n === 1 || n === 3 || n === 5)) || (n === 7 && !STATE.showController);
-      if (n === 3 && !isDirect && isMan) txt = 'HERZ TS-90-V qo\'l prednastroyka qalpog\'i';
+      var off = (!STATE.showTrassa) || (isDirect && (n === 2 || n === 3 || n === 5)) || (n === 6 && !STATE.showInsulation);
+      if (n === 3 && !isDirect && isMan) txt = 'HERZ TS-90-V (90° yonboshga) + Qizil qo\'l qalpog\'i';
+      if (n === 4 && isDirect) txt = 'T2 Obratka (G 3/4", 40°C) — SW30 + amerikanka (kollektordan)';
       return '<li class="spec10-item' + (off ? ' off' : '') + '" data-n="' + n + '" onclick="highlightSpec10(' + n + ')"><span class="spec10-num">' + n + '</span><span>' + txt + '</span></li>';
     }).join('');
   }
@@ -667,8 +666,8 @@
     document.getElementById('btn-hconn-direct').classList.toggle('on', STATE.showTrassa && STATE.heatingConn === 'direct');
     document.getElementById('btn-act-privod').classList.toggle('on', isFull && STATE.heatActuator !== 'manual');
     document.getElementById('btn-act-manual').classList.toggle('on', isFull && STATE.heatActuator === 'manual');
+    document.getElementById('btn-insul').classList.toggle('on', STATE.showInsulation && STATE.showTrassa);
     document.getElementById('btn-labels').classList.toggle('on', STATE.showLabels && STATE.showTrassa);
-    document.getElementById('btn-ctrl').classList.toggle('on', STATE.showController);
     var opBtn = document.getElementById('btn-opora');
     opBtn.classList.toggle('on', STATE.showOpora && m.chassis === 'H2' && STATE.mount === 'floor');
     opBtn.disabled = (m.chassis !== 'H2' || STATE.mount !== 'floor');
@@ -746,7 +745,7 @@
       showTrassa: STATE.showTrassa,
       heatingConn: STATE.heatingConn,
       heatActuator: STATE.heatActuator,
-      showController: STATE.showController,
+      showInsulation: STATE.showInsulation,
       showOpora: STATE.showOpora,
       tempC: STATE.T_xona,
       speed: STATE.speed
