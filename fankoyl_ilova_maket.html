@@ -240,6 +240,9 @@
     }
     .bnav button.on{background:var(--primary-soft);color:var(--primary);}
   }
+  @media (max-width:400px){
+    .bnav button{font-size:10px;padding:6px 1px;}
+  }
 </style>
 </head>
 <body>
@@ -474,7 +477,15 @@
 
   function calcEmitter(r, e, qe) {
     var dt = dtRad(r);
-    if (dt <= 0) return { W: 0, kind: e.type, spec: 'Δt ≤ 0', gKgh: 0, dpCoilKpa: 0, Lmm: 0, warn: 'Podacha xonadan yuqori bo‘lsin' };
+    if (dt <= 0 || radSup() <= radRet()) {
+      return {
+        W: 0,
+        kind: e.type === 'fankoyl' ? 'Fankoyl' : "Isitgich (Δt ≤ 0)",
+        spec: 'Δt ≤ 0',
+        gKgh: 0, dpCoilKpa: 0, Lmm: 0, seksN: e.seksN || 4,
+        warn: 'Podacha obratkadan va xona haroratidan yuqori bo‘lsin'
+      };
+    }
     var wMm = e.winW ? Math.round(e.winW * 1000) : 0;
     if (e.type === 'fankoyl') {
       var m = pickFankoylModel(r, e, qe);
@@ -485,7 +496,7 @@
       return {
         W: pt.Q_W,
         kind: 'Fankoyl · ' + m.brand + ' (' + m.chassis + ' · ' + m.motor + ')',
-        spec: m.id + ' · ' + m.L + '×' + m.H + '×' + m.D + ' mm · ' + pt.airflow + ' m³/s · ' + pt.spl + ' dB',
+        spec: m.id + ' · ' + m.L + '×' + m.H + '×' + m.D + ' mm · ' + pt.airflow + ' m³/soat · ' + pt.spl + ' dB',
         gKgh: pt.G_kg_h,
         dpCoilKpa: pt.dP_kPa,
         Lmm: m.L,
@@ -764,13 +775,14 @@
     var qe = Math.round(qNeed / Math.max(1, r.emitters.length));
     if (r.emitters.length > 1) h += '<div style="font-size:12px;color:var(--text-muted);margin:6px 0 2px;">' + r.emitters.length + ' ta isitgich</div>';
 
-    var sumW = 0;
+    var sumFilteredW = 0;
+    var sumAllRoomW = 0;
     r.emitters.forEach(function (e, ei) {
+      var calc = calcEmitter(r, e, qe);
+      sumAllRoomW += calc.W;
       if (filterKind === 'only_fk' && e.type !== 'fankoyl') return;
       if (filterKind === 'only_rad' && e.type === 'fankoyl') return;
-
-      var calc = calcEmitter(r, e, qe);
-      sumW += calc.W;
+      sumFilteredW += calc.W;
 
       h += '<div style="border:1px solid var(--border);border-radius:8px;padding:9px;margin-top:7px;background:var(--surface);">';
       h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
@@ -843,10 +855,13 @@
       h += '</div>';
     });
 
-    var covered = sumW >= qNeed - 2;
+    var covered = sumAllRoomW >= qNeed - 2;
+    var sumLabel = (filterKind === 'all' || sumFilteredW === sumAllRoomW)
+      ? ('Jami: <b>' + sumFilteredW + ' W</b> / kerak <b>' + qNeed + ' W</b>')
+      : ('Shu bo‘lim: <b>' + sumFilteredW + ' W</b> · Xona jami: <b>' + sumAllRoomW + ' W</b> / kerak <b>' + qNeed + ' W</b>');
     h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:8px;">' +
          '<button type="button" class="pb tonal" style="font-size:12px;padding:5px 10px;" onclick="addEmitter(' + ri + ')">+ Isitgich qo‘shish</button>' +
-         '<div style="font-size:13px;font-weight:500;color:' + (covered ? 'var(--success)' : 'var(--warning)') + ';">Jami: <b>' + sumW + ' W</b> / kerak <b>' + qNeed + ' W</b> — ' + (covered ? 'qoplandi ✓' : 'kam') + '</div>' +
+         '<div style="font-size:13px;font-weight:500;color:' + (covered ? 'var(--success)' : 'var(--warning)') + ';">' + sumLabel + ' — ' + (covered ? 'qoplandi ✓' : 'kam') + '</div>' +
          '</div>';
     h += '</div>';
     return h;
@@ -855,7 +870,8 @@
   // ===== 1:1 radg() RENDERER (Rad. gidravlika / Fankoyl gidravlika) =====
   function computeHydRows(onlyFankoyl) {
     var innerMap = { 16: 12.0, 20: 16.0 };
-    var dT = Math.max(1, radSup() - radRet());
+    var rawDT = radSup() - radRet();
+    var dT = rawDT > 0 ? rawDT : 0;
     var rho = 986;
     var items = [];
     P.rooms.forEach(function (r, ri) {
@@ -867,16 +883,16 @@
         if (onlyFankoyl === false && e.type === 'fankoyl') return;
         var calc = calcEmitter(r, e, qe);
         var qKw = +(calc.W / 1000).toFixed(2);
-        var gKgh = calc.gKgh || 0;
+        var gKgh = dT > 0 ? (calc.gKgh || 0) : 0;
         var din = (innerMap[r.dn] || 12) / 1000;
         var area = Math.PI * din * din / 4;
         var vel = gKgh > 0 ? (gKgh / rho / 3600) / area : 0;
         var lam = 0.023 + (0.004 / Math.max(0.01, din * 100));
         var rPam = lam * (1 / din) * (rho * vel * vel / 2);
         var lenM = r.lenM || 7;
-        var dpPipeKpa = +((rPam * lenM * 2 * 1.25) / 1000).toFixed(2);
-        var dpCoilKpa = +(calc.dpCoilKpa || 0).toFixed(2);
-        var dpTotalKpa = +(dpPipeKpa + dpCoilKpa + 10.0).toFixed(2);
+        var dpPipeKpa = dT > 0 ? +((rPam * lenM * 2 * 1.25) / 1000).toFixed(2) : 0;
+        var dpCoilKpa = dT > 0 ? +(calc.dpCoilKpa || 0).toFixed(2) : 0;
+        var dpTotalKpa = (dT > 0 && calc.W > 0) ? +(dpPipeKpa + dpCoilKpa + 10.0).toFixed(2) : 0;
         items.push({
           ri: ri, ei: ei, r: r, e: e, calc: calc,
           label: r.name + (r.emitters.length > 1 ? (' #' + (ei + 1)) : ''),
@@ -890,12 +906,14 @@
     var S = HK.SERIES_MAP[P.valveSeriesId] || HK.SERIES_MAP.herz_ts90v;
     var dnKeys = Object.keys(S.dns || { DN15: 1 });
     var shapeUse = Object.keys(S.shapes || { burchak: 'Burchakli' })[0];
-    var maxKpa = items.reduce(function (mx, x) { return Math.max(mx, x.dpTotalKpa); }, 15.0);
+    var maxKpa = items.length ? items.reduce(function (mx, x) { return Math.max(mx, x.dpTotalKpa); }, 0) : 0;
 
     items.forEach(function (it) {
-      it.isMax = Math.abs(it.dpTotalKpa - maxKpa) < 0.01;
+      it.isMax = maxKpa > 0 && Math.abs(it.dpTotalKpa - maxKpa) < 0.01;
       var dnUse = (it.dn >= 20 && S.dns && S.dns.DN20) ? 'DN20' : (dnKeys.indexOf('DN15') >= 0 ? 'DN15' : dnKeys[0]);
-      if (P.heatingConn === 'direct' && it.e.type === 'fankoyl') {
+      if (it.gKgh <= 0 || dT <= 0) {
+        it.nText = '—';
+      } else if (P.heatingConn === 'direct' && it.e.type === 'fankoyl') {
         it.nText = 'Amerikanka';
       } else {
         var vc = HK.calcValve({
@@ -949,9 +967,12 @@
     }).join('');
 
     h += '<div class="tscroll"><table class="htab tkey"><thead><tr>' +
-      '<th>№ / Xona</th><th>Q kVt</th><th>G m³/s</th><th>G l/s</th><th>dn</th><th>L m</th><th>ΔP kalorif. kPa</th><th>ΔP quvur kPa</th><th>Jami kPa</th><th>kg/soat</th>' +
+      '<th>№ / Xona</th><th>Q kVt</th><th>G m³/soat</th><th>G l/s</th><th>dn</th><th>L m</th><th>ΔP kalorif. kPa</th><th>ΔP quvur kPa</th><th>Jami kPa</th><th>kg/soat</th>' +
       '<th><button type="button" class="th-n-btn" id="thValveBtn" onclick="openModal(\'valve\')"><span>N ▾</span><span>' + (P.heatingConn === 'direct' ? 'Amerikanka' : esc(vShort)) + '</span></button></th>' +
-      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+      '</tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:16px;">Bu bo‘limga biriktirilgan faol isitgich yo‘q.</td></tr>') + '</tbody></table></div>';
+    if (H.dT <= 0) {
+      h += '<div class="warn" style="margin-top:10px;">⚠️ Kontur harorati noto‘g‘ri (Podacha ' + radSup() + '°C ≤ Obratka ' + radRet() + '°C) — gidravlik sarf 0 ga tushirildi.</div>';
+    }
 
     var returnValveLabel = (P.heatingConn === 'direct') ? 'Kollektordan to‘g‘ridan-to‘g‘ri Amerikanka' : (H.series.brand === 'herz' ? (esc(vShort) + ' + HERZ RL-5 obratka balans') : (esc(vShort) + ' + obratka balans klapani'));
     h += '<div class="res" style="margin-top:12px;">' +
@@ -1065,14 +1086,40 @@
     st.renderer.setSize(Math.max(200, Math.floor(rc.width)), Math.max(200, Math.floor(rc.height)), true);
     if (st.activeInstance) { st.modelRoot.remove(st.activeInstance.root); st.activeInstance.dispose(); st.activeInstance = null; }
     var e0 = room.emitters[0];
-    var m = (e0.type === 'fankoyl') ? pickFankoylModel(room, e0, Math.round(roomNeedW(room) / Math.max(1, room.emitters.length))) : Engine.MODEL_BY_ID['MDKH2-250-R3'];
-    st.activeInstance = st.API.createModel({
-      model: m, brandMode: m.brand, viewMode: P.viewMode3D,
-      mount: (room.vitraj || m.chassis === 'H3') ? 'ceiling' : 'floor',
-      pipeSide: room.pipeSide, showTrassa: true, heatingConn: P.heatingConn,
-      showOpora: m.chassis === 'H2' && !room.vitraj, tempC: room.ti, speed: P.fkSpeed
-    });
-    st.modelRoot.add(st.activeInstance.root);
+    if (room.noRad || !e0) {
+      st.renderer.render(st.scene, st.camera);
+      return;
+    }
+    if (e0.type === 'fankoyl') {
+      var m = pickFankoylModel(room, e0, Math.round(roomNeedW(room) / Math.max(1, room.emitters.length)));
+      st.activeInstance = st.API.createModel({
+        model: m, brandMode: m.brand, viewMode: P.viewMode3D,
+        mount: (room.vitraj || m.chassis === 'H3') ? 'ceiling' : 'floor',
+        pipeSide: room.pipeSide, showTrassa: true, heatingConn: P.heatingConn,
+        showOpora: m.chassis === 'H2' && !room.vitraj, tempC: room.ti, speed: P.fkSpeed
+      });
+      st.modelRoot.add(st.activeInstance.root);
+    } else {
+      // Procedural 3D Radiator mesh for Hammom / non-fankoyl rooms
+      var rg = new THREE.Group();
+      var radMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35, metalness: 0.15 });
+      var brassMat = new THREE.MeshStandardMaterial({ color: 0xc8a44d, roughness: 0.3, metalness: 0.75 });
+      var nSec = e0.seksN || 6;
+      var wSec = 0.08, totalW = nSec * wSec;
+      for (var si = 0; si < nSec; si++) {
+        var sec = new THREE.Mesh(new THREE.BoxGeometry(wSec * 0.86, 0.52, 0.095), radMat);
+        sec.position.set(-totalW / 2 + (si + 0.5) * wSec, 0.36, 0);
+        sec.castShadow = true; sec.receiveShadow = true;
+        rg.add(sec);
+      }
+      var sideX = room.pipeSide === 'right' ? (totalW / 2 + 0.04) : (-totalW / 2 - 0.04);
+      var vTop = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.08, 12), brassMat);
+      vTop.position.set(sideX, 0.58, 0); vTop.rotation.z = Math.PI / 2; rg.add(vTop);
+      var vBot = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.08, 12), brassMat);
+      vBot.position.set(sideX, 0.14, 0); vBot.rotation.z = Math.PI / 2; rg.add(vBot);
+      st.modelRoot.add(rg);
+      st.activeInstance = { root: rg, dispose: function () {} };
+    }
     var bb = new THREE.Box3().setFromObject(st.modelRoot), sz = new THREE.Vector3(), ctr = new THREE.Vector3();
     bb.getSize(sz); bb.getCenter(ctr);
     st.orbit.baseTarget = ctr.clone();
@@ -1097,10 +1144,13 @@
     var titleEl = document.getElementById('modalTitle'), bodyEl = document.getElementById('modalBody');
     if (P.modal === 'plan3d') {
       var r = P.rooms.filter(function (x) { return x.id === P.activeRoomId; })[0] || P.rooms[0];
+      var e0m = r.emitters[0];
+      var hudDesc = r.noRad ? "O'chiq" : ((e0m && e0m.type === 'fankoyl') ? (r.vitraj ? 'H3 Shiftda' : 'Rom tagida') : ("Qovurg'ali / Radiator (rom tagida)"));
+      var hudConn = (e0m && e0m.type === 'fankoyl' && P.heatingConn === 'direct') ? 'Amerikanka' : CLEAN_VALVE_NAMES[P.valveSeriesId];
       titleEl.textContent = '2D Uy Rejasi va 3D Joylashuv · ' + r.name;
       bodyEl.innerHTML = '<div class="plan3d-grid">' +
         '<div><div class="svg-box">' + build2DPlanSvg() + '</div><div class="note">Xonani bosing — o‘ngda 1:1 3D ko‘rinish yangilanadi.</div></div>' +
-        '<div><div class="stage3d" id="stage3dWrap"><div id="canvas3d"></div><div class="hud3d"><b>' + esc(r.name) + '</b> · ' + (r.vitraj ? 'H3 Shiftda' : 'Rom tagida') + ' · ' + (P.heatingConn === 'direct' ? 'Amerikanka' : CLEAN_VALVE_NAMES[P.valveSeriesId]) + '</div></div></div>' +
+        '<div><div class="stage3d" id="stage3dWrap"><div id="canvas3d"></div><div class="hud3d"><b>' + esc(r.name) + '</b> · ' + hudDesc + ' · ' + hudConn + '</div></div></div>' +
       '</div>';
       setTimeout(function () { mount3D(r); }, 30);
     } else if (P.modal === 'valve') {
@@ -1131,7 +1181,7 @@
     }).join('');
 
     var mobKeys = P.variant === 'alohida'
-      ? [['xona', 'Xonalar'], ['rad', 'Radiator'], ['fankoyl', 'Fankoyl'], ['fankoyl_gidr', 'F.Gidr'], ['xul', 'Xulosa']]
+      ? [['xona', 'Xona'], ['rad', 'Rad'], ['radg', 'R.Gidr'], ['fankoyl', 'Fankoyl'], ['fankoyl_gidr', 'F.Gidr'], ['xul', 'Xul']]
       : [['xona', 'Xonalar'], ['ufh', 'Issiq pol'], ['rad', 'Radiator'], ['radg', 'Gidravlika'], ['xul', 'Xulosa']];
     document.getElementById('bnavEl').innerHTML = mobKeys.map(function (m) {
       return '<button type="button" class="' + (P.tab === m[0] ? 'on' : '') + '" onclick="goTab(\'' + m[0] + '\')">' + m[1] + '</button>';
@@ -1142,12 +1192,23 @@
       var modeRad = P.variant === 'alohida' ? 'rad_only' : 'rad';
       var filterRad = P.variant === 'alohida' ? 'only_rad' : 'all';
       var h = renderSozlama(modeRad);
-      P.rooms.forEach(function (r, ri) { h += renderXonaCard(r, ri, filterRad); });
-      body.innerHTML = h;
+      var radCards = '';
+      P.rooms.forEach(function (r, ri) { radCards += renderXonaCard(r, ri, filterRad); });
+      if (!radCards) {
+        radCards = '<div class="card"><b>Bu bo‘limda radiatorli xona yo‘q.</b>' +
+          '<div class="note">Xonalar fankoylga o‘tkazilgan. Fankoyllarni <b>Fankoyl</b> bo‘limida ko‘ring yoki hammom/xonalarni radiatorga qaytaring.</div></div>';
+      }
+      body.innerHTML = h + radCards;
     } else if (P.tab === 'fankoyl') {
       var hf = renderSozlama('fankoyl_only');
-      P.rooms.forEach(function (r, ri) { hf += renderXonaCard(r, ri, 'only_fk'); });
-      body.innerHTML = hf;
+      var fkCards = '';
+      P.rooms.forEach(function (r, ri) { fkCards += renderXonaCard(r, ri, 'only_fk'); });
+      if (!fkCards) {
+        fkCards = '<div class="card"><b>Hozircha Fankoyl o‘rnatilgan xona yo‘q.</b>' +
+          '<div class="note">Avval radiator tanlangan bo‘lishi mumkin.</div>' +
+          '<div style="margin-top:8px;"><button type="button" class="pb primary" onclick="setRadGroup(\'fankoyl\')">❄️ 4 ta asosiy xonani Fankoylga o‘tkazish</button></div></div>';
+      }
+      body.innerHTML = hf + fkCards;
     } else if (P.tab === 'radg') {
       body.innerHTML = renderGidravlika(P.variant === 'alohida' ? false : null);
     } else if (P.tab === 'fankoyl_gidr') {
@@ -1159,7 +1220,19 @@
       }).join('');
     } else if (P.tab === 'xul') {
       var H = computeHydRows(null);
-      body.innerHTML = '<div class="sec">Xulosa</div><div class="ok">✅ Barcha 5 xona issiqlik yuki to‘liq qoplandi (' + H.totalKw.toFixed(2) + ' kVt · Nasos ' + H.maxKpa.toFixed(1) + ' kPa)</div>' +
+      var badRooms = [];
+      P.rooms.forEach(function (r) {
+        var qNeed = roomNeedW(r);
+        if (r.noRad) { badRooms.push(r.name + " (o'chiq)"); return; }
+        var qe = Math.round(qNeed / Math.max(1, r.emitters.length));
+        var gotW = r.emitters.reduce(function (s, e) { return s + calcEmitter(r, e, qe).W; }, 0);
+        if (gotW < qNeed - 2) badRooms.push(r.name + ' (' + gotW + '/' + qNeed + ' W)');
+      });
+      var allOk = radSup() > radRet() && badRooms.length === 0 && H.totalKw > 0;
+      body.innerHTML = '<div class="sec">Xulosa</div>' +
+        (allOk
+          ? ('<div class="ok">✅ Barcha ' + P.rooms.length + ' xona issiqlik yuki to‘liq qoplandi (' + H.totalKw.toFixed(2) + ' kVt · Nasos ' + H.maxKpa.toFixed(1) + ' kPa)</div>')
+          : ('<div class="warn" style="font-size:13.5px;">⚠️ <b>Tizimda qoplanmagan yuklama bor:</b> ' + (radSup() <= radRet() ? ('Kontur harorati noto‘g‘ri (' + radSup() + '/' + radRet() + '°C)') : esc(badRooms.join(', '))) + '</div>')) +
         '<div style="margin-top:12px;"><button type="button" class="tvp-cta" onclick="openModal(\'plan3d\')">🗺 2D Reja va 3D joylashuvni ochish</button></div>';
     } else {
       body.innerHTML = '<div class="sec">' + esc((navList.find(function (n) { return n[0] === P.tab; }) || ['', P.tab])[1]) + '</div>' +
