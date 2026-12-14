@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HVAC PRO — Fankoyl bo‘limlari tartibi, hisob jadvali va 2D/3D joylashuv</title>
+<style>
+  @property --tvp-aura-a { syntax: '<color>'; inherits: true; initial-value: rgba(37, 99, 235, 0); }
+  @property --tvp-aura-b { syntax: '<color>'; inherits: true; initial-value: rgba(14, 165, 233, 0); }
+
+  :root {
+    color-scheme: light;
+    --bg: #F3F5F9;
+    --surface: #FFFFFF;
+    --surface-2: #F8FAFC;
+    --surface-glass: rgba(255, 255, 255, 0.80);
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text: #0F172A;
+    --muted: #64748B;
+    --primary: #16306F;
+    --accent: #2563EB;
+    --accent-text: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --accent-border: #BFDBFE;
+    --good: #16A34A;
+    --good-soft: #ECFDF5;
+    --good-border: #A7F3D0;
+    --warn: #B45309;
+    --warn-soft: #FFFBEB;
+    --warn-border: #FDE68A;
+    --err: #B91C1C;
+    --err-soft: #FEF2F2;
+    --err-border: #FECACA;
+    --hot: #DC2626;
+    --cold: #0284C7;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 20px 52px rgba(15, 23, 42, 0.16);
+    --radius: 12px;
+    --tvp-aura-a: rgba(37, 99, 235, 0.085);
+    --tvp-aura-b: rgba(14, 165, 233, 0.055);
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-2: #1E293B;
+    --surface-glass: rgba(16, 26, 46, 0.80);
+    --border: #263244;
+    --border-strong: #334155;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --primary: #93C5FD;
+    --accent: #3B82F6;
+    --accent-text: #60A5FA;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --accent-border: rgba(96, 165, 250, 0.42);
+    --good: #4ADE80;
+    --good-soft: rgba(34, 197, 94, 0.14);
+    --good-border: rgba(74, 222, 128, 0.36);
+    --warn: #FCD34D;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --warn-border: rgba(252, 211, 77, 0.36);
+    --err: #FCA5A5;
+    --err-soft: rgba(239, 68, 68, 0.14);
+    --err-border: rgba(252, 165, 165, 0.36);
+    --hot: #F87171;
+    --cold: #38BDF8;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+    --shadow-lg: 0 22px 58px rgba(0, 0, 0, 0.58);
+    --tvp-aura-a: rgba(59, 130, 246, 0.14);
+    --tvp-aura-b: rgba(14, 165, 233, 0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; max-width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Golos Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 13px; line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  /* ===== TOP BAR (Cupertino frosted bar) ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: var(--surface-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap;
+  }
+  html[data-theme="dark"] .topbar {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .logo-box {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, #2563EB, #16306F);
+    color: #fff; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+  }
+  .brand-txt { display: flex; flex-direction: column; min-width: 0; }
+  .brand-title { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .top-steps {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 3px; flex-wrap: wrap; max-width: 100%;
+  }
+  .step-pill {
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px;
+    cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+  }
+  .step-pill:hover { color: var(--text); }
+  .step-pill.active {
+    background: var(--surface); color: var(--accent-text);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn-ui {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .btn-ui:hover { border-color: var(--accent); color: var(--accent-text); }
+  .btn-ui.primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .btn-ui.primary:hover { filter: brightness(1.06); color: #fff; }
+
+  /* ===== 10 · iPadOS SPLIT APP SHELL ===== */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: calc(100vh - 51px);
+    width: 100%;
+    transition: --tvp-aura-a 420ms ease, --tvp-aura-b 420ms ease;
+  }
+  .app-shell[data-tab="loyiha"]       { --tvp-aura-a: rgba(37, 99, 235, 0.085); --tvp-aura-b: rgba(14, 165, 233, 0.055); }
+  .app-shell[data-tab="xonalar"]      { --tvp-aura-a: rgba(79, 70, 229, 0.08);  --tvp-aura-b: rgba(56, 189, 248, 0.055); }
+  .app-shell[data-tab="issiqlik"]     { --tvp-aura-a: rgba(234, 88, 12, 0.08);  --tvp-aura-b: rgba(245, 158, 11, 0.055); }
+  .app-shell[data-tab="issiq_pol"]    { --tvp-aura-a: rgba(217, 119, 6, 0.08);  --tvp-aura-b: rgba(234, 88, 12, 0.05); }
+  .app-shell[data-tab="radiator"]     { --tvp-aura-a: rgba(225, 29, 72, 0.065); --tvp-aura-b: rgba(37, 99, 235, 0.065); }
+  .app-shell[data-tab="fankoyl"]      { --tvp-aura-a: rgba(14, 165, 233, 0.10); --tvp-aura-b: rgba(37, 99, 235, 0.065); }
+  .app-shell[data-tab="fankoyl_gidr"] { --tvp-aura-a: rgba(13, 148, 136, 0.09); --tvp-aura-b: rgba(6, 182, 212, 0.06); }
+  .app-shell[data-tab="reja_3d"]      { --tvp-aura-a: rgba(37, 99, 235, 0.09);  --tvp-aura-b: rgba(99, 102, 241, 0.06); }
+  .app-shell[data-tab="smeta"]        { --tvp-aura-a: rgba(71, 85, 105, 0.08);  --tvp-aura-b: rgba(59, 130, 246, 0.06); }
+  .app-shell[data-tab="xulosa"]       { --tvp-aura-a: rgba(16, 185, 129, 0.09); --tvp-aura-b: rgba(20, 184, 166, 0.06); }
+
+  /* ===== LEFT SIDEBAR (10 · iPadOS Split Glass & Lens Pill) ===== */
+  aside.ipados-nav {
+    position: sticky; top: 51px; height: calc(100vh - 51px);
+    overflow-y: auto;
+    padding: 12px 10px 20px;
+    background: var(--surface-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
+    border-right: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  html[data-theme="dark"] aside.ipados-nav {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+  .nav-sec-lbl {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--muted);
+    padding: 4px 10px 6px;
+  }
+  .nav-list { position: relative; display: flex; flex-direction: column; gap: 2px; }
+  .tvp-nav-hover, .tvp-nav-pill {
+    position: absolute; left: 0; right: 0; top: 0; height: 38px;
+    border-radius: 10px; pointer-events: none; z-index: 0;
+    will-change: transform;
+  }
+  .tvp-nav-hover {
+    opacity: 0;
+    background: radial-gradient(120% 100% at 30% 10%, rgba(255, 255, 255, 0.72), rgba(22, 48, 111, 0.05));
+    border: 1px solid rgba(22, 48, 111, 0.08);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  }
+  html[data-theme="dark"] .tvp-nav-hover {
+    background: radial-gradient(120% 100% at 30% 10%, rgba(255, 255, 255, 0.11), rgba(143, 176, 242, 0.08));
+    border-color: rgba(143, 176, 242, 0.16);
+  }
+  .tvp-nav-pill {
+    background: radial-gradient(125% 110% at 22% 12%, rgba(255, 255, 255, 0.96) 0%, rgba(232, 237, 248, 0.88) 54%, rgba(214, 226, 248, 0.94) 100%);
+    border: 1px solid rgba(22, 48, 111, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 4px 12px rgba(22, 48, 111, 0.10);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-theme="dark"] .tvp-nav-pill {
+    background: radial-gradient(125% 110% at 22% 12%, rgba(168, 197, 255, 0.26) 0%, rgba(143, 176, 242, 0.15) 56%, rgba(92, 133, 220, 0.18) 100%);
+    border-color: rgba(143, 176, 242, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.32);
+  }
+  .nav-btn {
+    position: relative; z-index: 1;
+    width: 100%; border: 0; background: transparent;
+    color: var(--text); text-align: left;
+    padding: 8px 10px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    transition: color 180ms ease;
+  }
+  .nav-btn.on { color: var(--primary); font-weight: 800; }
+  html[data-theme="dark"] .nav-btn.on { color: #93C5FD; }
+  .nav-btn-l { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .nav-btn-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-tag {
+    font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-text);
+    border: 1px solid var(--accent-border); flex-shrink: 0;
+  }
+  .nav-tag.new {
+    background: linear-gradient(135deg, #2563EB, #0EA5E9);
+    color: #fff; border-color: transparent;
+  }
+  .nav-divider { height: 1px; background: var(--border); margin: 6px 8px; }
+  .nav-summary-box {
+    margin-top: auto; padding: 10px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); line-height: 1.45;
+  }
+  .nav-summary-box b { color: var(--text); }
+
+  /* ===== WORKSPACE BODY ===== */
+  main.workspace {
+    min-width: 0; max-width: 100%;
+    padding: 16px 18px 44px;
+    background-image:
+      radial-gradient(680px 360px at 14% -4%, var(--tvp-aura-a), transparent 72%),
+      radial-gradient(620px 340px at 88% 10%, var(--tvp-aura-b), transparent 74%);
+    background-repeat: no-repeat;
+  }
+  @keyframes tvpWingLeft { from { opacity: 0.01; transform: translate3d(-14px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes tvpWingRight { from { opacity: 0.01; transform: translate3d(14px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  main.workspace.tvp-animating > *:first-child { animation: tvpWingLeft 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  main.workspace.tvp-animating > *:not(:first-child) { animation: tvpWingRight 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+  .page-hd {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .page-title { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+  .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 13px; box-shadow: var(--shadow);
+  }
+  .kpi-k { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .kpi-v { font-size: 17px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .kpi-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ===== PANELS & CONTROLS ===== */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .card-hd {
+    padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 13.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-body { padding: 12px 14px; }
+
+  .pill-badge {
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border);
+    white-space: nowrap;
+  }
+  .pill-badge.good { background: var(--good-soft); color: var(--good); border-color: var(--good-border); }
+  .pill-badge.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+  .pill-badge.err  { background: var(--err-soft);  color: var(--err);  border-color: var(--err-border); }
+
+  /* Top Settings Strip in Fankoyl tab */
+  .ctrl-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px; margin-bottom: 12px;
+  }
+  .ctrl-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 7px; min-width: 0;
+  }
+  .ctrl-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 8px;
+    cursor: pointer; transition: all 0.14s ease; max-width: 100%;
+  }
+  .chip-btn:hover { border-color: var(--accent); }
+  .chip-btn.on {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+  }
+  .temp-custom-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+  .num-sm {
+    width: 64px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 7px; padding: 4px 7px; font-size: 12px; font-weight: 700; text-align: center;
+  }
+
+  /* 3 Chassis Type Showcase Cards */
+  .tur-cards {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .tur-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 11px; min-width: 0;
+  }
+  .tur-img {
+    width: 72px; height: 58px; border-radius: 9px; background: #fff;
+    border: 1px solid var(--border); padding: 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tur-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .tur-txt { min-width: 0; }
+  .tur-h { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.25; }
+  .tur-p { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+  /* ===== CLEAN TABLES ===== */
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.htab {
+    width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 820px;
+  }
+  table.htab th {
+    background: var(--surface-2); color: var(--muted);
+    font-size: 11px; font-weight: 800; padding: 8px 9px;
+    border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+  }
+  table.htab th.c, table.htab td.c { text-align: center; }
+  table.htab th.r, table.htab td.r { text-align: right; }
+  table.htab th:last-child, table.htab td:last-child { border-right: 0; }
+  table.htab td {
+    padding: 9px 9px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+    vertical-align: middle; color: var(--text);
+  }
+  table.htab tbody tr:hover { background: var(--accent-soft); }
+  table.htab tfoot td {
+    background: var(--surface-2); font-weight: 800; border-top: 2px solid var(--border-strong); border-bottom: 0;
+  }
+
+  /* Selected Fankoyl Cell Button (opens modal) */
+  .fk-pick-btn {
+    width: 100%; min-width: 235px; text-align: left;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 6px 9px; cursor: pointer;
+    display: flex; align-items: center; gap: 9px;
+    transition: all 0.14s ease;
+  }
+  .fk-pick-btn:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+  .fk-thumb {
+    width: 54px; height: 42px; border-radius: 7px; background: #fff;
+    border: 1px solid var(--border); padding: 3px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fk-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .fk-info { flex: 1 1 auto; min-width: 0; }
+  .fk-model { font-size: 12.5px; font-weight: 800; color: var(--accent-text); line-height: 1.25; }
+  .fk-dims { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .fk-fit { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+  .fk-fit.ok { color: var(--good); }
+  .fk-fit.warn { color: var(--warn); }
+  .fk-swap { font-size: 11px; font-weight: 800; color: var(--muted); flex-shrink: 0; }
+
+  .sel-inline {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 7px; padding: 4px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    max-width: 100%;
+  }
+  .side-sw {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden;
+    background: var(--surface-2);
+  }
+  .side-sw button {
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 11px; font-weight: 800; padding: 3px 8px; cursor: pointer;
+  }
+  .side-sw button.on { background: var(--accent); color: #fff; }
+
+  /* N ▾ Brend + Kran trigger (from radiator_kranlar_ilova_maket) */
+  table.htab th.th-valve-col { padding: 4px 6px; background: var(--surface-2); width: 1%; }
+  .th-valve-btn {
+    border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--text);
+    border-radius: 8px; padding: 5px 10px; cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; min-width: 128px; transition: all 0.14s ease;
+  }
+  .th-valve-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .th-valve-btn:hover .th-n-top, .th-valve-btn:hover .th-n-sub { color: #fff; }
+  .th-n-top { font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.1; white-space: nowrap; }
+  .th-n-sub { font-size: 10.5px; font-weight: 700; color: var(--accent-text); line-height: 1.2; margin-top: 2px; white-space: nowrap; }
+
+  .note-banner {
+    padding: 9px 13px; border-radius: 10px;
+    background: var(--warn-soft); border: 1px solid var(--warn-border);
+    color: var(--text); font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+
+  /* ===== 2D PLAN + 3D ROOM PLACEMENT SPLIT ===== */
+  .plan3d-grid {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 14px; align-items: stretch;
+  }
+  .svg-stage {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px; overflow: hidden;
+  }
+  .svg-stage svg { width: 100%; height: auto; display: block; }
+  .room-hit { cursor: pointer; transition: opacity 0.15s; }
+  .room-hit:hover rect.r-floor { filter: brightness(0.96); }
+
+  .stage3d-wrap {
+    position: relative; width: 100%; height: 420px; min-height: 360px;
+    border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+    background: radial-gradient(circle at 50% 42%, #D5DCE6 0%, #C9D1DC 58%, #B4BECB 100%);
+  }
+  html[data-theme="dark"] .stage3d-wrap {
+    background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 58%, #020617 100%);
+  }
+  #canvas3d { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hud-3d {
+    position: absolute; left: 10px; top: 10px; z-index: 4; pointer-events: none;
+    background: var(--surface-glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px;
+    max-width: calc(100% - 20px);
+  }
+  .hud-3d-t { font-size: 12.5px; font-weight: 800; }
+  .hud-3d-s { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .cam-bar-3d {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 5;
+    display: flex; gap: 4px; padding: 4px; border-radius: 9px;
+    background: var(--surface-glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); flex-wrap: wrap; justify-content: center;
+    max-width: calc(100% - 16px);
+  }
+  .cam-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .cam-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+  /* ===== MODAL / BOTTOM SHEET ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(15, 23, 42, 0.56);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.hidden { display: none; }
+  .modal-box {
+    width: 100%; max-width: 1040px; max-height: 88vh;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-hd {
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .modal-title { font-size: 15px; font-weight: 800; }
+  .modal-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .modal-filters {
+    padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .modal-grid {
+    padding: 14px 16px; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 11px;
+  }
+  .m-card {
+    border: 1.5px solid var(--border); background: var(--surface);
+    border-radius: 12px; padding: 11px; cursor: pointer;
+    display: flex; gap: 10px; align-items: center;
+    transition: all 0.14s ease; text-align: left;
+  }
+  .m-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12); }
+  .m-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-border); }
+  .m-card-img {
+    width: 78px; height: 70px; border-radius: 9px; background: #fff;
+    border: 1px solid var(--border); padding: 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .m-card-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .m-card-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .m-card-brand { font-size: 10.5px; font-weight: 800; color: var(--accent-text); }
+  .m-card-name { font-size: 13px; font-weight: 800; color: var(--text); word-break: break-word; }
+  .m-card-spec { font-size: 11px; color: var(--muted); }
+  .m-card-fit { font-size: 11px; font-weight: 700; }
+  .m-card-fit.ok { color: var(--good); }
+  .m-card-fit.warn { color: var(--warn); }
+
+  /* ===== MOBILE RESPONSIVE + MOBILE CARDS (0 OVERFLOW 390px / 320px) ===== */
+  .mobile-cards { display: none; flex-direction: column; gap: 10px; }
+  .m-room-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  }
+  .mobile-bottom-nav { display: none; }
+
+  @media (max-width: 1023px) {
+    .app-shell { grid-template-columns: minmax(0, 1fr); }
+    aside.ipados-nav { display: none; }
+    main.workspace { padding: 12px 10px 84px; }
+    .tur-cards { grid-template-columns: minmax(0, 1fr); }
+    .plan3d-grid { grid-template-columns: minmax(0, 1fr); }
+    .stage3d-wrap { height: 340px; min-height: 300px; }
+    .desktop-only-tbl { display: none; }
+    .mobile-cards { display: flex; }
+    .mobile-bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+      display: flex; align-items: stretch; gap: 2px;
+      background: var(--surface-glass);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      backdrop-filter: blur(18px) saturate(155%);
+      border-top: 1px solid var(--border);
+      padding: 4px 4px env(safe-area-inset-bottom, 4px);
+    }
+    .mb-tab {
+      flex: 1 1 0; min-width: 0; border: 0; background: transparent; color: var(--muted);
+      padding: 5px 2px; border-radius: 9px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 10px; font-weight: 700;
+    }
+    .mb-tab span.mb-ico { font-size: 15px; line-height: 1; }
+    .mb-tab span.mb-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .mb-tab.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 800; }
+    .modal-backdrop { align-items: flex-end; padding: 0; }
+    .modal-box { max-height: 88vh; border-radius: 18px 18px 0 0; }
+    .modal-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 420px) {
+    .topbar { padding: 7px 10px; }
+    .top-steps { display: none; }
+    .ctrl-grid { grid-template-columns: minmax(0, 1fr); }
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .fk-pick-btn { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-box">HP</div>
+    <div class="brand-txt">
+      <div class="brand-title">HVAC PRO · Fankoyl Tizimi</div>
+      <div class="brand-sub">10 · iPadOS Split · 144 ta model (n = 1.4) + 2D/3D Joylashuv</div>
+    </div>
+  </div>
+
+  <nav class="top-steps" aria-label="Asosiy 4 bosqich">
+    <button type="button" class="step-pill" data-go="xonalar" onclick="goTab('xonalar')">① Xonalar</button>
+    <button type="button" class="step-pill active" data-go="fankoyl" onclick="goTab('fankoyl')">② Fankoyl tanlash</button>
+    <button type="button" class="step-pill" data-go="fankoyl_gidr" onclick="goTab('fankoyl_gidr')">③ Gidravlika</button>
+    <button type="button" class="step-pill" data-go="reja_3d" onclick="goTab('reja_3d')">④ 2D Reja + 3D</button>
+  </nav>
+
+  <div class="top-actions">
+    <button type="button" class="btn-ui" id="btnTheme" onclick="toggleTheme()">🌙 Qorong‘u</button>
+  </div>
+</header>
+
+<div class="app-shell" id="appShell" data-tab="fankoyl">
+  <aside class="ipados-nav" aria-label="Ilova bo‘limlari tartibi">
+    <div class="nav-sec-lbl">Bo‘limlar tartibi</div>
+    <div class="nav-list" id="navList">
+      <div class="tvp-nav-hover" id="navHover"></div>
+      <div class="tvp-nav-pill" id="navPill"></div>
+      <div id="navBtnsWrap"></div>
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-summary-box" id="navSummary"></div>
+  </aside>
+
+  <main class="workspace" id="workspaceRoot"></main>
+</div>
+
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobil bo‘limlar"></nav>
+
+<!-- ===== SHARED PICKER MODAL (Fankoyl Model OR Valve Picker) ===== -->
+<div class="modal-backdrop hidden" id="pickerModalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-hd">
+      <div>
+        <div class="modal-title" id="modalTitle">Tanlash</div>
+        <div class="modal-sub" id="modalSub"></div>
+      </div>
+      <button type="button" class="btn-ui" onclick="closeModal()">✕ Yopish</button>
+    </div>
+    <div class="modal-filters" id="modalFilters"></div>
+    <div class="modal-grid" id="modalGrid"></div>
+  </div>
+</div>
+
+<script src="three_r128.min.js"></script>
+<script src="lod400/fankoyl-mdv-midea-hisob.js"></script>
+<script src="lod400/fankoyl-blender-meshes.js"></script>
+<script src="lod400/fankoyl-3d.js"></script>
+<script src="lod400/radiator-kranlar-hisob.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var Engine = window.FankoylEngine;
+  var HK = window.HVAC_RAD_KRANLAR;
+  if (!Engine || !HK) {
+    document.getElementById('workspaceRoot').innerHTML =
+      '<div class="card"><div class="card-body" style="color:#b91c1c;font-weight:800">Xato: lod400 bazalari yuklanmadi!</div></div>';
+    return;
+  }
+
+  var NAV_ITEMS = [
+    { id: 'loyiha',       ico: '🏠', label: 'Loyiha' },
+    { id: 'xonalar',      ico: '📐', label: 'Xonalar', tag: '5' },
+    { id: 'issiqlik',     ico: '🔥', label: 'Issiqlik' },
+    { id: 'issiq_pol',    ico: '♨️', label: 'Issiq pol' },
+    { id: 'radiator',     ico: '♨',  label: 'Radiator' },
+    { id: 'fankoyl',      ico: '❄️', label: 'Fankoyl', tag: 'Yangi', isNew: true },
+    { id: 'fankoyl_gidr', ico: '💧', label: 'Fankoyl gidravlikasi', tag: 'Yangi', isNew: true },
+    { id: 'reja_3d',      ico: '🗺', label: '2D Reja va 3D', tag: 'Joylashuv', isNew: true },
+    { id: 'smeta',        ico: '📋', label: 'Smeta' },
+    { id: 'xulosa',       ico: '✅', label: 'Xulosa' }
+  ];
+
+  var REF_IMAGES = {
+    H1: 'assets/fankoyl_ref/mdkh1_ref.png',
+    H2: 'assets/fankoyl_ref/mdkh2_ref.png',
+    H3: 'assets/fankoyl_ref/mdkh3_ref.png'
+  };
+
+  var CHASSIS_INFO = {
+    H1: {
+      badge: '🪟 H1 · Ochiq korpusli',
+      title: 'Rom tagida (pol / devor)',
+      desc: 'Klassik dekorativ korpusli model, oddiy deraza tagiga o‘rnatiladi.'
+    },
+    H2: {
+      badge: '🪟 H2 · Ultra-Yupqa (200 mm)',
+      title: 'Past rom tagida (dizaynerlik)',
+      desc: '495 mm balandlikdagi yupqa korpus — past deraza va zamonaviy xonalar uchun.'
+    },
+    H3: {
+      badge: '⬆️ H3 · Shift Kanalli',
+      title: 'Vitraj oynali xona (gipsokarton shift)',
+      desc: 'Vitraj oldida rom tagi bo‘lmasa, kirish shifti ichida yashirin o‘rnatiladi.'
+    }
+  };
+
+  var CLEAN_BRANDS = [
+    { id: 'herz', label: 'HERZ' },
+    { id: 'danfoss', label: 'Danfoss' },
+    { id: 'imi', label: 'IMI Heimeier' },
+    { id: 'giacomini', label: 'Giacomini' },
+    { id: 'ivar', label: 'IVAR' },
+    { id: 'rbm', label: 'RBM' },
+    { id: 'far', label: 'FAR' },
+    { id: 'itap', label: 'ITAP' }
+  ];
+  var CLEAN_VALVE_NAMES = {
+    herz_ts90v: 'HERZ TS-90-V', herz_ts98v: 'HERZ TS-98-V', herz_tsfv: 'HERZ TS-FV', herz_rl5: 'HERZ RL-5',
+    imi_vexact2: 'IMI Heimeier V-exact II', imi_eclipse: 'IMI Heimeier Eclipse', imi_calypso_exact: 'IMI Heimeier Calypso exact',
+    imi_regutec: 'IMI Heimeier Regutec', imi_multilux: 'IMI Heimeier Multilux 4',
+    ivar_vd_vs_n: 'IVAR VD 2101 N / VS 2102 N', ivar_harmonia: 'IVAR HARMONIA', ivar_dd_ds: 'IVAR DD 301 / DS 302', ivar_optima_50: 'IVAR OPTIMA',
+    rbm_2640: 'RBM Serie 2640', rbm_3563_afc: 'RBM Serie 3563', rbm_detentore: 'RBM Detentore', rbm_hblock_50: 'RBM H-blok',
+    gia_ptg: 'Giacomini R401PTG', gia_db: 'Giacomini R401DB', gia_tg: 'Giacomini R401TG', gia_r16_r17: 'Giacomini R16TG / R17TG', gia_r387_r388: 'Giacomini R387 / R388',
+    dan_ran: 'Danfoss RA-N', dan_radv: 'Danfoss RA-DV', dan_rlvs: 'Danfoss RLV-S', dan_rlvks: 'Danfoss RLV-KS',
+    far_1618_1638: 'FAR 1618 / 1638', far_1617_1627: 'FAR 1617 / 1627', far_1410_1415: 'FAR 1410 / 1415', far_1433_1434: 'FAR 1433 / 1434',
+    itap_894_897: 'ITAP 894 / 897', itap_394_395: 'ITAP 394 / 395', itap_396_296: 'ITAP 396 / 296', itap_hblock_894: 'ITAP 305 / 315'
+  };
+
+  var TEMP_PRESETS = [
+    { key: '45_35', pod: 45, obr: 35, label: '45 / 35 °C' },
+    { key: '50_40', pod: 50, obr: 40, label: '50 / 40 °C' },
+    { key: '55_45', pod: 55, obr: 45, label: '55 / 45 °C' },
+    { key: '60_50', pod: 60, obr: 50, label: '60 / 50 °C' }
+  ];
+
+  // ===== SINGLE SOURCE OF TRUTH STATE =====
+  var STATE = {
+    activeTab: 'fankoyl',
+    dark: false,
+    T_pod: 50,
+    T_obr: 40,
+    speed: 'M',           // 'L' | 'M' | 'H'
+    brandPref: 'MDV',     // 'MDV' | 'Midea' | 'all'
+    valveSeriesId: 'herz_ts90v',
+    heatingConn: 'full',  // 'full' (TS-90-V + RL-5) | 'direct' (Kollektordan Amerikanka)
+    activeRoomId: 'mehmonxona',
+    viewMode3D: 'closed', // 'closed' | 'xray' | 'cutaway'
+    camPreset3D: 'iso',
+    spinFans: true,
+    modal: null,          // null | { type:'fankoyl', roomId, brand, chassis, pipes } | { type:'valve', brand }
+    rooms: [
+      {
+        id: 'mehmonxona', name: 'Mehmonxona', floor: 1, area: 36, tRoom: 22,
+        qHeatW: 4200, qUfhW: 0, deviceMode: 'fankoyl',
+        winCount: 2, winWidthMm: 1600, winHeightMm: 1400, sillMm: 750, vitraj: false,
+        units: 2, chassisPref: 'H2', pipeSide: 'left', dn: 20, lenM: 9.5,
+        manualModelId: null,
+        planBox: { x: 40, y: 40, w: 300, h: 195 },
+        windowsPlan: [
+          { x1: 90, y1: 40, x2: 185, y2: 40, fcX: 137, fcY: 56, dir: 'down' },
+          { x1: 215, y1: 40, x2: 310, y2: 40, fcX: 262, fcY: 56, dir: 'down' }
+        ]
+      },
+      {
+        id: 'yotoqxona', name: 'Yotoqxona', floor: 1, area: 20, tRoom: 21,
+        qHeatW: 2150, qUfhW: 0, deviceMode: 'fankoyl',
+        winCount: 1, winWidthMm: 1500, winHeightMm: 1600, sillMm: 580, vitraj: false,
+        units: 1, chassisPref: 'H2', pipeSide: 'left', dn: 16, lenM: 7.0,
+        manualModelId: null,
+        planBox: { x: 40, y: 235, w: 180, h: 165 },
+        windowsPlan: [
+          { x1: 82, y1: 400, x2: 178, y2: 400, fcX: 130, fcY: 384, dir: 'up' }
+        ]
+      },
+      {
+        id: 'bolalar', name: 'Bolalar xonasi', floor: 1, area: 16, tRoom: 22,
+        qHeatW: 1750, qUfhW: 0, deviceMode: 'fankoyl',
+        winCount: 1, winWidthMm: 1300, winHeightMm: 1400, sillMm: 750, vitraj: false,
+        units: 1, chassisPref: 'H1', pipeSide: 'right', dn: 16, lenM: 8.2,
+        manualModelId: null,
+        planBox: { x: 220, y: 235, w: 160, h: 165 },
+        windowsPlan: [
+          { x1: 260, y1: 400, x2: 340, y2: 400, fcX: 300, fcY: 384, dir: 'up' }
+        ]
+      },
+      {
+        id: 'studiya', name: 'Panoramali Studiya / Oshxona', floor: 1, area: 28, tRoom: 21,
+        qHeatW: 4350, qUfhW: 1450, deviceMode: 'ufh_fankoyl',
+        winCount: 1, winWidthMm: 3200, winHeightMm: 2700, sillMm: 0, vitraj: true,
+        units: 1, chassisPref: 'H3', pipeSide: 'left', dn: 20, lenM: 11.0,
+        manualModelId: null,
+        planBox: { x: 340, y: 40, w: 280, h: 215 },
+        windowsPlan: [
+          { x1: 385, y1: 40, x2: 590, y2: 40, fcX: 488, fcY: 218, dir: 'vitraj' }
+        ]
+      },
+      {
+        id: 'kabinet', name: 'Kabinet', floor: 1, area: 14, tRoom: 21,
+        qHeatW: 1450, qUfhW: 0, deviceMode: 'fankoyl',
+        winCount: 1, winWidthMm: 1200, winHeightMm: 1400, sillMm: 750, vitraj: false,
+        units: 1, chassisPref: 'H2', pipeSide: 'left', dn: 16, lenM: 5.8,
+        manualModelId: null,
+        planBox: { x: 455, y: 255, w: 165, h: 145 },
+        windowsPlan: [
+          { x1: 620, y1: 292, x2: 620, y2: 365, fcX: 604, fcY: 328, dir: 'left' }
+        ]
+      }
+    ]
+  };
+
+  function getRoomById(id) {
+    for (var i = 0; i < STATE.rooms.length; i++) {
+      if (STATE.rooms[i].id === id) return STATE.rooms[i];
+    }
+    return STATE.rooms[0];
+  }
+
+  function pickDefaultModelForRoom(room) {
+    var reqPerUnit = Math.max(100, getRoomFankoylNeedW(room) / Math.max(1, room.units));
+    var noiseMax = Engine.noiseLimitFor(room.id === 'bolalar' ? 'kids' : (room.id === 'yotoqxona' ? 'bedroom' : (room.id === 'studiya' ? 'kitchen' : 'living')));
+    var filterOpts = {
+      brand: STATE.brandPref === 'all' ? 'all' : STATE.brandPref,
+      pipes: 2,
+      chassis: room.vitraj ? 'H3' : room.chassisPref
+    };
+    var Lmax = room.vitraj ? 2200 : Math.max(790, room.winWidthMm - 100);
+    var res = Engine.fankoylPick({
+      Qneeded_W: reqPerUnit,
+      UFH_W: 0,
+      T_pod: STATE.T_pod,
+      T_obr: STATE.T_obr,
+      T_xona: room.tRoom,
+      speed: STATE.speed,
+      dbCeiling: noiseMax,
+      L_max: Lmax,
+      strictDb: false,
+      filters: filterOpts
+    });
+    if (res && res.best && res.best.model && res.best.count === 1) {
+      return res.best.model;
+    }
+    // Fallback: relax chassis to H2/H1 for window rooms or choose highest capacity fitting model
+    var candidates = Engine.FANKOYL_MODELS.filter(function (m) {
+      if (m.pipes !== 2) return false;
+      if (STATE.brandPref !== 'all' && m.brand !== STATE.brandPref) return false;
+      if (room.vitraj && m.chassis !== 'H3') return false;
+      if (!room.vitraj && m.chassis === 'H3') return false;
+      if (!room.vitraj && m.L > room.winWidthMm) return false;
+      return true;
+    });
+    if (!candidates.length) {
+      candidates = Engine.FANKOYL_MODELS.filter(function (m) { return m.pipes === 2; });
+    }
+    candidates.sort(function (a, b) {
+      var pa = Engine.calcFankoylPoint(a, { T_pod: STATE.T_pod, T_obr: STATE.T_obr, T_xona: room.tRoom, speed: STATE.speed });
+      var pb = Engine.calcFankoylPoint(b, { T_pod: STATE.T_pod, T_obr: STATE.T_obr, T_xona: room.tRoom, speed: STATE.speed });
+      var aOk = pa.Q_W >= reqPerUnit ? 0 : 1;
+      var bOk = pb.Q_W >= reqPerUnit ? 0 : 1;
+      if (aOk !== bOk) return aOk - bOk;
+      if (aOk === 0) return pa.Q_W - pb.Q_W;
+      return pb.Q_W - pa.Q_W;
+    });
+    return candidates[0];
+  }
+
+  function getRoomFankoylNeedW(room) {
+    if (room.deviceMode === 'radiator') return 0;
+    var ufh = room.deviceMode === 'ufh_fankoyl' ? room.qUfhW : 0;
+    return Math.max(0, room.qHeatW - ufh);
+  }
+
+  function evaluateFit(room, model) {
+    if (room.vitraj) {
+      if (model.chassis === 'H3') {
+        return { ok: true, text: '✅ Shift ichida (vitraj)', cls: 'ok' };
+      }
+      return { ok: false, text: '⚠️ Vitraj oldi — H3 Shift Kanalli tavsiya', cls: 'warn' };
+    }
+    if (model.chassis === 'H3') {
+      return { ok: true, text: '⬆️ Shift ichida (' + model.L + ' mm)', cls: 'ok' };
+    }
+    if (model.L <= room.winWidthMm) {
+      var msg = '✅ Romga sig‘adi: ' + model.L + ' ≤ ' + room.winWidthMm + ' mm';
+      if (room.sillMm > 0 && model.H > room.sillMm) {
+        return { ok: false, text: '⚠️ Balandlik ' + model.H + ' > ' + room.sillMm + ' mm', cls: 'warn' };
+      }
+      return { ok: true, text: msg, cls: 'ok' };
+    }
+    return { ok: false, text: '⚠️ Romdan keng: ' + model.L + ' > ' + room.winWidthMm + ' mm', cls: 'warn' };
+  }
+
+  function computeSystem() {
+    var innerD = { 16: 12.0, 20: 16.0, 25: 20.0 };
+    var tAvg = (STATE.T_pod + STATE.T_obr) / 2;
+    var rho = tAvg <= 45 ? 990.1 : (tAvg <= 55 ? 985.7 : 980.5);
+    var S = HK.SERIES_MAP[STATE.valveSeriesId] || HK.SERIES_MAP.herz_ts90v;
+
+    var roomCalcs = STATE.rooms.map(function (room) {
+      var needW = getRoomFankoylNeedW(room);
+      var active = room.deviceMode !== 'radiator' && needW > 0;
+      var model = room.manualModelId && Engine.MODEL_BY_ID[room.manualModelId]
+        ? Engine.MODEL_BY_ID[room.manualModelId]
+        : pickDefaultModelForRoom(room);
+      var pt = Engine.calcFankoylPoint(model, {
+        T_pod: STATE.T_pod,
+        T_obr: STATE.T_obr,
+        T_xona: room.tRoom,
+        speed: STATE.speed
+      });
+      var unitCount = active ? room.units : 0;
+      var totalQW = active ? pt.Q_W * unitCount : 0;
+      var totalGKgh = active ? pt.G_kg_h * unitCount : 0;
+      var reservePct = (active && needW > 0) ? (((totalQW - needW) / needW) * 100) : 0;
+      var fit = evaluateFit(room, model);
+      return {
+        room: room,
+        active: active,
+        needW: needW,
+        model: model,
+        pt: pt,
+        unitCount: unitCount,
+        totalQW: totalQW,
+        totalGKgh: totalGKgh,
+        reservePct: reservePct,
+        fit: fit
+      };
+    });
+
+    // Build hydraulic branches (1 branch per physical fankoyl unit so 2-unit Mehmonxona shows both symmetric loops!)
+    var branches = [];
+    roomCalcs.forEach(function (rc) {
+      if (!rc.active) return;
+      for (var u = 1; u <= rc.unitCount; u++) {
+        var label = rc.unitCount > 1 ? (rc.room.name + ' (Deraza #' + u + ')') : rc.room.name;
+        var dnMm = rc.room.dn || 16;
+        var din = (innerD[dnMm] || 12) / 1000;
+        var area = Math.PI * din * din / 4;
+        var gKgh = Math.max(10, rc.pt.G_kg_h || 100);
+        var vel = (gKgh / rho / 3600) / area;
+        var lam = 0.023 + (0.004 / Math.max(0.01, din * 100));
+        var rPam = lam * (1 / din) * (rho * vel * vel / 2);
+        var lenTot = (rc.room.lenM || 7) * 2; // podacha + obratka
+        var dpPipeKpa = +((rPam * lenTot * 1.25) / 1000).toFixed(2);
+        var dpCoilKpa = +(rc.pt.dP_kPa || 0).toFixed(2);
+        var dpTotalKpa = +(dpPipeKpa + dpCoilKpa).toFixed(2);
+        branches.push({
+          key: rc.room.id + '_' + u,
+          roomId: rc.room.id,
+          unitIndex: u,
+          label: label,
+          model: rc.model,
+          qUnitW: rc.pt.Q_W,
+          lenM: rc.room.lenM,
+          dnMm: dnMm,
+          vel: +vel.toFixed(2),
+          gKgh: gKgh,
+          dpCoilKpa: dpCoilKpa,
+          dpPipeKpa: dpPipeKpa,
+          dpTotalKpa: dpTotalKpa,
+          valveCalc: null,
+          rl5Turns: 'Ochiq (to‘liq)'
+        });
+      }
+    });
+
+    var maxBranchKpa = branches.reduce(function (mx, b) { return Math.max(mx, b.dpTotalKpa); }, 0);
+    var valveReserveKpa = STATE.heatingConn === 'full' ? 6.0 : 2.5;
+    var pumpHeadKpa = Math.max(15.0, +(maxBranchKpa + valveReserveKpa + 4.0).toFixed(1));
+
+    var dnKeys = Object.keys(S.dns || { DN15: 1 });
+    var dnUse = dnKeys.indexOf('DN15') >= 0 ? 'DN15' : dnKeys[0];
+    var shapeUse = Object.keys(S.shapes || { burchak: 'Burchakli' })[0];
+
+    branches.forEach(function (b) {
+      var availForValve = Math.max(4.5, +(pumpHeadKpa - b.dpTotalKpa).toFixed(1));
+      b.availValveDpKpa = availForValve;
+      if (STATE.heatingConn === 'full') {
+        b.valveCalc = HK.calcValve({
+          seriesId: S.id,
+          dn: dnUse,
+          shape: shapeUse,
+          gKgH: b.gKgh,
+          qWatt: b.qUnitW,
+          t1: STATE.T_pod,
+          t2: STATE.T_obr,
+          dpKpa: availForValve,
+          xpMode: '2K'
+        });
+        var ratio = maxBranchKpa > 0 ? (b.dpTotalKpa / maxBranchKpa) : 1;
+        b.rl5Turns = ratio > 0.92 ? 'Ochiq (100%)' : (ratio > 0.72 ? '2.5 aylanish' : '1.5 aylanish');
+      }
+    });
+
+    var totalHeatW = STATE.rooms.reduce(function (s, r) { return s + r.qHeatW; }, 0);
+    var totalUfhW = STATE.rooms.reduce(function (s, r) { return s + (r.deviceMode === 'ufh_fankoyl' ? r.qUfhW : 0); }, 0);
+    var totalNeedW = roomCalcs.reduce(function (s, rc) { return s + rc.needW; }, 0);
+    var totalFactW = roomCalcs.reduce(function (s, rc) { return s + rc.totalQW; }, 0);
+    var totalUnits = roomCalcs.reduce(function (s, rc) { return s + rc.unitCount; }, 0);
+    var totalFlowKgh = roomCalcs.reduce(function (s, rc) { return s + rc.totalGKgh; }, 0);
+
+    return {
+      roomCalcs: roomCalcs,
+      branches: branches,
+      pumpHeadKpa: pumpHeadKpa,
+      totalHeatW: totalHeatW,
+      totalUfhW: totalUfhW,
+      totalNeedW: totalNeedW,
+      totalFactW: totalFactW,
+      totalUnits: totalUnits,
+      totalFlowKgh: totalFlowKgh,
+      valveSeries: S
+    };
+  }
+
+  // ===== SINGLE SOURCE OF TRUTH MUTATORS =====
+  function setAppState(patch, skipFullRender) {
+    Object.keys(patch).forEach(function (k) { STATE[k] = patch[k]; });
+    if (patch.dark !== undefined) {
+      document.documentElement.setAttribute('data-theme', STATE.dark ? 'dark' : 'light');
+      var tb = document.getElementById('btnTheme');
+      if (tb) tb.textContent = STATE.dark ? '☀ Yorug‘' : '🌙 Qorong‘u';
+      if (scene3DState.ready) {
+        rebuildFloor3D();
+        requestRender3D();
+      }
+    }
+    if (patch.brandPref !== undefined) {
+      // Clear manual overrides when switching global brand preference unless kept
+      STATE.rooms.forEach(function (r) {
+        if (r.manualModelId) {
+          var mm = Engine.MODEL_BY_ID[r.manualModelId];
+          if (mm && STATE.brandPref !== 'all' && mm.brand !== STATE.brandPref) {
+            r.manualModelId = null;
+          }
+        }
+      });
+    }
+    if (!skipFullRender) renderAll();
+  }
+  window.setAppState = setAppState;
+
+  window.goTab = function (tabId) {
+    if (STATE.activeTab === tabId) return;
+    STATE.activeTab = tabId;
+    var ws = document.getElementById('workspaceRoot');
+    if (ws) {
+      ws.classList.remove('tvp-animating');
+      void ws.offsetWidth;
+      ws.classList.add('tvp-animating');
+    }
+    renderAll();
+  };
+
+  window.toggleTheme = function () {
+    setAppState({ dark: !STATE.dark });
+  };
+
+  window.setTempPreset = function (pod, obr) {
+    setAppState({ T_pod: pod, T_obr: obr });
+  };
+
+  window.setCustomTemp = function () {
+    var tp = parseFloat(document.getElementById('inpTpod').value);
+    var to = parseFloat(document.getElementById('inpTobr').value);
+    if (isFinite(tp) && isFinite(to) && tp > to + 1 && tp <= 75) {
+      setAppState({ T_pod: tp, T_obr: to });
+    }
+  };
+
+  window.onRoomDeviceChange = function (roomId, mode) {
+    var r = getRoomById(roomId);
+    r.deviceMode = mode;
+    renderAll();
+  };
+
+  window.onRoomSideChange = function (roomId, side) {
+    var r = getRoomById(roomId);
+    r.pipeSide = side === 'right' ? 'right' : 'left';
+    renderAll();
+  };
+
+  window.onBranchEdit = function (roomId, field, val) {
+    var r = getRoomById(roomId);
+    if (field === 'lenM') {
+      var n = parseFloat(val);
+      r.lenM = (isFinite(n) && n >= 1 && n <= 60) ? n : r.lenM;
+    } else if (field === 'dn') {
+      r.dn = parseInt(val, 10) || 16;
+    }
+    renderAll();
+  };
+
+  window.selectRoomFor2d3d = function (roomId) {
+    STATE.activeRoomId = roomId;
+    if (STATE.activeTab === 'reja_3d') {
+      update2d3dPanels();
+    } else {
+      STATE.activeTab = 'reja_3d';
+      renderAll();
+    }
+  };
+
+  // ===== MODALS: FANKOYL MODEL PICKER & VALVE PICKER =====
+  window.openFankoylModal = function (roomId) {
+    var r = getRoomById(roomId);
+    var cur = r.manualModelId && Engine.MODEL_BY_ID[r.manualModelId]
+      ? Engine.MODEL_BY_ID[r.manualModelId]
+      : pickDefaultModelForRoom(r);
+    STATE.modal = {
+      type: 'fankoyl',
+      roomId: roomId,
+      brand: cur.brand || 'MDV',
+      chassis: r.vitraj ? 'H3' : 'all',
+      pipes: 2
+    };
+    renderModal();
+  };
+
+  window.openValveModal = function () {
+    var S = HK.SERIES_MAP[STATE.valveSeriesId] || HK.SERIES_MAP.herz_ts90v;
+    STATE.modal = {
+      type: 'valve',
+      brand: S.brand || 'herz'
+    };
+    renderModal();
+  };
+
+  window.closeModal = function () {
+    STATE.modal = null;
+    document.getElementById('pickerModalBackdrop').classList.add('hidden');
+  };
+
+  window.setModalFilter = function (patch) {
+    if (!STATE.modal) return;
+    Object.keys(patch).forEach(function (k) { STATE.modal[k] = patch[k]; });
+    renderModal();
+  };
+
+  window.pickFankoylModel = function (modelId) {
+    if (!STATE.modal || STATE.modal.type !== 'fankoyl') return;
+    var r = getRoomById(STATE.modal.roomId);
+    r.manualModelId = modelId;
+    window.closeModal();
+    renderAll();
+  };
+
+  window.pickValveSeries = function (seriesId) {
+    STATE.valveSeriesId = seriesId;
+    STATE.heatingConn = 'full';
+    window.closeModal();
+    renderAll();
+  };
+
+  window.switchConnDirect = function () {
+    STATE.heatingConn = 'direct';
+    window.closeModal();
+    renderAll();
+  };
+
+  function renderModal() {
+    var bd = document.getElementById('pickerModalBackdrop');
+    if (!STATE.modal) { bd.classList.add('hidden'); return; }
+    bd.classList.remove('hidden');
+
+    var titleEl = document.getElementById('modalTitle');
+    var subEl = document.getElementById('modalSub');
+    var filtEl = document.getElementById('modalFilters');
+    var gridEl = document.getElementById('modalGrid');
+
+    if (STATE.modal.type === 'fankoyl') {
+      var r = getRoomById(STATE.modal.roomId);
+      var reqUnit = Math.max(100, getRoomFankoylNeedW(r) / Math.max(1, r.units));
+      var curM = r.manualModelId && Engine.MODEL_BY_ID[r.manualModelId]
+        ? Engine.MODEL_BY_ID[r.manualModelId]
+        : pickDefaultModelForRoom(r);
+      var mdvCount = Engine.FANKOYL_MODELS.filter(function (m) { return m.brand === 'MDV'; }).length;
+      var mideaCount = Engine.FANKOYL_MODELS.filter(function (m) { return m.brand === 'Midea'; }).length;
+
+      titleEl.textContent = r.name + ' — Fankoyl modelini almashtirish';
+      subEl.textContent = '1 donaga talab: ' + Math.round(reqUnit) + ' Vt (' + STATE.T_pod + '/' + STATE.T_obr + '°C · ' + STATE.speed + ' tezlik) · ' + (r.vitraj ? 'Vitraj oyna (H3 Shift tavsiya)' : ('Rom kengligi: ' + r.winWidthMm + ' mm'));
+
+      filtEl.innerHTML =
+        '<div class="chip-row">' +
+          '<button type="button" class="chip-btn' + (STATE.modal.brand === 'MDV' ? ' on' : '') + '" onclick="setModalFilter({brand:\'MDV\'})">MDV (' + mdvCount + ' model)</button>' +
+          '<button type="button" class="chip-btn' + (STATE.modal.brand === 'Midea' ? ' on' : '') + '" onclick="setModalFilter({brand:\'Midea\'})">Midea (' + mideaCount + ' model)</button>' +
+        '</div>' +
+        '<div class="chip-row">' +
+          '<button type="button" class="chip-btn' + (STATE.modal.chassis === 'all' ? ' on' : '') + '" onclick="setModalFilter({chassis:\'all\'})">Barchasi</button>' +
+          '<button type="button" class="chip-btn' + (STATE.modal.chassis === 'H1' ? ' on' : '') + '" onclick="setModalFilter({chassis:\'H1\'})">H1 Ochiq</button>' +
+          '<button type="button" class="chip-btn' + (STATE.modal.chassis === 'H2' ? ' on' : '') + '" onclick="setModalFilter({chassis:\'H2\'})">H2 Yupqa</button>' +
+          '<button type="button" class="chip-btn' + (STATE.modal.chassis === 'H3' ? ' on' : '') + '" onclick="setModalFilter({chassis:\'H3\'})">H3 Shift</button>' +
+          '<button type="button" class="chip-btn' + (STATE.modal.pipes === 2 ? ' on' : '') + '" onclick="setModalFilter({pipes:2})">2-quvur</button>' +
+          '<button type="button" class="chip-btn' + (STATE.modal.pipes === 'all' ? ' on' : '') + '" onclick="setModalFilter({pipes:\'all\'})">2q+4q</button>' +
+        '</div>';
+
+      var list = Engine.FANKOYL_MODELS.filter(function (m) {
+        if (m.brand !== STATE.modal.brand) return false;
+        if (STATE.modal.chassis !== 'all' && m.chassis !== STATE.modal.chassis) return false;
+        if (STATE.modal.pipes !== 'all' && m.pipes !== STATE.modal.pipes) return false;
+        return true;
+      });
+
+      gridEl.innerHTML = list.map(function (m) {
+        var pt = Engine.calcFankoylPoint(m, { T_pod: STATE.T_pod, T_obr: STATE.T_obr, T_xona: r.tRoom, speed: STATE.speed });
+        var fit = evaluateFit(r, m);
+        var sel = m.id === curM.id;
+        var okPow = pt.Q_W >= reqUnit;
+        return (
+          '<button type="button" class="m-card' + (sel ? ' selected' : '') + '" data-model-id="' + m.id + '" onclick="pickFankoylModel(\'' + m.id + '\')">' +
+            '<div class="m-card-img"><img src="' + REF_IMAGES[m.chassis] + '" alt="' + m.id + '"></div>' +
+            '<div class="m-card-body">' +
+              '<div class="m-card-brand">' + m.brand + ' · ' + m.chassis + ' · ' + m.motor + ' (' + m.pipes + 'q)</div>' +
+              '<div class="m-card-name">' + m.id + '</div>' +
+              '<div class="m-card-spec">' + m.L + '×' + m.H + '×' + m.D + ' mm · <b style="color:' + (okPow ? 'var(--good)' : 'var(--warn)') + '">' + pt.Q_W + ' Vt</b> · ' + pt.spl + ' dB(A)</div>' +
+              '<div class="m-card-fit ' + fit.cls + '">' + fit.text + '</div>' +
+            '</div>' +
+          '</button>'
+        );
+      }).join('');
+    } else if (STATE.modal.type === 'valve') {
+      titleEl.textContent = 'Fankoyl krani va balans armaturasini tanlang';
+      subEl.textContent = '8 brend · 34 seriya (yoki Kollektordan to‘g‘ridan-to‘g‘ri Amerikanka rejimi)';
+      filtEl.innerHTML =
+        '<div class="chip-row">' +
+          CLEAN_BRANDS.map(function (b) {
+            return '<button type="button" class="chip-btn' + (STATE.modal.brand === b.id ? ' on' : '') + '" onclick="setModalFilter({brand:\'' + b.id + '\'})">' + b.label + '</button>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="btn-ui' + (STATE.heatingConn === 'direct' ? ' primary' : '') + '" onclick="switchConnDirect()">🔩 Kollektordan Amerikanka (kransiz)</button>';
+
+      var vList = HK.SERIES.filter(function (s) { return s.brand === STATE.modal.brand; });
+      gridEl.innerHTML = vList.map(function (s) {
+        var sel = STATE.heatingConn === 'full' && s.id === STATE.valveSeriesId;
+        var vName = CLEAN_VALVE_NAMES[s.id] || s.name;
+        return (
+          '<button type="button" class="m-card' + (sel ? ' selected' : '') + '" data-valve-id="' + s.id + '" onclick="pickValveSeries(\'' + s.id + '\')">' +
+            '<div class="m-card-img"><img src="assets/kran_real/' + s.id + '.png" alt="' + vName + '"></div>' +
+            '<div class="m-card-body">' +
+              '<div class="m-card-brand">' + s.brand.toUpperCase() + '</div>' +
+              '<div class="m-card-name">' + vName + '</div>' +
+              '<div class="m-card-spec">' + (s.categoryLabel || 'Kran seriyasi') + '</div>' +
+            '</div>' +
+          '</button>'
+        );
+      }).join('');
+    }
+  }
+
+  // ===== SIDEBAR & PILL ANIMATION (10 · iPadOS Split) =====
+  var _navWired = false;
+  function renderNavigation() {
+    var wrap = document.getElementById('navBtnsWrap');
+    wrap.innerHTML = NAV_ITEMS.map(function (it) {
+      var on = it.id === STATE.activeTab;
+      return (
+        '<button type="button" class="nav-btn' + (on ? ' on' : '') + '" data-nav="' + it.id + '" onclick="goTab(\'' + it.id + '\')">' +
+          '<span class="nav-btn-l"><span>' + it.ico + '</span><span class="nav-btn-t">' + it.label + '</span></span>' +
+          (it.tag ? '<span class="nav-tag' + (it.isNew ? ' new' : '') + '">' + it.tag + '</span>' : '') +
+        '</button>'
+      );
+    }).join('');
+
+    document.querySelectorAll('.step-pill').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-go') === STATE.activeTab);
+    });
+
+    // Mobile bottom bar: 5 quick tabs covering 4 steps + Summary
+    var mobTabs = [
+      { id: 'xonalar', ico: '📐', lbl: 'Xonalar' },
+      { id: 'fankoyl', ico: '❄️', lbl: 'Fankoyl' },
+      { id: 'fankoyl_gidr', ico: '💧', lbl: 'Gidravlika' },
+      { id: 'reja_3d', ico: '🗺', lbl: '2D+3D' },
+      { id: 'smeta', ico: '📋', lbl: 'Smeta' }
+    ];
+    document.getElementById('mobileBottomNav').innerHTML = mobTabs.map(function (m) {
+      return '<button type="button" class="mb-tab' + (STATE.activeTab === m.id ? ' on' : '') + '" onclick="goTab(\'' + m.id + '\')"><span class="mb-ico">' + m.ico + '</span><span class="mb-lbl">' + m.lbl + '</span></button>';
+    }).join('');
+
+    document.getElementById('appShell').setAttribute('data-tab', STATE.activeTab);
+    syncNavPill();
+
+    if (!_navWired) {
+      _navWired = true;
+      var nl = document.getElementById('navList');
+      var hv = document.getElementById('navHover');
+      nl.addEventListener('mousemove', function (e) {
+        var btn = e.target.closest('.nav-btn');
+        if (!btn) { hv.style.opacity = '0'; return; }
+        hv.style.transform = 'translate3d(0,' + btn.offsetTop + 'px,0)';
+        hv.style.height = btn.offsetHeight + 'px';
+        hv.style.opacity = '1';
+      });
+      nl.addEventListener('mouseleave', function () { hv.style.opacity = '0'; });
+      window.addEventListener('resize', syncNavPill);
+    }
+  }
+
+  function syncNavPill() {
+    var pill = document.getElementById('navPill');
+    var activeBtn = document.querySelector('.nav-btn[data-nav="' + STATE.activeTab + '"]');
+    if (!pill || !activeBtn) return;
+    pill.style.transform = 'translate3d(0,' + activeBtn.offsetTop + 'px,0)';
+    pill.style.height = activeBtn.offsetHeight + 'px';
+  }
+
+  // ===== TAB RENDERERS =====
+  function renderLoyihaTab(sys) {
+    return (
+      '<div class="page-hd"><div><h1 class="page-title">Loyiha · 5 xonali zamonaviy uy</h1><div class="page-sub">Fankoyl va issiq pol birgalikda qanday tartibda joylashishi misoli (114 m²)</div></div>' +
+      '<button type="button" class="btn-ui primary" onclick="goTab(\'xonalar\')">① Xonalarga o‘tish →</button></div>' +
+      '<div class="kpi-row">' +
+        '<div class="kpi-card"><div class="kpi-k">Umumiy maydon</div><div class="kpi-v">114 m²</div><div class="kpi-s">1 qavat · 5 ta xona</div></div>' +
+        '<div class="kpi-card"><div class="kpi-k">Jami issiqlik yuki</div><div class="kpi-v">' + (sys.totalHeatW / 1000).toFixed(2) + ' kVt</div><div class="kpi-s">Issiq pol: ' + (sys.totalUfhW / 1000).toFixed(2) + ' kVt</div></div>' +
+        '<div class="kpi-card"><div class="kpi-k">Fankoyllar soni</div><div class="kpi-v">' + sys.totalUnits + ' dona</div><div class="kpi-s">' + STATE.T_pod + '/' + STATE.T_obr + ' °C · ' + STATE.speed + ' tezlik</div></div>' +
+        '<div class="kpi-card"><div class="kpi-k">Nasos talab bosimi</div><div class="kpi-v">' + sys.pumpHeadKpa.toFixed(1) + ' kPa</div><div class="kpi-s">' + Math.round(sys.totalFlowKgh) + ' kg/soat</div></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-hd"><div class="card-title">Ilovadagi bo‘limlar ketma-ketligi</div></div><div class="card-body">' +
+        '<p style="margin:0 0 10px">Chap menyuda fankoyllar mavjud tizimning mantiqiy davomi sifatida <b>Radiator</b> dan keyin qo‘shiladi: <b>Xonalar</b>da har bir xonaning asbobi belgilanadi → <b>Fankoyl</b>da 144 ta MDV/Midea modelidan 1.4 daraja formulasi bilan tanlanadi → <b>Fankoyl gidravlikasi</b>da kranlar va balans sozlanadi → <b>2D Reja va 3D Joylashuv</b>da xona ichida o‘rni ko‘riladi.</p>' +
+        '<div class="chip-row">' +
+          '<button type="button" class="chip-btn on" onclick="goTab(\'xonalar\')">① Xonalar</button>' +
+          '<button type="button" class="chip-btn" onclick="goTab(\'fankoyl\')">② Fankoyl tanlash</button>' +
+          '<button type="button" class="chip-btn" onclick="goTab(\'fankoyl_gidr\')">③ Fankoyl gidravlikasi</button>' +
+          '<button type="button" class="chip-btn" onclick="goTab(\'reja_3d\')">④ 2D Reja va 3D</button>' +
+        '</div>' +
+      '</div></div>'
+    );
+  }
+
+  function renderXonalarTab(sys) {
+    var rows = sys.roomCalcs.map(function (rc, idx) {
+      var r = rc.room;
+      return (
+        '<tr>' +
+          '<td><b>' + (idx + 1) + '. ' + r.name + '</b><div style="font-size:11px;color:var(--muted)">' + r.area + ' m² · T_ichki ' + r.tRoom + ' °C</div></td>' +
+          '<td>' + (r.vitraj ? ('<span class="pill-badge warn">Vitraj ' + r.winWidthMm + ' mm (0 mm rom tagi)</span>') : (r.winCount + ' ta deraza · ' + r.winWidthMm + '×' + r.winHeightMm + ' mm<div style="font-size:11px;color:var(--muted)">Rom tagi: ' + r.sillMm + ' mm</div>')) + '</td>' +
+          '<td class="r"><b>' + r.qHeatW + ' Vt</b></td>' +
+          '<td class="r">' + (r.deviceMode === 'ufh_fankoyl' ? '<b style="color:var(--good)">−' + r.qUfhW + ' Vt</b>' : '<span style="color:var(--muted)">0 Vt</span>') + '</td>' +
+          '<td class="r"><b style="color:var(--accent-text)">' + rc.needW + ' Vt</b></td>' +
+          '<td>' +
+            '<select class="sel-inline" aria-label="' + r.name + ' asbobi" onchange="onRoomDeviceChange(\'' + r.id + '\', this.value)">' +
+              '<option value="fankoyl"' + (r.deviceMode === 'fankoyl' ? ' selected' : '') + '>❄️ Fankoyl</option>' +
+              '<option value="ufh_fankoyl"' + (r.deviceMode === 'ufh_fankoyl' ? ' selected' : '') + '>♨️ Issiq pol + ❄️ Fankoyl</option>' +
+              '<option value="radiator"' + (r.deviceMode === 'radiator' ? ' selected' : '') + '>♨ Radiator (fankoylsiz)</option>' +
+            '</select>' +
+          '</td>' +
+          '<td>' + (rc.active ? ('<span class="pill-badge">' + (r.vitraj ? '⬆️ Shift H3 · 1 dona' : ('🪟 Rom tagida · ' + r.units + ' dona')) + '</span>') : '<span class="pill-badge warn">Radiatorga o‘tdi</span>') + '</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    var mobCards = sys.roomCalcs.map(function (rc, idx) {
+      var r = rc.room;
+      return (
+        '<div class="m-room-card">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">' +
+            '<b>' + (idx + 1) + '. ' + r.name + ' (' + r.area + ' m²)</b>' +
+            '<span class="pill-badge">' + rc.needW + ' Vt talab</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted)">' + (r.vitraj ? 'Vitraj 3200 mm · Shift ichida' : (r.winCount + ' ta deraza ' + r.winWidthMm + ' mm · H_podok ' + r.sillMm + ' mm')) + '</div>' +
+          '<select class="sel-inline" style="width:100%" onchange="onRoomDeviceChange(\'' + r.id + '\', this.value)">' +
+            '<option value="fankoyl"' + (r.deviceMode === 'fankoyl' ? ' selected' : '') + '>❄️ Fankoyl</option>' +
+            '<option value="ufh_fankoyl"' + (r.deviceMode === 'ufh_fankoyl' ? ' selected' : '') + '>♨️ Issiq pol + ❄️ Fankoyl</option>' +
+            '<option value="radiator"' + (r.deviceMode === 'radiator' ? ' selected' : '') + '>♨ Radiator</option>' +
+          '</select>' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="page-hd"><div><h1 class="page-title">① Xonalar — Isitish asbobini belgilash</h1><div class="page-sub">Har bir xonada Fankoyl, Issiq pol + Fankoyl yoki Radiator tartibini tanlang</div></div>' +
+      '<button type="button" class="btn-ui primary" onclick="goTab(\'fankoyl\')">② Fankoyl hisobiga →</button></div>' +
+      '<div class="card"><div class="card-hd"><div class="card-title">5 xonali uy jadvali</div><span class="pill-badge good">' + sys.totalUnits + ' dona fankoyl faol</span></div>' +
+      '<div class="desktop-only-tbl tbl-wrap"><table class="htab">' +
+        '<thead><tr><th>Xona</th><th>Deraza / Vitraj</th><th class="r">Q_issiqlik</th><th class="r">Q_issiq_pol</th><th class="r">Q_talab</th><th>Isitish asbobi</th><th>Joylashish turi</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table></div>' +
+      '<div class="card-body mobile-cards">' + mobCards + '</div></div>'
+    );
+  }
+
+  function renderSimpleRefTab(tabId, sys) {
+    if (tabId === 'issiqlik') {
+      return '<div class="page-hd"><div><h1 class="page-title">Issiqlik yo‘qotishi</h1><div class="page-sub">Xonalar kesimida jami issiqlik yuki: ' + sys.totalHeatW + ' Vt</div></div><button type="button" class="btn-ui primary" onclick="goTab(\'fankoyl\')">Fankoyl bo‘limiga →</button></div>' +
+        '<div class="card"><div class="card-body">' + sys.roomCalcs.map(function (rc) {
+          return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><b>' + rc.room.name + ' (' + rc.room.area + ' m², ' + rc.room.tRoom + ' °C)</b><span>' + rc.room.qHeatW + ' Vt</span></div>';
+        }).join('') + '</div></div>';
+    }
+    if (tabId === 'issiq_pol') {
+      var st = getRoomById('studiya');
+      return '<div class="page-hd"><div><h1 class="page-title">Issiq pol</h1><div class="page-sub">Vitrajli Studiya/Oshxona (28 m²) polda qoplamali issiq pol konturi</div></div><button type="button" class="btn-ui primary" onclick="goTab(\'fankoyl\')">Fankoylga o‘tish →</button></div>' +
+        '<div class="card"><div class="card-body"><b>' + st.name + ':</b> Issiq pol <b>' + st.qUfhW + ' Vt</b> yukni oladi, qolgan <b>' + Math.max(0, st.qHeatW - st.qUfhW) + ' Vt</b> shift ichidagi H3 Kanalli fankoylga beriladi.</div></div>';
+    }
+    if (tabId === 'radiator') {
+      var radRooms = sys.roomCalcs.filter(function (rc) { return rc.room.deviceMode === 'radiator'; });
+      return '<div class="page-hd"><div><h1 class="page-title">Radiator</h1><div class="page-sub">Xonalar bo‘limida "Radiator" ga o‘tkazilgan xonalar</div></div><button type="button" class="btn-ui primary" onclick="goTab(\'xonalar\')">Xonalardan o‘zgartirish →</button></div>' +
+        '<div class="card"><div class="card-body">' + (radRooms.length ? radRooms.map(function (rc) { return '<div><b>' + rc.room.name + '</b> — ' + rc.room.qHeatW + ' Vt</div>'; }).join('') : 'Hozircha barcha 5 xona Fankoyl bilan isitilmoqda. Agar Xonalarda biror xonani Radiatorga o‘tkazsangiz shu yerda chiqadi.') + '</div></div>';
+    }
+    return '';
+  }
+
+  function renderFankoylTab(sys) {
+    var tempBtns = TEMP_PRESETS.map(function (tp) {
+      var on = (STATE.T_pod === tp.pod && STATE.T_obr === tp.obr);
+      return '<button type="button" class="chip-btn' + (on ? ' on' : '') + '" data-temp="' + tp.key + '" onclick="setTempPreset(' + tp.pod + ',' + tp.obr + ')">' + tp.label + '</button>';
+    }).join('');
+
+    var spList = [
+      { k: 'L', t: 'Past (Low — tungi)' },
+      { k: 'M', t: 'O‘rta (Medium — tavsiya)' },
+      { k: 'H', t: 'Yuqori (High — maks)' }
+    ];
+    var speedBtns = spList.map(function (s) {
+      return '<button type="button" class="chip-btn' + (STATE.speed === s.k ? ' on' : '') + '" data-speed="' + s.k + '" onclick="setAppState({speed:\'' + s.k + '\'})">' + s.t + '</button>';
+    }).join('');
+
+    var brandBtns = [
+      { k: 'MDV', t: 'MDV (36)' },
+      { k: 'Midea', t: 'Midea (108)' },
+      { k: 'all', t: 'Aralash' }
+    ].map(function (b) {
+      return '<button type="button" class="chip-btn' + (STATE.brandPref === b.k ? ' on' : '') + '" data-brand-pref="' + b.k + '" onclick="setAppState({brandPref:\'' + b.k + '\'})">' + b.t + '</button>';
+    }).join('');
+
+    var turCardsHtml = ['H1', 'H2', 'H3'].map(function (ch) {
+      var info = CHASSIS_INFO[ch];
+      return (
+        '<div class="tur-card">' +
+          '<div class="tur-img"><img src="' + REF_IMAGES[ch] + '" alt="' + ch + '"></div>' +
+          '<div class="tur-txt"><div class="tur-h">' + info.badge + '</div><div class="tur-p"><b>' + info.title + '</b> — ' + info.desc + '</div></div>' +
+        '</div>'
+      );
+    }).join('');
+
+    var rowsHtml = sys.roomCalcs.map(function (rc) {
+      var r = rc.room;
+      if (!rc.active) {
+        return (
+          '<tr style="opacity:0.55">' +
+            '<td><b>' + r.name + '</b><div style="font-size:11px;color:var(--muted)">' + r.area + ' m² · Radiator rejimida</div></td>' +
+            '<td class="r">0 Vt</td>' +
+            '<td colspan="3" class="c"><span class="pill-badge warn">Xonalar bo‘limida Radiator tanlangan</span></td>' +
+          '</tr>'
+        );
+      }
+      var m = rc.model;
+      var pt = rc.pt;
+      var resTxt = (rc.reservePct >= 0 ? '+' : '') + rc.reservePct.toFixed(0) + '%';
+      var resCls = rc.reservePct >= 0 ? 'good' : 'err';
+      var placeStr = r.vitraj
+        ? '⬆️ Shift ichida (vitraj) · 1 dona'
+        : (r.units > 1 ? ('🪟 ' + r.units + ' ta rom tagida · ' + r.units + ' dona') : '🪟 Rom tagida · 1 dona');
+      return (
+        '<tr data-room-row="' + r.id + '">' +
+          '<td>' +
+            '<b>' + r.name + '</b> <span style="font-size:11px;color:var(--muted)">(' + r.tRoom + ' °C)</span>' +
+            '<div style="font-size:11px;color:var(--muted)">' + (r.vitraj ? ('Vitraj ' + r.winWidthMm + '×' + r.winHeightMm + ' mm · 0 mm rom tagi') : ('Rom: ' + r.winWidthMm + ' mm × H_podok ' + r.sillMm + ' mm')) + '</div>' +
+          '</td>' +
+          '<td class="r">' +
+            '<b>' + rc.needW + ' Vt</b>' +
+            (r.deviceMode === 'ufh_fankoyl' ? '<div style="font-size:10.5px;color:var(--good)">Issiq pol −' + r.qUfhW + ' Vt</div>' : '') +
+          '</td>' +
+          '<td>' +
+            '<div style="font-weight:700;font-size:12px">' + placeStr + '</div>' +
+            '<div style="margin-top:4px;display:flex;align-items:center;gap:6px">' +
+              '<span style="font-size:10.5px;color:var(--muted)">Ulanish:</span>' +
+              '<div class="side-sw">' +
+                '<button type="button" class="' + (r.pipeSide === 'left' ? 'on' : '') + '" onclick="onRoomSideChange(\'' + r.id + '\',\'left\')">Chap L</button>' +
+                '<button type="button" class="' + (r.pipeSide === 'right' ? 'on' : '') + '" onclick="onRoomSideChange(\'' + r.id + '\',\'right\')">O‘ng R</button>' +
+              '</div>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<button type="button" class="fk-pick-btn" data-open-fk="' + r.id + '" onclick="openFankoylModal(\'' + r.id + '\')">' +
+              '<div class="fk-thumb"><img src="' + REF_IMAGES[m.chassis] + '" alt="' + m.id + '"></div>' +
+              '<div class="fk-info">' +
+                '<div class="fk-model">' + m.brand + ' ' + m.id + '</div>' +
+                '<div class="fk-dims">' + m.L + '×' + m.H + '×' + m.D + ' mm · ' + m.chassis + ' (' + m.motor + ')</div>' +
+                '<div class="fk-fit ' + rc.fit.cls + '">' + rc.fit.text + '</div>' +
+              '</div>' +
+              '<span class="fk-swap">▾ Almashtir</span>' +
+            '</button>' +
+          '</td>' +
+          '<td class="r">' +
+            '<div><b>' + rc.totalQW + ' Vt</b> <span class="pill-badge ' + resCls + '">' + resTxt + '</span></div>' +
+            '<div style="font-size:11px;color:var(--muted);margin-top:2px">' + rc.totalGKgh + ' kg/soat · ' + pt.spl + ' dB(A)</div>' +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    var mobCards = sys.roomCalcs.filter(function (rc) { return rc.active; }).map(function (rc) {
+      var r = rc.room, m = rc.model, pt = rc.pt;
+      return (
+        '<div class="m-room-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+            '<b>' + r.name + ' (' + r.tRoom + ' °C)</b>' +
+            '<span class="pill-badge good">' + rc.totalQW + ' / ' + rc.needW + ' Vt</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--muted)">' + (r.vitraj ? '⬆️ Shift ichida (vitraj)' : ('🪟 ' + r.units + ' dona · Rom ' + r.winWidthMm + ' mm')) + ' · ' + rc.totalGKgh + ' kg/soat · ' + pt.spl + ' dB(A)</div>' +
+          '<button type="button" class="fk-pick-btn" onclick="openFankoylModal(\'' + r.id + '\')">' +
+            '<div class="fk-thumb"><img src="' + REF_IMAGES[m.chassis] + '" alt="' + m.id + '"></div>' +
+            '<div class="fk-info">' +
+              '<div class="fk-model">' + m.brand + ' ' + m.id + '</div>' +
+              '<div class="fk-dims">' + m.L + '×' + m.H + '×' + m.D + ' mm</div>' +
+              '<div class="fk-fit ' + rc.fit.cls + '">' + rc.fit.text + '</div>' +
+            '</div>' +
+            '<span class="fk-swap">▾</span>' +
+          '</button>' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="page-hd">' +
+        '<div><h1 class="page-title">② Fankoyl — Tanlash va Hisob (Isitish · n = 1.4)</h1>' +
+        '<div class="page-sub">Faqat isitish rejimi (tryoxxodovoysiz) · O‘rtacha ΔT<sup>1.4</sup> bo‘yicha 144 ta zavod modelidan</div></div>' +
+        '<button type="button" class="btn-ui primary" onclick="goTab(\'fankoyl_gidr\')">③ Fankoyl gidravlikasi →</button>' +
+      '</div>' +
+
+      '<div class="ctrl-grid">' +
+        '<div class="ctrl-box">' +
+          '<div class="ctrl-lbl">Suv harorati (T_pod / T_obr)</div>' +
+          '<div class="chip-row">' + tempBtns + '</div>' +
+          '<div class="temp-custom-row">' +
+            '<span style="font-size:11px;color:var(--muted)">Qo‘lda:</span>' +
+            '<input type="number" id="inpTpod" class="num-sm" value="' + STATE.T_pod + '" min="30" max="75" onchange="setCustomTemp()">' +
+            '<span>/</span>' +
+            '<input type="number" id="inpTobr" class="num-sm" value="' + STATE.T_obr + '" min="25" max="65" onchange="setCustomTemp()">' +
+            '<span style="font-size:11px;color:var(--muted)">°C</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ctrl-box">' +
+          '<div class="ctrl-lbl">Hisobiy ventilyator tezligi</div>' +
+          '<div class="chip-row">' + speedBtns + '</div>' +
+          '<div style="font-size:11px;color:var(--muted)">O‘rta (Medium) — kunduzgi va tungi sokin uy rejimi uchun tavsiya etiladi.</div>' +
+        '</div>' +
+        '<div class="ctrl-box">' +
+          '<div class="ctrl-lbl">Asosiy brend</div>' +
+          '<div class="chip-row">' + brandBtns + '</div>' +
+          '<div style="font-size:11px;color:var(--muted)">Jadvaldagi istalgan model ustiga bosib 144 tadan almashtiring.</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="tur-cards">' + turCardsHtml + '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-hd">' +
+          '<div class="card-title">Xonalar bo‘yicha Fankoyl jadvali <span class="pill-badge">' + STATE.T_pod + '/' + STATE.T_obr + ' °C · ' + STATE.speed + ' tezlik</span></div>' +
+          '<div class="pill-badge good">Jami: ' + sys.totalFactW + ' Vt / ' + sys.totalNeedW + ' Vt talab</div>' +
+        '</div>' +
+        '<div class="desktop-only-tbl tbl-wrap">' +
+          '<table class="htab">' +
+            '<thead><tr>' +
+              '<th>Xona va deraza ma’lumoti</th>' +
+              '<th class="r">Q_talab</th>' +
+              '<th>Joylashish joyi va Soni</th>' +
+              '<th>Tanlangan Fankoyl (bosib almashtiring)</th>' +
+              '<th class="r">Natija (Q_fakt · G · dB)</th>' +
+            '</tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+            '<tfoot><tr>' +
+              '<td>Jami faol fankoyllar: ' + sys.totalUnits + ' dona</td>' +
+              '<td class="r">' + sys.totalNeedW + ' Vt</td>' +
+              '<td colspan="2" style="color:var(--muted);font-weight:600">Tryoxxodovoysiz · Xona boshqaruvchisi orqali on/off</td>' +
+              '<td class="r">' + sys.totalFactW + ' Vt · ' + Math.round(sys.totalFlowKgh) + ' kg/soat</td>' +
+            '</tr></tfoot>' +
+          '</table>' +
+        '</div>' +
+        '<div class="card-body mobile-cards">' + mobCards + '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderGidravlikaTab(sys) {
+    var S = sys.valveSeries;
+    var vShort = CLEAN_VALVE_NAMES[S.id] || S.name;
+    var isDirect = STATE.heatingConn === 'direct';
+
+    var rowsHtml = sys.branches.map(function (b, idx) {
+      var nTxt = '—';
+      var nCls = 'pill-badge';
+      if (isDirect) {
+        nTxt = 'Amerikanka G3/4"';
+        nCls = 'pill-badge good';
+      } else if (b.valveCalc && b.valveCalc.ok) {
+        if (b.valveCalc.status === 'open') { nTxt = 'ochiq'; nCls = 'pill-badge warn'; }
+        else if (b.valveCalc.status === 'small') { nTxt = 'kichik'; nCls = 'pill-badge err'; }
+        else { nTxt = String(b.valveCalc.settingValue != null ? b.valveCalc.settingValue : b.valveCalc.settingLabel); nCls = 'pill-badge good'; }
+      }
+      return (
+        '<tr>' +
+          '<td><b>' + (idx + 1) + '. ' + b.label + '</b><div style="font-size:11px;color:var(--muted)">' + b.model.id + ' · ' + b.qUnitW + ' Vt</div></td>' +
+          '<td class="c"><input type="number" step="0.5" min="1" max="60" class="num-sm" value="' + b.lenM + '" onchange="onBranchEdit(\'' + b.roomId + '\',\'lenM\',this.value)"></td>' +
+          '<td class="c"><select class="sel-inline" onchange="onBranchEdit(\'' + b.roomId + '\',\'dn\',this.value)"><option value="16"' + (b.dnMm === 16 ? ' selected' : '') + '>PEX 16×2.0</option><option value="20"' + (b.dnMm === 20 ? ' selected' : '') + '>PEX 20×2.0</option></select></td>' +
+          '<td class="r"><b>' + b.gKgh + '</b> <span style="font-size:10.5px;color:var(--muted)">(' + b.vel + ' m/s)</span></td>' +
+          '<td class="r">' + b.dpCoilKpa.toFixed(1) + '</td>' +
+          '<td class="r">' + b.dpPipeKpa.toFixed(1) + '</td>' +
+          '<td class="r"><b>' + b.dpTotalKpa.toFixed(1) + '</b></td>' +
+          '<td class="c"><span class="' + nCls + '">' + nTxt + '</span></td>' +
+          '<td class="c"><span style="font-size:11.5px;font-weight:700">' + (isDirect ? 'Kollektor' : b.rl5Turns) + '</span></td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    var mobCards = sys.branches.map(function (b, idx) {
+      var nTxt = isDirect ? 'Amerikanka G3/4"' : (b.valveCalc && b.valveCalc.ok ? (b.valveCalc.settingValue != null ? String(b.valveCalc.settingValue) : b.valveCalc.status) : '—');
+      return (
+        '<div class="m-room-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+            '<b>' + (idx + 1) + '. ' + b.label + '</b>' +
+            '<span class="pill-badge good">N = ' + nTxt + '</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted)">PEX ' + b.dnMm + '×2.0 · ' + b.lenM + ' m · ' + b.gKgh + ' kg/soat · ΔP_kal ' + b.dpCoilKpa.toFixed(1) + ' + quvur ' + b.dpPipeKpa.toFixed(1) + ' = <b>' + b.dpTotalKpa.toFixed(1) + ' kPa</b></div>' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="page-hd">' +
+        '<div><h1 class="page-title">③ Fankoyl gidravlikasi</h1>' +
+        '<div class="page-sub">Kollektorli (luchevoy) tarmoq hisobi · Rad. gidravlika bilan bir xil N ▾ Brend + Kran</div></div>' +
+        '<button type="button" class="btn-ui primary" onclick="goTab(\'reja_3d\')">④ 2D Reja va 3D →</button>' +
+      '</div>' +
+
+      '<div class="kpi-row">' +
+        '<div class="kpi-card"><div class="kpi-k">Jami aylanma suv</div><div class="kpi-v">' + Math.round(sys.totalFlowKgh) + ' kg/soat</div><div class="kpi-s">' + (sys.totalFlowKgh / 985).toFixed(2) + ' m³/soat</div></div>' +
+        '<div class="kpi-card"><div class="kpi-k">Talab nasos bosimi</div><div class="kpi-v">' + sys.pumpHeadKpa.toFixed(1) + ' kPa</div><div class="kpi-s">' + (sys.pumpHeadKpa / 9.81).toFixed(2) + ' m.suv.ust</div></div>' +
+        '<div class="kpi-card"><div class="kpi-k">Ulanish sxemasi</div><div class="kpi-v">' + (isDirect ? 'Amerikanka' : vShort) + '</div><div class="kpi-s">' + (isDirect ? 'Kollektordan to‘g‘ridan-to‘g‘ri' : 'RL-5 obratka balans bilan') + '</div></div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-hd">' +
+          '<div class="card-title">Tarmoq va balans jadvali (' + sys.branches.length + ' ta shox)</div>' +
+          '<div class="chip-row">' +
+            '<button type="button" class="chip-btn' + (!isDirect ? ' on' : '') + '" onclick="setAppState({heatingConn:\'full\'})">🔧 Kranlar bilan (' + vShort + ' + RL-5)</button>' +
+            '<button type="button" class="chip-btn' + (isDirect ? ' on' : '') + '" onclick="setAppState({heatingConn:\'direct\'})">🔩 Kollektordan to‘g‘ridan-to‘g‘ri Amerikanka</button>' +
+            '<button type="button" class="btn-ui" data-open-valve="1" onclick="openValveModal()">N ▾ Kran tanlash</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="desktop-only-tbl tbl-wrap">' +
+          '<table class="htab">' +
+            '<thead><tr>' +
+              '<th>Xona / Fankoyl</th>' +
+              '<th class="c">Uzunlik L (m)</th>' +
+              '<th class="c">Quvur Ø</th>' +
+              '<th class="r">Suv sarfi G (kg/soat)</th>' +
+              '<th class="r">ΔP_kalorifer (kPa)</th>' +
+              '<th class="r">ΔP_quvur (kPa)</th>' +
+              '<th class="r">ΔP_jami (kPa)</th>' +
+              '<th class="th-valve-col"><button type="button" class="th-valve-btn" id="thValveBtn" onclick="openValveModal()"><span class="th-n-top">N ▾</span><span class="th-n-sub">' + (isDirect ? 'Amerikanka' : vShort) + '</span></button></th>' +
+              '<th class="c">RL-5 obratka</th>' +
+            '</tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="card-body mobile-cards">' + mobCards + '</div>' +
+      '</div>' +
+
+      '<div class="note-banner">' +
+        '<span>💡 Y-filtr va Avto-vozduxootvodchik xonada emas, Kotelniy / Kollektorda turadi. (Zavod Mayevskiy havo chiqargichi fankoyl kaloriferi tepasida tayyor bo‘ladi.)</span>' +
+      '</div>'
+    );
+  }
+
+  // ===== 4. 2D REJA + 3D JOYLASHUV =====
+  function build2DPlanSvg(sys) {
+    var activeId = STATE.activeRoomId;
+    var activeRooms = {};
+    sys.roomCalcs.forEach(function (rc) { activeRooms[rc.room.id] = rc; });
+
+    // Collector point in corridor
+    var colX = 415, colY = 325;
+
+    var roomsSvg = sys.roomCalcs.map(function (rc) {
+      var r = rc.room;
+      var b = r.planBox;
+      var sel = r.id === activeId;
+      var fill = sel
+        ? (STATE.dark ? 'rgba(37,99,235,0.22)' : 'rgba(219,234,254,0.75)')
+        : (STATE.dark ? 'rgba(30,41,59,0.55)' : 'rgba(248,250,252,0.92)');
+      var stroke = sel ? '#2563EB' : (STATE.dark ? '#475569' : '#94A3B8');
+      var strokeW = sel ? 3 : 1.5;
+
+      // UFH serpentine inside Studiya
+      var ufhSvg = '';
+      if (r.id === 'studiya' && r.deviceMode === 'ufh_fankoyl') {
+        ufhSvg = '<path d="M362,72 H600 V98 H362 V124 H600 V150 H362 V176 H580" fill="none" stroke="rgba(234,88,12,0.42)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+
+      // Windows & Fankoyls
+      var winFcs = r.windowsPlan.map(function (w) {
+        var winLine = r.vitraj
+          ? '<line x1="' + w.x1 + '" y1="' + w.y1 + '" x2="' + w.x2 + '" y2="' + w.y2 + '" stroke="#0EA5E9" stroke-width="8" stroke-dasharray="10,4"/><text x="' + ((w.x1 + w.x2) / 2) + '" y="' + (w.y1 - 8) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#0284C7">Vitraj oyna 3200 mm (rom tagi yo‘q)</text>'
+          : '<line x1="' + w.x1 + '" y1="' + w.y1 + '" x2="' + w.x2 + '" y2="' + w.y2 + '" stroke="#38BDF8" stroke-width="6"/>';
+
+        var fcBlock = '';
+        var pipeSvg = '';
+        if (rc.active) {
+          if (w.dir === 'vitraj') {
+            // Dashed ceiling H3 unit near corridor entrance + air arrows toward vitraj
+            fcBlock =
+              '<g>' +
+                '<rect x="' + (w.fcX - 42) + '" y="' + (w.fcY - 16) + '" width="84" height="32" rx="4" fill="rgba(14,165,233,0.16)" stroke="#0284C7" stroke-width="2" stroke-dasharray="5,3"/>' +
+                '<text x="' + w.fcX + '" y="' + (w.fcY + 3) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0284C7">H3 Shift</text>' +
+                '<path d="M' + (w.fcX - 20) + ',' + (w.fcY - 20) + ' V' + (w.fcY - 46) + ' M' + w.fcX + ',' + (w.fcY - 20) + ' V' + (w.fcY - 52) + ' M' + (w.fcX + 20) + ',' + (w.fcY - 20) + ' V' + (w.fcY - 46) + '" stroke="#0EA5E9" stroke-width="1.8" stroke-dasharray="3,2" marker-end="url(#arrBlue)"/>' +
+              '</g>';
+          } else if (w.dir === 'left') {
+            fcBlock = '<rect x="' + (w.fcX - 8) + '" y="' + (w.fcY - 26) + '" width="16" height="52" rx="4" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>';
+          } else {
+            fcBlock = '<rect x="' + (w.fcX - 32) + '" y="' + (w.fcY - 8) + '" width="64" height="16" rx="4" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>';
+          }
+          // T1/T2 lines from collector
+          var midX = (colX + w.fcX) / 2;
+          pipeSvg =
+            '<path d="M' + (colX - 4) + ',' + colY + ' L' + (midX - 3) + ',' + colY + ' L' + (midX - 3) + ',' + w.fcY + ' L' + (w.fcX - 3) + ',' + w.fcY + '" fill="none" stroke="rgba(220,38,38,0.72)" stroke-width="1.8"/>' +
+            '<path d="M' + (colX + 4) + ',' + (colY + 4) + ' L' + (midX + 3) + ',' + (colY + 4) + ' L' + (midX + 3) + ',' + (w.fcY + 3) + ' L' + (w.fcX + 3) + ',' + (w.fcY + 3) + '" fill="none" stroke="rgba(2,132,199,0.72)" stroke-width="1.8"/>';
+        }
+        return pipeSvg + winLine + fcBlock;
+      }).join('');
+
+      var cx = b.x + b.w / 2;
+      var cy = r.id === 'studiya' ? (b.y + 52) : (b.y + b.h / 2);
+      var lblColor = STATE.dark ? '#F1F5F9' : '#0F172A';
+      var subColor = STATE.dark ? '#94A3B8' : '#475569';
+
+      return (
+        '<g class="room-hit" data-plan-room="' + r.id + '" onclick="selectRoomFor2d3d(\'' + r.id + '\')">' +
+          '<rect class="r-floor" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + strokeW + '"/>' +
+          ufhSvg +
+          winFcs +
+          '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + lblColor + '">' + r.name.replace(' / Oshxona', '') + '</text>' +
+          '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + subColor + '">' + (rc.active ? (rc.model.id + (rc.unitCount > 1 ? ' ×2' : '')) : 'Radiator') + '</text>' +
+        '</g>'
+      );
+    }).join('');
+
+    return (
+      '<svg viewBox="0 0 660 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5 xonali uy 2D fankoyl joylashuv rejasi">' +
+        '<defs>' +
+          '<marker id="arrBlue" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">' +
+            '<path d="M0,0 L6,3 L0,6 Z" fill="#0EA5E9"/>' +
+          '</marker>' +
+        '</defs>' +
+        '<!-- Corridor -->' +
+        '<rect x="380" y="255" width="75" height="145" fill="' + (STATE.dark ? 'rgba(15,23,42,0.7)' : '#F1F5F9') + '" stroke="' + (STATE.dark ? '#475569' : '#94A3B8') + '" stroke-width="1.5"/>' +
+        roomsSvg +
+        '<!-- Collector Cabinet -->' +
+        '<rect x="' + (colX - 24) + '" y="' + (colY - 12) + '" width="48" height="24" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>' +
+        '<text x="' + colX + '" y="' + (colY + 3) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FCD34D">Kollektor</text>' +
+        '<!-- Legend -->' +
+        '<g transform="translate(40, 412)">' +
+          '<rect x="0" y="0" width="16" height="8" rx="2" fill="#2563EB"/><text x="22" y="8" font-size="10.5" font-weight="700" fill="' + (STATE.dark ? '#CBD5E1' : '#334155') + '">H1/H2 Rom tagida (devordan 55 mm)</text>' +
+          '<rect x="225" y="0" width="16" height="8" rx="2" fill="rgba(14,165,233,0.25)" stroke="#0284C7" stroke-dasharray="3,2"/><text x="247" y="8" font-size="10.5" font-weight="700" fill="' + (STATE.dark ? '#CBD5E1' : '#334155') + '">H3 Shift ichida (vitraj)</text>' +
+          '<line x1="415" y1="4" x2="435" y2="4" stroke="#DC2626" stroke-width="2.5"/><line x1="438" y1="4" x2="458" y2="4" stroke="#0284C7" stroke-width="2.5"/><text x="464" y="8" font-size="10.5" font-weight="700" fill="' + (STATE.dark ? '#CBD5E1' : '#334155') + '">T1/T2 trassa</text>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+
+  function renderReja3dTab(sys) {
+    var rc = sys.roomCalcs.filter(function (x) { return x.room.id === STATE.activeRoomId; })[0] || sys.roomCalcs[0];
+    var r = rc.room;
+    var m = rc.model;
+
+    var roomChips = sys.roomCalcs.map(function (item) {
+      return '<button type="button" class="chip-btn' + (item.room.id === r.id ? ' on' : '') + '" data-sel-room="' + item.room.id + '" onclick="selectRoomFor2d3d(\'' + item.room.id + '\')">' + item.room.name.replace(' / Oshxona', '') + (item.room.vitraj ? ' (H3)' : '') + '</button>';
+    }).join('');
+
+    var placeRuleText = r.vitraj
+      ? 'Vitraj oyna oldida rom tagi bo‘lmagani uchun <b>H3 Shift Kanalli</b> fankoyl kirish/koridor gipsokarton shifti ichiga o‘rnatilib, havo panjarasi vitraj tomonga yo‘naltirilgan.'
+      : (r.units > 1
+        ? '2 ta derazali katta xonada yuklama teng bo‘linib, har ikkala deraza tagiga simmetrik <b>2 dona ' + m.id + '</b> qo‘yilgan (' + m.L + ' ≤ ' + r.winWidthMm + ' mm).'
+        : '1 ta derazali xonada fankoyl deraza o‘qining o‘rtasida, devordan 55 mm masofada turadi va 2 ta xrom rozetka orqali yashirin T1/T2 trassaga ulangan.');
+
+    return (
+      '<div class="page-hd">' +
+        '<div><h1 class="page-title">④ 2D Reja va 3D Xonada Joylashuv</h1>' +
+        '<div class="page-sub">Rejadagi xonani bosing — o‘ngda o‘sha xonaning 1:1 3D fankoyl modeli jonli ochiladi</div></div>' +
+        '<div class="chip-row">' + roomChips + '</div>' +
+      '</div>' +
+
+      '<div class="plan3d-grid">' +
+        '<div class="card" style="margin-bottom:0">' +
+          '<div class="card-hd"><div class="card-title">2D Uy Rejasi — Joylashuv qoidalari</div><span class="pill-badge">5 xona · Kollektorli</span></div>' +
+          '<div class="card-body">' +
+            '<div class="svg-stage" id="plan2dSvgWrap">' + build2DPlanSvg(sys) + '</div>' +
+            '<div style="margin-top:10px;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);font-size:12px" id="roomPlaceRule">' +
+              placeRuleText +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card" style="margin-bottom:0">' +
+          '<div class="card-hd">' +
+            '<div class="card-title" id="title3dCard">1:1 3D Ko‘rinish · ' + r.name + '</div>' +
+            '<div class="chip-row">' +
+              '<button type="button" class="cam-btn' + (STATE.viewMode3D === 'closed' ? ' on' : '') + '" onclick="set3dView(\'closed\')">Yopiq</button>' +
+              '<button type="button" class="cam-btn' + (STATE.viewMode3D === 'xray' ? ' on' : '') + '" onclick="set3dView(\'xray\')">Rentgen</button>' +
+              '<button type="button" class="cam-btn' + (STATE.viewMode3D === 'cutaway' ? ' on' : '') + '" onclick="set3dView(\'cutaway\')">Kesim</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="stage3d-wrap" id="stage3dWrap">' +
+              '<div id="canvas3d"></div>' +
+              '<div class="hud-3d">' +
+                '<div class="hud-3d-t" id="hud3dTitle">' + m.brand + ' ' + m.id + ' (' + m.chassis + ')</div>' +
+                '<div class="hud-3d-s" id="hud3dSub">' + (r.vitraj ? 'Shiftda gorizontal' : 'Rom tagida (pol)') + ' · ' + (r.pipeSide === 'right' ? 'O‘ng (R)' : 'Chap (L)') + ' ulanish · ' + (STATE.heatingConn === 'direct' ? 'Amerikanka' : (CLEAN_VALVE_NAMES[STATE.valveSeriesId] || 'HERZ TS-90-V') + ' + RL-5') + '</div>' +
+              '</div>' +
+              '<div class="cam-bar-3d">' +
+                '<button type="button" class="cam-btn' + (STATE.camPreset3D === 'iso' ? ' on' : '') + '" onclick="set3dCam(\'iso\')">Izo</button>' +
+                '<button type="button" class="cam-btn' + (STATE.camPreset3D === 'front' ? ' on' : '') + '" onclick="set3dCam(\'front\')">Old</button>' +
+                '<button type="button" class="cam-btn' + (STATE.camPreset3D === 'conn' ? ' on' : '') + '" onclick="set3dCam(\'conn\')">🔧 Podklyucheniye</button>' +
+                '<button type="button" class="cam-btn' + (STATE.camPreset3D === 'top' ? ' on' : '') + '" onclick="set3dCam(\'top\')">Tepa</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderSmetaTab(sys) {
+    var modelCounts = {};
+    sys.roomCalcs.forEach(function (rc) {
+      if (!rc.active) return;
+      var k = rc.model.id;
+      if (!modelCounts[k]) modelCounts[k] = { model: rc.model, qty: 0 };
+      modelCounts[k].qty += rc.unitCount;
+    });
+    var items = Object.keys(modelCounts).map(function (k) { return modelCounts[k]; });
+    var vName = CLEAN_VALVE_NAMES[STATE.valveSeriesId] || 'HERZ TS-90-V';
+    var pipe16M = sys.branches.filter(function (b) { return b.dnMm === 16; }).reduce(function (s, b) { return s + b.lenM * 2; }, 0);
+    var pipe20M = sys.branches.filter(function (b) { return b.dnMm === 20; }).reduce(function (s, b) { return s + b.lenM * 2; }, 0);
+
+    return (
+      '<div class="page-hd"><div><h1 class="page-title">Smeta — Fankoyl va armaturalar ro‘yxati</h1><div class="page-sub">Tanlangan modellar va gidravlika asosida avtomatik jamlanma</div></div>' +
+      '<button type="button" class="btn-ui primary" onclick="goTab(\'xulosa\')">Xulosaga o‘tish →</button></div>' +
+      '<div class="card"><div class="card-hd"><div class="card-title">Asosiy uskunalar spetsifikatsiyasi</div><span class="pill-badge good">' + sys.totalUnits + ' dona fankoyl</span></div>' +
+      '<div class="tbl-wrap"><table class="htab">' +
+        '<thead><tr><th>№</th><th>Pozitsiya nomi</th><th>Turi / Brend</th><th class="r">Soni / O‘lcham</th></tr></thead>' +
+        '<tbody>' +
+          items.map(function (it, i) {
+            return '<tr><td>' + (i + 1) + '</td><td><b>' + it.model.brand + ' ' + it.model.id + '</b> (' + it.model.L + '×' + it.model.H + '×' + it.model.D + ' mm)</td><td>' + it.model.chassis + ' · ' + it.model.motor + ' · G3/4"</td><td class="r"><b>' + it.qty + ' dona</b></td></tr>';
+          }).join('') +
+          '<tr><td>' + (items.length + 1) + '</td><td><b>' + (STATE.heatingConn === 'direct' ? 'G 3/4" Latun Amerikanka (Kollektordan)' : (vName + ' + HERZ RL-5 + SW30 Amerikanka')) + '</b></td><td>Ulanish tuguni</td><td class="r"><b>' + sys.branches.length + ' komplekt</b></td></tr>' +
+          (pipe16M > 0 ? '<tr><td>' + (items.length + 2) + '</td><td><b>PEX 16×2.0 quvur (T1 + T2)</b></td><td>Kollektordan xonalarga</td><td class="r"><b>' + Math.round(pipe16M) + ' m</b></td></tr>' : '') +
+          (pipe20M > 0 ? '<tr><td>' + (items.length + 3) + '</td><td><b>PEX 20×2.0 quvur (T1 + T2)</b></td><td>Katta yukli xonalar</td><td class="r"><b>' + Math.round(pipe20M) + ' m</b></td></tr>' : '') +
+        '</tbody>' +
+      '</table></div></div>'
+    );
+  }
+
+  function renderXulosaTab(sys) {
+    var allPowerOk = sys.roomCalcs.every(function (rc) { return !rc.active || rc.totalQW >= rc.needW; });
+    var allFitOk = sys.roomCalcs.every(function (rc) { return !rc.active || rc.fit.ok; });
+    return (
+      '<div class="page-hd"><div><h1 class="page-title">Xulosa — Muhandislik tekshiruvi</h1><div class="page-sub">Quvvat balansi, rom kengligiga sig‘ishi va gidravlik tayyorlik</div></div></div>' +
+      '<div class="kpi-row">' +
+        '<div class="kpi-card"><div class="kpi-k">Quvvat balansi</div><div class="kpi-v" style="color:' + (allPowerOk ? 'var(--good)' : 'var(--warn)') + '">' + (allPowerOk ? '✅ 100% Qoplaydi' : '⚠ Tekshiring') + '</div><div class="kpi-s">' + sys.totalFactW + ' Vt / ' + sys.totalNeedW + ' Vt</div></div>' +
+        '<div class="kpi-card"><div class="kpi-k">Gabarit va Joylashuv</div><div class="kpi-v" style="color:' + (allFitOk ? 'var(--good)' : 'var(--warn)') + '">' + (allFitOk ? '✅ Barchasi mos' : '⚠ Gabarit ogohlantirish') + '</div><div class="kpi-s">Rom tagi va H3 shift joylashuvi</div></div>' +
+        '<div class="kpi-card"><div class="kpi-k">Gidravlik tarmoq</div><div class="kpi-v">' + sys.pumpHeadKpa.toFixed(1) + ' kPa</div><div class="kpi-s">' + sys.branches.length + ' ta kollektor konturi</div></div>' +
+      '</div>'
+    );
+  }
+
+  // ===== THREE.JS 1:1 3D ENGINE =====
+  var scene3DState = {
+    ready: false,
+    THREE: window.THREE || null,
+    API: null,
+    scene: null,
+    camera: null,
+    renderer: null,
+    modelRoot: null,
+    floorMesh: null,
+    activeInstance: null,
+    needsRender: true,
+    isSoftwareGL: false,
+    orbit: { theta: 0.56, phi: 1.22, dist: 1.65, baseDist: 1.65, target: null, baseTarget: null }
+  };
+
+  function requestRender3D() { scene3DState.needsRender = true; }
+
+  function rebuildFloor3D() {
+    var st = scene3DState;
+    if (!st.scene || !st.THREE) return;
+    if (st.floorMesh) {
+      st.scene.remove(st.floorMesh);
+      if (st.floorMesh.geometry) st.floorMesh.geometry.dispose();
+      if (st.floorMesh.material) st.floorMesh.material.dispose();
+      st.floorMesh = null;
+    }
+    var THREE = st.THREE;
+    var mat = new THREE.MeshStandardMaterial({
+      color: STATE.dark ? 0x1e293b : 0xb8c2cf,
+      roughness: 0.88,
+      metalness: 0.04
+    });
+    var fm = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 4.0), mat);
+    fm.rotation.x = -Math.PI / 2;
+    fm.position.y = -0.002;
+    fm.receiveShadow = true;
+    st.scene.add(fm);
+    st.floorMesh = fm;
+  }
+
+  function updateCamera3D() {
+    var st = scene3DState;
+    if (!st.camera || !st.orbit.target) return;
+    var o = st.orbit;
+    var x = o.target.x + o.dist * Math.sin(o.phi) * Math.sin(o.theta);
+    var y = o.target.y + o.dist * Math.cos(o.phi);
+    var z = o.target.z + o.dist * Math.sin(o.phi) * Math.cos(o.theta);
+    st.camera.position.set(x, y, z);
+    st.camera.lookAt(o.target);
+    requestRender3D();
+  }
+
+  function applyCamPreset3D(preset, room, model) {
+    var st = scene3DState;
+    var o = st.orbit;
+    if (o.baseTarget) o.target.copy(o.baseTarget);
+    o.dist = o.baseDist;
+    if (preset === 'iso') { o.theta = 0.56; o.phi = 1.22; }
+    else if (preset === 'front') { o.theta = 0.0; o.phi = Math.PI / 2 - 0.16; }
+    else if (preset === 'top') { o.theta = 0.0; o.phi = 0.16; }
+    else if (preset === 'conn') {
+      var sSign = room.pipeSide === 'right' ? -1 : 1;
+      var cX = -sSign * (model.chassis === 'H3' ? (model.L * 0.0005 + 0.045) : (model.L * 0.0005 - 0.075));
+      var cY = room.vitraj ? (model.D * 0.0005) : (model.H * 0.00054);
+      o.target.set(cX, cY, -(model.D * 0.00022));
+      o.theta = -sSign * 1.12;
+      o.phi = room.vitraj ? 1.32 : 1.18;
+      o.dist = Math.max(0.42, o.baseDist * 0.42);
+    }
+    updateCamera3D();
+  }
+
+  function ensureThreeMounted(sys) {
+    var wrap = document.getElementById('stage3dWrap');
+    var canvasHost = document.getElementById('canvas3d');
+    if (!wrap || !canvasHost || !window.THREE || !window.HvacFankoyl3D) return;
+    var THREE = window.THREE;
+    var st = scene3DState;
+
+    if (!st.ready) {
+      st.THREE = THREE;
+      st.API = window.HvacFankoyl3D.create(THREE);
+      st.scene = new THREE.Scene();
+      st.camera = new THREE.PerspectiveCamera(34, 1, 0.01, 40);
+      st.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      try {
+        var glC = st.renderer.getContext();
+        var dbg = glC && glC.getExtension('WEBGL_debug_renderer_info');
+        var glR = dbg ? String(glC.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(glC.getParameter(glC.RENDERER) || '');
+        st.isSoftwareGL = /swiftshader|llvmpipe|software/i.test(glR);
+      } catch (e) {}
+      st.renderer.setPixelRatio(st.isSoftwareGL ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      st.renderer.shadowMap.enabled = true;
+      st.renderer.shadowMap.type = st.isSoftwareGL ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+      if (THREE.sRGBEncoding) st.renderer.outputEncoding = THREE.sRGBEncoding;
+      st.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      st.renderer.toneMappingExposure = 0.98;
+      st.renderer.domElement.style.display = 'block';
+      st.renderer.domElement.style.width = '100%';
+      st.renderer.domElement.style.height = '100%';
+
+      st.modelRoot = new THREE.Group();
+      st.scene.add(st.modelRoot);
+
+      // Balanced studio lights
+      st.scene.add(new THREE.HemisphereLight(0xf8fafc, 0x64748b, 0.85));
+      var keyL = new THREE.DirectionalLight(0xfffaf0, 1.15);
+      keyL.position.set(2.4, 3.6, 2.8);
+      keyL.castShadow = true;
+      keyL.shadow.mapSize.set(1024, 1024);
+      st.scene.add(keyL);
+      var fillL = new THREE.DirectionalLight(0xdbeafe, 0.55);
+      fillL.position.set(-2.6, 1.8, 1.8);
+      st.scene.add(fillL);
+
+      st.orbit.target = new THREE.Vector3(0, 0.25, 0);
+      st.orbit.baseTarget = new THREE.Vector3(0, 0.25, 0);
+      rebuildFloor3D();
+      st.ready = true;
+
+      var lastT = performance.now(), lastSpin = 0;
+      function anim(now) {
+        requestAnimationFrame(anim);
+        var dt = Math.min(0.05, (now - lastT) * 0.001);
+        lastT = now;
+        if (STATE.activeTab === 'reja_3d' && STATE.spinFans && st.activeInstance && (!st.isSoftwareGL || (now - lastSpin) >= 120)) {
+          lastSpin = now;
+          st.activeInstance.animate(dt, STATE.speed);
+          st.needsRender = true;
+        }
+        if (STATE.activeTab === 'reja_3d' && st.needsRender) {
+          st.needsRender = false;
+          st.renderer.render(st.scene, st.camera);
+        }
+      }
+      requestAnimationFrame(anim);
+    }
+
+    if (st.renderer.domElement.parentNode !== canvasHost) {
+      canvasHost.innerHTML = '';
+      canvasHost.appendChild(st.renderer.domElement);
+      // Bind orbit mouse drag
+      var dragging = false, px = 0, py = 0;
+      canvasHost.onmousedown = function (e) { dragging = true; px = e.clientX; py = e.clientY; };
+      window.addEventListener('mouseup', function () { dragging = false; });
+      window.addEventListener('mousemove', function (e) {
+        if (!dragging || STATE.activeTab !== 'reja_3d') return;
+        st.orbit.theta -= (e.clientX - px) * 0.008;
+        st.orbit.phi = Math.max(0.12, Math.min(Math.PI - 0.12, st.orbit.phi - (e.clientY - py) * 0.008));
+        px = e.clientX; py = e.clientY;
+        updateCamera3D();
+      });
+    }
+
+    var rect = wrap.getBoundingClientRect();
+    var w = Math.max(220, Math.floor(rect.width)), h = Math.max(220, Math.floor(rect.height));
+    st.camera.aspect = w / h;
+    st.camera.updateProjectionMatrix();
+    st.renderer.setSize(w, h, true);
+
+    var rc = sys.roomCalcs.filter(function (x) { return x.room.id === STATE.activeRoomId; })[0] || sys.roomCalcs[0];
+    var r = rc.room, m = rc.model;
+    if (st.activeInstance) {
+      st.modelRoot.remove(st.activeInstance.root);
+      st.activeInstance.dispose();
+      st.activeInstance = null;
+    }
+    st.activeInstance = st.API.createModel({
+      model: m,
+      brandMode: m.brand,
+      viewMode: STATE.viewMode3D,
+      mount: (r.vitraj || m.chassis === 'H3') ? 'ceiling' : 'floor',
+      pipeSide: r.pipeSide,
+      showTrassa: true,
+      heatingConn: STATE.heatingConn,
+      showOpora: m.chassis === 'H2' && !r.vitraj && r.sillMm >= 620,
+      tempC: r.tRoom,
+      speed: STATE.speed
+    });
+    st.modelRoot.add(st.activeInstance.root);
+
+    var bb = new THREE.Box3().setFromObject(st.modelRoot);
+    var sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+    bb.getSize(sz); bb.getCenter(ctr);
+    st.orbit.baseTarget = ctr.clone();
+    var vFov = 34 * Math.PI / 180;
+    var hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * Math.max(0.75, st.camera.aspect));
+    var fitDist = Math.max(0.72, Math.max((sz.x * 1.18) / (2 * Math.tan(hFov * 0.5)), (sz.y * 1.45) / (2 * Math.tan(vFov * 0.5))) * 1.08);
+    st.orbit.baseDist = fitDist;
+    if (st.floorMesh) st.floorMesh.position.y = bb.min.y - (r.vitraj || m.chassis === 'H3' ? 0.34 : 0.002);
+    applyCamPreset3D(STATE.camPreset3D, r, m);
+    st.renderer.render(st.scene, st.camera);
+  }
+
+  window.set3dView = function (vm) {
+    STATE.viewMode3D = vm;
+    renderAll();
+  };
+  window.set3dCam = function (p) {
+    STATE.camPreset3D = p;
+    var sys = computeSystem();
+    var rc = sys.roomCalcs.filter(function (x) { return x.room.id === STATE.activeRoomId; })[0] || sys.roomCalcs[0];
+    document.querySelectorAll('.cam-bar-3d .cam-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('onclick').indexOf("'" + p + "'") >= 0);
+    });
+    applyCamPreset3D(p, rc.room, rc.model);
+    if (scene3DState.ready) scene3DState.renderer.render(scene3DState.scene, scene3DState.camera);
+  };
+
+  function update2d3dPanels() {
+    var sys = computeSystem();
+    var root = document.getElementById('workspaceRoot');
+    root.innerHTML = renderReja3dTab(sys);
+    ensureThreeMounted(sys);
+  }
+
+  // ===== MASTER RENDER =====
+  function renderAll() {
+    var sys = computeSystem();
+    renderNavigation();
+
+    var navSum = document.getElementById('navSummary');
+    if (navSum) {
+      navSum.innerHTML =
+        '<div><b>5 xona · 114 m²</b></div>' +
+        '<div>Fankoyllar: <b>' + sys.totalUnits + ' dona</b> (' + sys.totalFactW + ' Vt)</div>' +
+        '<div>Suv: <b>' + STATE.T_pod + '/' + STATE.T_obr + ' °C</b> · ' + Math.round(sys.totalFlowKgh) + ' kg/soat</div>' +
+        '<div>Nasos: <b>' + sys.pumpHeadKpa.toFixed(1) + ' kPa</b></div>';
+    }
+
+    var ws = document.getElementById('workspaceRoot');
+    if (STATE.activeTab === 'loyiha') ws.innerHTML = renderLoyihaTab(sys);
+    else if (STATE.activeTab === 'xonalar') ws.innerHTML = renderXonalarTab(sys);
+    else if (STATE.activeTab === 'fankoyl') ws.innerHTML = renderFankoylTab(sys);
+    else if (STATE.activeTab === 'fankoyl_gidr') ws.innerHTML = renderGidravlikaTab(sys);
+    else if (STATE.activeTab === 'reja_3d') {
+      ws.innerHTML = renderReja3dTab(sys);
+      ensureThreeMounted(sys);
+    }
+    else if (STATE.activeTab === 'smeta') ws.innerHTML = renderSmetaTab(sys);
+    else if (STATE.activeTab === 'xulosa') ws.innerHTML = renderXulosaTab(sys);
+    else ws.innerHTML = renderSimpleRefTab(STATE.activeTab, sys);
+
+    if (STATE.modal) renderModal();
+  }
+
+  window.__FANKOYL_ILOVA_MAKET__ = {
+    STATE: STATE,
+    computeSystem: computeSystem,
+    goTab: window.goTab,
+    setAppState: setAppState,
+    openFankoylModal: window.openFankoylModal,
+    openValveModal: window.openValveModal,
+    selectRoomFor2d3d: window.selectRoomFor2d3d
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
