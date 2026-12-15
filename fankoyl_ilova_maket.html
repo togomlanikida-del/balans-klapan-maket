@@ -388,10 +388,23 @@
   function roomNeedW(r) { return Math.max(0, (r.qFull || 0) - (r.qUfh || 0)); }
 
   function hasAnyFankoyl() {
-    if (P.radType === 'fankoyl') return true;
     return P.rooms.some(function (r) {
       return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; });
     });
+  }
+
+  function syncTopRadTypeIfNoFk() {
+    if (!hasAnyFankoyl() && P.radType === 'fankoyl') {
+      var fallback = 'panel';
+      P.rooms.some(function (r) {
+        if (r.noRad) return false;
+        return r.emitters.some(function (e) {
+          if (e.type !== 'fankoyl') { fallback = e.type; return true; }
+          return false;
+        });
+      });
+      P.radType = fallback;
+    }
   }
 
   function enforceFankoylTempLimit(mode, enteredRaw) {
@@ -419,7 +432,7 @@
     if (isFinite(ret) && ret > 54) {
       P.radReturn = Math.min(45, Math.max(20, P.radSupply - 10));
       if (mode === 'input' && !changed) {
-        P.tempClampMsg = '🔒 Fankoylda obratka harorati 54°C dan oshmasligi kerak (45°C ga tushirildi).';
+        P.tempClampMsg = '🔒 Fankoylda obratka harorati 54°C dan oshmasligi kerak (' + P.radReturn + '°C ga tushirildi).';
       }
       changed = true;
     }
@@ -651,7 +664,8 @@
 
   window.setRoomNoRad = function (ri, off) {
     P.rooms[ri].noRad = !!off;
-    enforceFankoylTempLimit('switch');
+    syncTopRadTypeIfNoFk();
+    enforceFankoylTempLimit(off ? 'clean' : 'switch');
     render();
   };
 
@@ -660,8 +674,7 @@
     P.rooms[ri].emitters[ei].modelId = null;
     if (t === 'panel') P.rooms[ri].emitters[ei].ptype = null;
     if (t === 'seksiya') P.rooms[ri].emitters[ei].seksN = null;
-    var anyActiveFk = P.rooms.some(function (r) { return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; }); });
-    if (!anyActiveFk && P.radType === 'fankoyl' && t !== 'fankoyl') P.radType = t;
+    syncTopRadTypeIfNoFk();
     enforceFankoylTempLimit(t === 'fankoyl' ? 'switch' : 'clean');
     render();
   };
@@ -692,6 +705,8 @@
     var r = P.rooms[ri];
     if (r.emitters.length > 1) r.emitters.splice(ei, 1);
     else r.noRad = true;
+    syncTopRadTypeIfNoFk();
+    enforceFankoylTempLimit('clean');
     render();
   };
 
