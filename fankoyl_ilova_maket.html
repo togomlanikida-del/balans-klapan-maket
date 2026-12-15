@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HVAC PRO AI — Fankoyl tartibi (Radiator ichida vs Alohida bo‘lim)</title>
+<title>HVAC PRO AI — Radiator bo‘limida 5-tur: Fankoyl</title>
 <style>
   /* ===== 1. JONLI ILOVA (index.html) TVP-THEME TOKENLARI — 1:1 ===== */
   :root{
@@ -52,23 +52,7 @@
   *,*::before,*::after{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);font-variant-numeric:tabular-nums;overflow-x:clip;}
 
-  /* ===== 2. SOLISHTIRISH KALITI BAR (Faqat maket uchun tepada ixcham kalit) ===== */
-  .mk-switch-bar{
-    background:var(--primary); color:#fff;
-    padding:7px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-    font-size:12.5px;
-  }
-  [data-theme="dark"] .mk-switch-bar{background:#0E2149; border-bottom:1px solid var(--border);}
-  .mk-sw-lbl{font-weight:700; display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
-  .mk-sw-group{display:inline-flex; gap:4px; background:rgba(255,255,255,.14); padding:3px; border-radius:8px; flex-wrap:wrap;}
-  .mk-sw-btn{
-    border:0; background:transparent; color:rgba(255,255,255,.86);
-    font-family:inherit; font-size:12px; font-weight:600; padding:5px 11px; border-radius:6px; cursor:pointer;
-    white-space:nowrap;
-  }
-  .mk-sw-btn.on{background:#fff; color:#16306F; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.18);}
-
-  /* ===== 3. JONLI ILOVA ASOSIY QOBIG'I (.app, .head, .nav, .body) ===== */
+  /* ===== 2. JONLI ILOVA ASOSIY QOBIG'I (.app, .head, .nav, .body) ===== */
   .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--surface);}
   .head{padding:10px 18px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);}
   .hbrand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;overflow:hidden;}
@@ -114,16 +98,15 @@
 
   .grid2,.grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;}
+  .grid5 .radtb{padding:8px 6px;gap:6px;font-size:12.5px;}
+  .grid5 .radtb img{width:34px;height:28px;}
   @media (max-width:720px){
     .grid5{grid-template-columns:1fr 1fr;}
     .grid3{grid-template-columns:1fr;}
     .fk-speed-grid{grid-template-columns:repeat(3,1fr);}
   }
   @media (max-width:600px){
-    .mk-switch-bar{padding:7px 10px;}
-    .mk-sw-group{display:flex;width:100%;}
-    .mk-sw-btn{flex:1 1 100%;white-space:normal;text-align:left;line-height:1.3;}
     .row2{flex-direction:column;}
     .head{padding:9px 12px 10px;}
     .tvp-logo{width:112px;height:32px;}
@@ -174,8 +157,8 @@
         radial-gradient(620px 340px at 88% 10%, var(--tvp-aura-b), transparent 74%);
       background-repeat:no-repeat;
     }
-    .app[data-tab="rad"],.app[data-tab="fankoyl"]{--tvp-aura-a:rgba(37,99,235,.085);--tvp-aura-b:rgba(14,165,233,.055);}
-    .app[data-tab="radg"],.app[data-tab="fankoyl_gidr"]{--tvp-aura-a:rgba(13,148,136,.08);--tvp-aura-b:rgba(6,182,212,.055);}
+    .app[data-tab="rad"]{--tvp-aura-a:rgba(37,99,235,.085);--tvp-aura-b:rgba(14,165,233,.055);}
+    .app[data-tab="radg"]{--tvp-aura-a:rgba(13,148,136,.08);--tvp-aura-b:rgba(6,182,212,.055);}
     .grid4{grid-template-columns:repeat(4,1fr);}
   }
 
@@ -246,17 +229,6 @@
 </style>
 </head>
 <body>
-
-<div class="mk-switch-bar">
-  <div class="mk-sw-lbl">
-    <span>🔄 Maket solishtirish (100% hozirgi ilova ko‘rinishida):</span>
-    <div class="mk-sw-group" role="tablist" aria-label="Joylashtirish varianti">
-      <button type="button" class="mk-sw-btn on" data-var="ichida" onclick="setVariant('ichida')">1-variant: Radiator bo‘limi ICHIDA (tavsiya)</button>
-      <button type="button" class="mk-sw-btn" data-var="alohida" onclick="setVariant('alohida')">2-variant: Chap menyuda ALOHIDA Fankoyl bo‘limi</button>
-    </div>
-  </div>
-  <div style="font-size:11.5px;opacity:.9">5 xonali uy · 4 xona Fankoyl + 1 xona Hammom (Qovurg‘ali)</div>
-</div>
 
 <div class="app" id="appRoot" data-tab="rad">
   <div class="head">
@@ -329,16 +301,15 @@
   };
 
   var P = {
-    variant: 'ichida',   // 'ichida' (1-variant) | 'alohida' (2-variant)
-    tab: 'rad',           // 'loyiha' | 'xona' | 'iss' | 'ufh' | 'kol' | 'rad' | 'radg' | 'fankoyl' | 'fankoyl_gidr' | 'bak' | 'gs' | 'xul'
+    tab: 'rad',           // 'loyiha' | 'xona' | 'iss' | 'ufh' | 'kol' | 'rad' | 'radg' | 'bak' | 'gs' | 'xul'
     dark: false,
     radSupply: 50,
     radReturn: 40,
-    radGroup: 'fankoyl',  // 'radiator' | 'fankoyl' (1-variant tepa guruh tugmasi)
     radType: 'fankoyl',   // 'panel' | 'seksiya' | 'vertikal' | 'konvektor' | 'fankoyl'
     radPtype: '22',
     radKtype: 'nk',
     radKran: 'burchakli',
+    seksiyaMax: 15,
     fkChassis: 'H2',      // 'H1' | 'H2' | 'H3'
     fkBrand: 'MDV',       // 'MDV' | 'Midea'
     fkSpeed: 'M',         // 'L' | 'M' | 'H'
@@ -415,22 +386,6 @@
   function roomNeedW(r) { return Math.max(0, (r.qFull || 0) - (r.qUfh || 0)); }
 
   function getNavList() {
-    if (P.variant === 'alohida') {
-      return [
-        ['loyiha', 'Loyiha'],
-        ['xona', 'Xonalar'],
-        ['iss', 'Issiqlik'],
-        ['ufh', 'Issiq pol'],
-        ['kol', 'Issiq pol gidravlika'],
-        ['rad', 'Radiator'],
-        ['radg', 'Rad. gidravlika'],
-        ['fankoyl', 'Fankoyl'],
-        ['fankoyl_gidr', 'Fankoyl gidravlika'],
-        ['bak', 'Kengayish baki'],
-        ['gs', "Gidravlik bo'luvchi"],
-        ['xul', 'Xulosa']
-      ];
-    }
     return [
       ['loyiha', 'Loyiha'],
       ['xona', 'Xonalar'],
@@ -506,19 +461,20 @@
       };
     }
     if (e.type === 'seksiya') {
-      // Standard Al 500/80 (~195 W @ ΔT=70K -> scale by (dt/70)^1.3)
       var hS = e.seksH || 500;
       var nomPerSec = hS === 350 ? 138 : (hS === 600 ? 220 : 195);
       var wPerSec = nomPerSec * Math.pow(dt / 70, 1.3);
-      var n = e.seksN ? e.seksN : Math.max(4, Math.min(15, Math.ceil(qe / Math.max(1, wPerSec))));
+      var sMax = Math.max(4, parseInt(P.seksiyaMax, 10) || 15);
+      var n = e.seksN ? e.seksN : Math.max(4, Math.min(30, Math.ceil(qe / Math.max(1, wPerSec))));
       var W = Math.round(n * wPerSec);
+      var splitNote = (!e.seksN && n > sMax) ? (' (' + Math.ceil(n / sMax) + ' dona × ' + Math.ceil(n / Math.ceil(n / sMax)) + ' sek.)') : '';
       var Lmm = n * 80 + 25;
       var dT = Math.max(1, radSup() - radRet());
       var gKgh = Math.round((W / 1000) * 860 / dT);
       return {
-        W: W, kind: "Qovurg'ali radiator", spec: hS + ' mm · ' + n + ' seksiya (' + Lmm + ' mm)',
+        W: W, kind: "Qovurg'ali radiator", spec: hS + ' mm · ' + n + ' seksiya (' + Lmm + ' mm)' + splitNote,
         gKgh: gKgh, dpCoilKpa: 0, Lmm: Lmm, seksN: n, seksH: hS,
-        warn: (wMm && Lmm > wMm) ? ('Derazadan uzun: ' + Lmm + ' > ' + wMm + ' mm') : ''
+        warn: (wMm && Lmm > wMm && !splitNote) ? ('Derazadan uzun: ' + Lmm + ' > ' + wMm + ' mm') : ''
       };
     }
     if (e.type === 'panel') {
@@ -541,10 +497,13 @@
       return { W: Wv, kind: 'Vertikal radiator', spec: 'T2 · ' + el + ' element · 1800 mm', gKgh: Math.round((Wv / 1000) * 860 / dTv), dpCoilKpa: 0, Lmm: el * 45, warn: '' };
     }
     // konvektor
-    var lenK = Math.max(1000, Math.min(2400, Math.ceil((qe / (1250 * Math.pow(dt / 50, 1.35))) * 5) * 200));
-    var Wk = Math.round((lenK / 1000) * 1250 * Math.pow(dt / 50, 1.35));
+    var kModel = e.ktype || P.radKtype || 'nk';
+    var kMult = kModel === '190' ? 1.55 : (kModel === 'nano' ? 1.25 : 1.0);
+    var kLabel = kModel === '190' ? 'Katherm QK' : (kModel === 'nano' ? 'Katherm QK nano' : 'Katherm NK');
+    var lenK = Math.max(1000, Math.min(2400, Math.ceil((qe / (1250 * kMult * Math.pow(dt / 50, 1.35))) * 5) * 200));
+    var Wk = Math.round((lenK / 1000) * 1250 * kMult * Math.pow(dt / 50, 1.35));
     var dTk = Math.max(1, radSup() - radRet());
-    return { W: Wk, kind: 'Konvektor · ' + P.radKtype, spec: 'Katherm · ' + lenK + ' mm', gKgh: Math.round((Wk / 1000) * 860 / dTk), dpCoilKpa: 0, Lmm: lenK, warn: '' };
+    return { W: Wk, kind: 'Konvektor · ' + kLabel, spec: kLabel + ' · ' + lenK + ' mm', gKgh: Math.round((Wk / 1000) * 860 / dTk), dpCoilKpa: 0, Lmm: lenK, warn: '' };
   }
 
   // ===== GLOBAL STATE MUTATORS =====
@@ -557,13 +516,6 @@
     }
     render();
   };
-  window.setVariant = function (v) {
-    P.variant = v;
-    if (v === 'ichida' && (P.tab === 'fankoyl' || P.tab === 'fankoyl_gidr')) P.tab = 'rad';
-    if (v === 'alohida' && P.tab === 'rad') P.tab = 'fankoyl';
-    if (v === 'alohida' && P.tab === 'radg') P.tab = 'fankoyl_gidr';
-    render();
-  };
   window.goTab = function (id) { P.tab = id; render(); };
   window.toggleTheme = function () {
     P.dark = !P.dark;
@@ -572,28 +524,37 @@
     if (scene3DState.ready) { rebuildFloor3D(); requestRender3D(); }
   };
 
-  window.setRadGroup = function (grp) {
-    P.radGroup = grp;
-    if (grp === 'fankoyl') {
-      P.radType = 'fankoyl';
-      P.rooms.forEach(function (r) {
-        if (!r.wet) r.emitters.forEach(function (e) { e.type = 'fankoyl'; });
-      });
-    } else {
-      if (P.radType === 'fankoyl') P.radType = 'panel';
-      P.rooms.forEach(function (r) {
-        if (!r.wet) r.emitters.forEach(function (e) { e.type = P.radType; });
-      });
-    }
-    render();
-  };
-
   window.setRadGlobal = function (t) {
     P.radType = t;
-    P.radGroup = (t === 'fankoyl') ? 'fankoyl' : 'radiator';
     P.rooms.forEach(function (r) {
       if (!r.wet) r.emitters.forEach(function (e) { e.type = t; e.modelId = null; });
     });
+    render();
+  };
+  window.setRadPtypeGlobal = function (pt) {
+    P.radPtype = pt;
+    P.rooms.forEach(function (r) {
+      r.emitters.forEach(function (e) { if (e.type === 'panel') e.ptype = pt; });
+    });
+    render();
+  };
+  window.setRadKtypeGlobal = function (kt) {
+    P.radKtype = kt;
+    P.rooms.forEach(function (r) {
+      r.emitters.forEach(function (e) { if (e.type === 'konvektor') e.ktype = kt; });
+    });
+    render();
+  };
+  window.setRadKranGlobal = function (kr) {
+    P.radKran = kr;
+    P.rooms.forEach(function (r) {
+      r.emitters.forEach(function (e) { if (e.type !== 'fankoyl') e.kran = kr; });
+    });
+    render();
+  };
+  window.setSeksiyaMax = function (v) {
+    var n = parseInt(v, 10);
+    if (isFinite(n) && n >= 4 && n <= 30) P.seksiyaMax = n;
     render();
   };
 
@@ -633,6 +594,7 @@
     else if (field === 'seksH') { e.seksH = parseInt(val, 10) || 500; e.seksN = null; }
     else if (field === 'seksN') { var n = parseInt(val, 10); e.seksN = (n > 0 && n <= 30) ? n : null; }
     else if (field === 'ptype') e.ptype = val;
+    else if (field === 'ktype') e.ktype = val;
     render();
   };
 
@@ -678,12 +640,10 @@
   };
 
   // ===== 1:1 radSozlama() + radXona() RENDERER =====
-  function renderSozlama(mode) {
-    // mode: 'rad' (1-variant) | 'rad_only' (2-variant Radiator) | 'fankoyl_only' (2-variant Fankoyl)
-    var secTitle = mode === 'fankoyl_only' ? 'Fankoyl' : 'Radiator';
+  function renderSozlama() {
     var dT = radSup() - radRet();
     var hasAnyFk = P.rooms.some(function (r) { return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; }); });
-    var h = '<div class="sec">' + secTitle + '</div>';
+    var h = '<div class="sec">Radiator</div>';
     h += '<div class="lbl">Kontur harorati</div>';
     h += '<div class="row2"><div><div class="lbl" style="font-size:12px;">Podacha (borish), °C</div><input type="text" inputmode="decimal" id="inpPod" value="' + radSup() + '" onchange="setKonturTemp(\'pod\',this.value)"></div>' +
          '<div><div class="lbl" style="font-size:12px;">Obratka (qaytish), °C</div><input type="text" inputmode="decimal" id="inpObr" value="' + radRet() + '" onchange="setKonturTemp(\'obr\',this.value)"></div></div>';
@@ -692,42 +652,48 @@
     } else {
       h += '<div class="note" style="margin-top:4px;margin-bottom:10px;">O‘rtacha suv harorati: <b>' + radMean().toFixed(1) + '°C</b> (Δt = ' + dT + '°C).</div>';
     }
-    if (hasAnyFk && radSup() > 60 && mode !== 'rad_only') {
+    if (hasAnyFk && radSup() > 60) {
       h += '<div class="warn" style="margin-bottom:10px;">⚠️ Fankoyl uchun tavsiya etilgan suv harorati 45–60°C (joriy: ' + radSup() + '°C).</div>';
     }
 
-    if (mode === 'rad') {
-      h += '<div class="lbl" style="margin-bottom:4px;">Umumiy isitgich turi (hamma xonaga)</div>';
-      h += '<div class="grid2" style="margin-bottom:8px;">' +
-           '<button type="button" class="tb ' + (P.radGroup === 'radiator' ? 'on' : '') + '" onclick="setRadGroup(\'radiator\')">♨️ Radiatorlar (4 tur: Panel · Qovurg‘ali · Vertikal · Konvektor)</button>' +
-           '<button type="button" class="tb ' + (P.radGroup === 'fankoyl' ? 'on' : '') + '" onclick="setRadGroup(\'fankoyl\')">❄️ Fankoyl (MDV · Midea · n=1.4)</button>' +
-           '</div>';
+    h += '<div class="lbl" style="margin-bottom:4px;">Umumiy radiator turi (hamma xonaga)</div>';
+    h += '<div class="grid5" style="margin-bottom:10px;">' +
+      [['panel', 'Panel', RAD_IMG.panel], ['seksiya', "Qovurg'ali", RAD_IMG.seksiya], ['vertikal', 'Vertikal', RAD_IMG.vertikal], ['konvektor', 'Konvektor', RAD_IMG.konvektor], ['fankoyl', 'Fankoyl', FANKOYL_IMG[P.fkChassis || 'H2']]].map(function (t) {
+        return '<button type="button" class="tb radtb ' + (P.radType === t[0] ? 'on' : '') + '" onclick="setRadGlobal(\'' + t[0] + '\')"><img src="' + t[2] + '" alt=""><span>' + t[1] + '</span></button>';
+      }).join('') +
+    '</div>';
 
-      if (P.radGroup === 'radiator') {
-        h += '<div class="grid4" style="margin-bottom:10px;">' +
-          [['panel', 'Panel'], ['seksiya', "Qovurg'ali"], ['vertikal', 'Vertikal'], ['konvektor', 'Konvektor']].map(function (t) {
-            return '<button type="button" class="tb radtb ' + (P.radType === t[0] ? 'on' : '') + '" onclick="setRadGlobal(\'' + t[0] + '\')"><img src="' + (RAD_IMG[t[0]] || '') + '" alt=""><span>' + t[1] + '</span></button>';
-          }).join('') +
-        '</div>';
-      }
-    } else if (mode === 'rad_only') {
-      h += '<div class="lbl" style="margin-bottom:4px;">Radiator turi (4 tur)</div>';
-      h += '<div class="grid4" style="margin-bottom:10px;">' +
-        [['panel', 'Panel'], ['seksiya', "Qovurg'ali"], ['vertikal', 'Vertikal'], ['konvektor', 'Konvektor']].map(function (t) {
-          return '<button type="button" class="tb radtb ' + (P.radType === t[0] ? 'on' : '') + '" onclick="setRadGlobal(\'' + t[0] + '\')"><img src="' + (RAD_IMG[t[0]] || '') + '" alt=""><span>' + t[1] + '</span></button>';
+    if (P.radType === 'panel') {
+      var gp = P.radPtype || '22';
+      h += '<div class="lbl" style="margin-bottom:4px;"><span>Umumiy panel turi (hamma xonaga)</span></div>';
+      h += '<div class="grid3" style="margin-bottom:10px;">' +
+        [['11', 'Tip 11', '1 panel · 1 qanot'], ['22', 'Tip 22', '2 panel · 2 qanot'], ['33', 'Tip 33', '3 panel · 3 qanot']].map(function (it) {
+          return '<button type="button" class="tb ' + (gp === it[0] ? 'on' : '') + '" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9px 8px;gap:3px;" onclick="setRadPtypeGlobal(\'' + it[0] + '\')"><div style="font-weight:700">' + it[1] + '</div><div style="font-size:11px;opacity:.8">' + it[2] + '</div></button>';
         }).join('') +
       '</div>';
-    }
-
-    if (mode === 'fankoyl_only' || (mode === 'rad' && P.radGroup === 'fankoyl')) {
-      h += '<div class="lbl" style="margin-bottom:4px;"><span>Fankoyl turi, brendi va tezligi (hamma xonaga)</span></div>';
+    } else if (P.radType === 'seksiya') {
+      h += '<div class="lbl" style="margin-bottom:4px;"><span>Bitta radiatorda eng ko‘p seksiya</span></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+          '<input id="seksiyaMaxInp" type="text" inputmode="decimal" value="' + P.seksiyaMax + '" onchange="setSeksiyaMax(this.value)" style="width:64px;text-align:center;">' +
+          '<span style="font-size:12px;color:var(--text-muted);">Standart — 15. Undan ko‘p bo‘lsa, radiator bir nechta teng radiatorga bo‘linadi.</span>' +
+        '</div>';
+    } else if (P.radType === 'konvektor') {
+      var gk = P.radKtype || 'nk';
+      h += '<div class="lbl" style="margin-bottom:4px;"><span>Umumiy konvektor modeli (hamma xonaga)</span></div>';
+      h += '<div class="grid3" style="margin-bottom:10px;">' +
+        [['nk', 'Katherm NK', 'Bez ventilyatorli'], ['190', 'Katherm QK', 'Ventilyatorli (EC)'], ['nano', 'Katherm QK nano', 'O‘ta ixcham ventilyatorli']].map(function (it) {
+          return '<button type="button" class="tb ' + (gk === it[0] ? 'on' : '') + '" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9px 8px;gap:3px;" onclick="setRadKtypeGlobal(\'' + it[0] + '\')"><div style="font-weight:700">' + it[1] + '</div><div style="font-size:11px;opacity:.8">' + it[2] + '</div></button>';
+        }).join('') +
+      '</div>';
+    } else if (P.radType === 'fankoyl') {
+      h += '<div class="lbl" style="margin-bottom:4px;"><span>Umumiy fankoyl turi (hamma xonaga)</span></div>';
       h += '<div class="grid3" style="margin-bottom:8px;">' +
         [['H1', 'H1 · Ochiq korpus', 'Rom tagi (pol / devor)'], ['H2', 'H2 · Ultra-yupqa', '495×200 mm · Past rom tagi'], ['H3', 'H3 · Shift kanalli', 'Vitraj / gipsokarton shift']].map(function (c) {
           return '<button type="button" class="tb radtb ' + (P.fkChassis === c[0] ? 'on' : '') + '" style="justify-content:flex-start;text-align:left;padding:8px 10px;" onclick="setFkGlobal({fkChassis:\'' + c[0] + '\'})"><img src="' + FANKOYL_IMG[c[0]] + '" alt=""><div><div style="font-weight:700">' + c[1] + '</div><div style="font-size:11px;opacity:.8">' + c[2] + '</div></div></button>';
         }).join('') +
       '</div>';
       h += '<div class="row2" style="margin-bottom:12px;">' +
-        '<div><div class="lbl" style="font-size:12px;">Asosiy brend</div><div class="grid2">' +
+        '<div><div class="lbl" style="font-size:12px;">Brend (MDV / Midea)</div><div class="grid2">' +
           '<button type="button" class="tb ' + (P.fkBrand === 'MDV' ? 'on' : '') + '" onclick="setFkGlobal({fkBrand:\'MDV\'})">MDV (36)</button>' +
           '<button type="button" class="tb ' + (P.fkBrand === 'Midea' ? 'on' : '') + '" onclick="setFkGlobal({fkBrand:\'Midea\'})">Midea (108)</button>' +
         '</div></div>' +
@@ -738,26 +704,27 @@
         '</div></div>' +
       '</div>';
     }
+
+    if (P.radType && P.radType !== 'konvektor' && P.radType !== 'fankoyl') {
+      var gkr = P.radKran === 'osevoy' ? 'osevoy' : 'burchakli';
+      h += '<div class="lbl" style="margin-bottom:4px;"><span>Podacha krani</span></div>';
+      h += '<div class="grid2" style="margin-bottom:12px;">' +
+        [['burchakli', 'Burchakli', '1 7724 67'], ['osevoy', "Osevoy (o'qli)", '1 7728 67']].map(function (it) {
+          return '<button type="button" class="tb ' + (gkr === it[0] ? 'on' : '') + '" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9px 8px;gap:3px;" onclick="setRadKranGlobal(\'' + it[0] + '\')"><div style="font-weight:700">' + it[1] + '</div><div style="font-size:11px;opacity:.8">' + it[2] + '</div></button>';
+        }).join('') +
+      '</div>';
+    }
     return h;
   }
 
-  function renderXonaCard(r, ri, filterKind) {
-    // filterKind: 'all' | 'only_rad' | 'only_fk'
+  function renderXonaCard(r, ri) {
     var qNeed = roomNeedW(r);
-    var matches = r.emitters.filter(function (e) {
-      if (filterKind === 'only_fk') return e.type === 'fankoyl';
-      if (filterKind === 'only_rad') return e.type !== 'fankoyl';
-      return true;
-    });
-    if (!matches.length) return '';
-
-    var labelWord = filterKind === 'only_fk' ? 'fankoylga' : 'isitgichga';
     var h = '<div class="card" style="' + (r.noRad ? 'opacity:0.9;border-left:3px solid var(--warning);' : '') + '">';
     h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
          '<div style="display:flex;align-items:center;gap:8px;">' +
          '<label class="chk"><input type="checkbox" ' + (r.noRad ? '' : 'checked') + ' onchange="setRoomNoRad(' + ri + ',!this.checked)"></label>' +
          '<span style="font-weight:600;font-size:14px;">' + esc(r.name) + '</span> ' +
-         '<span style="font-weight:400;color:var(--text-muted);font-size:12px;">(' + (r.noRad ? "o'chiq" : (labelWord + ' ' + qNeed + ' W')) + ')</span>' +
+         '<span style="font-weight:400;color:var(--text-muted);font-size:12px;">(' + (r.noRad ? "o'chiq" : ('radiatorga ' + qNeed + ' W')) + ')</span>' +
          '</div>' +
          '<button type="button" class="pb tonal" style="font-size:12px;padding:4px 10px;" onclick="P.activeRoomId=\'' + r.id + '\';openModal(\'plan3d\')">🧊 2D / 3D joylashuv</button>' +
          '</div>';
@@ -769,20 +736,16 @@
 
     if (r.qUfh > 0) {
       h += '<div class="res" style="margin-top:6px;"><div class="r"><span>Issiq poldan qoldiq</span><b>' + qNeed + ' W</b></div>' +
-           '<div class="r tot"><span>' + (filterKind === 'only_fk' ? 'Fankoyl quvvati' : 'Isitgich quvvati') + '</span><b>' + qNeed + ' W</b></div></div>';
+           '<div class="r tot"><span>Isitgich quvvati</span><b>' + qNeed + ' W</b></div></div>';
     }
 
     var qe = Math.round(qNeed / Math.max(1, r.emitters.length));
-    if (r.emitters.length > 1) h += '<div style="font-size:12px;color:var(--text-muted);margin:6px 0 2px;">' + r.emitters.length + ' ta isitgich</div>';
+    if (r.emitters.length > 1) h += '<div style="font-size:12px;color:var(--text-muted);margin:6px 0 2px;">' + r.emitters.length + ' ta deraza / asbob</div>';
 
-    var sumFilteredW = 0;
-    var sumAllRoomW = 0;
+    var sumRoomW = 0;
     r.emitters.forEach(function (e, ei) {
       var calc = calcEmitter(r, e, qe);
-      sumAllRoomW += calc.W;
-      if (filterKind === 'only_fk' && e.type !== 'fankoyl') return;
-      if (filterKind === 'only_rad' && e.type === 'fankoyl') return;
-      sumFilteredW += calc.W;
+      sumRoomW += calc.W;
 
       h += '<div style="border:1px solid var(--border);border-radius:8px;padding:9px;margin-top:7px;background:var(--surface);">';
       h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
@@ -792,13 +755,11 @@
              '<button type="button" class="tb danger" style="padding:2px 7px;font-size:11px;" onclick="delEmitter(' + ri + ',' + ei + ')">🗑</button>' +
            '</div></div>';
 
-      if (P.variant === 'ichida') {
-        h += '<div class="grid5" style="margin-top:4px;">' +
-          [['panel', 'Panel', RAD_IMG.panel], ['seksiya', "Qovurg'ali", RAD_IMG.seksiya], ['vertikal', 'Vertikal', RAD_IMG.vertikal], ['konvektor', 'Konvektor', RAD_IMG.konvektor], ['fankoyl', 'Fankoyl', FANKOYL_IMG[e.chassis || 'H2']]].map(function (it) {
-            return '<button type="button" class="tb radtb ' + (e.type === it[0] ? 'on' : '') + '" onclick="setEmitterType(' + ri + ',' + ei + ',\'' + it[0] + '\')"><img src="' + it[2] + '" alt=""><span>' + it[1] + '</span></button>';
-          }).join('') +
-        '</div>';
-      }
+      h += '<div class="grid5" style="margin-top:4px;">' +
+        [['panel', 'Panel', RAD_IMG.panel], ['seksiya', "Qovurg'ali", RAD_IMG.seksiya], ['vertikal', 'Vertikal', RAD_IMG.vertikal], ['konvektor', 'Konvektor', RAD_IMG.konvektor], ['fankoyl', 'Fankoyl', FANKOYL_IMG[e.chassis || 'H2']]].map(function (it) {
+          return '<button type="button" class="tb radtb ' + (e.type === it[0] ? 'on' : '') + '" onclick="setEmitterType(' + ri + ',' + ei + ',\'' + it[0] + '\')"><img src="' + it[2] + '" alt=""><span>' + it[1] + '</span></button>';
+        }).join('') +
+      '</div>';
 
       if (r.wet && e.type === 'seksiya') {
         h += '<div class="note" style="margin-top:4px;">Ho‘l xona — qovurg‘ali (qoida). O‘zgartirish mumkin.</div>';
@@ -832,6 +793,20 @@
           '<span>seksiya</span><input type="text" value="' + calc.seksN + '" style="width:54px;padding:4px 6px;font-size:12px;text-align:center;" onchange="setEmitterField(' + ri + ',' + ei + ',\'seksN\',this.value)">' +
           '<span>uzunlik</span><b style="color:var(--text)">' + calc.Lmm + ' mm</b>' +
         '</div>';
+      } else if (e.type === 'panel') {
+        var ep = e.ptype || P.radPtype || '22';
+        h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--text-muted);">' +
+          '<span>panel turi</span><select style="width:auto;padding:4px 7px;font-size:12px;" onchange="setEmitterField(' + ri + ',' + ei + ',\'ptype\',this.value)">' +
+            [['11', 'Tip 11'], ['22', 'Tip 22'], ['33', 'Tip 33']].map(function (pt) { return '<option value="' + pt[0] + '"' + (ep === pt[0] ? ' selected' : '') + '>' + pt[1] + '</option>'; }).join('') +
+          '</select>' +
+        '</div>';
+      } else if (e.type === 'konvektor') {
+        var ek = e.ktype || P.radKtype || 'nk';
+        h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--text-muted);">' +
+          '<span>model</span><select style="width:auto;padding:4px 7px;font-size:12px;" onchange="setEmitterField(' + ri + ',' + ei + ',\'ktype\',this.value)">' +
+            [['nk', 'Katherm NK'], ['190', 'Katherm QK'], ['nano', 'Katherm QK nano']].map(function (km) { return '<option value="' + km[0] + '"' + (ek === km[0] ? ' selected' : '') + '>' + km[1] + '</option>'; }).join('') +
+          '</select>' +
+        '</div>';
       }
 
       if (e.type !== 'fankoyl') {
@@ -855,13 +830,10 @@
       h += '</div>';
     });
 
-    var covered = sumAllRoomW >= qNeed - 2;
-    var sumLabel = (filterKind === 'all' || sumFilteredW === sumAllRoomW)
-      ? ('Jami: <b>' + sumFilteredW + ' W</b> / kerak <b>' + qNeed + ' W</b>')
-      : ('Shu bo‘lim: <b>' + sumFilteredW + ' W</b> · Xona jami: <b>' + sumAllRoomW + ' W</b> / kerak <b>' + qNeed + ' W</b>');
+    var covered = sumRoomW >= qNeed - 2;
     h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:8px;">' +
          '<button type="button" class="pb tonal" style="font-size:12px;padding:5px 10px;" onclick="addEmitter(' + ri + ')">+ Isitgich qo‘shish</button>' +
-         '<div style="font-size:13px;font-weight:500;color:' + (covered ? 'var(--success)' : 'var(--warning)') + ';">' + sumLabel + ' — ' + (covered ? 'qoplandi ✓' : 'kam') + '</div>' +
+         '<div style="font-size:13px;font-weight:500;color:' + (covered ? 'var(--success)' : 'var(--warning)') + ';">Jami: <b>' + sumRoomW + ' W</b> / kerak <b>' + qNeed + ' W</b> — ' + (covered ? 'qoplandi ✓' : 'kam') + '</div>' +
          '</div>';
     h += '</div>';
     return h;
@@ -1171,48 +1143,24 @@
   };
 
   window.render = function () {
-    document.querySelectorAll('.mk-sw-btn').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-var') === P.variant);
-    });
     var navList = getNavList();
     document.getElementById('appRoot').setAttribute('data-tab', P.tab);
     document.getElementById('navEl').innerHTML = navList.map(function (x) {
       return '<button type="button" class="' + (P.tab === x[0] ? 'on' : '') + '" onclick="goTab(\'' + x[0] + '\')"><span>' + x[1] + '</span></button>';
     }).join('');
 
-    var mobKeys = P.variant === 'alohida'
-      ? [['xona', 'Xona'], ['rad', 'Rad'], ['radg', 'R.Gidr'], ['fankoyl', 'Fankoyl'], ['fankoyl_gidr', 'F.Gidr'], ['xul', 'Xul']]
-      : [['xona', 'Xonalar'], ['ufh', 'Issiq pol'], ['rad', 'Radiator'], ['radg', 'Gidravlika'], ['xul', 'Xulosa']];
+    var mobKeys = [['xona', 'Xonalar'], ['ufh', 'Issiq pol'], ['rad', 'Radiator'], ['radg', 'Gidravlika'], ['xul', 'Xulosa']];
     document.getElementById('bnavEl').innerHTML = mobKeys.map(function (m) {
       return '<button type="button" class="' + (P.tab === m[0] ? 'on' : '') + '" onclick="goTab(\'' + m[0] + '\')">' + m[1] + '</button>';
     }).join('');
 
     var body = document.getElementById('bodyEl');
     if (P.tab === 'rad') {
-      var modeRad = P.variant === 'alohida' ? 'rad_only' : 'rad';
-      var filterRad = P.variant === 'alohida' ? 'only_rad' : 'all';
-      var h = renderSozlama(modeRad);
-      var radCards = '';
-      P.rooms.forEach(function (r, ri) { radCards += renderXonaCard(r, ri, filterRad); });
-      if (!radCards) {
-        radCards = '<div class="card"><b>Bu bo‘limda radiatorli xona yo‘q.</b>' +
-          '<div class="note">Xonalar fankoylga o‘tkazilgan. Fankoyllarni <b>Fankoyl</b> bo‘limida ko‘ring yoki hammom/xonalarni radiatorga qaytaring.</div></div>';
-      }
-      body.innerHTML = h + radCards;
-    } else if (P.tab === 'fankoyl') {
-      var hf = renderSozlama('fankoyl_only');
-      var fkCards = '';
-      P.rooms.forEach(function (r, ri) { fkCards += renderXonaCard(r, ri, 'only_fk'); });
-      if (!fkCards) {
-        fkCards = '<div class="card"><b>Hozircha Fankoyl o‘rnatilgan xona yo‘q.</b>' +
-          '<div class="note">Avval radiator tanlangan bo‘lishi mumkin.</div>' +
-          '<div style="margin-top:8px;"><button type="button" class="pb primary" onclick="setRadGroup(\'fankoyl\')">❄️ 4 ta asosiy xonani Fankoylga o‘tkazish</button></div></div>';
-      }
-      body.innerHTML = hf + fkCards;
+      var h = renderSozlama();
+      P.rooms.forEach(function (r, ri) { h += renderXonaCard(r, ri); });
+      body.innerHTML = h;
     } else if (P.tab === 'radg') {
-      body.innerHTML = renderGidravlika(P.variant === 'alohida' ? false : null);
-    } else if (P.tab === 'fankoyl_gidr') {
-      body.innerHTML = renderGidravlika(true);
+      body.innerHTML = renderGidravlika(null);
     } else if (P.tab === 'xona') {
       body.innerHTML = '<div class="sec">Xonalar</div>' + P.rooms.map(function (r) {
         return '<div class="card"><div style="display:flex;justify-content:space-between"><b>' + esc(r.name) + ' (' + r.area + ' m² · ' + r.ti + '°C)</b><b>' + r.qFull + ' W</b></div>' +
@@ -1236,12 +1184,12 @@
         '<div style="margin-top:12px;"><button type="button" class="tvp-cta" onclick="openModal(\'plan3d\')">🗺 2D Reja va 3D joylashuvni ochish</button></div>';
     } else {
       body.innerHTML = '<div class="sec">' + esc((navList.find(function (n) { return n[0] === P.tab; }) || ['', P.tab])[1]) + '</div>' +
-        '<div class="card"><b>' + (P.variant === 'ichida' ? '1-variant: Radiator bo‘limi ichida' : '2-variant: Alohida Fankoyl bo‘limi') + '</b>' +
-        '<div class="note">Asosiy taqqoslash uchun chap menyudan <b>Radiator</b> / <b>Rad. gidravlika</b>' + (P.variant === 'alohida' ? ' hamda <b>Fankoyl</b> / <b>Fankoyl gidravlika</b>' : '') + ' bo‘limlarini ko‘ring.</div></div>';
+        '<div class="card"><b>Hozirgi HVAC PRO bo‘limlari (100% jonli ilova ko‘rinishi)</b>' +
+        '<div class="note">Fankoyl <b>Radiator</b> bo‘limi ichiga 5-tur sifatida qo‘shilgan (chap menyu o‘zgarmagan). Sinab ko‘rish uchun <b>Radiator</b> va <b>Rad. gidravlika</b> bo‘limlariga kiring.</div></div>';
     }
   };
 
-  window.__FANKOYL_ILOVA_MAKET__ = { P: P, computeHydRows: computeHydRows, goTab: window.goTab, setVariant: window.setVariant, render: window.render };
+  window.__FANKOYL_ILOVA_MAKET__ = { P: P, computeHydRows: computeHydRows, goTab: window.goTab, render: window.render };
   render();
 })();
 </script>
