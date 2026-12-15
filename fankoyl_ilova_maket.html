@@ -307,9 +307,11 @@
     radReturn: 40,
     radType: 'fankoyl',   // 'panel' | 'seksiya' | 'vertikal' | 'konvektor' | 'fankoyl'
     radPtype: '22',
+    radPtypeUser: false,
     radKtype: 'nk',
     radKran: 'burchakli',
     seksiyaMax: 15,
+    tempClampMsg: '',
     fkChassis: 'H2',      // 'H1' | 'H2' | 'H3'
     fkBrand: 'MDV',       // 'MDV' | 'Midea'
     fkSpeed: 'M',         // 'L' | 'M' | 'H'
@@ -328,8 +330,8 @@
         id: 'mehmonxona', name: 'Mehmonxona', area: 36, ti: 22, qFull: 4200, qUfh: 0,
         noRad: false, wet: false, pipeSide: 'left', dn: 20, lenM: 9.5,
         emitters: [
-          { winW: 1.6, type: 'fankoyl', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: 12, ptype: '22' },
-          { winW: 1.6, type: 'fankoyl', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: 12, ptype: '22' }
+          { winW: 1.6, type: 'fankoyl', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: null, ptype: null },
+          { winW: 1.6, type: 'fankoyl', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: null, ptype: null }
         ],
         planBox: { x: 40, y: 40, w: 300, h: 195 },
         windowsPlan: [
@@ -341,7 +343,7 @@
         id: 'yotoqxona', name: 'Yotoqxona', area: 20, ti: 21, qFull: 2150, qUfh: 0,
         noRad: false, wet: false, pipeSide: 'left', dn: 16, lenM: 7.0,
         emitters: [
-          { winW: 1.5, type: 'fankoyl', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: 12, ptype: '22' }
+          { winW: 1.5, type: 'fankoyl', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: null, ptype: null }
         ],
         planBox: { x: 40, y: 235, w: 180, h: 165 },
         windowsPlan: [{ x1: 82, y1: 400, x2: 178, y2: 400, fcX: 130, fcY: 384, dir: 'up' }]
@@ -350,7 +352,7 @@
         id: 'bolalar', name: 'Bolalar xonasi', area: 16, ti: 22, qFull: 1750, qUfh: 0,
         noRad: false, wet: false, pipeSide: 'right', dn: 16, lenM: 8.2,
         emitters: [
-          { winW: 1.3, type: 'fankoyl', chassis: 'H1', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: 12, ptype: '22' }
+          { winW: 1.3, type: 'fankoyl', chassis: 'H1', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: null, ptype: null }
         ],
         planBox: { x: 220, y: 235, w: 160, h: 165 },
         windowsPlan: [{ x1: 260, y1: 400, x2: 340, y2: 400, fcX: 300, fcY: 384, dir: 'up' }]
@@ -359,7 +361,7 @@
         id: 'studiya', name: 'Panoramali Studiya / Oshxona', area: 28, ti: 21, qFull: 4350, qUfh: 1450,
         noRad: false, wet: false, vitraj: true, pipeSide: 'left', dn: 20, lenM: 11.0,
         emitters: [
-          { winW: 3.2, type: 'fankoyl', chassis: 'H3', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: 12, ptype: '22' }
+          { winW: 3.2, type: 'fankoyl', chassis: 'H3', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: null, ptype: null }
         ],
         planBox: { x: 340, y: 40, w: 280, h: 215 },
         windowsPlan: [{ x1: 385, y1: 40, x2: 590, y2: 40, fcX: 488, fcY: 216, dir: 'vitraj' }]
@@ -368,7 +370,7 @@
         id: 'hammom', name: 'Hammom', area: 8, ti: 24, qFull: 850, qUfh: 0,
         noRad: false, wet: true, pipeSide: 'left', dn: 16, lenM: 5.5,
         emitters: [
-          { winW: 0.9, type: 'seksiya', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: null, ptype: '22' }
+          { winW: 0.9, type: 'seksiya', chassis: 'H2', brand: 'MDV', modelId: null, kran: 'burchakli', seksH: 500, seksN: null, ptype: null }
         ],
         planBox: { x: 455, y: 255, w: 165, h: 145 },
         windowsPlan: [{ x1: 620, y1: 295, x2: 620, y2: 355, fcX: 604, fcY: 325, dir: 'left' }]
@@ -384,6 +386,48 @@
   function radMean() { return (radSup() + radRet()) / 2; }
   function dtRad(r) { return radMean() - (r.ti || 20); }
   function roomNeedW(r) { return Math.max(0, (r.qFull || 0) - (r.qUfh || 0)); }
+
+  function hasAnyFankoyl() {
+    if (P.radType === 'fankoyl') return true;
+    return P.rooms.some(function (r) {
+      return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; });
+    });
+  }
+
+  function enforceFankoylTempLimit(mode, enteredRaw) {
+    if (!hasAnyFankoyl()) {
+      P.tempClampMsg = '';
+      return false;
+    }
+    var changed = false;
+    var sup = Number(P.radSupply);
+    if (!isFinite(sup)) sup = 50;
+    if (sup > 55) {
+      if (mode === 'switch') {
+        P.tempClampMsg = '🔒 Fankoyl qo‘shilgani uchun podacha ' + sup + '°C dan maksimal 55°C ga (55/45°C) tushirildi — barcha radiatorlar ham shu past haroratda hisoblanadi.';
+        P.radReturn = Math.min(45, Math.max(20, Number(P.radReturn) || 45));
+      } else {
+        var origVal = enteredRaw != null ? enteredRaw : sup;
+        P.tempClampMsg = '🔒 Fankoylda maksimal podacha harorati 55°C — undan oshirib bo‘lmaydi (kiritilgan ' + origVal + '°C qiymat 55°C da ushlab qolindi).';
+      }
+      P.radSupply = 55;
+      changed = true;
+    } else if (mode === 'clean') {
+      P.tempClampMsg = '';
+    }
+    var ret = Number(P.radReturn);
+    if (isFinite(ret) && ret > 54) {
+      P.radReturn = Math.min(45, Math.max(20, P.radSupply - 10));
+      if (mode === 'input' && !changed) {
+        P.tempClampMsg = '🔒 Fankoylda obratka harorati 54°C dan oshmasligi kerak (45°C ga tushirildi).';
+      }
+      changed = true;
+    }
+    if (changed && P.radReturn >= P.radSupply) {
+      P.radReturn = Math.max(20, P.radSupply - 10);
+    }
+    return changed;
+  }
 
   function getNavList() {
     return [
@@ -465,7 +509,7 @@
       var nomPerSec = hS === 350 ? 138 : (hS === 600 ? 220 : 195);
       var wPerSec = nomPerSec * Math.pow(dt / 70, 1.3);
       var sMax = Math.max(4, parseInt(P.seksiyaMax, 10) || 15);
-      var n = e.seksN ? e.seksN : Math.max(4, Math.min(30, Math.ceil(qe / Math.max(1, wPerSec))));
+      var n = e.seksN ? e.seksN : Math.max(4, Math.min(60, Math.ceil(qe / Math.max(1, wPerSec))));
       var W = Math.round(n * wPerSec);
       var splitNote = (!e.seksN && n > sMax) ? (' (' + Math.ceil(n / sMax) + ' dona × ' + Math.ceil(n / Math.ceil(n / sMax)) + ' sek.)') : '';
       var Lmm = n * 80 + 25;
@@ -478,15 +522,23 @@
       };
     }
     if (e.type === 'panel') {
-      var ptType = e.ptype || P.radPtype || '22';
+      var explicitPt = e.ptype || (P.radPtypeUser ? P.radPtype : null);
+      var ptType = explicitPt || '22';
       var factor = ptType === '11' ? 0.72 : (ptType === '33' ? 1.35 : 1.0);
       var wPerM = 1750 * factor * Math.pow(dt / 50, 1.3);
-      var pl = Math.max(600, Math.min(2000, Math.ceil((qe / Math.max(1, wPerM)) * 10) * 100));
+      var rawPl = Math.ceil((qe / Math.max(1, wPerM)) * 10) * 100;
+      if (!explicitPt && rawPl > 2000) {
+        ptType = '33';
+        factor = 1.35;
+        wPerM = 1750 * factor * Math.pow(dt / 50, 1.3);
+        rawPl = Math.ceil((qe / Math.max(1, wPerM)) * 10) * 100;
+      }
+      var pl = Math.max(600, Math.min(3000, rawPl));
       var Wp = Math.round((pl / 1000) * wPerM);
       var dTp = Math.max(1, radSup() - radRet());
       return {
         W: Wp, kind: 'Panel radiator', spec: 'Tip ' + ptType + ' · 500×' + pl + ' mm',
-        gKgh: Math.round((Wp / 1000) * 860 / dTp), dpCoilKpa: 0, Lmm: pl,
+        gKgh: Math.round((Wp / 1000) * 860 / dTp), dpCoilKpa: 0, Lmm: pl, ptype: ptType,
         warn: (wMm && pl > wMm) ? ('Derazadan uzun: ' + pl + ' > ' + wMm + ' mm') : ''
       };
     }
@@ -508,12 +560,33 @@
 
   // ===== GLOBAL STATE MUTATORS =====
   window.P = P;
+  window.onKonturInput = function (field, el) {
+    var n = parseFloat(String(el.value).replace(',', '.'));
+    if (!isFinite(n)) return;
+    if (hasAnyFankoyl()) {
+      if (field === 'pod' && n > 55) {
+        P.radSupply = n;
+        enforceFankoylTempLimit('input', n);
+        render();
+        var ni = document.getElementById('inpPod');
+        if (ni) ni.focus();
+      } else if (field === 'obr' && n > 54) {
+        P.radReturn = n;
+        enforceFankoylTempLimit('input', n);
+        render();
+        var no = document.getElementById('inpObr');
+        if (no) no.focus();
+      }
+    }
+  };
   window.setKonturTemp = function (field, val) {
     var n = parseFloat(String(val).replace(',', '.'));
-    if (isFinite(n) && n >= 20 && n <= 95) {
-      if (field === 'pod') P.radSupply = n;
-      else P.radReturn = n;
+    var wasOver = hasAnyFankoyl() && isFinite(n) && ((field === 'pod' && n > 55) || (field === 'obr' && n > 54));
+    if (isFinite(n) && n >= 20 && n <= 120) {
+      if (field === 'pod') P.radSupply = n > 95 ? 95 : n;
+      else P.radReturn = n > 90 ? 90 : n;
     }
+    enforceFankoylTempLimit(wasOver ? 'input' : 'clean', n);
     render();
   };
   window.goTab = function (id) { P.tab = id; render(); };
@@ -527,12 +600,14 @@
   window.setRadGlobal = function (t) {
     P.radType = t;
     P.rooms.forEach(function (r) {
-      if (!r.wet) r.emitters.forEach(function (e) { e.type = t; e.modelId = null; });
+      if (!r.wet) r.emitters.forEach(function (e) { e.type = t; e.modelId = null; e.ptype = null; e.seksN = null; });
     });
+    enforceFankoylTempLimit(t === 'fankoyl' ? 'switch' : 'clean');
     render();
   };
   window.setRadPtypeGlobal = function (pt) {
     P.radPtype = pt;
+    P.radPtypeUser = true;
     P.rooms.forEach(function (r) {
       r.emitters.forEach(function (e) { if (e.type === 'panel') e.ptype = pt; });
     });
@@ -576,12 +651,18 @@
 
   window.setRoomNoRad = function (ri, off) {
     P.rooms[ri].noRad = !!off;
+    enforceFankoylTempLimit('switch');
     render();
   };
 
   window.setEmitterType = function (ri, ei, t) {
     P.rooms[ri].emitters[ei].type = t;
     P.rooms[ri].emitters[ei].modelId = null;
+    if (t === 'panel') P.rooms[ri].emitters[ei].ptype = null;
+    if (t === 'seksiya') P.rooms[ri].emitters[ei].seksN = null;
+    var anyActiveFk = P.rooms.some(function (r) { return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; }); });
+    if (!anyActiveFk && P.radType === 'fankoyl' && t !== 'fankoyl') P.radType = t;
+    enforceFankoylTempLimit(t === 'fankoyl' ? 'switch' : 'clean');
     render();
   };
 
@@ -620,6 +701,7 @@
     base.modelId = null;
     r.emitters.push(base);
     r.noRad = false;
+    enforceFankoylTempLimit('switch');
     render();
   };
 
@@ -642,18 +724,25 @@
   // ===== 1:1 radSozlama() + radXona() RENDERER =====
   function renderSozlama() {
     var dT = radSup() - radRet();
-    var hasAnyFk = P.rooms.some(function (r) { return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; }); });
+    var fkMode = hasAnyFankoyl();
     var h = '<div class="sec">Radiator</div>';
     h += '<div class="lbl">Kontur harorati</div>';
-    h += '<div class="row2"><div><div class="lbl" style="font-size:12px;">Podacha (borish), °C</div><input type="text" inputmode="decimal" id="inpPod" value="' + radSup() + '" onchange="setKonturTemp(\'pod\',this.value)"></div>' +
-         '<div><div class="lbl" style="font-size:12px;">Obratka (qaytish), °C</div><input type="text" inputmode="decimal" id="inpObr" value="' + radRet() + '" onchange="setKonturTemp(\'obr\',this.value)"></div></div>';
+    h += '<div class="row2"><div><div class="lbl" style="font-size:12px;">Podacha (borish), °C</div><input type="text" inputmode="decimal" id="inpPod" min="20" max="' + (fkMode ? 55 : 95) + '" value="' + radSup() + '" oninput="onKonturInput(\'pod\',this)" onchange="setKonturTemp(\'pod\',this.value)"></div>' +
+         '<div><div class="lbl" style="font-size:12px;">Obratka (qaytish), °C</div><input type="text" inputmode="decimal" id="inpObr" min="20" max="' + (fkMode ? 54 : 90) + '" value="' + radRet() + '" oninput="onKonturInput(\'obr\',this)" onchange="setKonturTemp(\'obr\',this.value)"></div></div>';
     if (dT <= 0) {
       h += '<div class="warn">Obratka podachadan kichik bo‘lishi kerak.</div>';
     } else {
-      h += '<div class="note" style="margin-top:4px;margin-bottom:10px;">O‘rtacha suv harorati: <b>' + radMean().toFixed(1) + '°C</b> (Δt = ' + dT + '°C).</div>';
+      h += '<div class="note" style="margin-top:4px;margin-bottom:6px;">O‘rtacha suv harorati: <b>' + radMean().toFixed(1) + '°C</b> (Δt = ' + dT + '°C).</div>';
     }
-    if (hasAnyFk && radSup() > 60) {
-      h += '<div class="warn" style="margin-bottom:10px;">⚠️ Fankoyl uchun tavsiya etilgan suv harorati 45–60°C (joriy: ' + radSup() + '°C).</div>';
+    if (fkMode) {
+      h += '<div class="chip" id="tempModeChip" style="margin-bottom:8px;white-space:normal;border-radius:8px;padding:6px 10px;background:var(--primary-soft);color:var(--primary);border-color:var(--primary-border);">🔒 Past haroratli tizim (maks. 55°C — Fankoyl + Radiatorlar birga shu haroratda hisoblanadi)</div>';
+    } else {
+      h += '<div class="chip" id="tempModeChip" style="margin-bottom:8px;white-space:normal;border-radius:8px;padding:6px 10px;background:var(--warning-soft);color:var(--warning);border-color:var(--warning-border);">🔥 Standart radiator harorati (cheklov yo‘q — 55°C, 70°C, 80°C erkin tanlanadi)</div>';
+    }
+    if (P.tempClampMsg) {
+      h += '<div class="warn" id="tempClampWarn" style="margin-top:0;margin-bottom:10px;">' + esc(P.tempClampMsg) + '</div>';
+    } else {
+      h += '<div style="margin-bottom:4px;"></div>';
     }
 
     h += '<div class="lbl" style="margin-bottom:4px;">Umumiy radiator turi (hamma xonaga)</div>';
@@ -794,7 +883,7 @@
           '<span>uzunlik</span><b style="color:var(--text)">' + calc.Lmm + ' mm</b>' +
         '</div>';
       } else if (e.type === 'panel') {
-        var ep = e.ptype || P.radPtype || '22';
+        var ep = e.ptype || calc.ptype || P.radPtype || '22';
         h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--text-muted);">' +
           '<span>panel turi</span><select style="width:auto;padding:4px 7px;font-size:12px;" onchange="setEmitterField(' + ri + ',' + ei + ',\'ptype\',this.value)">' +
             [['11', 'Tip 11'], ['22', 'Tip 22'], ['33', 'Tip 33']].map(function (pt) { return '<option value="' + pt[0] + '"' + (ep === pt[0] ? ' selected' : '') + '>' + pt[1] + '</option>'; }).join('') +
@@ -1196,7 +1285,7 @@
     }
   };
 
-  window.__FANKOYL_ILOVA_MAKET__ = { P: P, computeHydRows: computeHydRows, goTab: window.goTab, render: window.render };
+  window.__FANKOYL_ILOVA_MAKET__ = { P: P, hasAnyFankoyl: hasAnyFankoyl, computeHydRows: computeHydRows, goTab: window.goTab, render: window.render };
   render();
 })();
 </script>
