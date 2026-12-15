@@ -174,15 +174,16 @@
   .m-card{border:1.5px solid var(--border);border-radius:10px;padding:10px;background:var(--surface);display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);transition:all .13s ease;}
   .m-card:hover{border-color:var(--accent);transform:translateY(-1px);}
   .m-card.on{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary-border);}
-  .m-card-img{width:68px;height:68px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
-  .m-card-img img{max-width:100%;max-height:100%;object-fit:contain;}
+  .rad-brand-thumb,.m-card-img,.mobil-mcard-img,.rad-type-btn img,#globalBrandCard img,.room-rad-card img{background:#ffffff !important;}
+  .m-card-img{width:68px;height:68px;background:#ffffff !important;border:1px solid var(--border);border-radius:8px;padding:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .m-card-img img{max-width:100%;max-height:100%;object-fit:contain;background:#ffffff !important;}
   .m-card-info{min-width:0;flex:1 1 auto;}
   .m-card-nm{font-size:13px;font-weight:700;line-height:1.25;word-break:break-word;}
   .m-card-dim{font-size:11.5px;color:var(--text-muted);margin-top:3px;}
 
-  /* 3D STAGE */
-  .stage3d{position:relative;width:100%;height:390px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 40%, #E7EEF8 0%, #CFD9EA 100%);touch-action:none;}
-  [data-theme="dark"] .stage3d{background:radial-gradient(circle at 50% 40%, #1E293B 0%, #0B1220 100%);}
+  /* 3D STAGE (100% SOF OQ STUDIYA FONI) */
+  .stage3d{position:relative;width:100%;height:390px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#ffffff !important;touch-action:none;}
+  [data-theme="dark"] .stage3d{background:#ffffff !important;}
   #canvas3d{position:absolute;inset:0;width:100%;height:100%;cursor:grab;}
   #canvas3d:active{cursor:grabbing;}
   .hud3d{position:absolute;left:10px;top:10px;z-index:4;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;opacity:.94;pointer-events:none;max-width:calc(100% - 20px);}
@@ -209,8 +210,8 @@
   .mobil-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
   .mobil-mcard{border:1.5px solid var(--border);background:var(--surface);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);}
   .mobil-mcard.on{border-color:var(--primary);background:var(--primary-soft);}
-  .mobil-mcard-img{width:100%;height:74px;background:#fff;border:1px solid var(--border);border-radius:7px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
-  .mobil-mcard-img img{max-width:100%;max-height:100%;object-fit:contain;}
+  .mobil-mcard-img{width:100%;height:74px;background:#ffffff !important;border:1px solid var(--border);border-radius:7px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .mobil-mcard-img img{max-width:100%;max-height:100%;object-fit:contain;background:#ffffff !important;}
   .u2-list-row{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);}
   .u2-list-row:hover{border-color:var(--accent);}
   @media(max-width:480px){
@@ -255,11 +256,11 @@
   </div>
 </div>
 
-<script src="three_r128.min.js?v=1"></script>
-<script src="lod400/radiator-hisob.js?v=1"></script>
-<script src="lod400/radiator-blender-meshes.js?v=1"></script>
-<script src="lod400/radiatorlar-3d.js?v=1"></script>
-<script src="lod400/hvac-lod400.js?v=1"></script>
+<script src="three_r128.min.js?v=2"></script>
+<script src="lod400/radiator-hisob.js?v=2"></script>
+<script src="lod400/radiator-blender-meshes.js?v=2"></script>
+<script src="lod400/radiatorlar-3d.js?v=2"></script>
+<script src="lod400/hvac-lod400.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -370,7 +371,7 @@
     if (brand.tur === 'panel') return RAD_IMG.panel;
     var api = get3DApi();
     if (api && api.SERIES_SPECS && api.SERIES_SPECS[series.id] && api.SERIES_SPECS[series.id].refImg) {
-      return 'assets/rad_ref/' + api.SERIES_SPECS[series.id].refImg + '?v=1';
+      return 'assets/rad_ref/' + api.SERIES_SPECS[series.id].refImg + '?v=2';
     }
     return brand.tur === 'vertikal' ? RAD_IMG.vertikal : RAD_IMG.seksiya;
   }
@@ -648,7 +649,7 @@
     var btn = document.getElementById('themeBtn');
     if (btn) btn.textContent = P.theme === 'dark' ? '☀️' : '🌙';
     if (state3D.open && state3D.scene) {
-      state3D.scene.background = new window.THREE.Color(P.theme === 'dark' ? 0x0F172A : 0xE7EEF8);
+      state3D.scene.background = new window.THREE.Color(0xFFFFFF);
     }
     render();
   };
@@ -1114,6 +1115,9 @@
     }
 
     if (builtObj) {
+      builtObj.traverse(function (ch) {
+        if (ch && ch.name === 'brand_badge') ch.visible = false;
+      });
       var box = new THREE.Box3().setFromObject(builtObj);
       var center = box.getCenter(new THREE.Vector3());
       builtObj.position.set(-center.x, -box.min.y, -center.z);
@@ -1143,19 +1147,19 @@
       host.appendChild(renderer.domElement);
 
       var scene = new THREE.Scene();
-      scene.background = new THREE.Color(P.theme === 'dark' ? 0x0F172A : 0xE7EEF8);
+      scene.background = new THREE.Color(0xFFFFFF);
       var camera = new THREE.PerspectiveCamera(36, w / h, 0.05, 40);
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.15));
-      var key = new THREE.DirectionalLight(0xffffff, 1.35);
+      scene.add(new THREE.HemisphereLight(0xf8fafc, 0x64748b, 0.95));
+      var key = new THREE.DirectionalLight(0xffffff, 1.15);
       key.position.set(2.5, 3.8, 3.2);
       key.castShadow = true;
       scene.add(key);
-      var rim = new THREE.DirectionalLight(0xdbeafe, 0.75);
+      var rim = new THREE.DirectionalLight(0xf1f5f9, 0.55);
       rim.position.set(-2.5, 1.6, -2.0);
       scene.add(rim);
 
-      var grid = new THREE.GridHelper(3.2, 16, 0x94a3b8, 0xcbd5e1);
+      var grid = new THREE.GridHelper(3.2, 16, 0xdbe2ea, 0xeef2f6);
       grid.position.y = -0.002;
       scene.add(grid);
 
