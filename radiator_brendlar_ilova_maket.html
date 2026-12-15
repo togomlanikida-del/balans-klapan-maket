@@ -470,6 +470,8 @@
       img: RAD_IMG.konvektor,
       winMm: winMm,
       winWarn: winWarn,
+      fitsH: true,
+      fitsW: !winWarn,
       fitsAll: !winWarn,
       splitAutoNote: ''
     };
@@ -509,14 +511,15 @@
     });
     if (manualSplit && res.mode === 'section') {
       var totS = manualSplit.reduce(function (a, c) { return a + c; }, 0);
-      var maxPiece = Math.max.apply(null, manualSplit);
+      var pieceWidths = manualSplit.map(function (sc) { return RH.calcUnitWidthMm(s, sc); });
+      var maxPieceW = Math.max.apply(null, pieceWidths);
       res.splitList = manualSplit.slice();
       res.unitsCount = manualSplit.length;
       res.sectionsTotal = totS;
       res.splitText = manualSplit.join(' + ') + ' sek. (' + manualSplit.length + ' ta)';
       res.unitLabel = totS + ' sek. (' + manualSplit.join(' + ') + ')';
-      res.unitWidthMm = maxPiece * (res.W_sec_mm || 80);
-      res.totalWidthMm = totS * (res.W_sec_mm || 80);
+      res.unitWidthMm = maxPieceW;
+      res.totalWidthMm = pieceWidths.reduce(function (a, c) { return a + c; }, 0);
       res.qReal_total = Math.round(res.qReal_unit * totS);
       res.diffW = res.qReal_total - qReq;
       res.diffPct = Math.round(((res.qReal_total - qReq) / Math.max(1, qReq)) * 1000) / 10;
@@ -597,11 +600,13 @@
     var groups = {};
     P.emitters.forEach(function (e) {
       var res = calcEmitter(e);
+      var cfg = getEmitterBrandSeries(e);
       if (res.mode === 'section' && Array.isArray(res.splitList)) {
         res.splitList.forEach(function (secCnt) {
           var key = res.brandId + '|' + res.seriesId + '|sec|' + secCnt;
+          var unitLmm = (cfg.series && RH.calcUnitWidthMm) ? RH.calcUnitWidthMm(cfg.series, secCnt) : (secCnt * (res.W_sec_mm || 80));
           if (!groups[key]) {
-            groups[key] = { title: res.brandName + ' ' + res.seriesName, spec: secCnt + ' seksiya (H=' + res.H_mm + ' mm, L=' + (secCnt * (res.W_sec_mm || 80)) + ' mm)', count: 0, water: 0, secTotal: 0 };
+            groups[key] = { title: res.brandName + ' ' + res.seriesName, spec: secCnt + ' seksiya (H=' + res.H_mm + ' mm, L=' + unitLmm + ' mm)', count: 0, water: 0, secTotal: 0 };
           }
           groups[key].count += 1;
           groups[key].secTotal += secCnt;
@@ -1090,7 +1095,7 @@
         var colMap = { white: 'white', black: 'black', graphite: 'anthracite', silver: 'silver' };
         var resRad = l4.buildRadiator({
           family: 'panel',
-          size: { h: (res.chosenHeight || 500) / 1000, L: (res.chosenLength || 1000) / 1000 },
+          size: { h: res.chosenHeight || 500, L: res.chosenLength || 1000 },
           connection: state3D.conn === 'bottom50' ? 'bottomVK' : 'side',
           valves: 'none',
           mount: 'wall',
@@ -1129,6 +1134,7 @@
     var w = host.clientWidth || 720, h = host.clientHeight || 380;
     try {
       var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.localClippingEnabled = true;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
       renderer.shadowMap.enabled = true;
@@ -1198,7 +1204,7 @@
       };
       tick();
     } catch (err) {
-      host.innerHTML = '<div style="padding:24px;text-align:center;color:var(--warn);font-weight:600;">WebGL 3D sahna ishga tushmadi: ' + esc(err && err.message ? err.message : err) + '</div>';
+      host.innerHTML = '<div style="padding:24px;text-align:center;color:var(--warning);font-weight:600;">WebGL 3D sahna ishga tushmadi: ' + esc(err && err.message ? err.message : err) + '</div>';
     }
   }
 
@@ -1462,7 +1468,7 @@
         '<div class="sc"><div class="sc-v">' + P.emitters.length + ' / ' + smeta.totalUnits + '</div><div class="sc-l">Xona / dona radiator</div></div>' +
         '<div class="sc"><div class="sc-v">' + w.totalQ + ' W</div><div class="sc-l">O\'rnatilgan quvvat</div></div>' +
         '<div class="sc"><div class="sc-v">' + w.totalWater + ' L</div><div class="sc-l">Tizim suvi (' + w.tankSize + ' L bak)</div></div>' +
-        '<div class="sc"><div class="sc-v" style="color:' + (warns.length ? 'var(--warn)' : 'var(--ok)') + ';">' + warns.length + '</div><div class="sc-l">Ogohlantirishlar</div></div>' +
+        '<div class="sc"><div class="sc-v" style="color:' + (warns.length ? 'var(--warning)' : 'var(--success)') + ';">' + warns.length + '</div><div class="sc-l">Ogohlantirishlar</div></div>' +
       '</div>' +
       (warns.length
         ? warns.map(function (wn) { return '<div class="wb">[' + esc(wn.sec) + '] ' + esc(wn.text) + '</div>'; }).join('')
@@ -1540,10 +1546,8 @@
           renderRadSettingsCard() + renderEmitterRowHtml(em, true);
       } else {
         body = '<div class="card" style="padding:10px;">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
-            '<b>Umumiy radiator</b>' +
-            '<button type="button" class="pb active" onclick="openBrandPicker(\'global\')">Almashtirish ▾</button>' +
-          '</div>' + renderRadGlobalCard(true) + '</div>' +
+          '<div style="font-weight:700;font-size:13px;">Umumiy radiator</div>' +
+          renderRadGlobalCard(true) + '</div>' +
           P.rooms.map(function (r) {
             var em = P.emitters.find(function (x) { return x.roomId === r.id; }) || P.emitters[0];
             var res = calcEmitter(em);
@@ -1597,7 +1601,7 @@
     }
   }
 
-  window.__HVAC_MAKET = { P: P, calcEmitter: calcEmitter, calcSystemWater: calcSystemWater, calcSmeta: calcSmeta, allWarnings: allWarnings };
+  window.__HVAC_MAKET = { P: P, state3D: state3D, calcEmitter: calcEmitter, calcSystemWater: calcSystemWater, calcSmeta: calcSmeta, allWarnings: allWarnings };
   render();
 })();
 </script>

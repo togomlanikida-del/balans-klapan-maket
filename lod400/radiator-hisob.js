@@ -653,14 +653,16 @@
       var q1m_real = th.q1;
       var kDt = th.kDt;
 
+      var hasManualUnits = !!chosenUnits;
       if (!chosenL) {
         var validLens = maxW ? lengths.filter(function (l) { return l <= maxW; }) : lengths;
         if (!validLens.length) validLens = [lengths[0]];
 
+        var targetPerUnitQ = hasManualUnits ? (qReq / chosenUnits) : qReq;
         var foundSingle = null;
         if (tState.valid && q1m_real > 0) {
           for (var li = 0; li < validLens.length; li++) {
-            if (q1m_real * (validLens[li] / 1000) >= qReq) {
+            if (q1m_real * (validLens[li] / 1000) >= targetPerUnitQ) {
               foundSingle = validLens[li];
               break;
             }
@@ -668,11 +670,11 @@
         }
         if (foundSingle !== null) {
           chosenL = foundSingle;
-          chosenUnits = 1;
+          if (!hasManualUnits) chosenUnits = 1;
         } else {
           var bestL = validLens[validLens.length - 1];
           var oneCap = q1m_real * (bestL / 1000);
-          var needUnits = (tState.valid && oneCap > 0) ? Math.max(1, Math.ceil(qReq / oneCap)) : 1;
+          var needUnits = hasManualUnits ? chosenUnits : ((tState.valid && oneCap > 0) ? Math.max(1, Math.ceil(qReq / oneCap)) : 1);
           var perUnitReq = qReq / needUnits;
           var optL = bestL;
           for (var uj = 0; uj < validLens.length; uj++) {
@@ -682,7 +684,7 @@
             }
           }
           chosenL = optL;
-          chosenUnits = needUnits;
+          if (!hasManualUnits) chosenUnits = needUnits;
         }
       }
       if (!chosenUnits) chosenUnits = 1;
