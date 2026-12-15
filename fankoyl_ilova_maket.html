@@ -585,6 +585,10 @@
         render();
         var no = document.getElementById('inpObr');
         if (no) no.focus();
+      } else if (P.tempClampMsg && ((field === 'pod' && n >= 20 && n <= 55) || (field === 'obr' && n >= 20 && n <= 54))) {
+        P.tempClampMsg = '';
+        var w = document.getElementById('tempClampWarn');
+        if (w) w.remove();
       }
     }
   };
