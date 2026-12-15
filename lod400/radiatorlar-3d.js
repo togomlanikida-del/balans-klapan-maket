@@ -180,6 +180,12 @@
       roughness: 0.85,
       metalness: 0.04
     });
+    var gasketMat = new THREE.MeshStandardMaterial({
+      color: 0xd6dce4,
+      vertexColors: true,
+      roughness: 0.72,
+      metalness: 0.02
+    });
 
     var mirrorTex = null;
     if (typeof document !== 'undefined' && typeof THREE.CanvasTexture === 'function') {
@@ -231,6 +237,7 @@
     return {
       body: bodyMat,
       hw_body: hwBodyMat,
+      gasket: gasketMat,
       cavity: cavityMat,
       core_steel: coreSteelMat,
       core_alum: coreAlumMat,
@@ -509,7 +516,7 @@
       var futBoreKey = useG34 ? 'futorka_g34_bore' : 'futorka_g1_bore';
       [ [pxL, portTopZ, 0, true], [pxL, portBotZ, 0, true], [pxR, portTopZ, Math.PI, false], [pxR, portBotZ, Math.PI, false] ].forEach(function (pt, idx) {
         addHwMesh(THREE, hwGrp, hw, futBodyKey, posScale, mats.hw_body, [pt[0], portY, pt[1]], pt[2], 'fut_b_' + idx);
-        addHwMesh(THREE, hwGrp, hw, futGskKey, posScale, mats.rubber, [pt[0], portY, pt[1]], pt[2], 'fut_g_' + idx);
+        addHwMesh(THREE, hwGrp, hw, futGskKey, posScale, mats.gasket, [pt[0], portY, pt[1]], pt[2], 'fut_g_' + idx);
         if (conn === 'side' && pt[3]) {
           addHwMesh(THREE, hwGrp, hw, futBoreKey, posScale, mats.chrome, [pt[0], portY, pt[1]], pt[2], 'fut_r_' + idx);
         }
@@ -563,7 +570,7 @@
     }
 
     // Rear steel wall brackets gripping collector back surface cleanly to wall plane (+D/2 + 18mm)
-    if (hw.wall_bracket_col || hw.wall_bracket) {
+    if (o.showWallBrackets === true && (hw.wall_bracket_col || hw.wall_bracket)) {
       var brkKey = hw.wall_bracket_col ? 'wall_bracket_col' : 'wall_bracket';
       var yWall = D * 0.5 + 0.018;
       var yGrip = (spec.tur === 'vertikal' || spec.mode === 'block') ? (portY + colRadius) : (portY + colRadius * 0.72);
@@ -607,19 +614,25 @@
     var isCutActive = !!cutaway;
     var applyCutaway = function (active) {
       isCutActive = !!active;
+      rootGrp.traverse(function (ch) {
+        if (ch && ch.userData && ch.userData.cutRole === 'core') {
+          ch.visible = isCutActive;
+        }
+      });
       mats.body.clippingPlanes = isCutActive ? [cutShellPlane] : null;
       mats.cavity.clippingPlanes = isCutActive ? [cutShellPlane] : null;
       mats.mirror.clippingPlanes = isCutActive ? [cutShellPlane] : null;
       mats.core_steel.clippingPlanes = isCutActive ? [cutCorePlane] : null;
       mats.core_alum.clippingPlanes = isCutActive ? [cutCorePlane] : null;
       mats.hw_body.clippingPlanes = null;
+      mats.gasket.clippingPlanes = null;
       mats.chrome.clippingPlanes = null;
       mats.rubber.clippingPlanes = null;
       mats.nipple.clippingPlanes = null;
       mats.brass.clippingPlanes = null;
       Object.keys(mats).forEach(function (k) { mats[k].needsUpdate = true; });
     };
-    if (cutaway) applyCutaway(true);
+    applyCutaway(!!cutaway);
 
     rootGrp.updateMatrixWorld(true);
     var bBox = new THREE.Box3().setFromObject(bodyGrp);
