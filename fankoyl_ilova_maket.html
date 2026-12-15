@@ -387,13 +387,17 @@
   function roomNeedW(r) { return Math.max(0, (r.qFull || 0) - (r.qUfh || 0)); }
 
   function hasAnyFankoyl() {
+    if (P.radType === 'fankoyl') return true;
     return P.rooms.some(function (r) {
       return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; });
     });
   }
 
   function syncTopRadTypeIfNoFk() {
-    if (!hasAnyFankoyl() && P.radType === 'fankoyl') {
+    var anyActiveFk = P.rooms.some(function (r) {
+      return !r.noRad && r.emitters.some(function (e) { return e.type === 'fankoyl'; });
+    });
+    if (!anyActiveFk && P.radType === 'fankoyl') {
       var fallback = 'panel';
       P.rooms.some(function (r) {
         if (r.noRad) return false;
@@ -417,11 +421,13 @@
     if (sup > 55) {
       if (mode === 'switch') {
         P.radReturn = Math.min(45, Math.max(20, Number(P.radReturn) || 45));
+        P.tempClampMsg = '';
+      } else {
+        P.tempClampMsg = 'Fankoyl tizimida maksimal suv harorati — 55°C.';
       }
-      P.tempClampMsg = 'Fankoyl tizimida maksimal suv harorati — 55°C.';
       P.radSupply = 55;
       changed = true;
-    } else if (mode === 'clean') {
+    } else if (mode === 'clean' || mode === 'switch') {
       P.tempClampMsg = '';
     }
     var ret = Number(P.radReturn);
@@ -453,11 +459,19 @@
     ];
   }
 
+  function roomNoiseLimit(r) {
+    if (r.id === 'yotoqxona' || r.id === 'bolalar') return Engine.noiseLimitFor('bedroom');
+    if (r.id === 'mehmonxona') return Engine.noiseLimitFor('living');
+    if (r.id === 'hammom') return Engine.noiseLimitFor('bathroom');
+    return Engine.noiseLimitFor('office');
+  }
+
   function pickFankoylModel(r, e, qe) {
     if (e.modelId && Engine.MODEL_BY_ID[e.modelId]) return Engine.MODEL_BY_ID[e.modelId];
     var ch = e.chassis || (r.vitraj ? 'H3' : (P.fkChassis || 'H2'));
     var br = e.brand || P.fkBrand || 'MDV';
     var Lmax = (!r.vitraj && e.winW) ? Math.round(e.winW * 1000) : 2200;
+    var dbLim = roomNoiseLimit(r);
     var res = Engine.fankoylPick({
       Qneeded_W: Math.max(100, qe),
       UFH_W: 0,
@@ -465,12 +479,25 @@
       T_obr: radRet(),
       T_xona: r.ti || 20,
       speed: P.fkSpeed,
-      dbCeiling: r.wet ? 42 : 38,
+      dbCeiling: dbLim,
+      L_max: Lmax,
+      strictDb: true,
+      filters: { brand: br, pipes: 2, chassis: ch }
+    });
+    if (res && res.best && res.best.model && res.best.count === 1) return res.best.model;
+    var resLoose = Engine.fankoylPick({
+      Qneeded_W: Math.max(100, qe),
+      UFH_W: 0,
+      T_pod: radSup(),
+      T_obr: radRet(),
+      T_xona: r.ti || 20,
+      speed: P.fkSpeed,
+      dbCeiling: dbLim,
       L_max: Lmax,
       strictDb: false,
       filters: { brand: br, pipes: 2, chassis: ch }
     });
-    if (res && res.best && res.best.model && res.best.count === 1) return res.best.model;
+    if (resLoose && resLoose.best && resLoose.best.model && resLoose.best.count === 1) return resLoose.best.model;
     var cands = Engine.FANKOYL_MODELS.filter(function (m) {
       return m.pipes === 2 && m.brand === br && m.chassis === ch && (r.vitraj || m.L <= Lmax);
     });
@@ -478,7 +505,10 @@
     cands.sort(function (a, b) {
       var pa = Engine.calcFankoylPoint(a, { T_pod: radSup(), T_obr: radRet(), T_xona: r.ti, speed: P.fkSpeed });
       var pb = Engine.calcFankoylPoint(b, { T_pod: radSup(), T_obr: radRet(), T_xona: r.ti, speed: P.fkSpeed });
-      return (pa.Q_W >= qe ? 0 : 1) - (pb.Q_W >= qe ? 0 : 1) || pa.Q_W - pb.Q_W;
+      var okA = pa.Q_W >= qe ? 0 : 1, okB = pb.Q_W >= qe ? 0 : 1;
+      if (okA !== okB) return okA - okB;
+      if (okA === 0) return pa.Q_W - pb.Q_W;
+      return pb.Q_W - pa.Q_W;
     });
     return cands[0] || Engine.FANKOYL_MODELS[0];
   }
@@ -498,9 +528,12 @@
     if (e.type === 'fankoyl') {
       var m = pickFankoylModel(r, e, qe);
       var pt = Engine.calcFankoylPoint(m, { T_pod: radSup(), T_obr: radRet(), T_xona: r.ti, speed: P.fkSpeed });
-      var fitWarn = '';
-      if (!r.vitraj && wMm && m.L > wMm) fitWarn = 'Tanlangan fankoyl derazadan uzun — ' + m.L + ' mm > ' + wMm + ' mm';
-      if (r.vitraj && m.chassis !== 'H3') fitWarn = 'Vitrajli xonada H3 Shift kanalli tavsiya';
+      var dbLim = roomNoiseLimit(r);
+      var warns = [];
+      if (!r.vitraj && wMm && m.L > wMm) warns.push('Tanlangan fankoyl derazadan uzun — ' + m.L + ' mm > ' + wMm + ' mm');
+      if (r.vitraj && m.chassis !== 'H3') warns.push('Vitrajli xonada H3 Shift kanalli tavsiya');
+      if (pt.spl > dbLim) warns.push('Shovqin darajasi: ' + pt.spl + ' dB > me\'yor ' + dbLim + ' dB');
+      if (pt.Q_W > 0 && pt.Q_W < qe) warns.push('1 dona quvvati yetmaydi (' + pt.Q_W + ' < ' + qe + ' W) — ✂ 2 taga bo‘lish tavsiya etiladi');
       return {
         W: pt.Q_W,
         kind: 'Fankoyl · ' + m.brand + ' (' + m.chassis + ' · ' + m.motor + ')',
@@ -510,7 +543,7 @@
         Lmm: m.L,
         model: m,
         pt: pt,
-        warn: fitWarn
+        warn: warns.join(' · ')
       };
     }
     if (e.type === 'seksiya') {
@@ -552,10 +585,14 @@
       };
     }
     if (e.type === 'vertikal') {
-      var el = Math.max(6, Math.min(12, Math.ceil(qe / (220 * Math.pow(dt / 50, 1.3)))));
-      var Wv = Math.round(el * 220 * Math.pow(dt / 50, 1.3));
+      var el = Math.max(6, Math.ceil(qe / Math.max(1, 220 * Math.pow(dt / 50, 1.3))));
+      var cntV = Math.ceil(el / 12);
+      var perV = Math.ceil(el / cntV);
+      var elTot = cntV * perV;
+      var Wv = Math.round(elTot * 220 * Math.pow(dt / 50, 1.3));
       var dTv = Math.max(1, radSup() - radRet());
-      return { W: Wv, kind: 'Vertikal radiator', spec: 'T2 · ' + el + ' element · 1800 mm', gKgh: Math.round((Wv / 1000) * 860 / dTv), dpCoilKpa: 0, Lmm: el * 45, warn: '' };
+      var vSpec = cntV > 1 ? (cntV + ' dona × ' + perV + ' el. (' + elTot + ' el.) · 1800 mm') : ('T2 · ' + elTot + ' element · 1800 mm');
+      return { W: Wv, kind: 'Vertikal radiator', spec: vSpec, gKgh: Math.round((Wv / 1000) * 860 / dTv), dpCoilKpa: 0, Lmm: perV * 45, warn: '' };
     }
     // konvektor
     var kModel = e.ktype || P.radKtype || 'nk';
@@ -570,25 +607,30 @@
   // ===== GLOBAL STATE MUTATORS =====
   window.P = P;
   window.onKonturInput = function (field, el) {
+    if (/[.,]$/.test(String(el.value).trim())) return;
     var n = parseFloat(String(el.value).replace(',', '.'));
     if (!isFinite(n)) return;
-    if (hasAnyFankoyl()) {
-      if (field === 'pod' && n > 55) {
-        P.radSupply = n;
-        enforceFankoylTempLimit('input', n);
-        render();
-        var ni = document.getElementById('inpPod');
-        if (ni) ni.focus();
-      } else if (field === 'obr' && n > 54) {
-        P.radReturn = n;
-        enforceFankoylTempLimit('input', n);
-        render();
-        var no = document.getElementById('inpObr');
-        if (no) no.focus();
-      } else if (P.tempClampMsg && ((field === 'pod' && n >= 20 && n <= 55) || (field === 'obr' && n >= 20 && n <= 54))) {
-        P.tempClampMsg = '';
-        var w = document.getElementById('tempClampWarn');
-        if (w) w.remove();
+    var fkMode = hasAnyFankoyl();
+    var maxAllowed = fkMode ? (field === 'pod' ? 55 : 54) : (field === 'pod' ? 95 : 90);
+    if (fkMode && n > maxAllowed) {
+      if (field === 'pod') P.radSupply = n;
+      else P.radReturn = n;
+      enforceFankoylTempLimit('input', n);
+      render();
+      var inpC = document.getElementById(field === 'pod' ? 'inpPod' : 'inpObr');
+      if (inpC) inpC.focus();
+      return;
+    }
+    if (n >= 20 && n <= maxAllowed) {
+      var selPos = el.selectionStart;
+      if (field === 'pod') P.radSupply = n;
+      else P.radReturn = n;
+      P.tempClampMsg = '';
+      render();
+      var inp = document.getElementById(field === 'pod' ? 'inpPod' : 'inpObr');
+      if (inp) {
+        inp.focus();
+        try { if (selPos != null) inp.setSelectionRange(selPos, selPos); } catch (_) {}
       }
     }
   };
@@ -642,7 +684,7 @@
   };
   window.setSeksiyaMax = function (v) {
     var n = parseInt(v, 10);
-    if (isFinite(n) && n >= 4 && n <= 30) P.seksiyaMax = n;
+    if (isFinite(n) && n >= 4 && n <= 60) P.seksiyaMax = n;
     render();
   };
 
@@ -686,7 +728,7 @@
     else if (field === 'brand') { e.brand = val; e.modelId = null; }
     else if (field === 'kran') e.kran = val;
     else if (field === 'seksH') { e.seksH = parseInt(val, 10) || 500; e.seksN = null; }
-    else if (field === 'seksN') { var n = parseInt(val, 10); e.seksN = (n > 0 && n <= 30) ? n : null; }
+    else if (field === 'seksN') { var n = parseInt(val, 10); e.seksN = (n > 0 && n <= 60) ? n : null; }
     else if (field === 'ptype') e.ptype = val;
     else if (field === 'ktype') e.ktype = val;
     render();
