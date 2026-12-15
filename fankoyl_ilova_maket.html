@@ -239,7 +239,6 @@
       </div>
     </div>
     <div class="headb">
-      <button type="button" class="homeb" onclick="openModal('plan3d')" title="2D Trassa va 3D Ko'rish">🗺 2D / 3D</button>
       <button type="button" class="homeb" id="themeBtn" onclick="toggleTheme()" title="Tema">🌙</button>
     </div>
   </div>
@@ -417,12 +416,9 @@
     if (!isFinite(sup)) sup = 50;
     if (sup > 55) {
       if (mode === 'switch') {
-        P.tempClampMsg = '🔒 Fankoyl qo‘shilgani uchun podacha ' + sup + '°C dan maksimal 55°C ga (55/45°C) tushirildi — barcha radiatorlar ham shu past haroratda hisoblanadi.';
         P.radReturn = Math.min(45, Math.max(20, Number(P.radReturn) || 45));
-      } else {
-        var origVal = enteredRaw != null ? enteredRaw : sup;
-        P.tempClampMsg = '🔒 Fankoylda maksimal podacha harorati 55°C — undan oshirib bo‘lmaydi (kiritilgan ' + origVal + '°C qiymat 55°C da ushlab qolindi).';
       }
+      P.tempClampMsg = 'Fankoyl tizimida maksimal suv harorati — 55°C.';
       P.radSupply = 55;
       changed = true;
     } else if (mode === 'clean') {
@@ -432,7 +428,7 @@
     if (isFinite(ret) && ret > 54) {
       P.radReturn = Math.min(45, Math.max(20, P.radSupply - 10));
       if (mode === 'input' && !changed) {
-        P.tempClampMsg = '🔒 Fankoylda obratka harorati 54°C dan oshmasligi kerak (' + P.radReturn + '°C ga tushirildi).';
+        P.tempClampMsg = 'Fankoyl tizimida maksimal suv harorati — 55°C.';
       }
       changed = true;
     }
@@ -747,17 +743,10 @@
     if (dT <= 0) {
       h += '<div class="warn">Obratka podachadan kichik bo‘lishi kerak.</div>';
     } else {
-      h += '<div class="note" style="margin-top:4px;margin-bottom:6px;">O‘rtacha suv harorati: <b>' + radMean().toFixed(1) + '°C</b> (Δt = ' + dT + '°C).</div>';
-    }
-    if (fkMode) {
-      h += '<div class="chip" id="tempModeChip" style="margin-bottom:8px;white-space:normal;border-radius:8px;padding:6px 10px;background:var(--primary-soft);color:var(--primary);border-color:var(--primary-border);">🔒 Past haroratli tizim (maks. 55°C — Fankoyl + Radiatorlar birga shu haroratda hisoblanadi)</div>';
-    } else {
-      h += '<div class="chip" id="tempModeChip" style="margin-bottom:8px;white-space:normal;border-radius:8px;padding:6px 10px;background:var(--warning-soft);color:var(--warning);border-color:var(--warning-border);">🔥 Standart radiator harorati (cheklov yo‘q — 55°C, 70°C, 80°C erkin tanlanadi)</div>';
+      h += '<div class="note" style="margin-top:4px;margin-bottom:10px;">O‘rtacha suv harorati: <b>' + radMean().toFixed(1) + '°C</b>.</div>';
     }
     if (P.tempClampMsg) {
       h += '<div class="warn" id="tempClampWarn" style="margin-top:0;margin-bottom:10px;">' + esc(P.tempClampMsg) + '</div>';
-    } else {
-      h += '<div style="margin-bottom:4px;"></div>';
     }
 
     h += '<div class="lbl" style="margin-bottom:4px;">Umumiy radiator turi (hamma xonaga)</div>';
@@ -824,13 +813,10 @@
   function renderXonaCard(r, ri) {
     var qNeed = roomNeedW(r);
     var h = '<div class="card" style="' + (r.noRad ? 'opacity:0.9;border-left:3px solid var(--warning);' : '') + '">';
-    h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
-         '<div style="display:flex;align-items:center;gap:8px;">' +
+    h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
          '<label class="chk"><input type="checkbox" ' + (r.noRad ? '' : 'checked') + ' onchange="setRoomNoRad(' + ri + ',!this.checked)"></label>' +
          '<span style="font-weight:600;font-size:14px;">' + esc(r.name) + '</span> ' +
          '<span style="font-weight:400;color:var(--text-muted);font-size:12px;">(' + (r.noRad ? "o'chiq" : ('radiatorga ' + qNeed + ' W')) + ')</span>' +
-         '</div>' +
-         '<button type="button" class="pb tonal" style="font-size:12px;padding:4px 10px;" onclick="P.activeRoomId=\'' + r.id + '\';openModal(\'plan3d\')">🧊 2D / 3D joylashuv</button>' +
          '</div>';
 
     if (r.noRad) {
