@@ -972,8 +972,13 @@
         var dev = '';
         if (!r.noRad) {
           if (w.dir === 'vitraj' && isFk) {
-            dev = '<rect x="' + (w.fcX - 42) + '" y="' + (w.fcY - 15) + '" width="84" height="30" rx="4" fill="rgba(46,125,209,0.18)" stroke="#2E7DD1" stroke-width="2" stroke-dasharray="5,3"/>' +
-                  '<text x="' + w.fcX + '" y="' + (w.fcY + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#1F5FA8">H3 Shift</text>';
+            var chSvg = (r.emitters[idx] && r.emitters[idx].chassis) || 'H3';
+            if (chSvg === 'H3') {
+              dev = '<rect x="' + (w.fcX - 42) + '" y="' + (w.fcY - 15) + '" width="84" height="30" rx="4" fill="rgba(46,125,209,0.18)" stroke="#2E7DD1" stroke-width="2" stroke-dasharray="5,3"/>' +
+                    '<text x="' + w.fcX + '" y="' + (w.fcY + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#1F5FA8">H3 Shift</text>';
+            } else {
+              dev = '<rect x="' + (w.fcX - 30) + '" y="' + (w.fcY - 7) + '" width="60" height="14" rx="3" fill="#16306F"/>';
+            }
           } else if (w.dir === 'left') {
             dev = '<rect x="' + (w.fcX - 7) + '" y="' + (w.fcY - 22) + '" width="14" height="44" rx="3" fill="' + (isFk ? '#16306F' : '#C9351F') + '"/>';
           } else {
@@ -1118,7 +1123,8 @@
     if (P.modal === 'plan3d') {
       var r = P.rooms.filter(function (x) { return x.id === P.activeRoomId; })[0] || P.rooms[0];
       var e0m = r.emitters[0];
-      var hudDesc = r.noRad ? "O'chiq" : ((e0m && e0m.type === 'fankoyl') ? (r.vitraj ? 'H3 Shiftda' : 'Rom tagida') : ("Qovurg'ali / Radiator (rom tagida)"));
+      var isH3Hud = e0m && e0m.type === 'fankoyl' && (e0m.chassis === 'H3' || (!e0m.chassis && r.vitraj));
+      var hudDesc = r.noRad ? "O'chiq" : ((e0m && e0m.type === 'fankoyl') ? (isH3Hud ? 'H3 Shiftda' : (e0m.chassis || 'H2') + ' Rom tagida') : ("Qovurg'ali / Radiator (rom tagida)"));
       var hudConn = (e0m && e0m.type === 'fankoyl' && P.heatingConn === 'direct') ? 'Amerikanka' : CLEAN_VALVE_NAMES[P.valveSeriesId];
       titleEl.textContent = '2D Uy Rejasi va 3D Joylashuv · ' + r.name;
       bodyEl.innerHTML = '<div class="plan3d-grid">' +
