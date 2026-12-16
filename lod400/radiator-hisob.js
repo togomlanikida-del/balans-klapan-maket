@@ -52,15 +52,104 @@
     return out;
   }
 
+  var IMAS_PANEL_LEN = [400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000];
   var AKFA_PANEL_LEN = seqRange(400, 3000, 100);
   var RT_PANEL_LEN = seqRange(400, 2000, 100).concat([2200, 2400, 2600, 2800, 3000]);
   var CREATIVE_PANEL_LEN = [400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000];
 
   /* ──────────────────────────────────────────────────────────────────────────
-     13 BREND ZAVOD PASPORT BAZASI (v2 — rasmiy sayt/PDF lar bo'yicha tekshirildi)
+     16 BREND ZAVOD PASPORT BAZASI (IMAS + KFA + IRSAP + 13 brend)
      ────────────────────────────────────────────────────────────────────────── */
   var BRENDLAR = [
-    // ======================= 1. PANEL (3 brend) =======================
+    // ======================= 1. PANEL (4 brend) =======================
+    {
+      id: 'panel_imas',
+      tur: 'panel',
+      brend: 'IMAS',
+      brendToliq: 'IMAS (NUOVA IMAS, Italiya · EN 442 ΔT=50°C)',
+      mamlakat: 'Italiya',
+      manbaQisqa: 'NUOVA IMAS katalogi 16-17 betlar (EN 442 ΔT=50 K)',
+      izoh: "NUOVA IMAS po'lat panel radiatorlari (Tip 11, Tip 22, Tip 33; EN 442 ΔT=50°C jadvallari va n ko'rsatkichlari bilan 0.0 W mos).",
+      seriyalar: [
+        {
+          id: 'imas_p22',
+          nom: 'IMAS Tip 22',
+          tip: '22',
+          mode: 'panel',
+          material: "Po'lat",
+          D_mm: 102,
+          hcRule: 'H - 50',
+          pWork: 10,
+          pTest: 13,
+          tMax: 120,
+          rezba: 'G1/2"',
+          ulanish: 'Yon (4×G1/2") / Pastki VK',
+          nativeDt: 50,
+          nativeLabel: 'NUOVA IMAS EN 442 (ΔT = 50°C)',
+          waterIsAnalog: false,
+          lengths: IMAS_PANEL_LEN,
+          heights: [300, 400, 500, 600],
+          defaultH: 500,
+          variants: {
+            '300': { H_mm: 300, H_c_mm: 250, qNative_m: 975,  qNativeDt: 50, n: 1.31, water_l_m: 4.66, mass_kg_m: 16.6 },
+            '400': { H_mm: 400, H_c_mm: 350, qNative_m: 1245, qNativeDt: 50, n: 1.32, water_l_m: 4.80, mass_kg_m: 21.0 },
+            '500': { H_mm: 500, H_c_mm: 450, qNative_m: 1502, qNativeDt: 50, n: 1.33, water_l_m: 5.40, mass_kg_m: 25.4 },
+            '600': { H_mm: 600, H_c_mm: 550, qNative_m: 1806, qNativeDt: 50, n: 1.35, water_l_m: 7.76, mass_kg_m: 30.2 }
+          }
+        },
+        {
+          id: 'imas_p11',
+          nom: 'IMAS Tip 11',
+          tip: '11',
+          mode: 'panel',
+          material: "Po'lat",
+          D_mm: 63,
+          hcRule: 'H - 50',
+          pWork: 10,
+          pTest: 13,
+          tMax: 120,
+          rezba: 'G1/2"',
+          ulanish: 'Yon (4×G1/2") / Pastki VK',
+          nativeDt: 50,
+          nativeLabel: 'NUOVA IMAS EN 442 (ΔT = 50°C)',
+          waterIsAnalog: false,
+          lengths: IMAS_PANEL_LEN,
+          heights: [400, 500, 600],
+          defaultH: 500,
+          variants: {
+            '400': { H_mm: 400, H_c_mm: 350, qNative_m: 703, qNativeDt: 50, n: 1.28, water_l_m: 2.40, mass_kg_m: 12.6 },
+            '500': { H_mm: 500, H_c_mm: 450, qNative_m: 836, qNativeDt: 50, n: 1.29, water_l_m: 2.70, mass_kg_m: 15.8 },
+            '600': { H_mm: 600, H_c_mm: 550, qNative_m: 966, qNativeDt: 50, n: 1.31, water_l_m: 3.88, mass_kg_m: 19.0 }
+          }
+        },
+        {
+          id: 'imas_p33',
+          nom: 'IMAS Tip 33',
+          tip: '33',
+          mode: 'panel',
+          material: "Po'lat",
+          D_mm: 157,
+          hcRule: 'H - 50',
+          pWork: 10,
+          pTest: 13,
+          tMax: 120,
+          rezba: 'G1/2"',
+          ulanish: 'Yon (4×G1/2") / Pastki VK',
+          nativeDt: 50,
+          nativeLabel: 'NUOVA IMAS EN 442 (ΔT = 50°C)',
+          waterIsAnalog: false,
+          lengths: IMAS_PANEL_LEN,
+          heights: [300, 400, 500, 600],
+          defaultH: 500,
+          variants: {
+            '300': { H_mm: 300, H_c_mm: 250, qNative_m: 1410, qNativeDt: 50, n: 1.31, water_l_m: 5.64, mass_kg_m: 24.5 },
+            '400': { H_mm: 400, H_c_mm: 350, qNative_m: 1778, qNativeDt: 50, n: 1.32, water_l_m: 7.20, mass_kg_m: 31.0 },
+            '500': { H_mm: 500, H_c_mm: 450, qNative_m: 2160, qNativeDt: 50, n: 1.34, water_l_m: 8.00, mass_kg_m: 37.8 },
+            '600': { H_mm: 600, H_c_mm: 550, qNative_m: 2460, qNativeDt: 50, n: 1.36, water_l_m: 9.40, mass_kg_m: 44.5 }
+          }
+        }
+      ]
+    },
     {
       id: 'panel_akfa',
       tur: 'panel',
@@ -291,7 +380,21 @@
       ]
     },
 
-    // ======================= 2. SEKSIYA (4 brend) =======================
+    // ======================= 2. SEKSIYA (5 brend) =======================
+    {
+      id: 'seksiya_kfa',
+      tur: 'seksiya',
+      brend: 'KFA Armatura',
+      brendToliq: 'KFA Armatura (Armatura Kraków SA, Polsha · PN-EN 442 ΔT=50°C)',
+      mamlakat: 'Polsha',
+      manbaQisqa: 'KFA_Armatura.pdf (07/2020/EN, PN-EN 442 ΔT=50 K)',
+      izoh: "Polsha KFA Armatura G350F / G500F / G600F quyma alyuminiy radiatorlari (Zavod pasporti ΔT=50°C: 86.0 / 111.8 / 131.3 W).",
+      seriyalar: [
+        { id: 'kfa_g500f', nom: 'G500F (Alyuminiy)', mode: 'section', material: 'Alyuminiy', H_mm: 572, H_c_mm: 500, W_sec_mm: 80, D_mm: 90, mass_kg: 1.30, water_l_sec: 0.30, q50: 111.8, qNative: 111.8, nativeDt: 50, n: 1.292, pWork: 16, pTest: 24, tMax: 95, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'kfa_g350f', nom: 'G350F (Alyuminiy)', mode: 'section', material: 'Alyuminiy', H_mm: 422, H_c_mm: 350, W_sec_mm: 80, D_mm: 90, mass_kg: 1.05, water_l_sec: 0.22, q50: 86.0,  qNative: 86.0,  nativeDt: 50, n: 1.284, pWork: 16, pTest: 24, tMax: 95, rezba: 'G1"', ulanish: 'Yon G1"' },
+        { id: 'kfa_g600f', nom: 'G600F (Alyuminiy)', mode: 'section', material: 'Alyuminiy', H_mm: 672, H_c_mm: 600, W_sec_mm: 80, D_mm: 90, mass_kg: 1.52, water_l_sec: 0.35, q50: 131.3, qNative: 131.3, nativeDt: 50, n: 1.303, pWork: 16, pTest: 24, tMax: 95, rezba: 'G1"', ulanish: 'Yon G1"' }
+      ]
+    },
     {
       id: 'seksiya_akfa',
       tur: 'seksiya',
@@ -385,7 +488,20 @@
       ]
     },
 
-    // ======================= 3. VERTIKAL (6 brend) =======================
+    // ======================= 3. VERTIKAL (7 brend) =======================
+    {
+      id: 'vertikal_irsap',
+      tur: 'vertikal',
+      brend: 'IRSAP',
+      brendToliq: 'IRSAP Tesi 2 / Tesi 3 (Italiya · EN 442 ΔT=50°C)',
+      mamlakat: 'Italiya',
+      manbaQisqa: 'IRSAP Dati tecnici TESI (EN 442-1 ΔT=50 K)',
+      izoh: "Italiya IRSAP Tesi 2 va Tesi 3 trubchatiy vertikal po'lat radiatorlari (6 / 8 / 10 / 12 element, H=1800 mm, Hc=1735 mm, ΔT=50°C).",
+      seriyalar: [
+        { id: 'irsap_tesi2_1800', nom: 'Tesi 2 1800', mode: 'section', material: "Po'lat (2-ustunli trubchatiy)", H_mm: 1800, H_c_mm: 1735, W_sec_mm: 45, D_mm: 65,  cols: 2, mass_kg: 2.30, water_l_sec: 1.58, q50: 124.3, qNative: 124.3, nativeDt: 50, n: 1.33, pWork: 10, pTest: 13, tMax: 95, rezba: 'G1/2"', ulanish: '6 / 8 / 10 / 12 el. · Yon / Pastki 50mm' },
+        { id: 'irsap_tesi3_1800', nom: 'Tesi 3 1800', mode: 'section', material: "Po'lat (3-ustunli trubchatiy)", H_mm: 1800, H_c_mm: 1735, W_sec_mm: 45, D_mm: 101, cols: 3, mass_kg: 3.40, water_l_sec: 2.47, q50: 168.9, qNative: 168.9, nativeDt: 50, n: 1.33, pWork: 10, pTest: 13, tMax: 95, rezba: 'G1/2"', ulanish: '6 / 8 / 10 / 12 el. · Yon / Pastki 50mm' }
+      ]
+    },
     {
       id: 'vertikal_global_oscar',
       tur: 'vertikal',
